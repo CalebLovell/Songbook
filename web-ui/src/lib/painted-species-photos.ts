@@ -22,6 +22,8 @@ export const PAINTED_SPECIES_PHOTOS = new Set([
 	"contopus-virens",
 	"corthylio-calendula",
 	"corvus-brachyrhynchos",
+	"corvus-corax",
+	"dog",
 	"dryobates-pubescens",
 	"dryobates-villosus",
 	"dryocopus-pileatus",

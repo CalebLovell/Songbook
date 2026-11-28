@@ -82,3 +82,4 @@ Each is cropped to the bird.
 | `coccyzus-americanus.jpg` | Yellow-billed Cuckoo, Alan Schmierer ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:CUCKOO,_YELLOW-BILLED_(6-30-12)_with_both_cormorants,_patagonia_lake,_scc,_az_-03_(7473039520).jpg)) | CC0 |
 | `vireo-flavifrons.jpg` | Yellow-throated Vireo, crop of Louis Agassiz Fuertes's plate 91 in *Birds of New York* (1910–14), no CC0/PD photo of a live bird exists ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Birds_of_New_York_(Plate_91)_(6901495142).jpg)) | Public domain |
 | `dog.jpg` | Dog (village dog), feral dog on Navassa Island ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Feral_Dog.jpg)) | Public domain |
+| `corvus-corax.jpg` | Common Raven, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/124354947)) | CC0 |
