@@ -76,9 +76,12 @@ export function SidebarStatusBar({ className = "" }: { className?: string }) {
 						{STATUS_LABEL[status]}
 					</span>
 				) : (
-					<ShellSized className="rounded-sm">
-						<span className="font-semibold">{STATUS_LABEL.live}</span>
-					</ShellSized>
+					<>
+						<span className="sr-only">Checking the station</span>
+						<ShellSized className="rounded-sm">
+							<span className="font-semibold">{STATUS_LABEL.live}</span>
+						</ShellSized>
+					</>
 				)}
 			</StatusTag>
 			<a

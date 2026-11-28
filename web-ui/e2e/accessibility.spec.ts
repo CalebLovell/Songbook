@@ -18,6 +18,7 @@ const GATED_PAGES = ["/review", "/settings", "/species-filter"];
 async function settle(page: Page, path: string) {
 	await page.goto(path);
 	await page.waitForLoadState("networkidle");
+	await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
 }
 
 async function signIn(page: Page) {
