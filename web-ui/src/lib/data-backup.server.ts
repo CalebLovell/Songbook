@@ -4,7 +4,6 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Dirent } from "node:fs";
 import { mkdir, open, readdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import {
 	PassThrough,
 	pipeline as pipelineCallback,
@@ -12,6 +11,8 @@ import {
 } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import tar from "tar-stream";
+
+import { openDetectionsDatabase } from "~/db/open.server.ts";
 
 import { extractedDir } from "./audio.server.ts";
 import {
@@ -60,7 +61,7 @@ export function stationDataPaths(): DataPaths {
 }
 
 export function snapshotDatabase(databasePath: string, destination: string) {
-	const database = new DatabaseSync(databasePath, { readOnly: true });
+	const database = openDetectionsDatabase(databasePath, { readOnly: true });
 	try {
 		database.prepare("VACUUM INTO ?").run(destination);
 	} finally {
@@ -246,7 +247,7 @@ export function createBackupStream(
 }
 
 export function readDetectionFigures(databasePath: string) {
-	const database = new DatabaseSync(databasePath, { readOnly: true });
+	const database = openDetectionsDatabase(databasePath, { readOnly: true });
 	try {
 		const totals = database
 			.prepare(

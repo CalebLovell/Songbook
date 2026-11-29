@@ -1,8 +1,9 @@
 import "@tanstack/react-start/server-only";
 
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 
+import { openDetectionsDatabase } from "./open.server.ts";
 import * as schema from "./schema.ts";
 
 const dbPath = process.env.BIRDNET_DB_PATH ?? "../scripts/birds.db";
@@ -29,16 +30,16 @@ CREATE INDEX IF NOT EXISTS "detections_Date_Time" ON "detections" ("Date" DESC, 
 
 function openDetectionsDb(): DatabaseSync {
 	try {
-		return new DatabaseSync(dbPath, { readOnly: true });
+		return openDetectionsDatabase(dbPath, { readOnly: true });
 	} catch {
-		const fallback = new DatabaseSync(dbPath, { readOnly: false });
+		const fallback = openDetectionsDatabase(dbPath, { readOnly: false });
 		fallback.exec(CREATE_DETECTIONS_TABLE);
 		return fallback;
 	}
 }
 
 export function openWritableDetectionsDb(): DatabaseSync {
-	return new DatabaseSync(dbPath, { readOnly: false });
+	return openDetectionsDatabase(dbPath, { readOnly: false });
 }
 
 export const sqlite = openDetectionsDb();

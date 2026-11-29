@@ -12,7 +12,8 @@ import {
 } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
+import { openDetectionsDatabase } from "~/db/open.server.ts";
 import type {
 	SpeciesFilterPageData,
 	SpeciesFilterRow,
@@ -214,7 +215,7 @@ function openHistoryDatabase(dependencies: SpeciesFilterDependencies) {
 		process.env.BIRDNET_DB_PATH ??
 		path.resolve(process.cwd(), "../scripts/birds.db");
 	return {
-		database: new DatabaseSync(databasePath, { readOnly: true }),
+		database: openDetectionsDatabase(databasePath, { readOnly: true }),
 		owned: true,
 	};
 }
