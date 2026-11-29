@@ -5,7 +5,7 @@ import {
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouteContext } from "@tanstack/react-router";
 import { Sun } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
@@ -19,6 +19,8 @@ import {
 	sumHours,
 } from "~/components/hour-bars-card.tsx";
 import { PageHeaderCard } from "~/components/page-header-card.tsx";
+import { ShareButton } from "~/components/share-button.tsx";
+import { InMenuBar } from "~/components/sidebar/mobile-nav.tsx";
 import { WindowSummary } from "~/components/timeline/window-summary.tsx";
 import {
 	VisitsCard,
@@ -30,8 +32,11 @@ import { EMPTY } from "~/lib/empty-messages.ts";
 import { pageHead } from "~/lib/link-preview.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
 import { prefetchInBrowser } from "~/lib/query-client.ts";
+import type { ShareImageInput } from "~/lib/share-image.ts";
 import type { TimelineRow } from "~/lib/timeline.ts";
 import { type TimelinePageData, timelineQuery } from "~/lib/timeline-page.ts";
+import { timelineTotals } from "~/lib/timeline-totals.ts";
+import { spelledDate } from "~/lib/timeline-window.ts";
 import { getTodaySnapshot, type TodaySnapshot } from "~/lib/today.ts";
 import { useSkeletonMinimum } from "~/lib/use-skeleton-minimum.ts";
 
@@ -121,9 +126,24 @@ function Today() {
 	const nothingHeard = hours
 		? hours.every((count) => count === 0)
 		: snapshot?.visits.length === 0;
+	const { auth } = useRouteContext({ from: "__root__" });
+	const shareInput = useMemo(
+		() => todayShareInput(snapshot, loadedDay, auth.siteName),
+		[snapshot, loadedDay, auth.siteName],
+	);
 
 	return (
 		<LiveLayout
+			share={
+				nothingHeard ? null : (
+					<>
+						<InMenuBar>
+							<ShareButton input={shareInput} shape="plain" />
+						</InMenuBar>
+						<ShareButton input={shareInput} className="max-xl:hidden" />
+					</>
+				)
+			}
 			feed={
 				snapshot ? (
 					<VisitFeed snapshot={snapshot} dayQueryKey={dayQuery.queryKey} />
@@ -166,11 +186,37 @@ function Today() {
 	);
 }
 
+function todayShareInput(
+	snapshot: TodaySnapshot | undefined,
+	page: TimelinePageData | undefined,
+	stationName: string | undefined,
+): ShareImageInput | null {
+	const body = page?.body.kind === "rows" ? page.body : null;
+	if (!snapshot || !body || body.rows.length === 0) return null;
+	return {
+		heading: [
+			snapshot.day === "yesterday" ? "Yesterday" : "Today",
+			spelledDate(snapshot.date, { short: true }),
+		],
+		stationName,
+		...timelineTotals(body.rows),
+		birds: body.rows.map((row) => ({
+			comName: row.comName,
+			sciName: row.sciName,
+			count: row.totalDetections,
+		})),
+		highlights: body.highlights,
+		highlightSciNames: body.highlightSciNames,
+	};
+}
+
 function LiveLayout({
+	share,
 	hours,
 	collage,
 	feed,
 }: {
+	share: ReactNode;
 	hours: ReactNode;
 	collage: ReactNode;
 	feed: ReactNode;
@@ -181,6 +227,7 @@ function LiveLayout({
 				icon={Sun}
 				title={PAGE_HEADERS.today.title}
 				description={PAGE_HEADERS.today.description}
+				action={share}
 			/>
 			<div className={BODY_GRID_CLASS}>
 				{collage}
