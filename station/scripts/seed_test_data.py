@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seed scripts/birds.db with detections for local dev: none, a year, or
+"""Seed station/scripts/birds.db with detections for local dev: none, a year, or
 several years.
 
 The most recent twelve weeks are real: scripts/test_data/
@@ -85,7 +85,7 @@ FIXTURE_PATH = os.path.join(os.path.dirname(__file__), 'test_data', 'backyard_de
 # Mirrors web-ui's default BIRDNET_EXTRACTED_DIR: BirdSongs lives as a
 # sibling of the BirdNET-Pi checkout, never inside the repo itself.
 DEFAULT_EXTRACTED_DIR = os.path.normpath(
-    os.path.join(os.path.dirname(__file__), '..', '..', 'BirdSongs', 'Extracted')
+    os.path.join(os.path.dirname(__file__), '..', '..', '..', 'BirdSongs', 'Extracted')
 )
 
 DEFAULT_DAYS = 365

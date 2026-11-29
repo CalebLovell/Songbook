@@ -10,7 +10,7 @@ if [ -n "${BIRDNET_USER}" ]; then
   USER=${BIRDNET_USER}
   HOME=/home/${BIRDNET_USER}
 fi
-my_dir=$HOME/BirdNET-Pi/scripts
+my_dir=$HOME/BirdNET-Pi/station/scripts
 source "$my_dir/release_helpers.sh"
 
 NODE_MAJOR=22
@@ -47,7 +47,7 @@ install_node() {
 }
 
 install_units() {
-  cat << EOF > "$REPO_DIR/templates/birdnet_web_ui.service"
+  cat << EOF > "$REPO_DIR/station/templates/birdnet_web_ui.service"
 [Unit]
 Description=BirdNET web UI
 After=network.target
@@ -63,9 +63,9 @@ Environment=NODE_ENV=production
 Environment=PORT=${WEB_UI_PORT}
 Environment=HOST=::
 Environment=BIRDNET_CONF=/etc/birdnet/birdnet.conf
-Environment=BIRDNET_DB_PATH=${REPO_DIR}/scripts/birds.db
-Environment=BIRDNET_MODEL_DIR=${REPO_DIR}/model
-Environment=BIRDNET_LABELS_PATH=${REPO_DIR}/model/labels.txt
+Environment=BIRDNET_DB_PATH=${REPO_DIR}/station/scripts/birds.db
+Environment=BIRDNET_MODEL_DIR=${REPO_DIR}/station/model
+Environment=BIRDNET_LABELS_PATH=${REPO_DIR}/station/model/labels.txt
 Environment=BIRDNET_SPECIES_LIST_DIR=${REPO_DIR}
 Environment=BIRDNET_EXTRACTED_DIR=${EXTRACTED}
 Environment=BIRDNET_UPDATE_DIR=${WEB_HOME}
@@ -82,7 +82,7 @@ EOF
       update_now) flags=""; description="Install the newest BirdNET release" ;;
       update_check) flags="-c"; description="Look for a new BirdNET release" ;;
     esac
-    cat << EOF > "$REPO_DIR/templates/birdnet_${unit}.service"
+    cat << EOF > "$REPO_DIR/station/templates/birdnet_${unit}.service"
 [Unit]
 Description=${description}
 After=network-online.target
@@ -94,7 +94,7 @@ EOF
   done
 
   # Nightly, spread over two hours so every station doesn't ask GitHub at once.
-  cat << EOF > "$REPO_DIR/templates/birdnet_update.timer"
+  cat << EOF > "$REPO_DIR/station/templates/birdnet_update.timer"
 [Unit]
 Description=Nightly BirdNET update check
 [Timer]
@@ -107,7 +107,7 @@ EOF
 
   for unit in birdnet_web_ui.service birdnet_update.service birdnet_update_now.service \
       birdnet_update_check.service birdnet_update.timer; do
-    ln -sf "$REPO_DIR/templates/$unit" /usr/lib/systemd/system
+    ln -sf "$REPO_DIR/station/templates/$unit" /usr/lib/systemd/system
   done
   systemctl daemon-reload
   systemctl enable birdnet_web_ui.service birdnet_update.timer

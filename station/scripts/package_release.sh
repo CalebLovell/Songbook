@@ -7,7 +7,7 @@
 set -euo pipefail
 
 version=$1
-root=$(cd "$(dirname "$0")/.." && pwd)
+root=$(cd "$(dirname "$0")/../.." && pwd)
 dist=$root/dist
 commit=${GITHUB_SHA:-$(git -C "$root" rev-parse HEAD)}
 
@@ -19,7 +19,7 @@ echo "$version" > "$root/web-ui/.output/VERSION"
 # A web-UI-only station has no checkout of this repo, so its updater comes
 # with the bundle and replaces itself on each update.
 mkdir -p "$root/web-ui/.output/updater"
-cp "$root/scripts/update_birdnet.sh" "$root/scripts/release_helpers.sh" "$root/web-ui/.output/updater/"
+cp "$root/station/scripts/update_birdnet.sh" "$root/station/scripts/release_helpers.sh" "$root/web-ui/.output/updater/"
 cp -r "$root/web-ui/voice-check" "$root/web-ui/.output/voice-check"
 
 bundle="birdnet-web-ui-${version}.tar.gz"

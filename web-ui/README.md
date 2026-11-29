@@ -21,7 +21,8 @@ npm run build
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `BIRDNET_CONF` | `/etc/birdnet/birdnet.conf` | Station configuration read and written by the Settings page. |
-| `BIRDNET_DB_PATH` | `../scripts/birds.db` | The detections database. |
+| `BIRDNET_DB_PATH` | `../scripts/birds.db` (`../station/scripts/birds.db` under `npm run dev`) | The detections database. |
+| `BIRDNET_MODEL_DIR` | `../model` (`../station/model` under `npm run dev`) | The BirdNET model and its translated labels. |
 | `BIRDNET_AUTH_CONF` | `/etc/birdnet/web-ui/auth.conf` (`.dev/auth.conf` under `npm run dev`) | Where the web UI password hash lives. |
 | `WEB_UI_TRUSTED_PROXY` | unset | When set, forwarded headers identify the client address, but only on connections from the same machine. Set it when a proxy on the Pi, such as `cloudflared`, sits in front of the app. A proxy on another machine isn't trusted, so all its visitors would count as one address for unlock throttling. |
 

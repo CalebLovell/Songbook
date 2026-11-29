@@ -8,7 +8,7 @@ purge_threshold="${PURGE_THRESHOLD:-95}"
 if [ "$(used_percent)" -ge "$purge_threshold" ]; then
   case $FULL_DISK in
     purge) echo "Removing the least confident recordings"
-       $HOME/BirdNET-Pi/birdnet/bin/python3 $HOME/BirdNET-Pi/scripts/purge_recordings.py
+       $HOME/BirdNET-Pi/birdnet/bin/python3 $HOME/BirdNET-Pi/station/scripts/purge_recordings.py
        find ~/BirdSongs/ -type d -empty -mtime +90 -delete;;
     keep) echo "Stopping Core Services"
        /usr/local/bin/stop_core_services.sh;;

@@ -48,9 +48,15 @@ REPO=${BIRDNET_REPO:-CalebLovell/Songbook}
 # would bring it to; main only while the project has no releases yet.
 branch=$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null | jq -r '.tag_name // empty')
 branch=${branch:-main}
-git clone -b $branch --depth=1 https://github.com/${REPO}.git ${HOME}/BirdNET-Pi &&
+git clone -b $branch --depth=1 https://github.com/${REPO}.git ${HOME}/BirdNET-Pi || {
+  echo "The installation exited unsuccessfully."
+  exit 1
+}
 
-$HOME/BirdNET-Pi/scripts/install_birdnet.sh
+installer=$HOME/BirdNET-Pi/station/scripts/install_birdnet.sh
+# Releases from before station/ keep the installer at the top level.
+[ -f "$installer" ] || installer=$HOME/BirdNET-Pi/scripts/install_birdnet.sh
+"$installer"
 if [ ${PIPESTATUS[0]} -eq 0 ];then
   echo "Installation completed successfully"
   if awk -F= '/^LATITUDE=/{lat=$2} /^LONGITUDE=/{lon=$2} END{exit !(lat+0==0 && lon+0==0)}' /etc/birdnet/birdnet.conf; then

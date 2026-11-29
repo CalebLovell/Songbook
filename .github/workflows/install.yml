@@ -8,9 +8,8 @@ on:
     branches: ["main"]
     paths:
       - "newinstaller.sh"
-      - "requirements.txt"
+      - "station/**"
       - "scripts/**"
-      - "templates/**"
       - ".github/workflows/install.yml"
 
 permissions:
@@ -28,7 +27,7 @@ jobs:
       - name: Install
         run: |
           cp -a source "$HOME/BirdNET-Pi"
-          "$HOME/BirdNET-Pi/scripts/install_birdnet.sh"
+          "$HOME/BirdNET-Pi/station/scripts/install_birdnet.sh"
 
       - name: Start the services a reboot would start
         run: |
@@ -43,9 +42,9 @@ jobs:
           source /etc/birdnet/birdnet.conf
           until systemctl is-active --quiet birdnet_analysis.service; do sleep 2; done
           sleep 20
-          cp "source/tests/testdata/Pica pica_30s.wav" "$RECS_DIR/StreamData/2024-02-24-birdnet-16:19:37.wav"
+          cp "source/station/tests/testdata/Pica pica_30s.wav" "$RECS_DIR/StreamData/2024-02-24-birdnet-16:19:37.wav"
           for _ in $(seq 1 60); do
-            count=$(sqlite3 "$HOME/BirdNET-Pi/scripts/birds.db" "select count(*) from detections where Sci_Name = 'Pica pica'")
+            count=$(sqlite3 "$HOME/BirdNET-Pi/station/scripts/birds.db" "select count(*) from detections where Sci_Name = 'Pica pica'")
             [ "$count" -gt 0 ] && { echo "$count detections"; exit 0; }
             sleep 3
           done

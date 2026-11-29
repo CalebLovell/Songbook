@@ -17,6 +17,9 @@
 
 # Local agent planning and design notes
 /docs/*
+!/docs/SETUP_MANUAL.md
+!/docs/SETUP_AGENT.md
+!/docs/CONTRIBUTING.md
 .playwright-mcp/
 .worktrees/
 
@@ -32,17 +35,17 @@
 *.pyc
 *.flac
 .vscode
-model/labels.txt
+station/model/labels.txt
 datasets/
 birdnet.conf
 IdentifiedSoFar.txt
 IdentifiedSoFar.txt.bak
 Birders_Guide_Installer_Configuration.txt
 birdnet/
-templates/*.service
-scripts/*.txt
-scripts/*.db
-scripts/*.db.bak
+station/templates/*.service
+station/scripts/*.txt
+station/scripts/*.db
+station/scripts/*.db.bak
 analyzing_now.txt
 BirdDB.txt
 exclude_species_list.txt
@@ -55,8 +58,14 @@ whitelist_species_list.txt
 # Visual brainstorming companion sessions
 .superpowers/
 
-# Release bundles built by scripts/package_release.sh
+# Release bundles built by station/scripts/package_release.sh
 /dist/
 
 # Per-machine preview launch configs
 /.claude/launch.json
+
+# What stations installed before station/ keep in the old folders
+/model/
+/templates/
+/scripts/*
+!/scripts/update_birdnet_snippets.sh

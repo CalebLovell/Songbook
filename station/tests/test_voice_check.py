@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'web-ui' / 'voice-check' / 'voice_check.py'
+SCRIPT = Path(__file__).resolve().parents[2] / 'web-ui' / 'voice-check' / 'voice_check.py'
 SPEC = importlib.util.spec_from_file_location('voice_check', SCRIPT)
 voice_check = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(voice_check)

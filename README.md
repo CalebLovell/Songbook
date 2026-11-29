@@ -34,18 +34,18 @@ curl -s https://raw.githubusercontent.com/CalebLovell/Songbook/main/newinstaller
 It asks you to choose a password, then reboots. Open `http://songbook.local` from a
 device on the same network, sign in, and check **Health**.
 
-New to this? The [setup guide](SETUP.md) goes from a blank memory card to a listening
+New to this? The [setup guide](docs/SETUP_MANUAL.md) goes from a blank memory card to a listening
 station, step by step.
 
 ## Documentation
 
-- [Setup guide](SETUP.md): what to buy, preparing the card, installing, the first hour and
+- [Setup guide](docs/SETUP_MANUAL.md): what to buy, preparing the card, installing, the first hour and
   troubleshooting.
-- [AI setup instructions](AI_SETUP.md): the same setup as steps for an AI assistant working from
+- [AI setup instructions](docs/SETUP_AGENT.md): the same setup as steps for an AI assistant working from
   your computer, with checks after each step and the points where it hands over to you.
-- [Running a station](SETUP.md#running-the-station): updates, backups, making a station public and
+- [Running a station](docs/SETUP_MANUAL.md#running-the-station): updates, backups, making a station public and
   uninstalling.
-- [Development](CONTRIBUTING.md): working on the web UI, and how releases are made.
+- [Development](docs/CONTRIBUTING.md): working on the web UI, and how releases are made.
 
 ## License and credits
 

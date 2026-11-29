@@ -48,11 +48,11 @@ set_hostname() {
 }
 
 install_scripts() {
-  ln -sf ${my_dir}/scripts/* /usr/local/bin/
+  ln -sf ${my_dir}/station/scripts/* /usr/local/bin/
 }
 
 install_birdnet_analysis() {
-  cat << EOF > $HOME/BirdNET-Pi/templates/birdnet_analysis.service
+  cat << EOF > $HOME/BirdNET-Pi/station/templates/birdnet_analysis.service
 [Unit]
 Description=BirdNET Analysis
 [Service]
@@ -64,7 +64,7 @@ ExecStart=$PYTHON_VIRTUAL_ENV /usr/local/bin/birdnet_analysis.py
 [Install]
 WantedBy=multi-user.target
 EOF
-  ln -sf $HOME/BirdNET-Pi/templates/birdnet_analysis.service /usr/lib/systemd/system
+  ln -sf $HOME/BirdNET-Pi/station/templates/birdnet_analysis.service /usr/lib/systemd/system
   systemctl enable birdnet_analysis.service
 }
 
@@ -76,11 +76,11 @@ create_necessary_dirs() {
   [ -d ${PROCESSED} ] || sudo -u ${USER} mkdir -p ${PROCESSED}
   [ -d $RECS_DIR/StreamData ] || sudo -u ${USER} mkdir -p $RECS_DIR/StreamData
 
-  sudo -u ${USER} ln -fs $my_dir/exclude_species_list.txt $my_dir/scripts
-  sudo -u ${USER} ln -fs $my_dir/confirmed_species_list.txt $my_dir/scripts
-  sudo -u ${USER} ln -fs $my_dir/include_species_list.txt $my_dir/scripts
-  sudo -u ${USER} ln -fs $my_dir/whitelist_species_list.txt $my_dir/scripts
-  sudo -u ${USER} ln -sf $my_dir/model/labels_nm/labels_en.txt $my_dir/model/labels_flickr.txt
+  sudo -u ${USER} ln -fs $my_dir/exclude_species_list.txt $my_dir/station/scripts
+  sudo -u ${USER} ln -fs $my_dir/confirmed_species_list.txt $my_dir/station/scripts
+  sudo -u ${USER} ln -fs $my_dir/include_species_list.txt $my_dir/station/scripts
+  sudo -u ${USER} ln -fs $my_dir/whitelist_species_list.txt $my_dir/station/scripts
+  sudo -u ${USER} ln -sf $my_dir/station/model/labels_nm/labels_en.txt $my_dir/station/model/labels_flickr.txt
   chmod -R g+rw $my_dir
   chmod -R g+rw ${RECS_DIR}
 }
@@ -113,7 +113,7 @@ EOF
 
 install_recording_service() {
   echo "Installing birdnet_recording.service"
-  cat << EOF > $HOME/BirdNET-Pi/templates/birdnet_recording.service
+  cat << EOF > $HOME/BirdNET-Pi/station/templates/birdnet_recording.service
 [Unit]
 Description=BirdNET Recording
 [Service]
@@ -125,12 +125,12 @@ ExecStart=/usr/local/bin/birdnet_recording.sh
 [Install]
 WantedBy=multi-user.target
 EOF
-  ln -sf $HOME/BirdNET-Pi/templates/birdnet_recording.service /usr/lib/systemd/system
+  ln -sf $HOME/BirdNET-Pi/station/templates/birdnet_recording.service /usr/lib/systemd/system
   systemctl enable birdnet_recording.service
 }
 
 install_cleanup_cron() {
-  sed "s/\$USER/$USER/g" $my_dir/templates/cleanup.cron >> /etc/crontab
+  sed "s/\$USER/$USER/g" $my_dir/station/templates/cleanup.cron >> /etc/crontab
 }
 
 chown_things() {
@@ -153,9 +153,9 @@ install_services() {
 
   create_necessary_dirs
   generate_BirdDB
-  USER=$USER HOME=$HOME ${my_dir}/scripts/createdb.sh
+  USER=$USER HOME=$HOME ${my_dir}/station/scripts/createdb.sh
   # The web UI, its service and the nightly update timer.
-  ${my_dir}/scripts/install_web_ui.sh
+  ${my_dir}/station/scripts/install_web_ui.sh
 }
 
 if [ -f ${config_file} ];then

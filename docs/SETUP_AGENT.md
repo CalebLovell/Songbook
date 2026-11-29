@@ -2,7 +2,7 @@
 
 You are helping a person turn a Raspberry Pi into a Songbook station from scratch. You work from
 their Linux computer, with a shell and a terminal they can see and type into. Instructions for
-people doing this themselves are in [SETUP.md](SETUP.md).
+people doing this themselves are in [SETUP_MANUAL.md](SETUP_MANUAL.md).
 
 This sequence was last run end to end in November 2026, on a Raspberry Pi 3B+ with Raspberry Pi OS
 Lite (64-bit, Trixie) and a KTMicro USB microphone.
@@ -147,7 +147,7 @@ Tell the person:
   the mic, for 30 seconds in a quiet room. You can watch for it:
 
 ```bash
-ssh <user>@<hostname>.local 'sqlite3 ~/BirdNET-Pi/scripts/birds.db "select Com_Name, round(Confidence,2), Time from detections order by rowid desc limit 5"'
+ssh <user>@<hostname>.local 'sqlite3 ~/BirdNET-Pi/station/scripts/birds.db "select Com_Name, round(Confidence,2), Time from detections order by rowid desc limit 5"'
 ```
 
 ## When something is wrong
@@ -168,7 +168,7 @@ The installer log (`~/installation-<date>.txt` on the Pi) says "The web UI has n
 Have the person set it in a terminal they can type into:
 
 ```bash
-ssh -t <user>@<hostname>.local 'sudo ~/BirdNET-Pi/scripts/set_web_ui_password.sh'
+ssh -t <user>@<hostname>.local 'sudo ~/BirdNET-Pi/station/scripts/set_web_ui_password.sh'
 ```
 
 ### The person can't sign in

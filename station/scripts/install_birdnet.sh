@@ -7,7 +7,7 @@ set -e # exit installation if anything fails
 my_dir=$HOME/BirdNET-Pi
 export my_dir=$my_dir
 
-cd $my_dir/scripts || exit 1
+cd $my_dir/station/scripts || exit 1
 git log -n 1 --pretty=oneline --no-color --decorate
 
 source install_helpers.sh
@@ -36,7 +36,7 @@ install_birdnet() {
   source ./birdnet/bin/activate
   pip3 install wheel
   LOOP_COUNT=2
-  while ! pip3 install -U -r ./requirements.txt
+  while ! pip3 install -U -r ./station/requirements.txt
   do
     LOOP_COUNT=$(( LOOP_COUNT - 1 ))
     pip3 cache purge
@@ -50,7 +50,7 @@ install_birdnet() {
 
 install_birdnet
 
-cd $my_dir/scripts || exit 1
+cd $my_dir/station/scripts || exit 1
 
 # tzlocal.get_localzone() will fail if the Debian specific /etc/timezone is not in sync
 CURRENT_TIMEZONE=$(timedatectl show --value --property=Timezone)

@@ -8,6 +8,6 @@ export default defineConfig({
   schema: './src/db/schema.ts',
   dialect: 'sqlite',
   dbCredentials: {
-    url: process.env.BIRDNET_DB_PATH ?? '../scripts/birds.db',
+    url: process.env.BIRDNET_DB_PATH ?? '../station/scripts/birds.db',
   },
 })

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = REPO_ROOT / "tools" / "illustrate" / "photos.py"
 
 spec = importlib.util.spec_from_file_location("photos", SCRIPT)

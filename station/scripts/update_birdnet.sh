@@ -28,8 +28,8 @@ else
   USER=$(awk -F: '/1000/ {print $1}' /etc/passwd)
   HOME=$(awk -F: '/1000/ {print $6}' /etc/passwd)
 fi
-my_dir=$HOME/BirdNET-Pi/scripts
-# Beside its own helpers: in the repo's scripts/, linked into /usr/local/bin,
+my_dir=$HOME/BirdNET-Pi/station/scripts
+# Beside its own helpers: in the repo's station/scripts/, linked into /usr/local/bin,
 # or copied to ~/BirdNET-Pi-web/bin on a web-UI-only install.
 source "$(dirname "$(readlink -f "$0")")/release_helpers.sh"
 WEB_UI_ONLY=${WEB_UI_ONLY:-0}

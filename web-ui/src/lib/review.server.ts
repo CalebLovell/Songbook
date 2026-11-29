@@ -20,6 +20,7 @@ import {
 	recategorizedFileName,
 	type SpeciesOption,
 } from "~/lib/review-data.ts";
+import { resolveSpeciesModelDirectory } from "~/lib/species-filter.server.ts";
 import { type SpeciesLink, speciesLinkFor } from "~/lib/species-link.ts";
 
 export type ReviewCandidate = {
@@ -155,7 +156,10 @@ export function loadReviewPage(
 
 export function loadSpeciesCatalog(labelsPath?: string): SpeciesOption[] {
 	const configured = labelsPath ?? process.env.BIRDNET_LABELS_PATH;
-	const jsonPath = path.resolve(process.cwd(), "../model/l18n/labels_en.json");
+	const jsonPath = path.join(
+		resolveSpeciesModelDirectory(),
+		"l18n/labels_en.json",
+	);
 	if (configured && existsSync(configured)) {
 		const text = readFileSync(configured, "utf8");
 		if (text.trimStart().startsWith("{")) return parseSpeciesCatalog(text);

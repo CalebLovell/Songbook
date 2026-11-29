@@ -2,7 +2,7 @@
 
 install_birdnet_mount() {
   TMP_MOUNT=$(systemd-escape -p --suffix=mount "$RECS_DIR/StreamData")
-  cat << EOF > $HOME/BirdNET-Pi/templates/$TMP_MOUNT
+  cat << EOF > $HOME/BirdNET-Pi/station/templates/$TMP_MOUNT
 [Unit]
 Description=Birdnet tmpfs for transient files
 ConditionPathExists=$RECS_DIR/StreamData
@@ -21,7 +21,7 @@ Options=mode=1777,nosuid,nodev,size=64M
 [Install]
 WantedBy=multi-user.target
 EOF
-  ln -sf $HOME/BirdNET-Pi/templates/$TMP_MOUNT /usr/lib/systemd/system
+  ln -sf $HOME/BirdNET-Pi/station/templates/$TMP_MOUNT /usr/lib/systemd/system
 }
 
 install_tmp_mount() {

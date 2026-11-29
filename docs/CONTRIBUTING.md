@@ -1,7 +1,7 @@
 # Contributing to Songbook
 
-The web UI is in [`web-ui/`](web-ui/README.md), and its design rules are in
-[`web-ui/DESIGN.md`](web-ui/DESIGN.md). The recording and analysis services are in `scripts/`.
+The web UI is in [`web-ui/`](../web-ui/README.md), and its design rules are in
+[`web-ui/DESIGN.md`](../web-ui/DESIGN.md). The recording and analysis services are in `station/`.
 
 ## Generated images
 
@@ -34,7 +34,7 @@ version:
 | `test:`, `docs:`, `chore:`, `refactor:`, `style:`, `ci:` | none |
 
 The highest one among the new commits wins. When there is a release, it builds the web UI bundle
-(`scripts/package_release.sh`), tags the commit `vX.Y.Z`, and publishes the GitHub release with notes
+(`station/scripts/package_release.sh`), tags the commit `vX.Y.Z`, and publishes the GitHub release with notes
 grouped from the commit messages.
 
 The checks (Biome, TypeScript, tests) run first, and a failing check means no release.

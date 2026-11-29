@@ -7,7 +7,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "bash scripts/package_release.sh v${nextRelease.version}"
+        "prepareCmd": "bash station/scripts/package_release.sh v${nextRelease.version}"
       }
     ],
     [

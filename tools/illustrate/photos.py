@@ -53,7 +53,7 @@ from illustrate import DEFAULT_DB, PUBLIC_DIR, WORK_DIR, installed_slugs, load_s
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
-MODEL_DIR = REPO_ROOT / 'model'
+MODEL_DIR = REPO_ROOT / 'station' / 'model'
 MDATA_MODEL = MODEL_DIR / 'BirdNET_GLOBAL_6K_V2.4_MData_Model_V2_FP16.tflite'
 LABELS = MODEL_DIR / 'BirdNET_GLOBAL_6K_V2.4_Model_FP16_Labels.txt'
 COMMON_NAMES = MODEL_DIR / 'l18n' / 'labels_en.json'

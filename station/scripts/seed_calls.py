@@ -16,7 +16,7 @@ seeded by its name.
 Used by seed_test_data.py; run directly to write every species' variants to
 a folder for listening:
 
-    python3 scripts/seed_calls.py OUT_DIR
+    python3 station/scripts/seed_calls.py OUT_DIR
 """
 
 import math

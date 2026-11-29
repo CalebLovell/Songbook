@@ -27,7 +27,7 @@ run_cli() {
 }
 if [ ! -f "${bundled_cli}" ] && [ ! -x "${tsx_bin}" ]; then
   echo "No password tool: neither ${bundled_cli} nor ${tsx_bin} exists." >&2
-  echo "Install the web UI first (scripts/install_web_ui.sh)." >&2
+  echo "Install the web UI first (station/scripts/install_web_ui.sh)." >&2
   exit 1
 fi
 

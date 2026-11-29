@@ -60,7 +60,9 @@ const DEV_STATION_LOCATION = {
  * and Settings have a station name and location to show and edit, and the
  * timeline has sunrise and sunset. A config still at 0, 0 gets the same
  * guessed location on start. Delete it to start over. Saving never touches
- * the system: dev skips the service restarts and time zone changes.
+ * the system: dev skips the service restarts and time zone changes. The
+ * database and model are this checkout's, in station/; a station's service
+ * names its own.
  */
 function devStationConfig(): Plugin {
 	return {
@@ -68,6 +70,10 @@ function devStationConfig(): Plugin {
 		apply: "serve",
 		config() {
 			process.env.BIRDNET_SKIP_SYSTEM_ACTIONS ??= "1";
+			process.env.BIRDNET_DB_PATH ??= path.resolve(
+				"../station/scripts/birds.db",
+			);
+			process.env.BIRDNET_MODEL_DIR ??= path.resolve("../station/model");
 			const file = path.resolve(".dev/birdnet.conf");
 			process.env.BIRDNET_CONF ??= file;
 			if (process.env.BIRDNET_CONF !== file) return;

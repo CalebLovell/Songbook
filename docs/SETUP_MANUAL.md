@@ -1,7 +1,7 @@
 # Set up a Songbook station
 
 From a blank memory card to a station that hears birds, in about 30 minutes. Using an AI
-assistant instead? Give it [AI_SETUP.md](AI_SETUP.md).
+assistant instead? Give it [SETUP_AGENT.md](SETUP_AGENT.md).
 
 ## What you need
 
@@ -118,7 +118,7 @@ port, then press **Check again**.
 and run:
 
 ```bash
-sudo ~/BirdNET-Pi/scripts/set_web_ui_password.sh
+sudo ~/BirdNET-Pi/station/scripts/set_web_ui_password.sh
 ```
 
 After 20 wrong tries, sign-in makes you wait.

@@ -63,7 +63,7 @@ const server = spawn(process.execPath, [SERVER_ENTRY], {
 		PORT: String(PORT),
 		HOST: "127.0.0.1",
 		BIRDNET_CONF: configFile,
-		BIRDNET_DB_PATH: path.resolve("../scripts/birds.db"),
+		BIRDNET_DB_PATH: path.resolve("../station/scripts/birds.db"),
 		BIRDNET_AUTH_CONF: path.join(configDir, "auth.conf"),
 	},
 	stdio: "ignore",

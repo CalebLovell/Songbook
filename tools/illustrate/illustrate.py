@@ -47,7 +47,7 @@ from typing import Callable
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 
-DEFAULT_DB = REPO_ROOT / 'scripts' / 'birds.db'
+DEFAULT_DB = REPO_ROOT / 'station' / 'scripts' / 'birds.db'
 PROMPT_PATH = HERE / 'prompt.md'
 NOTES_PATH = HERE / 'notes.json'
 STYLE_DIR = HERE / 'style'
