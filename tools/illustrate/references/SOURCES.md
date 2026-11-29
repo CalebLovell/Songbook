@@ -85,3 +85,4 @@ Each is cropped to the bird.
 | `corvus-corax.jpg` | Common Raven, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/124354947)) | CC0 |
 | `coragyps-atratus.jpg` | Black Vulture ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Black_Vulture-27527.jpg)) | Public domain |
 | `sitta-pusilla.jpg` | Brown-headed Nuthatch, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/591927477)) | CC0 |
+| `gavia-immer.jpg` | Common Loon in breeding plumage, U.S. Fish and Wildlife Service ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gavia_immer_1.jpg)) | Public domain |

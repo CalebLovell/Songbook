@@ -31,6 +31,7 @@ export const PAINTED_SPECIES_PHOTOS = new Set([
 	"dumetella-carolinensis",
 	"empidonax-virescens",
 	"falco-sparverius",
+	"gavia-immer",
 	"haliaeetus-leucocephalus",
 	"hirundo-rustica",
 	"hydroprogne-caspia",
