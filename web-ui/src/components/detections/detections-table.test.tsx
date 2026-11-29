@@ -76,3 +76,31 @@ test("signed in, rows carry no links", () => {
 	assert.match(body, /Hairy Woodpecker/);
 	assert.doesNotMatch(body, /<a\s/);
 });
+
+test("each recording can be downloaded under a readable name", () => {
+	const row = {
+		rowId: 1,
+		Date: "2026-11-20",
+		Time: "14:46:00",
+		Sci_Name: "Dryobates villosus",
+		Com_Name: "Hairy Woodpecker",
+		Confidence: 0.71,
+		File_Name: "Hairy_Woodpecker-71-2026-11-20-birdnet-14:46:00.mp3",
+	} as DetectionTableRow;
+	const listening = renderToStaticMarkup(
+		<DetectionsTable
+			page={{ rows: [row], total: 1 }}
+			search={{ page: 1, sort: "recorded", direction: "desc" }}
+			onSearchChange={() => {}}
+			rowSelection={{}}
+			onRowSelectionChange={() => {}}
+			canDelete
+			canListen
+			onDeleteSelected={() => {}}
+		/>,
+	);
+	const link = listening.match(/<a [^>]*download="[^"]*"[^>]*>/)?.[0];
+	assert.ok(link);
+	assert.match(link, /href="\/api\/audio\/2026-11-20\//);
+	assert.match(link, /download="Hairy Woodpecker 2026-11-20 14-46-00\.mp3"/);
+});

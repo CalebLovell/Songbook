@@ -366,7 +366,10 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   anywhere on it, shift-click included, acts as a click on its box, except on its
   own buttons or while dragging to select text (`selectableRowProps`). Names and
   dates there are plain text, not moss. Signed-out visitors get
-  neither checkboxes nor a Recording column, and their rows keep the links. A skip link passes the rows to the
+  neither checkboxes nor a Recording column, and their rows keep the links. On Detections
+  the Recording column holds Listen and, 8px (`gap-2`) to its right, an outline icon button
+  that downloads that clip, named `<species> <date> <time>` (`clipDownloadName`) rather
+  than BirdNET's file name. A skip link passes the rows to the
   footer, and Enter on a row's checkbox does the same. Cells render in place, never
   as components, so ticking a row keeps focus on it.
 - **Segmented controls** never wrap. Where the segments no longer fit they become

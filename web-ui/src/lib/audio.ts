@@ -33,3 +33,13 @@ export function splitSpeciesAndFile(
 	const [species, file] = base64UrlDecode(encoded).split(SEGMENT_SEPARATOR);
 	return [species ?? "", file ?? ""];
 }
+
+export function clipDownloadName(
+	commonName: string,
+	date: string,
+	time: string,
+	fileName: string,
+): string {
+	const extension = fileName.match(/\.[a-z0-9]+$/i)?.[0] ?? "";
+	return `${commonName} ${date} ${time.replaceAll(":", "-")}${extension}`;
+}

@@ -7,7 +7,7 @@ import {
 	tableFeatures,
 	useTable,
 } from "@tanstack/react-table";
-import { ArrowRight, Calendar, Trash2, X } from "lucide-react";
+import { ArrowRight, Calendar, Download, Trash2, X } from "lucide-react";
 import {
 	type CSSProperties,
 	type ReactNode,
@@ -18,6 +18,7 @@ import {
 import { ConfidencePill } from "~/components/confidence-pill.tsx";
 import { IndexDot, TABLE_INDEX_FLOOR } from "~/components/index-dot.tsx";
 import { RecordingButton } from "~/components/recording-button.tsx";
+import { Button } from "~/components/ui/button.tsx";
 import { JOINED_CONTROL_CLASS } from "~/components/ui/joined-control.ts";
 import {
 	PAGE_RANGE_CLASS,
@@ -51,7 +52,7 @@ import {
 	SortMenu,
 	TOOLBAR_SORT_CLASS,
 } from "~/components/ui/table-sort.tsx";
-import { audioUrlFor } from "~/lib/audio.ts";
+import { audioUrlFor, clipDownloadName } from "~/lib/audio.ts";
 import { formatDate, formatDateTime, formatTime } from "~/lib/date-format.ts";
 import {
 	DETECTION_DEFAULT_DIRECTION,
@@ -104,7 +105,7 @@ const HEADER_CLASSES: Record<string, string> = {
 	select: `${SELECT_COLUMN_WIDTH} w-[calc(var(--page-gap)+var(--row-checkbox-size)+var(--cell-gap))] min-w-[calc(var(--page-gap)+var(--row-checkbox-size)+var(--cell-gap))]`,
 	index: "text-center",
 	confidence: "text-right",
-	audio: `${AUDIO_EDGE} text-right @xl:w-32 @xl:min-w-32`,
+	audio: `${AUDIO_EDGE} text-right @xl:w-40 @xl:min-w-40`,
 };
 const CELL_CLASSES: Record<string, string> = {
 	index: "text-center",
@@ -130,6 +131,7 @@ function gridColumns(canDelete: boolean, canListen: boolean): CSSProperties {
 
 const LISTEN_LABEL = "hidden @xl:inline";
 const LISTEN_SQUARE = "@max-xl:w-7 @max-xl:px-0";
+const AUDIO_ACTIONS_CLASS = "flex justify-end gap-2";
 
 const SORT_LABELS: Record<DetectionWorkspaceSort, string> = {
 	recorded: "Recorded",
@@ -409,7 +411,7 @@ function SkeletonCell({
 			);
 		case "audio":
 			return (
-				<div className="flex justify-end">
+				<div className={AUDIO_ACTIONS_CLASS}>
 					<ShellSized className="rounded-md">
 						<RecordingButton
 							audioUrl={null}
@@ -417,6 +419,9 @@ function SkeletonCell({
 							labelClassName={LISTEN_LABEL}
 							className={LISTEN_SQUARE}
 						/>
+					</ShellSized>
+					<ShellSized className="rounded-md">
+						<Button variant="outline" size="icon-sm" icon={Download} disabled />
 					</ShellSized>
 				</div>
 			);
@@ -516,21 +521,37 @@ export function DetectionsTable({
 	const audioColumn: DetectionColumn = {
 		id: "audio",
 		header: () => <span className="sr-only @xl:not-sr-only">Recording</span>,
-		cell: ({ row }) => (
-			<div className="flex justify-end">
-				<RecordingButton
-					audioUrl={audioUrlFor(
-						row.original.Date,
-						row.original.Com_Name,
-						row.original.File_Name,
-					)}
-					size="sm"
-					labelClassName={LISTEN_LABEL}
-					className={LISTEN_SQUARE}
-					speciesName={row.original.Com_Name}
-				/>
-			</div>
-		),
+		cell: ({ row }) => {
+			const {
+				Com_Name: species,
+				Date: date,
+				Time: time,
+				File_Name: file,
+			} = row.original;
+			const audioUrl = audioUrlFor(date, species, file);
+			return (
+				<div className={AUDIO_ACTIONS_CLASS}>
+					<RecordingButton
+						audioUrl={audioUrl}
+						size="sm"
+						labelClassName={LISTEN_LABEL}
+						className={LISTEN_SQUARE}
+						speciesName={species}
+					/>
+					<Button asChild variant="outline" size="icon-sm" icon={Download}>
+						<a
+							href={audioUrl}
+							download={clipDownloadName(species, date, time, file)}
+							title="Download recording"
+						>
+							<span className="sr-only">
+								Download {species} recording from {formatDateTime(date, time)}
+							</span>
+						</a>
+					</Button>
+				</div>
+			);
+		},
 	};
 
 	const columns: DetectionColumn[] = [
