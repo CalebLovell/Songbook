@@ -68,17 +68,6 @@ SF_THRESH=0.03
 
 BIRDWEATHER_ID=
 
-#-------------------------  Live Audio Stream  --------------------------------#
-#_____________The variable below configures/enables the live___________________#
-#_____________________________audio stream.____________________________________#
-
-
-## ICE_PWD is the password that icecast2 will use to authenticate ffmpeg as a
-## trusted source for the stream. You will never need to enter this manually
-## anywhere other than here and it stays on 'localhost.'
-
-ICE_PWD=birdnetpi
-
 #-------------------------------  Web-hosting  ---------------------------------#
 #_______The three variables below can be set to enable internet access_________#
 #____________to your data,(e.g., extractions, raw data, live___________________#
@@ -98,9 +87,6 @@ BIRDNETPI_URL=
 ## BirdNET-Pi will default to recording its own audio.
 
 RTSP_STREAM=
-
-## RTSP_STREAM_TO_LIVESTREAM is the index, so 0 means the first stream
-RTSP_STREAM_TO_LIVESTREAM="0"
 
 #----------------------  Image Provider Configuration ------------------------#
 ## WIKIPEDIA or FLICKR (Flickr requires API key)
@@ -192,25 +178,6 @@ CONFIDENCE=0.7
 ## SENSITIVITY is the detection sensitivity from 0.5-1.5.
 
 SENSITIVITY=1.25
-
-## Configuration of the frequency shifting feature, useful for earing impaired people.
-
-## FREQSHIFT_TOOL
-
-FREQSHIFT_TOOL=sox
-
-## If the tool is ffmpeg, you have to define a freq. shift from HI to LO:
-## FREQSHIFT_HI
-FREQSHIFT_HI=6000
-## FREQSHIFT_LO
-FREQSHIFT_LO=3000
-
-## FREQSHIFT_RECONNECT_DELAY
-FREQSHIFT_RECONNECT_DELAY=4000
-
-## If the tool is sox, you have to define the pitch shift (amount of 100ths of semintone)
-## FREQSHIFT_PITCH
-FREQSHIFT_PITCH=-1500
 
 ## CHANNELS holds the variable that corresponds to the number of channels the
 ## sound card supports.

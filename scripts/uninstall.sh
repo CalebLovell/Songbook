@@ -7,7 +7,7 @@ source /etc/birdnet/birdnet.conf &> /dev/null
 SCRIPTS=($(ls -1 ${my_dir}))
 set -x
 TMP_MOUNT=$(systemd-escape -p --suffix=mount "$RECS_DIR/StreamData")
-services=($(awk '/service/ && /systemctl/ && !/php/ {print $3}' ${my_dir}/install_services.sh | sort) custom_recording.service avahi-alias@.service birdnet_web_ui.service birdnet_update.timer birdnet_update.service birdnet_update_now.service birdnet_update_check.service $TMP_MOUNT)
+services=($(awk '/service/ && /systemctl/ && !/php/ {print $3}' ${my_dir}/install_services.sh | sort) custom_recording.service livestream.service avahi-alias@.service birdnet_web_ui.service birdnet_update.timer birdnet_update.service birdnet_update_now.service birdnet_update_check.service $TMP_MOUNT)
 
 remove_services() {
   for i in "${services[@]}"; do

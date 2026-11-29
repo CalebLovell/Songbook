@@ -13,8 +13,7 @@ export PYTHON_VIRTUAL_ENV="$HOME/BirdNET-Pi/birdnet/bin/python3"
 
 install_depends() {
   apt -qqq update && apt -qqy upgrade
-  echo "icecast2 icecast2/icecast-setup boolean false" | debconf-set-selections
-  apt install --no-install-recommends -qqy sqlite3 icecast2 \
+  apt install --no-install-recommends -qqy sqlite3 \
     pulseaudio avahi-daemon avahi-utils sox libsox-fmt-mp3 alsa-utils ffmpeg \
     wget curl unzip bc jq openssh-client xz-utils \
     python3-pip python3-venv lsof net-tools inotify-tools
@@ -130,56 +129,6 @@ EOF
   systemctl enable birdnet_recording.service
 }
 
-install_custom_recording_service() {
-  echo "Installing custom_recording.service"
-  cat << EOF > $HOME/BirdNET-Pi/templates/custom_recording.service
-[Unit]
-Description=BirdNET Custom Recording
-[Service]
-Restart=always
-Type=simple
-RestartSec=3
-User=${USER}
-ExecStart=/usr/local/bin/custom_recording.sh
-[Install]
-WantedBy=multi-user.target
-EOF
-  ln -sf $HOME/BirdNET-Pi/templates/custom_recording.service /usr/lib/systemd/system
-}
-
-config_icecast() {
-  if [ -f /etc/icecast2/icecast.xml ];then
-    cp /etc/icecast2/icecast.xml{,.prebirdnetpi}
-  fi
-  sed -i 's/>admin</>birdnet</g' /etc/icecast2/icecast.xml
-  passwords=("source-" "relay-" "admin-" "master-" "")
-  for i in "${passwords[@]}";do
-  sed -i "s/<${i}password>.*<\/${i}password>/<${i}password>${ICE_PWD}<\/${i}password>/g" /etc/icecast2/icecast.xml
-  done
-  sed -i 's|<!-- <bind-address>.*|<bind-address>127.0.0.1</bind-address>|;s|<!-- <shoutcast-mount>.*|<shoutcast-mount>/stream</shoutcast-mount>|' /etc/icecast2/icecast.xml
-
-  systemctl enable icecast2.service
-}
-
-install_livestream_service() {
-  cat << EOF > $HOME/BirdNET-Pi/templates/livestream.service
-[Unit]
-Description=BirdNET-Pi Live Stream
-After=network-online.target
-Requires=network-online.target
-[Service]
-Restart=always
-Type=simple
-RestartSec=3
-User=${USER}
-ExecStart=/usr/local/bin/livestream.sh
-[Install]
-WantedBy=multi-user.target
-EOF
-  ln -sf $HOME/BirdNET-Pi/templates/livestream.service /usr/lib/systemd/system
-  systemctl enable livestream.service
-}
-
 install_cleanup_cron() {
   sed "s/\$USER/$USER/g" $my_dir/templates/cleanup.cron >> /etc/crontab
 }
@@ -197,8 +146,6 @@ install_services() {
   install_scripts
   install_birdnet_analysis
   install_recording_service
-  install_custom_recording_service # But does not enable
-  install_livestream_service
   install_birdnet_mount
   # Chunks live in RAM, sparing the SD card ~17 GB of writes a day.
   systemctl enable "$(systemd-escape -p --suffix=mount "$RECS_DIR/StreamData")"
@@ -206,7 +153,6 @@ install_services() {
 
   create_necessary_dirs
   generate_BirdDB
-  config_icecast
   USER=$USER HOME=$HOME ${my_dir}/scripts/createdb.sh
   # The web UI, its service and the nightly update timer.
   ${my_dir}/scripts/install_web_ui.sh

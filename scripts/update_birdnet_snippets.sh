@@ -21,6 +21,17 @@ if [ -e /usr/lib/systemd/system/avahi-alias@.service ]; then
     /usr/lib/systemd/system/avahi-alias@.service "$HOME/BirdNET-Pi/templates/avahi-alias@.service"
 fi
 
+# The live stream and the custom recording schedule are gone.
+for unit in livestream.service custom_recording.service; do
+  if [ -e "/usr/lib/systemd/system/$unit" ]; then
+    systemctl disable --now "$unit"
+    rm -f "/usr/lib/systemd/system/$unit" "$HOME/BirdNET-Pi/templates/$unit"
+  fi
+done
+if systemctl is-enabled --quiet icecast2.service 2>/dev/null; then
+  systemctl disable --now icecast2.service
+fi
+
 sed -i '/birdnet/,+1d' /etc/crontab
 sed "s/\$USER/$USER/g" "$HOME/BirdNET-Pi/templates/cleanup.cron" >> /etc/crontab
 

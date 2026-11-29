@@ -8,7 +8,7 @@ Description=Birdnet tmpfs for transient files
 ConditionPathExists=$RECS_DIR/StreamData
 # Mounted before anything opens the folder, or the analysis would watch the
 # card underneath it.
-Before=birdnet_recording.service custom_recording.service birdnet_analysis.service livestream.service
+Before=birdnet_recording.service birdnet_analysis.service
 
 [Mount]
 What=tmpfs
