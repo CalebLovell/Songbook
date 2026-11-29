@@ -121,7 +121,6 @@ async function runVoiceChecks(unchecked: BestRecording[]): Promise<void> {
 	const scorer = startScorer();
 	const database = openWritableDetectionsDb();
 	try {
-		database.exec("PRAGMA busy_timeout = 5000");
 		await checkUncheckedRecordings(
 			database,
 			extractedDir(),

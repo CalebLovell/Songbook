@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only";
 
-import { DatabaseSync } from "node:sqlite";
+import { openDetectionsDatabase } from "~/db/open.server.ts";
 
 import type { DetectionSearchMatch } from "./detection-search.server.ts";
 
@@ -74,7 +74,7 @@ export async function* detectionCsvChunks(
 		clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
 
 	yield csvLine(COLUMNS);
-	const database = new DatabaseSync(databasePath, { readOnly: true });
+	const database = openDetectionsDatabase(databasePath, { readOnly: true });
 	try {
 		const first = database.prepare(`${select} ${where(filters)} ${order}`);
 		const next = database.prepare(
