@@ -1,12 +1,51 @@
 # Songbook
 
-The web UI lives in `web-ui/` (Vite + React + TanStack Start). Code in
-`*.server.ts` runs only on the server; don't import it from client components.
+Station code (the BirdNET-Pi fork that runs on each Pi) lives in `station/`.
+The web UI lives in `web-ui/` (Vite + React + TanStack Start).
 
-Follow `web-ui/DESIGN.md` for any UI work: its color tokens, type, spacing and
-component rules.
+## UI work
 
-Don't add comments to `web-ui/src`: name things well and put durable rules in `web-ui/DESIGN.md`. The only exceptions are tool directives and a one- or two-line present-tense "why" where correct code looks wrong.
+Before any UI work, read:
+
+1. `docs/web-philosophy.md`: how every site is built (routes, URLs, data
+   loading, states, toasts, hooks, no comments in code).
+2. `web-ui/DESIGN.md`: this app's color tokens, type, spacing and components.
+3. The `@tanstack/intent` guidance in `web-ui/AGENTS.md` for the area of the
+   framework you're touching (run its `npx @tanstack/intent@latest load ...`
+   command).
+
+## Stations in the field
+
+Stations are deployed at several locations, and some can't be reached for
+hands-on fixes. Every release must update them safely on its own.
+
+- Any change to paths, the updater (`station/scripts/update_birdnet.sh`,
+  `update_birdnet_snippets.sh`, `pre_update.sh`), systemd units, cron or where
+  data lives must keep updating from an old release working and keep rollback
+  working. Simulate the old-release → new-release update locally first.
+- Never move or put at risk `birds.db` or other runtime data.
+- Keep the top-level `scripts/update_birdnet_snippets.sh` stand-in: every
+  updater from before the `station/` move (v1.0.0–v1.73.1) runs that exact path
+  after checkout. Migrated stations keep `birds.db`, `disk_check_exclude.txt`,
+  `model/labels.txt` and their units in the old top-level folders, linked from
+  the new paths.
+- The web UI's built-in path defaults (`../scripts/birds.db`, `../model`) stay
+  as they are: web UIs running beside another BirdNET-Pi rely on them.
+- On a station, `/etc/birdnet/birdnet.conf` is a symlink to
+  `~/BirdNET-Pi/birdnet.conf`. Edit the target (or use
+  `sed -i --follow-symlinks`), never `sed -i` the link: that replaces it with a
+  root-owned plain file and every web UI settings save fails. After a hand
+  edit, check `ls -l /etc/birdnet/birdnet.conf` still shows a link.
+
+## Git and releases
+
+- Commit and push straight to `main`; no feature branches or pull requests.
+  Pushing `main` starts a release.
+- Versions come only from semantic-release (`.releaserc.json`, `vX.Y.Z`).
+  Never hand-label a build or station release (no `v1.43.1-health`); to try
+  unreleased code on a station, ask how to label it first.
+- The pre-push hook needs Node 22 (`source ~/.nvm/nvm.sh && nvm use 22`); its
+  tests don't run on the default Node 20.
 
 ## Previewing the app
 
