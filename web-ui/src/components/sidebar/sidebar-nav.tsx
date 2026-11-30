@@ -1,5 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import {
+	AudioWaveform,
 	type LucideIcon,
 	RadioTower,
 	SearchCheck,
@@ -14,7 +16,11 @@ import { SidebarStatusBar } from "~/components/sidebar/sidebar-status-bar.tsx";
 import { useTabLink } from "~/components/sidebar/tab-spots.ts";
 import { ThemeSwitcher } from "~/components/sidebar/theme-switcher.tsx";
 import type { HealthAttention } from "~/lib/health-cards.ts";
+import { compactCount, plural } from "~/lib/number-format.ts";
+import { reviewCountQuery } from "~/lib/review.ts";
 import { useHealthMark } from "~/lib/use-health-mark.ts";
+
+const REVIEW_COUNT_INTERVAL_MS = 60_000;
 
 const NAV_ROW_CLASS =
 	"group flex min-h-8.5 pointer-coarse:min-h-9.5 items-center gap-2.5 pointer-coarse:gap-3 rounded-(--radius) px-3 text-[0.875rem] text-[color-mix(in_oklab,var(--ink)_70%,var(--moss)_30%)] pointer-coarse:text-[1rem] no-underline hover:bg-meadow hover:text-ink data-[status=active]:bg-[color-mix(in_oklab,var(--moss)_10%,var(--meadow))] data-[status=active]:text-ink";
@@ -37,6 +43,11 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 	const { auth } = useRouteContext({ from: "__root__" });
 	const id = useId();
 	const healthMark = useHealthMark(auth.unlocked);
+	const { data: reviewCount } = useQuery({
+		...reviewCountQuery,
+		enabled: auth.unlocked,
+		refetchInterval: REVIEW_COUNT_INTERVAL_MS,
+	});
 
 	return (
 		<div className="flex flex-1 flex-col px-3">
@@ -63,13 +74,35 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 						{...linkProps}
 					>
 						<NavIcon icon={SearchCheck} />
-						Review
+						Verify Birds
+						{reviewCount ? (
+							<NavCount
+								className="ml-auto"
+								count={reviewCount}
+								label={`${reviewCount} ${plural(reviewCount, "bird")} to verify`}
+								tone="neutral"
+							/>
+						) : null}
+					</Link>
+					<Link
+						to="/detections"
+						search={{ page: 1, sort: "recorded", direction: "desc" }}
+						activeOptions={{ includeSearch: false }}
+						{...linkProps}
+					>
+						<NavIcon icon={AudioWaveform} />
+						All Detections
 					</Link>
 					<Link to="/station" {...linkProps}>
 						<NavIcon icon={RadioTower} />
-						Station
+						Station Health
 						{healthMark ? (
-							<NavCount className="ml-auto" attention={healthMark} />
+							<NavCount
+								className="ml-auto"
+								count={healthMark.count}
+								label={healthMark.label}
+								tone={healthMark.broken ? "broken" : "warning"}
+							/>
 						) : null}
 					</Link>
 					<Link
@@ -133,20 +166,30 @@ export function NavDot({
 	);
 }
 
+const NAV_COUNT_TONES = {
+	neutral: "bg-line text-ink",
+	warning: "bg-toast-warning-fill text-bark",
+	broken: "bg-clay text-paper-raised",
+} as const;
+
 function NavCount({
-	attention,
+	count,
+	label,
+	tone,
 	className = "",
 }: {
-	attention: HealthAttention;
+	count: number;
+	label: string;
+	tone: keyof typeof NAV_COUNT_TONES;
 	className?: string;
 }) {
 	return (
 		<span
-			title={attention.label}
-			className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-semibold text-[0.75rem] tabular-nums ${attention.broken ? "bg-clay text-paper-raised" : "bg-toast-warning-fill text-bark"} ${className}`}
+			title={label}
+			className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-semibold text-[0.75rem] tabular-nums ${NAV_COUNT_TONES[tone]} ${className}`}
 		>
-			<span aria-hidden="true">{attention.count}</span>
-			<span className="sr-only">{attention.label}</span>
+			<span aria-hidden="true">{compactCount(count)}</span>
+			<span className="sr-only">{label}</span>
 		</span>
 	);
 }

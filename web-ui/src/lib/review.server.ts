@@ -107,6 +107,17 @@ type RawCandidate = {
 	lifetimeCount: number;
 };
 
+export function countReviewQueue(
+	database: DatabaseSync,
+	rareSpeciesMax = HIGHLIGHT_THRESHOLDS.rareMax,
+): number {
+	const queue = rareAndUnsure(reviewsTableExists(database));
+	const row = database
+		.prepare(`SELECT COUNT(*) AS n FROM (${queue})`)
+		.get(rareSpeciesMax);
+	return Number(row?.n ?? 0);
+}
+
 export function loadReviewPage(
 	database: DatabaseSync,
 	extractedRoot: string,

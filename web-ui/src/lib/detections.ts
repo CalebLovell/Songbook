@@ -81,6 +81,7 @@ function detectionOrder(
 }
 
 export const getDetectionsPage = createServerFn({ method: "GET" })
+	.middleware([requireUnlocked])
 	.validator(detectionWorkspaceSearchSchema)
 	.handler(async ({ data }): Promise<DetectionPage> => {
 		const filters = await detectionFilters(data);

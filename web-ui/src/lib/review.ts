@@ -1,3 +1,4 @@
+import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { openWritableDetectionsDb, sqlite } from "~/db/index.ts";
@@ -5,6 +6,7 @@ import { extractedDir } from "~/lib/audio.server.ts";
 import { requireUnlocked } from "~/lib/auth.ts";
 import {
 	correctDetection,
+	countReviewQueue,
 	deleteDetectionDirectly,
 	loadReviewPage,
 	loadSpeciesCatalog,
@@ -25,6 +27,11 @@ export const getReviewPage = createServerFn({ method: "GET" })
 			data,
 			(await readHighlightThresholds()).rareMax,
 		),
+	);
+export const getReviewCount = createServerFn({ method: "GET" })
+	.middleware([requireUnlocked])
+	.handler(async () =>
+		countReviewQueue(sqlite, (await readHighlightThresholds()).rareMax),
 	);
 export const getReviewSpecies = createServerFn({ method: "GET" })
 	.middleware([requireUnlocked])
@@ -78,3 +85,8 @@ export const deleteReviewDetection = createServerFn({ method: "POST" })
 			writable.close();
 		}
 	});
+
+export const reviewCountQuery = queryOptions({
+	queryKey: ["review-count"],
+	queryFn: () => getReviewCount(),
+});

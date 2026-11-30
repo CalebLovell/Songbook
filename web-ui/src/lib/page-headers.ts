@@ -33,7 +33,7 @@ export const PAGE_HEADERS = {
 		description: "Browse, filter, and manage every individual detection.",
 	},
 	review: {
-		title: "Review detections",
+		title: "Verify birds",
 		description: "Confirm or correct uncertain detections.",
 	},
 	learn: {

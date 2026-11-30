@@ -163,8 +163,8 @@ export function SettingsCard({
 						info={
 							<p>
 								Rare species get a Rare flag on Today and the timeline. Their
-								unsure detections go to the Review queue, and they make up
-								Learn's Rare selection.
+								unsure detections go to Verify Birds, and they make up Learn's
+								Rare selection.
 							</p>
 						}
 					>

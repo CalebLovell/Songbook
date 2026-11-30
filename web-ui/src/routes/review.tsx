@@ -43,7 +43,7 @@ const reviewSpeciesQuery = queryOptions({
 });
 
 export const Route = createFileRoute("/review")({
-	head: () => pageHead("Review"),
+	head: () => pageHead("Verify birds"),
 	validateSearch: reviewSearchSchema,
 	beforeLoad: ({ context, location }) =>
 		requireUnlocked(context.auth, location),

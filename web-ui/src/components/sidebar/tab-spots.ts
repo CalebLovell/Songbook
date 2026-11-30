@@ -52,9 +52,6 @@ export function useTabLink(link: ExploreLink): ExploreLink {
 		select: (state) => exploreTabFor(state.location.pathname) === link.to,
 	});
 	if (!spot || isCurrentTab) return link;
-	return {
-		...link,
-		to: spot.pathname as ExploreLink["to"],
-		search: spot.search,
-	} as ExploreLink;
+	const remembered = { ...link, to: spot.pathname, search: spot.search };
+	return remembered as ExploreLink;
 }

@@ -24,12 +24,12 @@ your recordings stay on your Pi.
 - **Timeline** shows any day, week, month or year: who came, when, and what changed.
 - **All Birds** gives every species its own page: when it's around, its busiest hours and its
   best recording.
-- **Detections** lists every call heard, to play, download or delete. **Review** lets you confirm
-  or correct the uncertain ones.
+- **All Detections** lists every call heard, to play, download or delete. **Verify Birds** lets you
+  confirm or correct unsure detections of rare birds.
 - **Learn** quizzes you on the calls your own station recorded, so you learn the birds in your
   yard by ear.
 - **Share** turns a day's birds into an image to send to friends.
-- **Station** shows whether the microphone, storage and updates are working, and how to fix
+- **Station Health** shows whether the microphone, storage and updates are working, and how to fix
   anything that isn't. Updates install themselves overnight.
 
 Everyone on your Wi-Fi can look around. Changing anything, and hearing every recording, needs the

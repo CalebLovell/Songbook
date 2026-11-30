@@ -8,11 +8,12 @@ import {
 	requireUnlocked,
 	UnauthorizedError,
 } from "./auth.ts";
-import { deleteDetections } from "./detections.ts";
+import { deleteDetections, getDetectionsPage } from "./detections.ts";
 import { getStationHealth } from "./health.ts";
 import {
 	confirmReviewDetection,
 	deleteReviewDetection,
+	getReviewCount,
 	getReviewPage,
 	getReviewSpecies,
 	recategorizeReviewDetection,
@@ -63,6 +64,8 @@ test("every gated server function carries requireUnlocked", () => {
 	void getSpeciesFilterPage;
 	void getStationHealth;
 	void deleteDetections;
+	void getDetectionsPage;
+	void getReviewCount;
 
 	const settingsSource = sourceOf("./settings.ts");
 	for (const name of [
@@ -88,6 +91,7 @@ test("every gated server function carries requireUnlocked", () => {
 		"deleteReviewDetection",
 		"getReviewPage",
 		"getReviewSpecies",
+		"getReviewCount",
 	]) {
 		assertGated(reviewSource, name);
 	}
@@ -97,7 +101,9 @@ test("every gated server function carries requireUnlocked", () => {
 	void powerStationFn;
 	assertGated(sourceOf("./station-power.ts"), "powerStationFn");
 
-	assertGated(sourceOf("./detections.ts"), "deleteDetections");
+	for (const name of ["deleteDetections", "getDetectionsPage"]) {
+		assertGated(sourceOf("./detections.ts"), name);
+	}
 });
 
 test("the gate's refusal is recognised after losing its class", () => {

@@ -4,7 +4,7 @@ import {
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
-import { createFileRoute, useRouteContext } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import type { RowSelectionState } from "@tanstack/react-table";
 import { AudioWaveform, FileDown, X } from "lucide-react";
@@ -33,6 +33,7 @@ import { pageHead } from "~/lib/link-preview.ts";
 import { plural } from "~/lib/number-format.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
 import { PAGE_QUERY, prefetchInBrowser } from "~/lib/query-client.ts";
+import { requireUnlocked } from "~/lib/require-unlocked.ts";
 import { useSkeletonMinimum } from "~/lib/use-skeleton-minimum.ts";
 
 const detectionsQuery = (data: DetectionWorkspaceSearch) =>
@@ -49,6 +50,8 @@ export const Route = createFileRoute("/detections")({
 			"Every detection this station has logged, searchable, with recordings.",
 		),
 	validateSearch: detectionWorkspaceSearchSchema,
+	beforeLoad: ({ context, location }) =>
+		requireUnlocked(context.auth, location),
 	loaderDeps: ({ search }) => search,
 	loader: ({ context, deps }) => {
 		prefetchInBrowser(context.queryClient, detectionsQuery(deps));
@@ -64,9 +67,6 @@ function Detections() {
 	const page = useSkeletonMinimum(useQuery(detectionsQuery(search)).data);
 	const navigate = Route.useNavigate();
 	const queryClient = useQueryClient();
-	const { auth } = useRouteContext({ from: "__root__" });
-	const canDelete = auth.unlocked;
-	const canListen = auth.unlocked;
 	const runDeletion = useServerFn(deleteDetections);
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 	const [deleteOpen, setDeleteOpen] = useState(false);
@@ -124,31 +124,29 @@ function Detections() {
 						navigate({ search: nextSearch, replace: true });
 					}}
 					tools={
-						auth.unlocked ? (
-							<Button
-								asChild
-								variant="outline"
-								size="lg"
-								icon={FileDown}
-								className="shrink-0"
+						<Button
+							asChild
+							variant="outline"
+							size="lg"
+							icon={FileDown}
+							className="shrink-0"
+						>
+							<a
+								href={detectionExportUrl({
+									from: search.from,
+									to: search.to,
+									q: search.species,
+								})}
+								download
+								title={
+									isFiltered
+										? "Every detection matching these filters, on every page"
+										: "Every detection this station has logged"
+								}
 							>
-								<a
-									href={detectionExportUrl({
-										from: search.from,
-										to: search.to,
-										q: search.species,
-									})}
-									download
-									title={
-										isFiltered
-											? "Every detection matching these filters, on every page"
-											: "Every detection this station has logged"
-									}
-								>
-									Download
-								</a>
-							</Button>
-						) : null
+								Download
+							</a>
+						</Button>
 					}
 				/>
 			</div>
@@ -199,8 +197,8 @@ function Detections() {
 						}
 						rowSelection={rowSelection}
 						onRowSelectionChange={page ? setRowSelection : () => {}}
-						canDelete={canDelete}
-						canListen={canListen}
+						canDelete
+						canListen
 						onDeleteSelected={() => setDeleteOpen(true)}
 					/>
 				</Card>
