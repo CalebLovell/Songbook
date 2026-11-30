@@ -7,7 +7,8 @@ import path from "node:path";
 import { chromium } from "@playwright/test";
 
 /**
- * Captures the README's screenshots from seeded data, light only:
+ * Captures the README's laptop screenshots from seeded data, some light and
+ * some dark, at 100% zoom on a 1440×900 Retina screen:
  *
  *   npm run db:reset && npm run build && npm run screenshots
  *
@@ -18,7 +19,8 @@ import { chromium } from "@playwright/test";
  *
  * Each size signs in first with a throwaway password, so every recording
  * plays, and a stand-in `systemctl` reports the services running, so the
- * sidebar reads "Listening" as it does on a working station.
+ * sidebar reads "Listening" as it does on a working station. When the seeded
+ * days end before today, Timeline jumps to the last day with detections.
  */
 
 const PORT = 5297;
@@ -35,18 +37,15 @@ const SAMPLE_CONFIG = [
 ].join("\n");
 
 const PAGES = [
-	{ name: "today", path: "/today" },
-	{ name: "timeline", path: "/timeline" },
-	{ name: "detections", path: "/detections" },
-	{ name: "birds", path: "/birds" },
-	{ name: "species", path: "/birds/northern-cardinal" },
-	{ name: "learn", path: "/learn" },
-];
+	{ name: "today", path: "/today", theme: "light" },
+	{ name: "timeline", path: "/timeline", theme: "dark" },
+	{ name: "species", path: "/birds/northern-cardinal", theme: "light" },
+	{ name: "birds", path: "/birds", theme: "light" },
+	{ name: "learn", path: "/learn", theme: "dark" },
+	{ name: "detections", path: "/detections", theme: "dark" },
+] as const;
 
-const SIZES = [
-	{ name: "desktop", width: 1440, height: 900, scale: 1, mobile: false },
-	{ name: "phone", width: 390, height: 844, scale: 2, mobile: true },
-];
+const THEMES = ["light", "dark"] as const;
 
 async function waitForServer(server: ChildProcess) {
 	for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -97,20 +96,20 @@ const server = spawn(process.execPath, [SERVER_ENTRY], {
 const browser = await chromium.launch();
 try {
 	await waitForServer(server);
-	for (const size of SIZES) {
+	for (const theme of THEMES) {
 		const context = await browser.newContext({
-			viewport: { width: size.width, height: size.height },
-			deviceScaleFactor: size.scale,
-			isMobile: size.mobile,
-			hasTouch: size.mobile,
-			colorScheme: "light",
+			viewport: { width: 1440, height: 900 },
+			deviceScaleFactor: 2,
+			colorScheme: theme,
 		});
 		const page = await context.newPage();
 		await page.goto(`${ORIGIN}/sign-in`);
 		await page.locator("#station-password").fill(password);
 		await page.getByRole("button", { name: "Sign in" }).click();
 		await page.waitForURL(`${ORIGIN}/today`);
-		for (const { name, path: route } of PAGES) {
+		for (const { name, path: route } of PAGES.filter(
+			(entry) => entry.theme === theme,
+		)) {
 			const response = await page.goto(`${ORIGIN}${route}`);
 			if (!response?.ok()) {
 				throw new Error(`${route} answered ${response?.status()}`);
@@ -118,8 +117,16 @@ try {
 			await page
 				.waitForLoadState("networkidle", { timeout: 15_000 })
 				.catch(() => {});
+			const lastDay = page.getByRole("link", { name: "View last detections" });
+			if (await lastDay.isVisible()) {
+				await lastDay.click();
+				await page.waitForURL(/date=/);
+				await page
+					.waitForLoadState("networkidle", { timeout: 15_000 })
+					.catch(() => {});
+			}
 			await page.evaluate(() => document.fonts.ready);
-			const file = path.join(OUTPUT_DIR, `${name}-${size.name}.jpg`);
+			const file = path.join(OUTPUT_DIR, `${name}-${theme}.jpg`);
 			await page.screenshot({
 				path: file,
 				type: "jpeg",

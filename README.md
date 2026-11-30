@@ -15,7 +15,7 @@ website you can open from any phone or computer at home. No account, no subscrip
 your recordings stay on your Pi.
 
 <p align="center">
-  <img src=".github/assets/screenshots/today-desktop.jpg" alt="The Today page: the day's birds as a list beside a collage of their paintings" width="820" />
+  <img src=".github/assets/screenshots/today-light.jpg" alt="The Today page: the day's birds as a list beside a collage of their paintings" width="820" />
 </p>
 
 ## What it does
@@ -36,10 +36,7 @@ Everyone on your Wi-Fi can look around. Changing anything, and hearing every rec
 password you choose when you install it.
 
 <p align="center">
-  <img src=".github/assets/screenshots/today-phone.jpg" alt="Today on a phone" width="200" />
-  <img src=".github/assets/screenshots/timeline-phone.jpg" alt="Timeline on a phone" width="200" />
-  <img src=".github/assets/screenshots/species-phone.jpg" alt="A species page on a phone" width="200" />
-  <img src=".github/assets/screenshots/learn-phone.jpg" alt="The Learn quiz on a phone" width="200" />
+  <img src=".github/assets/screenshots/detections-dark.jpg" alt="Detections in dark mode: every call heard, with its confidence, a button to listen and one to download" width="820" />
 </p>
 
 ## What you need
@@ -80,12 +77,12 @@ card to a listening station, step by step, in about 30 minutes.
 
 <table>
   <tr>
-    <td><img src=".github/assets/screenshots/timeline-desktop.jpg" alt="Timeline: a day's birds hour by hour, with highlights and an hourly chart" /></td>
-    <td><img src=".github/assets/screenshots/species-desktop.jpg" alt="Northern Cardinal's page: a year of detections, its best recording and its busiest hours" /></td>
+    <td><img src=".github/assets/screenshots/timeline-dark.jpg" alt="Timeline in dark mode: a day's birds hour by hour, with highlights and an hourly chart" /></td>
+    <td><img src=".github/assets/screenshots/species-light.jpg" alt="Northern Cardinal's page: a year of detections, its best recording and its busiest hours" /></td>
   </tr>
   <tr>
-    <td><img src=".github/assets/screenshots/birds-desktop.jpg" alt="All Birds: every species heard, with how often" /></td>
-    <td><img src=".github/assets/screenshots/learn-desktop.jpg" alt="Learn: a recording and four birds to choose from" /></td>
+    <td><img src=".github/assets/screenshots/birds-light.jpg" alt="All Birds: every species heard, with how often" /></td>
+    <td><img src=".github/assets/screenshots/learn-dark.jpg" alt="Learn in dark mode: a recording and four birds to choose from" /></td>
   </tr>
 </table>
 
