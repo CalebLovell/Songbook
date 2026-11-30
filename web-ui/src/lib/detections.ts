@@ -6,7 +6,7 @@ import { type Detection, detections } from "~/db/schema.ts";
 import { extractedDir } from "~/lib/audio.server.ts";
 import { audioUrlFor } from "~/lib/audio.ts";
 import { requireUnlocked } from "~/lib/auth.ts";
-import { hearableRecordings } from "~/lib/clip-access.server.ts";
+import { hearableClips } from "~/lib/clip-access.server.ts";
 import {
 	type DetectionClipIdentity,
 	removeClipFile,
@@ -222,6 +222,7 @@ export type LifeListCard = {
 	hourCounts: number[];
 	lastDetected: string;
 	audioUrl: string | null;
+	voiceFiltered: boolean;
 	imageUrl: string | null;
 	speciesLink: SpeciesLink | null;
 };
@@ -243,7 +244,7 @@ export const getLifeListCards = createServerFn({ method: "GET" }).handler(
 				sql`substr(${detections.Time}, 1, 2)`,
 			);
 
-		const best = await hearableRecordings();
+		const { recordings: best, voiceFiltered } = await hearableClips();
 
 		const cards = new Map<string, LifeListCard>();
 		for (const group of groups) {
@@ -256,6 +257,7 @@ export const getLifeListCards = createServerFn({ method: "GET" }).handler(
 					hourCounts: new Array(24).fill(0),
 					lastDetected: "",
 					audioUrl: null,
+					voiceFiltered: false,
 					imageUrl: illustrationUrlFor(group.sciName),
 					speciesLink: speciesLinkFor(group.sciName),
 				};
@@ -276,6 +278,7 @@ export const getLifeListCards = createServerFn({ method: "GET" }).handler(
 				audioUrl: clip
 					? audioUrlFor(clip.date, card.comName, clip.fileName)
 					: null,
+				voiceFiltered: voiceFiltered.has(card.comName),
 			};
 		});
 	},

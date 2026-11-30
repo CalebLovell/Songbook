@@ -215,7 +215,10 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   the closest page (`closestSitePage`) as its primary button when there is one.
 - **Empty states**: `EmptyNote`. The bird page's Best recording card instead keeps
   its plot: `QuietSpectrogram`, a faint noise floor with a muted icon and the message
-  centered, and no controls. It stays generic, never saying why a clip is missing.
+  centered, and no controls. It stays generic, never saying why a clip is missing,
+  except when a voice was heard in every clip a visitor could hear: then it says the
+  recordings were filtered, and an All Birds card swaps its Listen button for a muted
+  Filtered pill (`FilteredRecordingPill`) whose `Hint` says the same.
 - **Loading shells**: navigation is instant. Page data lives in React Query,
   never in loader promises: a loader only calls `prefetchInBrowser`, and each
   part that needs the data calls `useQuery` and renders its `…Skeleton` until

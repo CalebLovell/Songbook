@@ -12,6 +12,7 @@ import {
 	publicRecordings,
 	saveVoiceCheck,
 	VOICE_SCORE_LIMIT,
+	voiceFilteredSpecies,
 } from "./best-recording.server.ts";
 
 type Row = [
@@ -332,4 +333,38 @@ test("starts from the clips it is given, then scans for more", async () => {
 		unchecked,
 	);
 	assert.deepEqual(scored, ["finch.wav", "jay.wav"]);
+});
+
+function filtered(database: DatabaseSync, root: string, comName?: string) {
+	return voiceFilteredSpecies(
+		database,
+		root,
+		publicRecordings(database, root, comName),
+		comName,
+	);
+}
+
+test("a species whose every clip has a voice is voice filtered", async () => {
+	const { database, root } = fixture(blueJayClips(), ALL_ON_DISK);
+	await checkUncheckedRecordings(database, root, async () => VOICE);
+	assert.deepEqual([...filtered(database, root)], ["Blue Jay"]);
+	assert.deepEqual([...filtered(database, root, "Blue Jay")], ["Blue Jay"]);
+});
+
+test("a species with a public clip or a clip waiting is not voice filtered", () => {
+	const { database, root } = fixture(blueJayClips(), ALL_ON_DISK);
+	saveVoiceCheck(
+		database,
+		{ date: "2026-06-30", fileName: "best.wav" },
+		VOICE,
+		CHECKED_AT,
+	);
+	assert.equal(filtered(database, root).size, 0);
+	saveVoiceCheck(
+		database,
+		{ date: "2026-07-01", fileName: "next.wav" },
+		NO_VOICE,
+		CHECKED_AT,
+	);
+	assert.equal(filtered(database, root).size, 0);
 });

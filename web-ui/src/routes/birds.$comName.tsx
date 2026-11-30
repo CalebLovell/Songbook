@@ -587,6 +587,7 @@ function SpeciesDetailView({ detail }: { detail: SpeciesDetail }) {
 
 					<BestRecordingCard
 						recording={detail.bestRecording}
+						voiceFiltered={detail.bestRecordingVoiceFiltered}
 						speciesName={detail.comName}
 					/>
 

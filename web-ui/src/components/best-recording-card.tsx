@@ -1,4 +1,4 @@
-import { VolumeX } from "lucide-react";
+import { MicOff, VolumeX } from "lucide-react";
 
 import { CardHeader } from "~/components/card-header.tsx";
 import { QuietSpectrogram } from "~/components/spectrogram.tsx";
@@ -18,10 +18,12 @@ const EMPTY_PLOT_CLASS = "min-h-43 flex-1";
 
 export function BestRecordingCard({
 	recording,
+	voiceFiltered = false,
 	speciesName,
 	className = "",
 }: {
 	recording: BestRecording | null;
+	voiceFiltered?: boolean;
 	speciesName?: string;
 	className?: string;
 }) {
@@ -37,10 +39,16 @@ export function BestRecordingCard({
 				<div className="mt-page flex flex-1 flex-col">
 					<QuietSpectrogram className={EMPTY_PLOT_CLASS}>
 						<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-icon-well text-moss">
-							<VolumeX aria-hidden="true" className="size-5" />
+							{voiceFiltered ? (
+								<MicOff aria-hidden="true" className="size-5" />
+							) : (
+								<VolumeX aria-hidden="true" className="size-5" />
+							)}
 						</div>
 						<p className="text-muted-foreground text-sm">
-							{EMPTY.window.birdRecording}
+							{voiceFiltered
+								? EMPTY.window.birdRecordingFiltered
+								: EMPTY.window.birdRecording}
 						</p>
 					</QuietSpectrogram>
 				</div>

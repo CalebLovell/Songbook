@@ -184,6 +184,42 @@ export function publicRecordings(
 	return { recordings, unchecked: [...nextToCheck.values()] };
 }
 
+export function voiceFilteredSpecies(
+	database: DatabaseSync,
+	extractedRoot: string,
+	{ recordings, unchecked }: PublicRecordings,
+	comName?: string,
+): Set<string> {
+	if (!voiceChecksTableExists(database)) return new Set();
+	const waiting = new Set(unchecked.map((clip) => clip.comName));
+	const speciesFilter = comName === undefined ? "" : "AND d.Com_Name = ?";
+	const voiced = database
+		.prepare(`
+			SELECT
+				d.Com_Name AS comName,
+				d.Sci_Name AS sciName,
+				d.Date AS date,
+				d.Time AS time,
+				d.Confidence AS confidence,
+				d.File_Name AS fileName
+			FROM detections d
+			JOIN voice_checks v ON v.Date = +d.Date AND v.File_Name = d.File_Name
+			WHERE v.voice_score > ? ${speciesFilter}
+		`)
+		.all(
+			...(comName === undefined
+				? [VOICE_SCORE_LIMIT]
+				: [VOICE_SCORE_LIMIT, comName]),
+		) as BestRecording[];
+	const filtered = new Set<string>();
+	for (const clip of voiced) {
+		if (filtered.has(clip.comName)) continue;
+		if (recordings.has(clip.comName) || waiting.has(clip.comName)) continue;
+		if (isOnDisk(extractedRoot, clip)) filtered.add(clip.comName);
+	}
+	return filtered;
+}
+
 export function isPublicRecording(
 	database: DatabaseSync,
 	extractedRoot: string,

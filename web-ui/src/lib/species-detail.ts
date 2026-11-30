@@ -5,10 +5,7 @@ import { z } from "zod";
 import { db } from "~/db/index.ts";
 import { detections } from "~/db/schema.ts";
 import { audioUrlFor } from "~/lib/audio.ts";
-import {
-	canHearEveryClip,
-	hearableRecordings,
-} from "~/lib/clip-access.server.ts";
+import { canHearEveryClip, hearableClips } from "~/lib/clip-access.server.ts";
 import { illustrationUrlFor } from "~/lib/illustrations.ts";
 import {
 	type CatalogSpecies,
@@ -52,6 +49,7 @@ export type SpeciesDetail = {
 	detectionTrend: TrendPoint[];
 	hourActivity: HourActivity[];
 	bestRecording: BestRecording | null;
+	bestRecordingVoiceFiltered: boolean;
 	recentVisits: RecentVisit[];
 	generatedAt: string;
 	visitLog: VisitPage;
@@ -234,7 +232,8 @@ export const getSpeciesDetail = createServerFn({ method: "GET" })
 				return missToResult(comNameSlug);
 			}
 			const comName = totals.comName;
-			const best = (await hearableRecordings(comName)).get(comName);
+			const clips = await hearableClips(comName);
+			const best = clips.recordings.get(comName);
 			const logPage = Math.min(
 				toPageNumber(visitsPage),
 				visitPageCount(totals.totalDetections),
@@ -295,6 +294,7 @@ export const getSpeciesDetail = createServerFn({ method: "GET" })
 							audioUrl: audioUrlFor(best.date, comName, best.fileName),
 						}
 					: null,
+				bestRecordingVoiceFiltered: clips.voiceFiltered.has(comName),
 				recentVisits,
 				generatedAt,
 				visitLog: {

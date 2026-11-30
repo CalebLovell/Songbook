@@ -14,3 +14,11 @@ test("with no recording the card shows the message and no player", () => {
 	assert.doesNotMatch(html, /<audio/);
 	assert.doesNotMatch(html, /<button/);
 });
+
+test("a voice-filtered bird says its recordings were filtered", () => {
+	const html = renderToStaticMarkup(
+		<BestRecordingCard recording={null} voiceFiltered />,
+	);
+	assert.ok(html.includes(EMPTY.window.birdRecordingFiltered));
+	assert.doesNotMatch(html, /<audio/);
+});
