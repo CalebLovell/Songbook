@@ -108,8 +108,8 @@ license, but not use it to build a commercial product.
 - Songbook began as a fork of [BirdNET-Pi](https://github.com/mcguirepr89/BirdNET-Pi) by
   [@mcguirepr89](https://github.com/mcguirepr89), continued by
   [@Nachtzuster](https://github.com/Nachtzuster/BirdNET-Pi).
-- [YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet), the model
-  behind the voice check on public recordings, is by Google and licensed under Apache 2.0.
-- Translated bird names are thanks to [@patlevin](https://github.com/patlevin) and Wikipedia.
+- Ideas and inspiration came from Zach's
+  [BirdNET-Pi Enhanced](https://github.com/zach7036/BirdNET-Pi-Enhanced-Version) and from
+  [Avian Visitors](https://github.com/Twarner491/AvianVisitors).
 - The bird illustrations are painted from public-domain and CC0 reference photos; see
   [their credits](web-ui/public/illustrations/ATTRIBUTION.md).
