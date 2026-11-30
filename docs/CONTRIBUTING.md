@@ -38,5 +38,5 @@ The highest one among the new commits wins. When there is a release, it builds t
 grouped from the commit messages.
 
 The checks (Biome, TypeScript, tests) run first, and a failing check means no release.
-`.githooks/pre-push` runs the same checks before a push to `main`; turn it on once per clone with
-`git config core.hooksPath .githooks`.
+`web-ui/.githooks/pre-push` runs the same checks before a push to `main`; turn it on once per clone with
+`git config core.hooksPath web-ui/.githooks`.

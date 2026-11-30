@@ -9,7 +9,7 @@ import numpy as np
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = REPO_ROOT / "tools" / "illustrate" / "photos.py"
+SCRIPT = REPO_ROOT / "web-ui" / "tools" / "illustrate" / "photos.py"
 
 spec = importlib.util.spec_from_file_location("photos", SCRIPT)
 photos = importlib.util.module_from_spec(spec)
@@ -337,7 +337,7 @@ class AdoptTests(unittest.TestCase):
     def test_render_ts_is_sorted_and_parseable(self):
         text = photos.render_ts({"b": {"url": "https://x/b.jpg"}, "a": {"url": 'https://x/a"q.jpg'}})
         self.assertIn("export const REFERENCE_PHOTOS: Record<string, string> = {", text)
-        self.assertIn("tools/illustrate/photos.py adopt", text)
+        self.assertIn("web-ui/tools/illustrate/photos.py adopt", text)
         self.assertLess(text.index('"a"'), text.index('"b"'))
         self.assertIn('"a": ' + json.dumps('https://x/a"q.jpg') + ",", text)
         self.assertTrue(text.endswith("};\n"))

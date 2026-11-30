@@ -45,7 +45,7 @@ from pathlib import Path
 from typing import Callable
 
 HERE = Path(__file__).resolve().parent
-REPO_ROOT = HERE.parents[1]
+REPO_ROOT = HERE.parents[2]
 
 DEFAULT_DB = REPO_ROOT / 'station' / 'scripts' / 'birds.db'
 PROMPT_PATH = HERE / 'prompt.md'
@@ -305,7 +305,7 @@ def gemini_client():
     try:
         from google import genai
     except ImportError:
-        sys.exit('Missing google-genai: pip install -r tools/illustrate/requirements.txt')
+        sys.exit('Missing google-genai: pip install -r web-ui/tools/illustrate/requirements.txt')
     if not os.environ.get('GEMINI_API_KEY'):
         sys.exit('Set GEMINI_API_KEY first.')
     return genai.Client()
@@ -719,7 +719,7 @@ def cmd_cutout(args):
         from PIL import Image, ImageEnhance
         from rembg import new_session, remove
     except ImportError:
-        sys.exit('Missing rembg/Pillow: pip install -r tools/illustrate/requirements.txt')
+        sys.exit('Missing rembg/Pillow: pip install -r web-ui/tools/illustrate/requirements.txt')
     picks = load_picks()
     session = None
     CUT_DIR.mkdir(parents=True, exist_ok=True)

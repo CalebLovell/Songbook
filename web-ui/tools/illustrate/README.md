@@ -18,7 +18,7 @@ perched pose in the large hero slots.
 ## Setup
 
 ```bash
-pip install -r tools/illustrate/requirements.txt
+pip install -r web-ui/tools/illustrate/requirements.txt
 setx GEMINI_API_KEY "..."    # once; open a new terminal afterwards
 ```
 
@@ -34,7 +34,7 @@ background-removal model, about 1 GB.
 Batches work the same way: give several slugs to each command, and review
 them side by side before installing.
 
-From `tools/illustrate`, with `<slug>` from `python illustrate.py species`
+From `web-ui/tools/illustrate`, with `<slug>` from `python illustrate.py species`
 (for example `cardinalis-cardinalis`):
 
 0. A species in `photos.json` already has its reference: `generate`
@@ -76,7 +76,7 @@ anatomy reference, and the web UI shows it, square-cropped, wherever a
 species has no painting yet. The photos are linked, not stored: the file
 holds URLs (iNaturalist and Wikimedia Commons only) with the credit and
 licence, and no images are committed. Candidates download into
-`work/photos/`, which git ignores. Run from `tools/illustrate`:
+`work/photos/`, which git ignores. Run from `web-ui/tools/illustrate`:
 
 1. `python photos.py rank` ranks the birds seen in the US and Canada.
 2. `python photos.py candidates` takes the top 300 of that ranking

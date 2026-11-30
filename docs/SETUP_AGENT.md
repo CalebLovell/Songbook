@@ -49,7 +49,7 @@ Run the flashing tool **in a terminal the person can type into**, not a hidden s
 repository root:
 
 ```bash
-tools/flash_sd_card.sh --device /dev/mmcblk0 --hostname songbook --wifi "Network name" --country US
+station/tools/flash_sd_card.sh --device /dev/mmcblk0 --hostname songbook --wifi "Network name" --country US
 ```
 
 Leave out `--wifi` and `--country` for Ethernet. The tool downloads the newest Raspberry Pi OS

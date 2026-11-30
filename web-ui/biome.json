@@ -14,7 +14,8 @@
 			"**/vite.config.ts",
 			"!**/src/routeTree.gen.ts",
 			"!**/src/lib/reference-photos.ts",
-			"!**/src/styles.css"
+			"!**/src/styles.css",
+			"!**/tools"
 		]
 	},
 	"formatter": {

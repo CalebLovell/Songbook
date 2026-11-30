@@ -1,5 +1,5 @@
 // The species in public/illustrations/, kept up to date by
-// `tools/illustrate/illustrate.py install`. Every one has a perched pose; only
+// `web-ui/tools/illustrate/illustrate.py install`. Every one has a perched pose; only
 // some have a flight pose, and the rest show the perched one there too.
 export const PAINTED_SLUGS = new Set([
 	"accipiter-cooperii",

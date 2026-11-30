@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = REPO_ROOT / "tools" / "illustrate" / "illustrate.py"
+SCRIPT = REPO_ROOT / "web-ui" / "tools" / "illustrate" / "illustrate.py"
 
 spec = importlib.util.spec_from_file_location("illustrate", SCRIPT)
 illustrate = importlib.util.module_from_spec(spec)
