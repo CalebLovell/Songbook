@@ -1,6 +1,7 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "@playwright/test";
@@ -12,14 +13,26 @@ import { chromium } from "@playwright/test";
  *
  * It starts the production build on its own port with a throwaway config, so
  * the shared dev server is left alone and no real station name or coordinates
- * can reach an image. Settings is never captured, for the same reason.
+ * can reach an image: the sample sits at the Cornell Lab in Ithaca, the same
+ * place the dev server uses. Settings is never captured.
+ *
+ * Each size signs in first with a throwaway password, so every recording
+ * plays, and a stand-in `systemctl` reports the services running, so the
+ * sidebar reads "Listening" as it does on a working station.
  */
 
 const PORT = 5297;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 const SERVER_ENTRY = path.resolve(".output/server/index.mjs");
+const PASSWORD_CLI = path.resolve(".output/cli/set-password.mjs");
 const OUTPUT_DIR = path.resolve("../.github/assets/screenshots");
-const SAMPLE_CONFIG = 'SITE_NAME="Backyard Station"\n';
+const SAMPLE_CONFIG = [
+	'SITE_NAME="Backyard Feeder"',
+	"LATITUDE=42.4440",
+	"LONGITUDE=-76.5019",
+	'LOCATION_PLACE="Ithaca, NY"',
+	"",
+].join("\n");
 
 const PAGES = [
 	{ name: "today", path: "/today" },
@@ -54,7 +67,18 @@ if (!existsSync(SERVER_ENTRY)) {
 
 const configDir = await mkdtemp(path.join(tmpdir(), "songbook-screenshots-"));
 const configFile = path.join(configDir, "birdnet.conf");
+const authFile = path.join(configDir, "auth.conf");
+const password = randomBytes(18).toString("base64url");
+const binDir = path.join(configDir, "bin");
 await writeFile(configFile, SAMPLE_CONFIG);
+await mkdir(binDir);
+await writeFile(path.join(binDir, "systemctl"), "#!/bin/sh\nexit 0\n");
+await chmod(path.join(binDir, "systemctl"), 0o755);
+execFileSync(process.execPath, [PASSWORD_CLI], {
+	input: password,
+	env: { ...process.env, BIRDNET_AUTH_CONF: authFile },
+	stdio: ["pipe", "ignore", "inherit"],
+});
 await mkdir(OUTPUT_DIR, { recursive: true });
 
 const server = spawn(process.execPath, [SERVER_ENTRY], {
@@ -64,7 +88,8 @@ const server = spawn(process.execPath, [SERVER_ENTRY], {
 		HOST: "127.0.0.1",
 		BIRDNET_CONF: configFile,
 		BIRDNET_DB_PATH: path.resolve("../station/scripts/birds.db"),
-		BIRDNET_AUTH_CONF: path.join(configDir, "auth.conf"),
+		BIRDNET_AUTH_CONF: authFile,
+		PATH: `${binDir}${path.delimiter}${process.env.PATH}`,
 	},
 	stdio: "ignore",
 });
@@ -81,6 +106,10 @@ try {
 			colorScheme: "light",
 		});
 		const page = await context.newPage();
+		await page.goto(`${ORIGIN}/sign-in`);
+		await page.locator("#station-password").fill(password);
+		await page.getByRole("button", { name: "Sign in" }).click();
+		await page.waitForURL(`${ORIGIN}/today`);
 		for (const { name, path: route } of PAGES) {
 			const response = await page.goto(`${ORIGIN}${route}`);
 			if (!response?.ok()) {

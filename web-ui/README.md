@@ -1,14 +1,20 @@
 # Songbook web UI
 
-The station's web interface, built with TanStack Start. UI rules live in
-[`DESIGN.md`](DESIGN.md).
+The station's web interface, built with React and TanStack Start. UI rules live in
+[`DESIGN.md`](DESIGN.md), and how to set up the project and run its checks is in
+[`docs/CONTRIBUTING.md`](../docs/CONTRIBUTING.md).
 
 ## Getting started
 
+Needs Node 22 and Python 3.
+
 ```bash
 npm install
+npm run db:reset
 npm run dev
 ```
+
+`db:reset` fills `../station/scripts/birds.db` with a year of sample detections.
 
 To build for production:
 
@@ -22,6 +28,7 @@ npm run build
 | --- | --- | --- |
 | `BIRDNET_CONF` | `/etc/birdnet/birdnet.conf` | Station configuration read and written by the Settings page. |
 | `BIRDNET_DB_PATH` | `../scripts/birds.db` (`../station/scripts/birds.db` under `npm run dev`) | The detections database. |
+| `BIRDNET_EXTRACTED_DIR` | `../../BirdSongs/Extracted` | The detection recordings, one folder per date and species. |
 | `BIRDNET_MODEL_DIR` | `../model` (`../station/model` under `npm run dev`) | The BirdNET model and its translated labels. |
 | `BIRDNET_AUTH_CONF` | `/etc/birdnet/web-ui/auth.conf` (`.dev/auth.conf` under `npm run dev`) | Where the web UI password hash lives. |
 | `WEB_UI_TRUSTED_PROXY` | unset | When set, forwarded headers identify the client address, but only on connections from the same machine. Set it when a proxy on the Pi, such as `cloudflared`, sits in front of the app. A proxy on another machine isn't trusted, so all its visitors would count as one address for unlock throttling. |

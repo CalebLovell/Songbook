@@ -9,12 +9,15 @@ One of each:
 
 | Part | What we use | Tested |
 | --- | --- | --- |
-| Raspberry Pi | [Pi 3 Model B+](https://www.pishop.us/product/raspberry-pi-3-model-b-plus/) or [Pi 4 Model B, 1 GB](https://www.pishop.us/product/raspberry-pi-4-model-b-1gb/) | 3B+ yes, 4 not yet |
-| Case with fan and power supply | [Miuzei](https://www.amazon.com/stores/Miuzei/page/8572E409-B226-42AA-AEF9-99D89C6E2E3D), for your Pi model | Pi 3 yes, Pi 4 not yet |
-| microSD card, 32 GB | [SanDisk Ultra 32 GB](https://www.amazon.com/dp/B08GY9NYRM) | A PNY 32 GB, yes |
+| Raspberry Pi | [Pi 4 Model B, 1 GB](https://www.pishop.us/product/raspberry-pi-4-model-b-1gb/) or [Pi 3 Model B+](https://www.pishop.us/product/raspberry-pi-3-model-b-plus/) | Pi 4 (1 GB and 2 GB) and Pi 3B+ |
+| Case with fan and power supply | [Miuzei](https://www.amazon.com/stores/Miuzei/page/8572E409-B226-42AA-AEF9-99D89C6E2E3D), for your Pi model | Pi 4 and Pi 3B+ |
+| microSD card, 32 GB | [SanDisk Ultra 32 GB](https://www.amazon.com/dp/B08GY9NYRM) | A PNY 32 GB card |
 | USB microphone | [Movo M1](https://www.amazon.com/dp/B0176NRE1G) | Yes |
 
-Any Raspberry Pi 5, 4B or 3B+ works. You also need a computer on the same Wi-Fi.
+A Pi 4 is the easiest choice: it has 5 GHz Wi-Fi and room to spare. A Pi 5 should work too, but
+hasn't been tested yet. You also need a computer on the same Wi-Fi to set it up from. After that,
+any phone, tablet or computer on that Wi-Fi can open the station; it's been used from iPhones,
+Android phones and desktop browsers.
 
 ## 1. Assemble
 
@@ -75,13 +78,15 @@ station.
 
 1. Wait 2 minutes for the Pi to restart.
 2. In a browser, open the address from step 4. Type the `http://`.
-3. Sign in with your Songbook password and open **Health**.
+3. Sign in with your Songbook password and open **Station**.
 4. Fix anything yellow or red. Each card says how. In particular:
-   - **Location:** press **Check location**, correct it if needed, and save. It decides which
-     birds count.
+   - **Location:** the installer guesses it from your internet connection. Press
+     **Change location**, correct it if needed, and save. It decides which birds count.
    - **Name:** press **Change name** and pick one. Visitors see it, so don't use your address.
 
 **You should see** **Audio input** naming your microphone and "Hearing sound".
+
+On a phone, use your browser's **Add to Home Screen** to open the station like an app.
 
 ## 6. Test it
 
@@ -109,6 +114,8 @@ newer.
 - Try the IP address the installer printed.
 - Chrome with `DNS_PROBE_FINISHED_NXDOMAIN`: turn off **Use secure DNS** in
   `chrome://settings/security`, or use the IP address.
+- Android phones often can't open `.local` addresses at all. Use the IP address, and bookmark
+  it. Your router can keep it from changing (look for "DHCP reservation").
 - Your device must be on the same Wi-Fi as the Pi, not a guest network.
 
 **Audio input says no microphone, or silence.** Unplug the microphone, plug it into another USB
@@ -123,14 +130,15 @@ sudo ~/BirdNET-Pi/station/scripts/set_web_ui_password.sh
 
 After 20 wrong tries, sign-in makes you wait.
 
-**No birds after a day.** Check **Health → Audio input**, then repeat step 6.
+**No birds after a day.** Check **Station → Audio input**, then repeat step 6.
 
 ## Running the station
 
-**Updates** install themselves overnight when **Health → Updates → Install automatically** is
-on. With it off, Health shows when one is ready.
+**Updates** install themselves overnight, between 3 and 5 AM. To choose when instead, turn off
+**Station → Updates → Install automatically**; the Station page then shows when one is ready.
 
-**Backups:** **Health → Backups → Download a backup**.
+**Backups:** **Station → Backups → Download a backup** saves your detections and settings.
+**Restore a backup** puts them on a new card or a new Pi.
 
 **Uninstall:**
 
@@ -143,12 +151,12 @@ on. With it off, Health shows when one is ready.
 > [!CAUTION]
 > **A public station is a public microphone.**
 > - Visitors can play one clip per species, real audio from wherever your mic is. Every other
->   recording and the live stream need sign-in.
+>   recording needs sign-in.
 > - Each public clip is checked for a human voice first, but a faint voice can get through: in
 >   testing the check caught every voice 10 dB quieter than the bird, about 60% at 20 dB quieter,
 >   and few at 30 dB quieter. It listens only for voices.
 > - The recording filter drops audio when BirdNET hears a human sound among its top guesses.
->   **Privacy threshold** (**Settings → Detection**, 0–3) makes it stricter.
+>   **Privacy threshold** (**Station → BirdNET model → Tune detection**, 0–3) makes it stricter.
 > - Recording laws vary by place. Check yours. This is not legal advice.
 > - Public pages never show your coordinates, but they do show the station name.
 

@@ -4,8 +4,8 @@ You are helping a person turn a Raspberry Pi into a Songbook station from scratc
 their Linux computer, with a shell and a terminal they can see and type into. Instructions for
 people doing this themselves are in [SETUP_MANUAL.md](SETUP_MANUAL.md).
 
-This sequence was last run end to end in November 2026, on a Raspberry Pi 3B+ with Raspberry Pi OS
-Lite (64-bit, Trixie) and a KTMicro USB microphone.
+This sequence was last run end to end in November 2026 with Raspberry Pi OS Lite (64-bit, Trixie),
+on a Raspberry Pi 3B+ and on Pi 4s with 1 GB and 2 GB, using KTMicro and Nuvoton USB microphones.
 
 ## Rules
 
@@ -22,7 +22,7 @@ Lite (64-bit, Trixie) and a KTMicro USB microphone.
 
 ## Before you start, ask the person
 
-1. **Which Pi?** 5, 4B or 3B+. A 3B+ can only use 2.4 GHz Wi-Fi.
+1. **Which Pi?** 4B or 3B+ (a 5 should work but is untested). A 3B+ can only use 2.4 GHz Wi-Fi.
 2. **Wi-Fi or Ethernet?** For Wi-Fi, the network name and country code. You can read the name
    their computer is on with `nmcli -t -f active,ssid dev wifi | grep '^yes'`.
 3. **A hostname** for the station: lowercase letters, digits and hyphens, unique on their network.
@@ -98,8 +98,8 @@ Run this **in a terminal the person can type into**, because it asks them for th
 ssh -t <user>@<hostname>.local 'curl -s https://raw.githubusercontent.com/CalebLovell/Songbook/main/newinstaller.sh | bash'
 ```
 
-Tell the person that near the end it asks for a password for the web UI's Settings, Review and
-Species filter, that the prompt shows nothing as they type, and to check Caps Lock.
+Tell the person that near the end it asks for a password for the web UI's Station, Settings,
+Review and Species Filter pages, that the prompt shows nothing as they type, and to check Caps Lock.
 
 **Success:** "Installation completed successfully", then "Connection … closed" as the Pi
 reboots. This took about 10 minutes on a 3B+.
@@ -139,7 +139,9 @@ Tell the person:
 
 - Open `http://<hostname>.local`, or `http://<IP address>` if that name doesn't load. Type the
   `http://`.
-- Sign in and open **Health**. Every card should be plain, or yellow only for the default name
+- On Android, use the IP address: Android often can't open `.local` names. On any phone, **Add to
+  Home Screen** opens the station like an app.
+- Sign in and open **Station**. Every card should be plain, or yellow only for the default name
   "Backyard Station", which they can change. **Audio input** should name the microphone and say
   it is hearing sound.
 - Check **Location** is right, since it decides which birds are expected.
@@ -183,7 +185,7 @@ above. After 20 wrong tries, sign-in makes them wait 30 seconds, doubling each t
 `.local` names to an internet DNS provider. Give the IP address instead. Android often can't use
 `.local` names at all.
 
-### Health says no microphone, or silence
+### Station says no microphone, or silence
 
 With no capture device, PulseAudio falls back to a silent monitor and recording carries on, so
 recordings exist but are digital silence. Check `arecord -l` and
