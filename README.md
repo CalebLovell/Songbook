@@ -4,6 +4,9 @@
 <p align="center">
 A record of every bird singing in your yard.
 </p>
+<p align="center">
+See one running at <a href="https://birds.caleblovell.com">birds.caleblovell.com</a>.
+</p>
 
 Songbook turns a Raspberry Pi and a USB microphone into a bird station. It listens around the
 clock, identifies birds by their songs and calls with the
@@ -32,8 +35,6 @@ your recordings stay on your Pi.
 Everyone on your Wi-Fi can look around. Changing anything, and hearing every recording, needs the
 password you choose when you install it.
 
-See one running at [birds.caleblovell.com](https://birds.caleblovell.com).
-
 <p align="center">
   <img src=".github/assets/screenshots/today-phone.jpg" alt="Today on a phone" width="200" />
   <img src=".github/assets/screenshots/timeline-phone.jpg" alt="Timeline on a phone" width="200" />
@@ -43,10 +44,16 @@ See one running at [birds.caleblovell.com](https://birds.caleblovell.com).
 
 ## What you need
 
-- A Raspberry Pi 4 Model B or 3B+, with a power supply. A case with a fan helps.
-- A 32 GB microSD card.
-- A USB microphone.
-- Wi-Fi or an Ethernet cable, and a computer to set it up from.
+| Part | Rough price |
+| --- | --- |
+| Raspberry Pi 4 Model B (1 GB is plenty) or Pi 3B+ | $40 |
+| Case with a fan, and a power supply | $20 |
+| 32 GB microSD card | $20 |
+| USB microphone | $20 |
+| **In all** | **about $100** |
+
+You also need Wi-Fi or an Ethernet cable, and a computer to set it up from. There's nothing to
+pay after that.
 
 The [setup guide](docs/SETUP_MANUAL.md#what-you-need) lists the exact parts we use. Songbook has
 been running at several homes on Pi 4s and a Pi 3B+, and has been used from iPhones, Android
