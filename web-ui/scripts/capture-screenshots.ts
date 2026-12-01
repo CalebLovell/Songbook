@@ -5,11 +5,12 @@ import { chmod, mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { chromium } from "@playwright/test";
+import { chromium, type Page } from "@playwright/test";
 
 /**
  * Captures the README's screenshots from seeded data, in light mode, as a
- * 1920×1080 laptop screen shows them at 100% zoom:
+ * 1920×1080 laptop screen shows them at 100% zoom, plus two Share cards: a
+ * light Top Birds day and a dark Highlights month:
  *
  *   npm run db:reset && npm run build && npm run screenshots
  *
@@ -54,6 +55,52 @@ const PAGES = [
 	{ name: "birds", path: "/birds" },
 	{ name: "detections", path: "/detections" },
 ];
+
+const SHARE_CARDS = [
+	{
+		name: "share",
+		path: `/timeline?date=${busiestDay}&view=collage`,
+		kind: "Top Birds",
+	},
+	{
+		name: "share-month-dark",
+		path: `/timeline?period=month&date=${busiestDay.slice(0, 7)}`,
+		kind: "Highlights",
+	},
+];
+
+async function captureShareCard(
+	page: Page,
+	{ name, path: route, kind }: (typeof SHARE_CARDS)[number],
+) {
+	await page.goto(`${ORIGIN}${route}`);
+	await page.getByRole("button", { name: "Share" }).first().click();
+	await page.getByRole("radio", { name: kind }).click();
+	await page.waitForFunction(() =>
+		[
+			...document.querySelectorAll<HTMLImageElement>(
+				"[data-testid=share-image-preview] img",
+			),
+		].some((image) => image.checkVisibility() && image.naturalWidth > 0),
+	);
+	const jpegBase64 = await page.evaluate(() => {
+		const image = [
+			...document.querySelectorAll<HTMLImageElement>(
+				"[data-testid=share-image-preview] img",
+			),
+		].find((candidate) => candidate.checkVisibility());
+		if (!image) throw new Error("The share image didn't draw.");
+		const canvas = document.createElement("canvas");
+		canvas.width = image.naturalWidth;
+		canvas.height = image.naturalHeight;
+		canvas.getContext("2d")?.drawImage(image, 0, 0);
+		return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+	});
+	const file = path.join(OUTPUT_DIR, `${name}.jpg`);
+	await writeFile(file, Buffer.from(jpegBase64, "base64"));
+	const { size: bytes } = await stat(file);
+	console.log(`${name}.jpg: ${Math.round(bytes / 1024)} KB`);
+}
 
 async function waitForServer(server: ChildProcess) {
 	for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -132,30 +179,13 @@ try {
 		const { size: bytes } = await stat(file);
 		console.log(`${path.basename(file)}: ${Math.round(bytes / 1024)} KB`);
 	}
-	await page.goto(`${ORIGIN}${PAGES[0].path}`);
-	await page.getByRole("button", { name: "Share" }).first().click();
-	await page.waitForFunction(() =>
-		[...document.querySelectorAll<HTMLImageElement>(
-			"[data-testid=share-image-preview] img",
-		)].some((image) => image.complete && image.naturalWidth > 0),
-	);
-	const pngBase64 = await page.evaluate(() => {
-		const image = [
-			...document.querySelectorAll<HTMLImageElement>(
-				"[data-testid=share-image-preview] img",
-			),
-		].find((candidate) => candidate.complete && candidate.naturalWidth > 0);
-		if (!image) throw new Error("The share image didn't draw.");
-		const canvas = document.createElement("canvas");
-		canvas.width = image.naturalWidth;
-		canvas.height = image.naturalHeight;
-		canvas.getContext("2d")?.drawImage(image, 0, 0);
-		return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+	await captureShareCard(page, SHARE_CARDS[0]);
+	const darkContext = await browser.newContext({
+		viewport: { width: 1920, height: 1080 },
+		colorScheme: "dark",
+		storageState: await context.storageState(),
 	});
-	const shareFile = path.join(OUTPUT_DIR, "share.jpg");
-	await writeFile(shareFile, Buffer.from(pngBase64, "base64"));
-	const { size: shareBytes } = await stat(shareFile);
-	console.log(`share.jpg: ${Math.round(shareBytes / 1024)} KB`);
+	await captureShareCard(await darkContext.newPage(), SHARE_CARDS[1]);
 } finally {
 	await browser.close();
 	server.kill();

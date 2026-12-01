@@ -60,10 +60,12 @@ No account, no subscription, no cloud.
 ## Share your day
 
 Any day, week, month or year becomes a painted card of the birds you heard, ready to post or send
-to friends from the **Share** button.
+to friends from the **Share** button. Show the top birds or the highlights, in light or dark.
 
 <p align="center">
-  <img src=".github/assets/screenshots/share.jpg" alt="A shared day: a painted collage of 41 species, the top five with their counts, and 795 detections peaking at 6 AM" width="360" />
+  <img src=".github/assets/screenshots/share.jpg" alt="A shared day in light: a painted collage of 41 species, the top five with their counts, and 795 detections peaking at 6 AM" width="360" />
+  &nbsp;&nbsp;
+  <img src=".github/assets/screenshots/share-month-dark.jpg" alt="A shared month in dark: a painted collage of 63 species with highlights including a new Rose-breasted Grosbeak, a rare Eastern Phoebe and a Swainson's Thrush that returned" width="360" />
 </p>
 
 ## What you need
