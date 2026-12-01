@@ -119,45 +119,16 @@ export function PageStepperShell({
 export function PageRange({
 	first,
 	last,
-	total,
-	card = false,
-	children,
 	className,
 }: {
 	first: number;
 	last: number;
-	total?: { count: number; noun: [singular: string, plural: string] };
-	card?: boolean;
-	children?: React.ReactNode;
 	className?: string;
 }) {
 	return (
-		<div
-			className={cn(
-				PAGE_RANGE_CLASS,
-				card && PAGE_RANGE_CARD_CLASS,
-				!total && PAGE_RANGE_NARROW_HIDDEN,
-				className,
-			)}
-		>
-			<span>
-				<span className="font-semibold text-foreground tabular-nums">
-					{first.toLocaleString()}&ndash;{last.toLocaleString()}
-				</span>
-				{total ? (
-					<>
-						{" "}
-						of{" "}
-						<span className="font-semibold text-foreground tabular-nums">
-							{total.count.toLocaleString()}
-						</span>
-						<span className="max-[400px]:hidden">
-							{" "}
-							{total.noun[total.count === 1 ? 0 : 1]}
-						</span>
-					</>
-				) : null}
-				{children}
+		<div className={cn(PAGE_RANGE_CLASS, PAGE_RANGE_NARROW_HIDDEN, className)}>
+			<span className="font-semibold text-foreground tabular-nums">
+				{first.toLocaleString()}&ndash;{last.toLocaleString()}
 			</span>
 		</div>
 	);
@@ -172,9 +143,6 @@ export const PAGE_RANGE_YIELDS_TO_ACTIONS = "@max-md:hidden";
 
 export const PAGE_RANGE_CLASS =
 	"flex h-8 pointer-coarse:h-9 min-w-0 items-center whitespace-nowrap text-muted-foreground text-sm";
-
-export const PAGE_RANGE_CARD_CLASS =
-	"rounded-md border border-input bg-card px-3";
 
 function numberWidth(formatted: string): number {
 	const digits = formatted.replace(/\D/g, "").length;

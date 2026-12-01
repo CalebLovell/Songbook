@@ -1,6 +1,6 @@
 <div align="center">
 
-# Songbook
+# <img src="web-ui/public/songbook.svg" alt="" width="56" align="center" /> Songbook
 
 *A record of every bird singing in your yard.*
 

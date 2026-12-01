@@ -29,13 +29,6 @@ import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { Count } from "~/components/ui/count.tsx";
 import { JOINED_CONTROL_CLASS } from "~/components/ui/joined-control.ts";
-import {
-	PAGE_RANGE_CARD_CLASS,
-	PAGE_RANGE_CLASS,
-	PageRange,
-	PageStepper,
-	PageStepperShell,
-} from "~/components/ui/page-stepper.tsx";
 import { PageWrap } from "~/components/ui/page-wrap.tsx";
 import { DebouncedSearchInput } from "~/components/ui/search-input.tsx";
 import {
@@ -65,7 +58,6 @@ const DEFAULT_SEARCH = {
 	q: "",
 	sort: "count" as SortKey,
 	reverse: false,
-	page: 1,
 };
 
 const speciesSearchSchema = z.object({
@@ -78,12 +70,6 @@ const speciesSearchSchema = z.object({
 		.boolean()
 		.default(DEFAULT_SEARCH.reverse)
 		.catch(DEFAULT_SEARCH.reverse),
-	page: z
-		.number()
-		.int()
-		.min(1)
-		.default(DEFAULT_SEARCH.page)
-		.catch(DEFAULT_SEARCH.page),
 });
 
 const lifeListQuery = queryOptions({
@@ -108,13 +94,12 @@ export const Route = createFileRoute("/birds/")({
 	},
 });
 
-const PAGE_SIZE = 24;
+const SKELETON_CARDS = 24;
 
 const GRID_CLASS =
 	"grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-page";
 const CARD_CLASS =
 	"relative flex flex-col gap-3 overflow-hidden max-[400px]:gap-2";
-const FOOTER_CLASS = "mt-auto flex flex-wrap items-center gap-page text-sm";
 
 function Species() {
 	const cards = useSkeletonMinimum(useQuery(lifeListQuery).data);
@@ -153,12 +138,12 @@ function SpeciesControls() {
 
 	const pickSort = (next: SortKey) =>
 		navigate({
-			search: (prev) => ({ ...prev, sort: next, reverse: false, page: 1 }),
+			search: (prev) => ({ ...prev, sort: next, reverse: false }),
 			replace: true,
 		});
 	const flipDirection = () =>
 		navigate({
-			search: (prev) => ({ ...prev, reverse: !prev.reverse, page: 1 }),
+			search: (prev) => ({ ...prev, reverse: !prev.reverse }),
 			replace: true,
 		});
 
@@ -170,7 +155,7 @@ function SpeciesControls() {
 				value={search}
 				onCommit={(value) =>
 					navigate({
-						search: (prev) => ({ ...prev, q: value, page: 1 }),
+						search: (prev) => ({ ...prev, q: value }),
 						replace: true,
 					})
 				}
@@ -193,22 +178,11 @@ function SpeciesControls() {
 
 function SpeciesGridShell() {
 	return (
-		<div aria-busy="true" className="flex flex-1 flex-col gap-page">
-			<div className={GRID_CLASS}>
-				{Array.from({ length: PAGE_SIZE }, (_, index) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: static decoration
-					<SpeciesCardSkeleton key={index} index={index} />
-				))}
-			</div>
-			<div aria-hidden="true" className={FOOTER_CLASS}>
-				<div className={`${PAGE_RANGE_CLASS} ${PAGE_RANGE_CARD_CLASS}`}>
-					<ShellText
-						className="w-40 text-sm max-[400px]:w-20"
-						barClassName="w-full"
-					/>
-				</div>
-				<PageStepperShell label="Bird pages" page={1} pageCount={2} />
-			</div>
+		<div aria-busy="true" className={GRID_CLASS}>
+			{Array.from({ length: SKELETON_CARDS }, (_, index) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: static decoration
+				<SpeciesCardSkeleton key={index} index={index} />
+			))}
 		</div>
 	);
 }
@@ -269,8 +243,7 @@ function SpeciesCardSkeleton({ index }: { index: number }) {
 }
 
 function SpeciesBrowser({ cards }: { cards: LifeListCard[] }) {
-	const { q: search, sort, reverse, page } = Route.useSearch();
-	const navigate = Route.useNavigate();
+	const { q: search, sort, reverse } = Route.useSearch();
 
 	const fuse = useMemo(() => speciesFuse(cards), [cards]);
 
@@ -289,48 +262,25 @@ function SpeciesBrowser({ cards }: { cards: LifeListCard[] }) {
 	}, [cards, fuse, search, sort, reverse]);
 
 	useAnnounceChange(`${filtered.length.toLocaleString()} species`);
-	const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-	const currentPage = Math.min(page, pageCount);
-	const pageItems = filtered.slice(
-		(currentPage - 1) * PAGE_SIZE,
-		currentPage * PAGE_SIZE,
-	);
+
+	if (filtered.length === 0) {
+		return (
+			<Card as="section" aria-label="Species recorded">
+				<CardHeader title="Species recorded" />
+				<EmptyNote>
+					{cards.length === 0
+						? EMPTY.station.species
+						: EMPTY.filter.birdsSearch(search)}
+				</EmptyNote>
+			</Card>
+		);
+	}
 
 	return (
-		<div className="flex flex-1 flex-col gap-page">
-			{pageItems.length === 0 ? (
-				<Card as="section" aria-label="Species recorded">
-					<CardHeader title="Species recorded" />
-					<EmptyNote>
-						{cards.length === 0
-							? EMPTY.station.species
-							: EMPTY.filter.birdsSearch(search)}
-					</EmptyNote>
-				</Card>
-			) : (
-				<div className={GRID_CLASS}>
-					{pageItems.map((card) => (
-						<SpeciesCard key={card.comName} card={card} />
-					))}
-				</div>
-			)}
-
-			{pageItems.length > 0 && (
-				<SpeciesFooter
-					first={(currentPage - 1) * PAGE_SIZE + 1}
-					last={(currentPage - 1) * PAGE_SIZE + pageItems.length}
-					total={filtered.length}
-					lifeList={cards.length}
-					page={currentPage}
-					pageCount={pageCount}
-					onPageChange={(next) =>
-						navigate({
-							search: (prev) => ({ ...prev, page: next }),
-							replace: true,
-						})
-					}
-				/>
-			)}
+		<div className={GRID_CLASS}>
+			{filtered.map((card) => (
+				<SpeciesCard key={card.comName} card={card} />
+			))}
 		</div>
 	);
 }
@@ -343,50 +293,6 @@ const SORT_META: Record<
 	recent: { label: "Recent", icon: Clock },
 	alpha: { label: "Name", icon: ArrowDownAZ },
 };
-
-function SpeciesFooter({
-	first,
-	last,
-	total,
-	lifeList,
-	page,
-	pageCount,
-	onPageChange,
-}: {
-	first: number;
-	last: number;
-	total: number;
-	lifeList: number;
-	page: number;
-	pageCount: number;
-	onPageChange: (page: number) => void;
-}) {
-	return (
-		<div className={FOOTER_CLASS}>
-			<PageRange
-				card
-				first={first}
-				last={last}
-				total={{ count: total, noun: ["species", "species"] }}
-			>
-				{total < lifeList ? (
-					<span className="max-sm:hidden">
-						{" "}
-						&middot; filtered from{" "}
-						<span className="tabular-nums">{lifeList.toLocaleString()}</span>
-					</span>
-				) : null}
-			</PageRange>
-			<PageStepper
-				className="ml-auto"
-				label="Bird pages"
-				page={page}
-				pageCount={pageCount}
-				onPageChange={onPageChange}
-			/>
-		</div>
-	);
-}
 
 function SortSelect({
 	sort,
