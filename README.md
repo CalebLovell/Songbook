@@ -1,12 +1,24 @@
-<p align="center">
-  <img src="web-ui/public/songbook.svg" alt="Songbook" width="240" />
-  <br />
-  See one running at <a href="https://birds.caleblovell.com">birds.caleblovell.com</a>
-</p>
+<div align="center">
 
-<p align="center">
-  <img src=".github/assets/screenshots/timeline.jpg" alt="Timeline for a busy day: dozens of species listed beside a collage of their paintings, with the day's highlights and an hourly activity chart" />
-</p>
+# Songbook
+
+*A record of every bird singing in your yard.*
+
+See one running at [birds.caleblovell.com](https://birds.caleblovell.com)
+
+[![Latest release](https://img.shields.io/github/v/release/CalebLovell/Songbook?label=release&color=2F4A2C)](https://github.com/CalebLovell/Songbook/releases)
+[![Platform](https://img.shields.io/badge/Platform-Raspberry%20Pi-C51A4A?logo=raspberrypi&logoColor=white)](#what-you-need)
+[![Powered by BirdNET](https://img.shields.io/badge/Powered%20by-BirdNET-247A64)](https://github.com/kahst/BirdNET-Analyzer)
+[![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE)
+
+[**Features**](#what-it-does) ·
+[**Quick start**](#quick-start) ·
+[**Setup guide**](docs/SETUP_MANUAL.md) ·
+[**Report a bug**](https://github.com/CalebLovell/Songbook/issues)
+
+<img src=".github/assets/screenshots/timeline.jpg" alt="Timeline for a busy day: dozens of species listed beside a collage of their paintings, with the day's highlights and an hourly activity chart" />
+
+</div>
 
 Songbook turns a Raspberry Pi and a USB microphone into a bird station. It listens around the
 clock, identifies birds by their songs with [BirdNET](https://github.com/kahst/BirdNET-Analyzer),
