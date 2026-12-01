@@ -105,11 +105,30 @@ function paintingFor(
 export function collagePhotosFrom(
 	species: readonly CollageSource[],
 ): ShownCollageBird[] {
-	return species.map(({ comName, sciName, count }) => ({
+	return species.map(photoFor);
+}
+
+export function collageMixFrom(
+	species: readonly CollageSource[],
+	painted: readonly CollageBird[],
+	mixSeed: number,
+): ShownCollageBird[] {
+	const shown = new Map(
+		showCollageBirds(painted, mixSeed).map((bird) => [bird.comName, bird]),
+	);
+	return species.map((source) => shown.get(source.comName) ?? photoFor(source));
+}
+
+function photoFor({
+	comName,
+	sciName,
+	count,
+}: CollageSource): ShownCollageBird {
+	return {
 		comName,
 		sciName,
 		count,
 		kind: "photo",
 		imageUrl: illustrationUrlFor(sciName),
-	}));
+	};
 }

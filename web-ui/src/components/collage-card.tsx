@@ -24,10 +24,10 @@ import { ShellBar, ShellSized } from "~/components/ui/shell.tsx";
 import {
 	type CollageSource,
 	collageBirdsFrom,
+	collageMixFrom,
 	collagePhotosFrom,
 	randomMixSeed,
 	type ShownCollageBird,
-	showCollageBirds,
 } from "~/lib/collage-birds.ts";
 import {
 	type CollageLayout,
@@ -137,8 +137,14 @@ export function CollageCard({
 	const [mixSeed, setMixSeed] = useState(randomMixSeed);
 	const birds = useMemo(
 		() =>
-			photos ? collagePhotosFrom(species) : showCollageBirds(painted, mixSeed),
+			photos
+				? collagePhotosFrom(species)
+				: collageMixFrom(species, painted, mixSeed),
 		[photos, species, painted, mixSeed],
+	);
+	const drawn = useMemo(
+		() => (photos ? birds : birds.filter((bird) => bird.kind === "painting")),
+		[photos, birds],
 	);
 
 	return (
@@ -154,7 +160,7 @@ export function CollageCard({
 			<CollageHeader
 				summary={summary}
 				action={
-					birds.length > 0 && !photos ? (
+					painted.length > 0 ? (
 						<ReshuffleButton onClick={() => setMixSeed(randomMixSeed())} />
 					) : null
 				}
@@ -164,19 +170,23 @@ export function CollageCard({
 					<EmptyNote>{emptyMessage}</EmptyNote>
 					{emptyAction ? <div className="mt-3">{emptyAction}</div> : null}
 				</>
-			) : birds.length === 0 ? (
-				<EmptyNote>{EMPTY.window.collageUnpainted}</EmptyNote>
 			) : (
-				<CollageArea key={mixSeed} birds={birds} />
+				<CollageArea key={mixSeed} birds={birds} drawn={drawn} />
 			)}
 		</Card>
 	);
 }
 
-function CollageArea({ birds }: { birds: ShownCollageBird[] }) {
+function CollageArea({
+	birds,
+	drawn,
+}: {
+	birds: ShownCollageBird[];
+	drawn: ShownCollageBird[];
+}) {
 	const areaRef = useRef<HTMLDivElement>(null);
 	const size = useElementSize(areaRef);
-	const masks = useMasks(birds);
+	const masks = useMasks(drawn);
 	const navigate = useNavigate();
 	const [hoveredIndex, setHoveredIndex] = useState(-1);
 	const [tapped, setTapped] = useState(false);
@@ -189,7 +199,7 @@ function CollageArea({ birds }: { birds: ShownCollageBird[] }) {
 	const layout = useMemo<CollageLayout | null>(() => {
 		if (!masks || !size) return null;
 		return layoutCollage(
-			birds.map((bird, index) => ({
+			drawn.map((bird, index) => ({
 				key: bird.comName,
 				count: bird.count,
 				mask: masks[index],
@@ -197,7 +207,7 @@ function CollageArea({ birds }: { birds: ShownCollageBird[] }) {
 			size.width,
 			size.height,
 		);
-	}, [birds, masks, size]);
+	}, [drawn, masks, size]);
 
 	const hover = (index: number) => {
 		setTapped(false);
@@ -232,14 +242,16 @@ function CollageArea({ birds }: { birds: ShownCollageBird[] }) {
 		return () => document.removeEventListener("pointerdown", dismissOutside);
 	}, [tapped]);
 
+	const byKey = new Map(birds.map((bird, index) => [bird.comName, index]));
+
 	const indexAt = (event: React.PointerEvent | React.MouseEvent) => {
 		const area = areaRef.current;
 		if (!area || !layout) return -1;
 		const box = area.getBoundingClientRect();
-		return ownerAt(layout, event.clientX - box.left, event.clientY - box.top);
+		const owner =
+			drawn[ownerAt(layout, event.clientX - box.left, event.clientY - box.top)];
+		return owner ? (byKey.get(owner.comName) ?? -1) : -1;
 	};
-
-	const byKey = new Map(birds.map((bird, index) => [bird.comName, index]));
 	const popRolls = useRef(new Map<string, number>());
 	const popDelays = useMemo(
 		() => randomPopDelays(layout?.placements ?? [], popRolls.current),
@@ -361,7 +373,11 @@ function CollageArea({ birds }: { birds: ShownCollageBird[] }) {
 						tapped={tapped}
 					/>
 				) : null}
-				{layout ? null : <div aria-busy="true" className="absolute inset-0" />}
+				{drawn.length === 0 ? (
+					<EmptyNote>{EMPTY.window.collageUnpainted}</EmptyNote>
+				) : layout ? null : (
+					<div aria-busy="true" className="absolute inset-0" />
+				)}
 			</div>
 		</div>
 	);

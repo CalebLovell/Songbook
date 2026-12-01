@@ -28,6 +28,11 @@ it:
     midwinter, peaks in the May dawn chorus, and has weather-length quiet
     spells and the odd recorder outage.
 
+On top of both, a small cast of oddballs -- unlikely birds with no
+painting in web-ui, some with a reference photo and some with nothing --
+turns up today, in the last week and on a few scattered days, so the views
+that must still list a bird without a painting always have some.
+
 Asked for more than a year, the extrapolation keeps going back. Each
 earlier year is the same yard's year with its own luck: overall volume
 drifts a little and every species has better and worse years, so year-
@@ -569,8 +574,74 @@ def generate_rows(days: int | None = DEFAULT_DAYS, now: datetime | None = None, 
             float(row['Sens']), float(row['Overlap']),
         ))
 
+    for at, oddball, confidence in oddball_detections(first_kept, now, seed):
+        rows.append(row_for(
+            at, oddball.sci, oddball.common, confidence,
+            LAT, LON, CUTOFF, SENS, OVERLAP,
+        ))
+
     rows.sort(key=lambda r: (r[0], r[1]))
     return rows
+
+
+class Oddball:
+    """An unlikely bird with no painting in web-ui, so every seed exercises
+    the views that must still show a bird without one."""
+
+    def __init__(self, common, sci, today):
+        self.common = common
+        self.sci = sci
+        # Heard today as well as on scattered days, so Today has some too.
+        self.today = today
+
+
+# Some have a reference photo in web-ui and some have nothing at all, so
+# both fallbacks get seen. Keep them off web-ui's PAINTED_SLUGS list.
+ODDBALLS = [
+    Oddball('Greater Roadrunner', 'Geococcyx californianus', today=True),
+    Oddball("Bachman's Sparrow", 'Peucaea aestivalis', today=True),
+    Oddball('Golden-winged Warbler', 'Vermivora chrysoptera', today=True),
+    Oddball('Sora', 'Porzana carolina', today=True),
+    Oddball('Barn Owl', 'Tyto alba', today=False),
+    Oddball("LeConte's Sparrow", 'Ammospiza leconteii', today=False),
+    Oddball('American Woodcock', 'Scolopax minor', today=False),
+    Oddball("Chuck-will's-widow", 'Antrostomus carolinensis', today=False),
+    Oddball("Swainson's Warbler", 'Limnothlypis swainsonii', today=False),
+    Oddball('Least Bittern', 'Ixobrychus exilis', today=False),
+]
+ODDBALL_DAYS = 8
+ODDBALL_RECENT_DAYS = 7
+
+
+def oddball_detections(first_kept: date, now: datetime, seed: int = DEFAULT_SEED):
+    """A few detections of each oddball: today for some, once in the last
+    week for all, and on a handful of other days across the seeded span.
+    Never later than `now`, like everything else seeded today."""
+    rng = random.Random(f'{seed}-oddballs')
+    today = now.date()
+    span = (today - first_kept).days
+    if span < 0:
+        return []
+    detections = []
+
+    def heard_on(oddball: Oddball, day: date):
+        midnight = datetime.combine(day, datetime.min.time())
+        latest = now if day == today else midnight + timedelta(days=1)
+        seconds = int((latest - midnight).total_seconds())
+        for _ in range(rng.randint(1, 3)):
+            at = midnight + timedelta(seconds=rng.randrange(max(seconds, 1)))
+            confidence = round(rng.uniform(CUTOFF, 0.95), 4)
+            detections.append((at.replace(microsecond=0), oddball, confidence))
+
+    for oddball in ODDBALLS:
+        days = {today - timedelta(days=rng.randrange(min(span, ODDBALL_RECENT_DAYS - 1) + 1))}
+        if oddball.today:
+            days.add(today)
+        while len(days) < min(ODDBALL_DAYS, span + 1):
+            days.add(first_kept + timedelta(days=rng.randrange(span + 1)))
+        for day in sorted(days):
+            heard_on(oddball, day)
+    return detections
 
 
 def clip_file_name(file_name: str) -> str:

@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
 	type CollageBird,
+	collageMixFrom,
 	collagePhotosFrom,
 	flyingNames,
 } from "~/lib/collage-birds.ts";
@@ -61,4 +62,19 @@ test("a photo station gets every bird as a photo tile", () => {
 	assert.equal(tiles.length, 2);
 	assert.ok(tiles.every((tile) => tile.kind === "photo"));
 	assert.equal(tiles[1].imageUrl, null);
+});
+
+test("a bird with no painting still joins the mix", () => {
+	const species = [
+		{ comName: "bird-00", sciName: "bird 0", count: 5 },
+		{ comName: "unpainted", sciName: "nobody paintus", count: 3 },
+	];
+	const shown = collageMixFrom(species, [birds[0]], 1);
+	assert.deepEqual(
+		shown.map((bird) => [bird.comName, bird.kind]),
+		[
+			["bird-00", "painting"],
+			["unpainted", "photo"],
+		],
+	);
 });
