@@ -29,13 +29,7 @@ export async function sendPaintingRequest(
 export async function sendEveryPaintingRequest(
 	post: typeof fetch = fetch,
 ): Promise<{ sent: number; failed: number }> {
-	const heard = await db
-		.selectDistinct({
-			comName: detections.Com_Name,
-			sciName: detections.Sci_Name,
-		})
-		.from(detections);
-	const unpainted = heard.filter(({ sciName }) => canRequestPainting(sciName));
+	const unpainted = await unpaintedSpecies();
 	const station = await stationLabel();
 	let sent = 0;
 	let failed = 0;
@@ -54,6 +48,16 @@ export async function sendEveryPaintingRequest(
 		}
 	}
 	return { sent, failed };
+}
+
+export async function unpaintedSpecies(): Promise<Species[]> {
+	const heard = await db
+		.selectDistinct({
+			comName: detections.Com_Name,
+			sciName: detections.Sci_Name,
+		})
+		.from(detections);
+	return heard.filter(({ sciName }) => canRequestPainting(sciName));
 }
 
 async function stationLabel(): Promise<string> {

@@ -20,7 +20,6 @@ import { z } from "zod";
 import { CardHeader } from "~/components/card-header.tsx";
 import { EmptyNote } from "~/components/empty-state.tsx";
 import { PageHeaderCard } from "~/components/page-header-card.tsx";
-import { RequestEveryPaintingButton } from "~/components/request-every-painting-button.tsx";
 import {
 	SPECIES_ACTION_BUTTON,
 	SpeciesActions,
@@ -46,7 +45,6 @@ import { EMPTY } from "~/lib/empty-messages.ts";
 import { pageHead } from "~/lib/link-preview.ts";
 import { plural } from "~/lib/number-format.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
-import { canRequestPainting } from "~/lib/painting-eligibility.ts";
 import { PAGE_QUERY, prefetchInBrowser } from "~/lib/query-client.ts";
 import { UNSURE_SPECIES_NOTE } from "~/lib/review-data.ts";
 import { speciesFuse } from "~/lib/species-fuse.ts";
@@ -116,7 +114,7 @@ function Species() {
 				description={<LifeListSummary loaded={cards ?? null} />}
 			/>
 
-			<SpeciesControls unpaintedCount={unpaintedCountOf(cards)} />
+			<SpeciesControls />
 
 			{cards ? <SpeciesBrowser cards={cards} /> : <SpeciesGridShell />}
 		</PageWrap>
@@ -136,15 +134,7 @@ function LifeListSummary({ loaded }: { loaded: LifeListCard[] | null }) {
 	);
 }
 
-function unpaintedCountOf(cards: LifeListCard[] | undefined): number {
-	return cards?.filter((card) => canRequestPainting(card.sciName)).length ?? 0;
-}
-
-function SpeciesControls({
-	unpaintedCount,
-}: {
-	unpaintedCount: number | null;
-}) {
+function SpeciesControls() {
 	const { q: search, sort, reverse } = Route.useSearch();
 	const navigate = Route.useNavigate();
 
@@ -184,7 +174,6 @@ function SpeciesControls({
 				onSort={pickSort}
 				onReverse={flipDirection}
 			/>
-			<RequestEveryPaintingButton unpaintedCount={unpaintedCount} />
 		</div>
 	);
 }

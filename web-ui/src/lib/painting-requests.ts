@@ -1,3 +1,4 @@
+import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -6,6 +7,7 @@ import { requireUnlocked } from "~/lib/auth.ts";
 import {
 	sendEveryPaintingRequest,
 	sendPaintingRequest,
+	unpaintedSpecies,
 } from "./painting-requests.server.ts";
 
 export const requestPaintingFn = createServerFn({ method: "POST" })
@@ -21,3 +23,12 @@ export const requestPaintingFn = createServerFn({ method: "POST" })
 export const requestEveryPaintingFn = createServerFn({ method: "POST" })
 	.middleware([requireUnlocked])
 	.handler(() => sendEveryPaintingRequest());
+
+const getUnpaintedCount = createServerFn({ method: "GET" })
+	.middleware([requireUnlocked])
+	.handler(async () => (await unpaintedSpecies()).length);
+
+export const unpaintedCountQuery = queryOptions({
+	queryKey: ["unpainted-count"],
+	queryFn: () => getUnpaintedCount(),
+});
