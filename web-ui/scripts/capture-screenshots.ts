@@ -52,7 +52,7 @@ const PAGES = [
 	{ name: "timeline-list", path: `/timeline?date=${busiestDay}&view=list` },
 	{ name: "species", path: "/birds/northern-cardinal" },
 	{ name: "birds", path: "/birds" },
-	{ name: "learn", path: "/learn" },
+	{ name: "detections", path: "/detections" },
 ];
 
 async function waitForServer(server: ChildProcess) {
