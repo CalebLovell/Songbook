@@ -11,6 +11,10 @@ export const EXPLORE_LINKS = [
 			activeOptions: { includeSearch: false },
 		}),
 	},
-	{ label: "All Birds", icon: Feather, link: linkOptions({ to: "/birds" }) },
+	{
+		label: "All Birds",
+		icon: Feather,
+		link: linkOptions({ to: "/birds", activeOptions: { exact: true } }),
+	},
 	{ label: "Learn", icon: Lightbulb, link: linkOptions({ to: "/learn" }) },
 ] as const;

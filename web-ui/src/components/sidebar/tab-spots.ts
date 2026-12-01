@@ -14,9 +14,7 @@ const spots = new Map<string, Spot>();
 const listeners = new Set<() => void>();
 
 export function exploreTabFor(pathname: string): string | undefined {
-	return EXPLORE_LINKS.find(
-		({ link }) => pathname === link.to || pathname.startsWith(`${link.to}/`),
-	)?.link.to;
+	return EXPLORE_LINKS.find(({ link }) => pathname === link.to)?.link.to;
 }
 
 export function rememberTabSpots(router: AnyRouter) {
