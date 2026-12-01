@@ -14,6 +14,8 @@ import {
 import { useState } from "react";
 
 import { CardHeader } from "~/components/card-header.tsx";
+import { HEALTH_FIGURE_CLASS as FIGURE_CLASS } from "~/components/health/health-figure.ts";
+import { PaintingsCard } from "~/components/health/paintings-card.tsx";
 import { PageHeaderCard } from "~/components/page-header-card.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
@@ -83,8 +85,6 @@ const PROBLEM_TITLE_CLASS: Record<HealthTone, string> = {
 	unknown: "text-ink",
 };
 
-const FIGURE_CLASS = "font-semibold text-xl tabular-nums leading-tight";
-
 const POWER_COPY: Record<
 	PowerAction,
 	{
@@ -137,6 +137,7 @@ export function HealthPage({
 				) : (
 					<HealthCardsSkeleton />
 				)}
+				<PaintingsCard />
 			</div>
 		</PageWrap>
 	);

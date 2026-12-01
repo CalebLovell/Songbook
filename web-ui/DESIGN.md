@@ -574,7 +574,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   A guess is spoken and leaves its choice focusable (`aria-disabled`); focus then
   follows the round: Next after a right answer, the clip after Next, the results at
   the end.
-- **Settings** (`/settings`, signed in) is one card with one Save, then the Paintings card (see Painting requests). The Settings card holds Show birds as,
+- **Settings** (`/settings`, signed in) is one card with one Save: Show birds as,
   Boost quiet recordings, then Rare and the other Highlights thresholds. Nothing in it
   restarts anything. Reset settings sits in the card's footer, asks first, and returns
   every value to its default; Save and Reset show as disabled when there is nothing to do. Artwork picks illustrations or photos for the whole
@@ -589,10 +589,11 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   (`lib/painting-requests.server.ts`), which needs no sign-in, so no secret ships to
   stations. Duplicates are left in: they count as votes. The button reads
   Requested once sent, until the page reloads. Asking for all of them at once is
-  kept out of the way, on a Paintings card under the Settings card: it says how
+  kept out of the way, on the Station page's last card, Paintings: its figure is how
   many heard birds have no painting, and Request paintings asks first, then sends
-  one request for each, read from the database on the server. All Birds carries no
-  such button (it was tried in its toolbar and moved).
+  one request for each, read from the database on the server. It loads on its own,
+  apart from the checks. All Birds and Settings carry no such button (both were
+  tried).
 - **Station or Settings**: split by subject, not by "status vs config". Station is the
   station itself: its readings, its setup (name, location), how it listens (Detection), its
   upkeep (updates, backups and restores). Settings is how the site shows and judges birds,
@@ -613,9 +614,10 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   the config file, and the Species filter page's Always detect is the per-species override.
   A config value outside a card's range shows as that field's default instead of failing
   the page; the file keeps it until the card is saved.
-- **Station** (`/station`, signed in; code and checks still say health) shows no birds and no detection counts. The page has no summary of its own: one
+- **Station** (`/station`, signed in; code and checks still say health) shows no birds and no detection counts, except the Paintings card's count of
+  unpainted birds. The page has no summary of its own: one
   standard card per check, in a fixed order (Name, Location, Audio input, Power supply,
-  BirdNET model, Storage, Updates, Backups). Cards carry no status pills: state shows in
+  BirdNET model, Storage, Updates, Backups), then Paintings. Cards carry no status pills: state shows in
   the card itself. A healthy card is plain, with its reading as the figure and a sentence
   under it. A broken check is not a separate list: its own card wears the error tones
   (`--toast-error-fill/-line`, clay title) with the problem and its fix bottom left. A

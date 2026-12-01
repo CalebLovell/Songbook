@@ -4,6 +4,7 @@ import { Check, Paintbrush, Send } from "lucide-react";
 import { useState } from "react";
 
 import { CardHeader } from "~/components/card-header.tsx";
+import { HEALTH_FIGURE_CLASS as FIGURE_CLASS } from "~/components/health/health-figure.ts";
 import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { ConfirmDialog } from "~/components/ui/confirm-dialog.tsx";
@@ -17,7 +18,6 @@ import { PAGE_QUERY } from "~/lib/query-client.ts";
 import { useSkeletonMinimum } from "~/lib/use-skeleton-minimum.ts";
 
 const HEADING_ID = "paintings-heading";
-const SAMPLE_SUMMARY = "12 birds heard here have no painting yet.";
 
 export function PaintingsCard() {
 	const unpaintedCount = useSkeletonMinimum(
@@ -52,21 +52,36 @@ export function PaintingsCard() {
 	);
 
 	return (
-		<Card as="section" aria-labelledby={HEADING_ID}>
-			<CardHeader as="h2" titleId={HEADING_ID} title="Paintings" />
-			<div className="flex flex-wrap items-center justify-between gap-page pt-page">
+		<Card
+			as="section"
+			id="paintings"
+			aria-labelledby={HEADING_ID}
+			className="flex scroll-mt-4 flex-col gap-page overflow-hidden"
+		>
+			<CardHeader titleId={HEADING_ID} title="Paintings" />
+			<div className="flex flex-col gap-2">
 				{unpaintedCount === undefined ? (
 					<>
-						<ShellText strut={SAMPLE_SUMMARY} className="text-sm" />
-						<ShellSized>{button}</ShellSized>
+						<ShellText className={FIGURE_CLASS} barClassName="w-40" />
+						<ShellText
+							className="text-sm leading-relaxed"
+							barClassName="w-4/5"
+						/>
 					</>
 				) : (
 					<>
-						<p className="text-muted-foreground text-sm">
-							{summaryFor(unpaintedCount)}
+						<p className={`m-0 ${FIGURE_CLASS}`}>{figureFor(unpaintedCount)}</p>
+						<p className="m-0 text-muted-foreground text-sm leading-relaxed">
+							{detailFor(unpaintedCount)}
 						</p>
-						{button}
 					</>
+				)}
+			</div>
+			<div className="mt-auto flex flex-wrap gap-page">
+				{unpaintedCount === undefined ? (
+					<ShellSized>{button}</ShellSized>
+				) : (
+					button
 				)}
 			</div>
 			{confirming && unpaintedCount ? (
@@ -84,10 +99,15 @@ export function PaintingsCard() {
 	);
 }
 
-function summaryFor(unpaintedCount: number): string {
-	if (unpaintedCount === 0) return "Every bird heard here has a painting.";
-	if (unpaintedCount === 1) return "1 bird heard here has no painting yet.";
-	return `${unpaintedCount.toLocaleString()} birds heard here have no painting yet.`;
+function figureFor(unpaintedCount: number): string {
+	if (unpaintedCount === 0) return "All painted";
+	return `${unpaintedCount.toLocaleString()} unpainted ${unpaintedCount === 1 ? "bird" : "birds"}`;
+}
+
+function detailFor(unpaintedCount: number): string {
+	return unpaintedCount === 0
+		? "Every bird heard here has a painting."
+		: "Heard here, with no painting yet.";
 }
 
 function describeRequests(unpaintedCount: number): string {
