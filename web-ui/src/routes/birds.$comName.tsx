@@ -32,6 +32,7 @@ import { EmptyNote } from "~/components/empty-state.tsx";
 import { IndexDot } from "~/components/index-dot.tsx";
 import { PageStatus } from "~/components/page-status.tsx";
 import { RecordingButton } from "~/components/recording-button.tsx";
+import { RequestPaintingButton } from "~/components/request-painting-button.tsx";
 import { SpeciesActions } from "~/components/species-actions.tsx";
 import { SpeciesImage } from "~/components/species-image.tsx";
 import { Button } from "~/components/ui/button.tsx";
@@ -783,7 +784,12 @@ function SummaryCard({ detail }: { detail: SpeciesDetail }) {
 					speciesLink={detail.speciesLink}
 					comName={detail.comName}
 					size="sm"
-				/>
+				>
+					<RequestPaintingButton
+						comName={detail.comName}
+						sciName={detail.sciName}
+					/>
+				</SpeciesActions>
 			}
 		/>
 	);

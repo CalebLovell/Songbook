@@ -10,7 +10,7 @@ const EBIRD_CODES: Record<string, string> = {
 
 const INATURALIST_TAXA: Record<string, number> = inaturalistTaxa;
 
-const SOUND_CLASSES = new Set([
+export const SOUND_CLASSES = new Set([
 	"Dog",
 	"Engine",
 	"Environmental",

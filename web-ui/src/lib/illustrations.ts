@@ -18,6 +18,10 @@ function slugify(sciName: string): string {
 	return sciName.trim().toLowerCase().replaceAll(/\s+/g, "-");
 }
 
+export function isPainted(sciName: string): boolean {
+	return PAINTED_SLUGS.has(slugify(sciName));
+}
+
 export function illustrationUrlFor(
 	sciName: string,
 	pose: IllustrationPose = "perched",
