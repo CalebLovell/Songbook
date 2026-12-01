@@ -8,7 +8,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SongbookWordmark } from "../src/components/sidebar/songbook-wordmark.tsx";
 
 /**
- * Renders the link-preview image and the home-screen icons into public/.
+ * Renders the link-preview image, the home-screen icons and favicon.ico into
+ * public/.
  * Run with `npm run link-images`. The inputs are the app's real wordmark and
  * logo, so nothing here is drawn by an image model. Commit the output.
  */
@@ -40,6 +41,19 @@ function previewCard(): string {
 	</body></html>`;
 }
 
+function pngToIco(png: Buffer, size: number): Buffer {
+	const header = Buffer.alloc(22);
+	header.writeUInt16LE(1, 2);
+	header.writeUInt16LE(1, 4);
+	header.writeUInt8(size, 6);
+	header.writeUInt8(size, 7);
+	header.writeUInt16LE(1, 10);
+	header.writeUInt16LE(32, 12);
+	header.writeUInt32LE(png.byteLength, 14);
+	header.writeUInt32LE(header.byteLength, 18);
+	return Buffer.concat([header, png]);
+}
+
 function icon(size: number, logoShare = 0.78): string {
 	const logo = Math.round(size * logoShare);
 	return `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -61,6 +75,7 @@ const IMAGES = [
 		height: 512,
 		html: icon(512, MASKABLE_LOGO_SHARE),
 	},
+	{ file: "favicon.ico", width: 32, height: 32, html: icon(32, 0.94) },
 ];
 
 const templateDir = await mkdtemp(path.join(tmpdir(), "songbook-link-images-"));
@@ -72,7 +87,11 @@ try {
 		await writeFile(template, html);
 		await page.goto(pathToFileURL(template).href, { waitUntil: "networkidle" });
 		const output = path.join(PUBLIC_DIR, file);
-		await page.screenshot({ path: output, type: "png" });
+		const png = await page.screenshot({ type: "png" });
+		await writeFile(
+			output,
+			file.endsWith(".ico") ? pngToIco(png, width) : png,
+		);
 		await page.close();
 		const bytes = (await readFile(output)).byteLength;
 		console.log(`${file}: ${Math.round(bytes / 1024)} KB`);
