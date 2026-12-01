@@ -588,7 +588,11 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   posts the bird, its station name and release to the maintainer's Google Form
   (`lib/painting-requests.server.ts`), which needs no sign-in, so no secret ships to
   stations. Duplicates are left in: they count as votes. The button reads
-  Requested once sent, until the page reloads.
+  Requested once sent, until the page reloads. All Birds ends its toolbar with
+  Request paintings (icon only on phones), which asks first, then sends one request
+  for every unpainted bird the station has heard, read from the database on the
+  server. It stays in place, disabled, while the list loads or when every bird is
+  painted, so the search box never shifts.
 - **Station or Settings**: split by subject, not by "status vs config". Station is the
   station itself: its readings, its setup (name, location), how it listens (Detection), its
   upkeep (updates, backups and restores). Settings is how the site shows and judges birds,

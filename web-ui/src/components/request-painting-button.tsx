@@ -5,10 +5,8 @@ import { Check, Paintbrush } from "lucide-react";
 
 import { Button } from "~/components/ui/button.tsx";
 import { toast } from "~/components/ui/toaster.tsx";
-import {
-	canRequestPainting,
-	requestPaintingFn,
-} from "~/lib/painting-requests.ts";
+import { canRequestPainting } from "~/lib/painting-eligibility.ts";
+import { requestPaintingFn } from "~/lib/painting-requests.ts";
 
 export function RequestPaintingButton({
 	comName,
