@@ -38,6 +38,7 @@ import {
 	ShellText,
 } from "~/components/ui/shell.tsx";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group.tsx";
+import { UnsureMark } from "~/components/unsure-mark.tsx";
 import { formatDateTime } from "~/lib/date-format.ts";
 import { getLifeListCards, type LifeListCard } from "~/lib/detections.ts";
 import { EMPTY } from "~/lib/empty-messages.ts";
@@ -45,6 +46,7 @@ import { pageHead } from "~/lib/link-preview.ts";
 import { plural } from "~/lib/number-format.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
 import { PAGE_QUERY, prefetchInBrowser } from "~/lib/query-client.ts";
+import { UNSURE_SPECIES_NOTE } from "~/lib/review-data.ts";
 import { speciesFuse } from "~/lib/species-fuse.ts";
 import { comNameToSlug } from "~/lib/species-slug.ts";
 import { useAnnounceChange } from "~/lib/use-announce-change.ts";
@@ -186,6 +188,9 @@ function SpeciesGridShell() {
 		</div>
 	);
 }
+
+const UNSURE_CARD_CLASS =
+	"border-toast-warning-line bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--sand)_14%,transparent)_0_1px,transparent_1px_12px),linear-gradient(165deg,var(--surface-strong),var(--surface))]";
 
 const CARD_NOTE_CLASS = "text-[11px] text-muted-foreground leading-none";
 
@@ -421,7 +426,7 @@ function SpeciesCard({ card }: { card: LifeListCard }) {
 
 	return (
 		<Card
-			className={`${CARD_CLASS} hover:transform-[translateY(-2px)] hover:border-hover-line has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-2`}
+			className={`${CARD_CLASS} ${card.unsure ? UNSURE_CARD_CLASS : ""} hover:transform-[translateY(-2px)] hover:border-hover-line has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-2`}
 		>
 			<Link
 				to="/birds/$comName"
@@ -431,7 +436,7 @@ function SpeciesCard({ card }: { card: LifeListCard }) {
 				className="absolute inset-0 z-0 focus-visible:outline-none"
 				aria-label={`View ${card.comName}`}
 			/>
-			<div className="flex flex-col gap-1">
+			<div className="flex items-start justify-between gap-2">
 				<div className="flex items-baseline gap-1">
 					<div className="font-semibold text-foreground text-lg tabular-nums leading-none">
 						{card.allTimeCount.toLocaleString()}
@@ -440,6 +445,11 @@ function SpeciesCard({ card }: { card: LifeListCard }) {
 						{plural(card.allTimeCount, "detection")}
 					</div>
 				</div>
+				{card.unsure ? (
+					<span className="relative z-10 -my-1.5">
+						<UnsureMark tooltip={UNSURE_SPECIES_NOTE} />
+					</span>
+				) : null}
 			</div>
 
 			<div className="pointer-events-none relative min-h-40 w-full flex-1">

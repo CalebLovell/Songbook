@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { and, asc, count, desc, gte, inArray, lte, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import { db, openWritableDetectionsDb } from "~/db/index.ts";
+import { db, openWritableDetectionsDb, sqlite } from "~/db/index.ts";
 import { type Detection, detections } from "~/db/schema.ts";
 import { extractedDir } from "~/lib/audio.server.ts";
 import { audioUrlFor } from "~/lib/audio.ts";
@@ -18,6 +18,11 @@ import {
 	detectionWorkspaceSearchSchema,
 } from "~/lib/detection-workspace.ts";
 import { illustrationUrlFor } from "~/lib/illustrations.ts";
+import {
+	clipKey,
+	unsureClipKeys,
+	unsureCountsBySpecies,
+} from "~/lib/review.server.ts";
 import { type SpeciesLink, speciesLinkFor } from "~/lib/species-link.ts";
 
 export type DetectionTableRow = Omit<
@@ -25,6 +30,7 @@ export type DetectionTableRow = Omit<
 	"Lat" | "Lon" | "Cutoff" | "Week" | "Sens" | "Overlap"
 > & {
 	rowId: number;
+	unsure: boolean;
 };
 
 export type DetectionPage = {
@@ -104,8 +110,21 @@ export const getDetectionsPage = createServerFn({ method: "GET" })
 			.orderBy(...detectionOrder(data))
 			.limit(DETECTIONS_PAGE_SIZE)
 			.offset((data.page - 1) * DETECTIONS_PAGE_SIZE);
+		const keys = rows.map((row) => ({
+			date: row.Date,
+			time: row.Time,
+			comName: row.Com_Name,
+			fileName: row.File_Name,
+		}));
+		const unsure = unsureClipKeys(sqlite, keys);
 
-		return { rows, total };
+		return {
+			rows: rows.map((row, i) => ({
+				...row,
+				unsure: unsure.has(clipKey(keys[i])),
+			})),
+			total,
+		};
 	});
 
 type DeletionRequest = {
@@ -224,6 +243,7 @@ export type LifeListCard = {
 	lastDetected: string;
 	audioUrl: string | null;
 	voiceFiltered: boolean;
+	unsure: boolean;
 	imageUrl: string | null;
 	speciesLink: SpeciesLink | null;
 };
@@ -246,6 +266,7 @@ export const getLifeListCards = createServerFn({ method: "GET" }).handler(
 			);
 
 		const { recordings: best, voiceFiltered } = await hearableClips();
+		const unsureCounts = unsureCountsBySpecies(sqlite);
 
 		const cards = new Map<string, LifeListCard>();
 		for (const group of groups) {
@@ -259,6 +280,7 @@ export const getLifeListCards = createServerFn({ method: "GET" }).handler(
 					lastDetected: "",
 					audioUrl: null,
 					voiceFiltered: false,
+					unsure: false,
 					imageUrl: illustrationUrlFor(group.sciName),
 					speciesLink: speciesLinkFor(group.sciName),
 				};
@@ -280,6 +302,7 @@ export const getLifeListCards = createServerFn({ method: "GET" }).handler(
 					? audioUrlFor(clip.date, card.comName, clip.fileName)
 					: null,
 				voiceFiltered: voiceFiltered.has(card.comName),
+				unsure: unsureCounts.get(card.comName) === card.allTimeCount,
 			};
 		});
 	},

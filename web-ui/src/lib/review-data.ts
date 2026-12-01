@@ -8,6 +8,25 @@ export type ReviewSearch = z.output<typeof reviewSearchSchema>;
 export const REVIEW_PAGE_SIZE = 10;
 export type SpeciesOption = { sciName: string; comName: string };
 
+export type ReviewChange =
+	| { kind: "correct"; rowId: number }
+	| { kind: "unsure"; rowId: number }
+	| { kind: "delete"; rowId: number }
+	| { kind: "recategorize"; rowId: number; species: SpeciesOption };
+
+export const REVIEW_OUTCOMES: Record<ReviewChange["kind"], string> = {
+	correct: "Marked correct.",
+	unsure: "Marked not sure.",
+	delete: "Deleted.",
+	recategorize: "Bird changed.",
+};
+
+export const UNSURE_NOTE =
+	"Marked as not sure in review. This may be a different bird.";
+
+export const UNSURE_SPECIES_NOTE =
+	"Every recording of this bird is marked as not sure. It may not have been here.";
+
 export function parseSpeciesCatalog(text: string): SpeciesOption[] {
 	const parsed = JSON.parse(text) as Record<string, unknown>;
 	return Object.entries(parsed)

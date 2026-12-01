@@ -56,6 +56,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "~/components/ui/tooltip.tsx";
+import { UnsureMark } from "~/components/unsure-mark.tsx";
 import { YearSelector } from "~/components/year-selector.tsx";
 import { formatConfidence } from "~/lib/confidence.ts";
 import { formatDate, formatDateTime, formatTime } from "~/lib/date-format.ts";
@@ -882,7 +883,7 @@ function VisitLogCard({
 							return (
 								<li
 									key={`${visit.date}-${visit.time}`}
-									aria-label={`${heardAt}${visit.confidence != null ? `, ${formatConfidence(visit.confidence)} confidence` : ""}`}
+									aria-label={`${heardAt}${visit.confidence != null ? `, ${formatConfidence(visit.confidence)} confidence` : ""}${visit.unsure ? ", not sure" : ""}`}
 									className={VISIT_ROW_CLASS}
 								>
 									<IndexDot index={firstIndex + i} widest={lastIndex} />
@@ -902,6 +903,7 @@ function VisitLogCard({
 										</div>
 									</div>
 
+									{visit.unsure ? <UnsureMark /> : null}
 									<ConfidencePill
 										confidence={visit.confidence}
 										className="shrink-0"

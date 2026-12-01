@@ -10,6 +10,7 @@ import {
 	deleteDetectionDirectly,
 	loadReviewPage,
 	loadSpeciesCatalog,
+	markDetectionUnsure,
 	recategorizeDetection,
 } from "~/lib/review.server.ts";
 import { reviewSearchSchema, type SpeciesOption } from "~/lib/review-data.ts";
@@ -43,6 +44,18 @@ export const confirmReviewDetection = createServerFn({ method: "POST" })
 		const writable = openWritableDetectionsDb();
 		try {
 			correctDetection(writable, data.rowId);
+			return { ok: true };
+		} finally {
+			writable.close();
+		}
+	});
+export const markReviewDetectionUnsure = createServerFn({ method: "POST" })
+	.middleware([requireUnlocked])
+	.validator(rowIdSchema)
+	.handler(({ data }) => {
+		const writable = openWritableDetectionsDb();
+		try {
+			markDetectionUnsure(writable, data.rowId);
 			return { ok: true };
 		} finally {
 			writable.close();

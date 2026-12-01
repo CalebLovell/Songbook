@@ -15,6 +15,7 @@ import { recordingActionLabel } from "~/components/recording-button.tsx";
 import { clamp01, Spectrogram } from "~/components/spectrogram.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import { ShellBar, ShellSized, ShellText } from "~/components/ui/shell.tsx";
+import { UnsureMark } from "~/components/unsure-mark.tsx";
 import { applyClipBoost, useBoostQuietRecordings } from "~/lib/clip-boost.ts";
 import {
 	clipAwaitsFirstSound,
@@ -384,13 +385,16 @@ export function SpectrogramPlayerSkeleton({
 export function ClipMeta({
 	heardAt,
 	confidence,
+	unsure = false,
 }: {
 	heardAt: string;
 	confidence: number | null;
+	unsure?: boolean;
 }) {
 	return (
 		<>
 			<span className={META_DATE_CLASS}>{heardAt}</span>
+			{unsure ? <UnsureMark /> : null}
 			{confidence !== null ? <ConfidencePill confidence={confidence} /> : null}
 		</>
 	);

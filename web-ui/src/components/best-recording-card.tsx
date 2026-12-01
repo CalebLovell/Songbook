@@ -64,6 +64,7 @@ export function BestRecordingCard({
 							<ClipMeta
 								heardAt={formatDateTime(recording.date, recording.time)}
 								confidence={recording.confidence}
+								unsure={recording.unsure}
 							/>
 						}
 					/>

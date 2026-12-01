@@ -6,10 +6,13 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import {
+	clipKey,
 	correctDetection,
 	deleteDetectionDirectly,
 	loadReviewPage,
+	markDetectionUnsure,
 	recategorizeDetection,
+	unsureClipKeys,
 } from "./review.server.ts";
 
 function fixture() {
@@ -171,6 +174,34 @@ test("signing off records a review without touching BirdNET's score", () => {
 	assert.equal(review?.Com_Name, "Scarlet Tanager");
 	assert.equal(review?.action, "confirmed");
 	assert.equal(review?.confidence, 0.4);
+	database.close();
+});
+
+test("a detection marked not sure leaves the queue and stays flagged", () => {
+	const database = fixture();
+	const clips = [
+		{
+			date: "2026-07-27",
+			time: "06:00",
+			comName: "Scarlet Tanager",
+			fileName: "Scarlet_Tanager-a.mp3",
+		},
+		{
+			date: "2026-07-26",
+			time: "06:00",
+			comName: "Blue Jay",
+			fileName: "Blue_Jay-a.mp3",
+		},
+	];
+	assert.equal(unsureClipKeys(database, clips).size, 0);
+	markDetectionUnsure(database, 1);
+	assert.deepEqual([...unsureClipKeys(database, clips)], [clipKey(clips[0])]);
+	assert.equal(
+		loadReviewPage(database, "/missing", { page: 1 }).candidates.some(
+			(row) => row.rowId === 1,
+		),
+		false,
+	);
 	database.close();
 });
 

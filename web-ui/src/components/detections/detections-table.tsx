@@ -52,6 +52,7 @@ import {
 	SortMenu,
 	TOOLBAR_SORT_CLASS,
 } from "~/components/ui/table-sort.tsx";
+import { UnsureMark } from "~/components/unsure-mark.tsx";
 import { audioUrlFor, clipDownloadName } from "~/lib/audio.ts";
 import { formatDate, formatDateTime, formatTime } from "~/lib/date-format.ts";
 import {
@@ -571,18 +572,26 @@ export function DetectionsTable({
 			),
 			cell: ({ row }) => (
 				<>
-					{canDelete ? (
-						<span className={SPECIES_NAME_CLASS}>{row.original.Com_Name}</span>
-					) : (
-						<Link
-							to="/birds/$comName"
-							preload={false}
-							params={{ comName: comNameToSlug(row.original.Com_Name) }}
-							className={cn(SPECIES_NAME_CLASS, "no-underline hover:underline")}
-						>
-							{row.original.Com_Name}
-						</Link>
-					)}
+					<span className="flex min-w-0 items-center gap-2">
+						{canDelete ? (
+							<span className={SPECIES_NAME_CLASS}>
+								{row.original.Com_Name}
+							</span>
+						) : (
+							<Link
+								to="/birds/$comName"
+								preload={false}
+								params={{ comName: comNameToSlug(row.original.Com_Name) }}
+								className={cn(
+									SPECIES_NAME_CLASS,
+									"no-underline hover:underline",
+								)}
+							>
+								{row.original.Com_Name}
+							</Link>
+						)}
+						{row.original.unsure ? <UnsureMark /> : null}
+					</span>
 					<em className="block @xl:hidden truncate text-bark text-xs leading-tight">
 						{row.original.Sci_Name}
 					</em>

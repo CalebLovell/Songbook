@@ -1,12 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import {
 	ArrowRight,
-	Check,
+	CircleHelp,
 	ExternalLink,
 	Search,
 	ShieldCheck,
 	Shuffle,
-	SkipForward,
 	Trash2,
 	X,
 } from "lucide-react";
@@ -44,7 +43,11 @@ import { CONFIDENT_MIN, formatConfidence } from "~/lib/confidence.ts";
 import { formatDate, formatDateTime, formatTime } from "~/lib/date-format.ts";
 import { EMPTY } from "~/lib/empty-messages.ts";
 import type { ReviewCandidate, ReviewPage } from "~/lib/review.server.ts";
-import { REVIEW_PAGE_SIZE, type SpeciesOption } from "~/lib/review-data.ts";
+import {
+	REVIEW_PAGE_SIZE,
+	type ReviewChange,
+	type SpeciesOption,
+} from "~/lib/review-data.ts";
 import { comNameToSlug } from "~/lib/species-slug.ts";
 import { cn } from "~/lib/utils.ts";
 
@@ -125,8 +128,8 @@ function UnderReviewSkeleton() {
 						className={ACTION_ICON_ONLY_CLASS}
 						disabled
 					>
-						<SkipForward />
-						<span className={ACTION_LABEL_CLASS}>Skip</span>
+						<CircleHelp />
+						<span className={ACTION_LABEL_CLASS}>Not sure</span>
 					</Button>
 					<Button
 						variant="outline"
@@ -135,7 +138,7 @@ function UnderReviewSkeleton() {
 						disabled
 					>
 						<Shuffle />
-						<span className={ACTION_LABEL_CLASS}>Recategorize</span>
+						<span className={ACTION_LABEL_CLASS}>Change bird</span>
 					</Button>
 					<Button size="default" disabled>
 						<ShieldCheck />
@@ -241,28 +244,24 @@ function QueueInfo({ rareMax }: { rareMax: number | null }) {
 			</p>
 			<ul className="space-y-1">
 				<li>
-					<strong>Correct:</strong> confirms BirdNET's answer.
+					<strong>Correct:</strong> BirdNET named the right bird.
 				</li>
 				<li>
-					<strong>Recategorize:</strong> renames the detection to the right
+					<strong>Change bird:</strong> the detection is renamed to the right
 					bird.
 				</li>
 				<li>
-					<strong>Delete:</strong> removes the detection and its audio.
+					<strong>Not sure:</strong> the detection is kept, and is marked as not
+					sure wherever it shows.
 				</li>
 				<li>
-					<strong>Skip:</strong> moves on and leaves the detection in the queue.
+					<strong>Delete:</strong> the detection and its audio are removed.
 				</li>
 			</ul>
-			<p>The first three take the detection out of the queue.</p>
+			<p>Each one takes the detection out of the queue.</p>
 		</InfoTip>
 	);
 }
-
-type Action =
-	| { kind: "correct"; row: ReviewCandidate }
-	| { kind: "delete"; row: ReviewCandidate }
-	| { kind: "recategorize"; row: ReviewCandidate; species: SpeciesOption };
 
 function formatRecorded(date: string, time: string) {
 	return {
@@ -276,22 +275,18 @@ export function ReviewWorkflow({
 	pageNumber,
 	species,
 	busy,
-	onCorrect,
-	onRecategorize,
-	onDelete,
+	onChange,
 	onPageChange,
 }: {
 	page: ReviewPage | null;
 	pageNumber: number;
 	species: SpeciesOption[] | undefined;
 	busy: boolean;
-	onCorrect: (rowId: number) => Promise<void>;
-	onRecategorize: (rowId: number, species: SpeciesOption) => Promise<void>;
-	onDelete: (rowId: number) => Promise<void>;
+	onChange: (change: ReviewChange) => Promise<void>;
 	onPageChange: (page: number) => void;
 }) {
 	const [index, setIndex] = useState(0);
-	const [action, setAction] = useState<Action | null>(null);
+	const [deleting, setDeleting] = useState<ReviewCandidate | null>(null);
 	const [picker, setPicker] = useState<ReviewCandidate | null>(null);
 	const [query, setQuery] = useState("");
 
@@ -300,7 +295,7 @@ export function ReviewWorkflow({
 	if (shownPage !== seenPage) {
 		setSeenPage(shownPage);
 		setIndex(0);
-		setAction(null);
+		setDeleting(null);
 		setPicker(null);
 		setQuery("");
 	}
@@ -329,22 +324,10 @@ export function ReviewWorkflow({
 				: catalog
 		).slice(0, 100);
 	}, [query, species]);
-	async function confirm() {
-		if (!action) return;
-		if (action.kind === "correct") await onCorrect(action.row.rowId);
-		else if (action.kind === "delete") await onDelete(action.row.rowId);
-		else await onRecategorize(action.row.rowId, action.species);
-		setAction(null);
-		setIndex(0);
-	}
-	const rowIndex = row ? rows.indexOf(row) : -1;
-	const hasLaterPage = pageCount !== null && shownPage < pageCount;
-	const canSkip = (total ?? rows.length) > 1;
-	function skip() {
-		if (rowIndex < rows.length - 1) setIndex(rowIndex + 1);
-		else if (hasLaterPage) onPageChange(shownPage + 1);
-		else if (shownPage > 1) onPageChange(1);
-		else setIndex(0);
+	async function confirmDelete() {
+		if (!deleting) return;
+		await onChange({ kind: "delete", rowId: deleting.rowId });
+		setDeleting(null);
 	}
 	if (page && !row) {
 		const hasNextPage = pageCount !== null && page.page < pageCount;
@@ -453,7 +436,7 @@ export function ReviewWorkflow({
 										size="default"
 										className={cn(DELETE_BUTTON_CLASS, ACTION_ICON_ONLY_CLASS)}
 										disabled={busy}
-										onClick={() => setAction({ kind: "delete", row })}
+										onClick={() => setDeleting(row)}
 									>
 										<Trash2 />
 										<span className={ACTION_LABEL_CLASS}>Delete</span>
@@ -463,11 +446,13 @@ export function ReviewWorkflow({
 											variant="outline"
 											size="default"
 											className={ACTION_ICON_ONLY_CLASS}
-											disabled={!canSkip || busy}
-											onClick={skip}
+											disabled={busy}
+											onClick={() =>
+												onChange({ kind: "unsure", rowId: row.rowId })
+											}
 										>
-											<SkipForward />
-											<span className={ACTION_LABEL_CLASS}>Skip</span>
+											<CircleHelp />
+											<span className={ACTION_LABEL_CLASS}>Not sure</span>
 										</Button>
 										<Button
 											variant="outline"
@@ -477,12 +462,14 @@ export function ReviewWorkflow({
 											onClick={() => setPicker(row)}
 										>
 											<Shuffle />
-											<span className={ACTION_LABEL_CLASS}>Recategorize</span>
+											<span className={ACTION_LABEL_CLASS}>Change bird</span>
 										</Button>
 										<Button
 											size="default"
 											disabled={!row.audioAvailable || busy}
-											onClick={() => setAction({ kind: "correct", row })}
+											onClick={() =>
+												onChange({ kind: "correct", rowId: row.rowId })
+											}
 										>
 											<ShieldCheck />
 											Correct
@@ -596,7 +583,7 @@ export function ReviewWorkflow({
 			</div>
 			{picker ? (
 				<ModalDialog
-					title="Correct species"
+					title="Change bird"
 					className="max-h-[80vh] max-w-xl"
 					onClose={() => setPicker(null)}
 				>
@@ -621,12 +608,12 @@ export function ReviewWorkflow({
 								className="w-full scroll-my-1 rounded-md px-3 py-2 text-left text-sm hover:bg-accent"
 								key={item.sciName}
 								onClick={() => {
-									setAction({
+									setPicker(null);
+									onChange({
 										kind: "recategorize",
-										row: picker,
+										rowId: picker.rowId,
 										species: item,
 									});
-									setPicker(null);
 								}}
 							>
 								<span className="font-medium">{item.comName}</span>
@@ -653,29 +640,17 @@ export function ReviewWorkflow({
 					</div>
 				</ModalDialog>
 			) : null}
-			{action ? (
+			{deleting ? (
 				<ConfirmDialog
-					title={
-						action.kind === "delete"
-							? "Delete this detection?"
-							: "Confirm correction"
-					}
-					description={
-						action.kind === "correct"
-							? `Sign off on this ${action.row.comName}? It leaves the queue, and BirdNET's ${formatConfidence(action.row.confidence)} score is kept as recorded.`
-							: action.kind === "delete"
-								? `This permanently removes the ${action.row.comName} record and its unreferenced audio. This cannot be undone.`
-								: `Change this ${action.row.comName} to ${action.species.comName}? The recording is renamed to match and leaves the queue.`
-					}
+					title="Delete this detection?"
+					description={`This permanently removes the ${deleting.comName} record and its unreferenced audio. This cannot be undone.`}
 					cancelIcon={X}
-					confirmIcon={action.kind === "delete" ? Trash2 : Check}
-					confirmLabel={
-						action.kind === "delete" ? "Delete detection" : "Confirm correction"
-					}
-					destructive={action.kind === "delete"}
+					confirmIcon={Trash2}
+					confirmLabel="Delete detection"
+					destructive
 					pending={busy}
-					onCancel={() => setAction(null)}
-					onConfirm={confirm}
+					onCancel={() => setDeleting(null)}
+					onConfirm={confirmDelete}
 				/>
 			) : null}
 		</>

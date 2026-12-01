@@ -2,11 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { avg, desc, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { db } from "~/db/index.ts";
+import { db, sqlite } from "~/db/index.ts";
 import { detections } from "~/db/schema.ts";
 import { audioUrlFor } from "~/lib/audio.ts";
 import { canHearEveryClip, hearableClips } from "~/lib/clip-access.server.ts";
 import { illustrationUrlFor } from "~/lib/illustrations.ts";
+import { clipKey, unsureClipKeys } from "~/lib/review.server.ts";
 import {
 	type CatalogSpecies,
 	findCatalogSpeciesBySlug,
@@ -26,13 +27,14 @@ type Visit = {
 	confidence: number | null;
 	audioUrl?: string | null;
 };
-export type RecentVisit = Visit & { ageMs: number };
+export type RecentVisit = Visit & { ageMs: number; unsure: boolean };
 
 export type BestRecording = {
 	date: string;
 	time: string;
 	confidence: number | null;
 	audioUrl: string | null;
+	unsure: boolean;
 };
 
 export type SpeciesDetail = {
@@ -111,7 +113,10 @@ async function getVisitPage(
 		.limit(VISITS_PAGE_SIZE)
 		.offset((page - 1) * VISITS_PAGE_SIZE);
 
-	return rows.map((visit) => ({
+	const keys = rows.map((visit) => ({ ...visit, comName }));
+	const unsure = unsureClipKeys(sqlite, keys);
+	return rows.map((visit, i) => ({
+		unsure: unsure.has(clipKey(keys[i])),
 		date: visit.date,
 		time: visit.time,
 		confidence: visit.confidence,
@@ -292,6 +297,7 @@ export const getSpeciesDetail = createServerFn({ method: "GET" })
 							time: best.time,
 							confidence: best.confidence,
 							audioUrl: audioUrlFor(best.date, comName, best.fileName),
+							unsure: unsureClipKeys(sqlite, [best]).has(clipKey(best)),
 						}
 					: null,
 				bestRecordingVoiceFiltered: clips.voiceFiltered.has(comName),

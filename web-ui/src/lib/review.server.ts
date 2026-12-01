@@ -212,6 +212,8 @@ function target(database: DatabaseSync, rowId: number) {
 	};
 }
 
+type ReviewAction = "confirmed" | "recategorized" | "unsure";
+
 type ReviewedRow = {
 	date: string;
 	time: string;
@@ -223,7 +225,7 @@ type ReviewedRow = {
 function recordReview(
 	database: DatabaseSync,
 	row: ReviewedRow,
-	action: "confirmed" | "recategorized",
+	action: ReviewAction,
 ) {
 	ensureReviewsTable(database);
 	database
@@ -252,6 +254,47 @@ function forgetReview(database: DatabaseSync, row: ReviewedRow) {
 
 export function correctDetection(database: DatabaseSync, rowId: number) {
 	recordReview(database, target(database, rowId), "confirmed");
+}
+
+export function markDetectionUnsure(database: DatabaseSync, rowId: number) {
+	recordReview(database, target(database, rowId), "unsure");
+}
+
+export function unsureCountsBySpecies(
+	database: DatabaseSync,
+): Map<string, number> {
+	if (!reviewsTableExists(database)) return new Map();
+	const rows = database
+		.prepare(
+			`SELECT d.Com_Name comName, COUNT(*) n FROM reviews r JOIN detections d ON ${REVIEW_MATCHES_DETECTION} WHERE r.action = 'unsure' GROUP BY d.Com_Name`,
+		)
+		.all() as { comName: string; n: number }[];
+	return new Map(rows.map((row) => [row.comName, Number(row.n)]));
+}
+
+export type ClipKey = {
+	date: string;
+	time: string;
+	comName: string;
+	fileName: string;
+};
+
+export function clipKey(clip: ClipKey): string {
+	return `${clip.date}\u0000${clip.time}\u0000${clip.comName}\u0000${clip.fileName}`;
+}
+
+export function unsureClipKeys(
+	database: DatabaseSync,
+	clips: ClipKey[],
+): Set<string> {
+	const dates = [...new Set(clips.map((clip) => clip.date))];
+	if (dates.length === 0 || !reviewsTableExists(database)) return new Set();
+	const rows = database
+		.prepare(
+			`SELECT Date date, Time time, Com_Name comName, File_Name fileName FROM reviews WHERE action = 'unsure' AND Date IN (${dates.map(() => "?").join(", ")})`,
+		)
+		.all(...dates) as ClipKey[];
+	return new Set(rows.map(clipKey));
 }
 
 export async function recategorizeDetection(

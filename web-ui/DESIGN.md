@@ -668,6 +668,15 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   on date, time, species and file (rowids get recycled), created on first write and
   never on a read path. Review never writes to `detections.Confidence`, and a
   sign-off is removed with its detection.
+- **Review** has four actions: Correct, Change bird, Not sure and Delete. Only
+  Delete asks first; picking a bird in Change bird is its own confirmation. Not
+  sure (`action = 'unsure'` in `reviews`) keeps the detection, takes it out of
+  the queue, and marks that recording with `UnsureMark` (a sand `?` chip whose
+  `Hint` says why) wherever a single recording shows: Detections rows, the bird
+  page's visit log and Best recording. A bird whose every detection is marked
+  not sure is in doubt itself: its All Birds card takes the warning line as its
+  border and as faint 135° hatching (sand 14%, 12px apart) over the card's own gradient, with the `?`
+  chip top right. One confirmed or unreviewed detection clears it.
 - **The gate is on the server.** Route checks only decide what renders; every gated
   server function chains `requireUnlocked`. Any failure to read auth means locked,
   never open.
