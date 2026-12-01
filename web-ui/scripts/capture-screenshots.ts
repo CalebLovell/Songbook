@@ -132,6 +132,30 @@ try {
 		const { size: bytes } = await stat(file);
 		console.log(`${path.basename(file)}: ${Math.round(bytes / 1024)} KB`);
 	}
+	await page.goto(`${ORIGIN}${PAGES[0].path}`);
+	await page.getByRole("button", { name: "Share" }).first().click();
+	await page.waitForFunction(() =>
+		[...document.querySelectorAll<HTMLImageElement>(
+			"[data-testid=share-image-preview] img",
+		)].some((image) => image.complete && image.naturalWidth > 0),
+	);
+	const pngBase64 = await page.evaluate(() => {
+		const image = [
+			...document.querySelectorAll<HTMLImageElement>(
+				"[data-testid=share-image-preview] img",
+			),
+		].find((candidate) => candidate.complete && candidate.naturalWidth > 0);
+		if (!image) throw new Error("The share image didn't draw.");
+		const canvas = document.createElement("canvas");
+		canvas.width = image.naturalWidth;
+		canvas.height = image.naturalHeight;
+		canvas.getContext("2d")?.drawImage(image, 0, 0);
+		return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+	});
+	const shareFile = path.join(OUTPUT_DIR, "share.jpg");
+	await writeFile(shareFile, Buffer.from(pngBase64, "base64"));
+	const { size: shareBytes } = await stat(shareFile);
+	console.log(`share.jpg: ${Math.round(shareBytes / 1024)} KB`);
 } finally {
 	await browser.close();
 	server.kill();

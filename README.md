@@ -16,19 +16,27 @@ See one running at [birds.caleblovell.com](https://birds.caleblovell.com)
 [![Powered by BirdNET](https://img.shields.io/badge/Powered%20by-BirdNET-247A64)](https://github.com/kahst/BirdNET-Analyzer)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE)
 
-[**Features**](#what-it-does) ·
+[**Pages**](#pages) ·
+[**Share**](#share-your-day) ·
 [**Quick start**](#quick-start) ·
 [**Setup guide**](docs/SETUP_MANUAL.md) ·
 [**Report a bug**](https://github.com/CalebLovell/Songbook/issues)
 
+<br />
+
 <img src=".github/assets/screenshots/timeline.jpg" alt="Timeline for a busy day: dozens of species listed beside a collage of their paintings, with the day's highlights and an hourly activity chart" />
 
-</div>
+<br />
+<br />
 
 Songbook turns a Raspberry Pi and a USB microphone into a bird station. It listens around the
 clock, identifies birds by their songs with [BirdNET](https://github.com/kahst/BirdNET-Analyzer),
-and shows everything it hears on a website for any phone or computer at home. No account, no
-subscription, no cloud.
+and shows everything it hears on a website for any phone or computer at home.
+No account, no subscription, no cloud.
+
+</div>
+
+## Pages
 
 <table>
   <tr>
@@ -41,40 +49,49 @@ subscription, no cloud.
   </tr>
 </table>
 
-## What it does
-
 - **Today**: what's singing right now.
 - **Timeline**: who came on any day, week, month or year.
 - **All Birds**: a page for every species, with its best recording.
 - **Learn**: a quiz on the calls your own station recorded.
-- **Share**: a day's birds as an image to send to friends.
 - **Verify Birds**: confirm or correct unsure detections of rare birds.
 - **All Detections**: every call heard, to play, download or delete.
 - **Station Health**: whether the microphone, storage and updates are working.
 
+## Share your day
+
+Any day, week, month or year becomes a painted card of the birds you heard, ready to post or send
+to friends from the **Share** button.
+
+<p align="center">
+  <img src=".github/assets/screenshots/share.jpg" alt="A shared day: a painted collage of 41 species, the top five with their counts, and 795 detections peaking at 6 AM" width="360" />
+</p>
+
 ## What you need
 
-| Part | Rough price |
-| --- | --- |
-| Raspberry Pi 4 Model B (1 GB is plenty) or Pi 3B+ | $40 |
-| Case with a fan, and a power supply | $20 |
-| 32 GB microSD card | $20 |
-| USB microphone | $20 |
-| **In all** | **about $100** |
+| Part | What we use | Rough price |
+| --- | --- | --- |
+| Raspberry Pi 4 Model B, 1 GB | [PiShop](https://www.pishop.us/product/raspberry-pi-4-model-b-1gb/) | $35 |
+| Case with a fan, and a power supply | [Miuzei on Amazon](https://www.amazon.com/stores/Miuzei/page/8572E409-B226-42AA-AEF9-99D89C6E2E3D) | $20 |
+| 32 GB microSD card | [SanDisk Ultra on Amazon](https://www.amazon.com/dp/B08GY9NYRM) | $20 |
+| USB microphone | [Movo M1 on Amazon](https://www.amazon.com/dp/B0176NRE1G) | $20 |
+| **In all** | | **about $95** |
 
-Plus Wi-Fi or an Ethernet cable, and a computer to set it up from.
+Plus Wi-Fi or an Ethernet cable, and a computer to set it up from. A Pi 3B+ works too.
 
 ## Quick start
 
-Write **Raspberry Pi OS Lite (64-bit)** to the card with
-[Raspberry Pi Imager](https://www.raspberrypi.com/software/), turning on Wi-Fi and SSH. Log in to
-the Pi and run:
+1. Put the Pi in its case and plug in the microphone.
+2. Write **Raspberry Pi OS Lite (64-bit)** to the card with
+   [Raspberry Pi Imager](https://www.raspberrypi.com/software/), turning on Wi-Fi and SSH.
+3. Put the card in the Pi, power it on, log in over SSH and run:
 
-```bash
-curl -s https://raw.githubusercontent.com/CalebLovell/Songbook/main/newinstaller.sh | bash
-```
+   ```bash
+   curl -s https://raw.githubusercontent.com/CalebLovell/Songbook/main/newinstaller.sh | bash
+   ```
 
-After about 10 minutes, open `http://songbook.local` from a phone or computer on the same Wi-Fi.
+4. After about 10 minutes, open `http://songbook.local` on the same Wi-Fi and sign in.
+5. On **Station Health**, check the location, give the station a name, and make sure the
+   microphone hears sound.
 
 ## Guides
 
@@ -87,18 +104,16 @@ Found a bug or have an idea? [Open an issue](https://github.com/CalebLovell/Song
 
 ## License and credits
 
-**Non-commercial use only.** Songbook is licensed under [CC BY-NC-SA 4.0](LICENSE), inherited from
-the projects it builds on.
-
-- [BirdNET](https://github.com/kahst/BirdNET-Analyzer), the model that identifies the birds, is
-  by [@kahst](https://github.com/kahst) and the K. Lisa Yang Center for Conservation Bioacoustics
-  at the Cornell Lab of Ornithology.
-- Songbook began as a fork of [BirdNET-Pi](https://github.com/mcguirepr89/BirdNET-Pi) by
+- **License:** [CC BY-NC-SA 4.0](LICENSE), inherited from the projects Songbook builds on. Share
+  and adapt it freely, but not for commercial use.
+- **BirdNET**, the model that identifies the birds, is by [@kahst](https://github.com/kahst) and
+  the K. Lisa Yang Center for Conservation Bioacoustics at the Cornell Lab of Ornithology.
+- **Songbook began** as a fork of [BirdNET-Pi](https://github.com/mcguirepr89/BirdNET-Pi) by
   [@mcguirepr89](https://github.com/mcguirepr89), continued by
   [@Nachtzuster](https://github.com/Nachtzuster/BirdNET-Pi), and takes ideas from
   [BirdNET-Pi Enhanced](https://github.com/zach7036/BirdNET-Pi-Enhanced-Version) by
   [@zach7036](https://github.com/zach7036) and
   [Avian Visitors](https://github.com/Twarner491/AvianVisitors) by
   [@Twarner491](https://github.com/Twarner491).
-- The bird illustrations are painted from public-domain and CC0 reference photos; see
+- **The bird illustrations** are painted from public-domain and CC0 reference photos; see
   [their credits](web-ui/public/illustrations/ATTRIBUTION.md).
