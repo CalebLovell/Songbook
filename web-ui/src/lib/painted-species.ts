@@ -373,7 +373,7 @@ export const PAINTED_BOUNDS: Record<string, PaintedBounds> = {
 	"pipilo-erythrophthalmus": [19, 135, 442, 326],
 	"piranga-rubra": [20, 55, 441, 406],
 	"piranga-rubra-2": [32, 50, 415, 380],
-	"pluvialis-squatarola": [31, 19, 418, 441],
+	"pluvialis-squatarola": [26, 19, 427, 442],
 	"podilymbus-podiceps": [46, 34, 387, 427],
 	"poecile-atricapillus": [19, 120, 442, 340],
 	"poecile-atricapillus-2": [19, 64, 442, 352],
