@@ -764,6 +764,15 @@
     "source": "inaturalist",
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339539531/medium.jpg"
   },
+  "centronyx-henslowii": {
+    "com_name": "Henslow's Sparrow",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "page": "https://www.inaturalist.org/photos/186909222",
+    "sci_name": "Centronyx henslowii",
+    "source": "inaturalist",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/186909222/medium.jpg"
+  },
   "cepphus-columba": {
     "com_name": "Pigeon Guillemot",
     "credit": "no rights reserved",
@@ -1808,6 +1817,15 @@
     "source": "inaturalist",
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/653323405/medium.jpg"
   },
+  "megascops-asio": {
+    "com_name": "Eastern Screech-Owl",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "page": "https://www.inaturalist.org/photos/252668526",
+    "sci_name": "Megascops asio",
+    "source": "inaturalist",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/252668526/medium.jpeg"
+  },
   "melanerpes-aurifrons": {
     "com_name": "Golden-fronted Woodpecker",
     "credit": "no rights reserved",
@@ -2122,6 +2140,15 @@
     "sci_name": "Parkesia noveboracensis",
     "source": "inaturalist",
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/459373417/medium.jpg"
+  },
+  "passer-montanus": {
+    "com_name": "Eurasian Tree Sparrow",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "page": "https://www.inaturalist.org/photos/170208394",
+    "sci_name": "Passer montanus",
+    "source": "inaturalist",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/170208394/medium.jpeg"
   },
   "passerculus-sandwichensis": {
     "com_name": "Savannah Sparrow",
