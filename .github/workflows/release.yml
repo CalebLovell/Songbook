@@ -10,7 +10,8 @@ name: Release
 #
 # When there is one, it builds the web UI bundle with its sha256 checksum
 # (station/scripts/package_release.sh), tags the commit, and publishes the GitHub
-# release stations update from.
+# release stations update from. Nothing is released unless the web UI checks
+# and the station checks (station.yml) both pass.
 
 on:
   push:
@@ -25,7 +26,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  web-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web-ui
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web-ui/package-lock.json
+      - run: npm ci
+      - run: npx biome ci .
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+
+  station:
+    uses: ./.github/workflows/station.yml
+
   release:
+    needs: [web-ui, station]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -40,14 +64,9 @@ jobs:
           cache: npm
           cache-dependency-path: web-ui/package-lock.json
 
-      - name: Check the web UI
+      # package_release.sh builds the web UI bundle.
+      - run: npm ci
         working-directory: web-ui
-        run: |
-          npm ci
-          npx biome ci .
-          npx tsc --noEmit
-          npm test
-          npm run build
 
       - name: Release
         env:

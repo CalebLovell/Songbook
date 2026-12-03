@@ -72,8 +72,11 @@ paths, the updater (`station/scripts/update_birdnet.sh`, `update_birdnet_snippet
 - never move or risk `birds.db` or other recorded data.
 
 Try the update from the current release to your change on a Pi or a test machine before opening a
-pull request. The **Install from scratch** workflow (`.github/workflows/install.yml`) runs the real
-installer on a clean ARM machine for pull requests that touch station code.
+pull request. Before every release, the **Station** workflow (`.github/workflows/station.yml`)
+installs a station on a clean ARM machine three ways: fresh, from v1.73.1 (before `station/`) and
+from the previous release, each updated by that release's own updater. It checks systemd runs the
+unit files the release wrote, a recording becomes detections, and every page loads signed in and
+out. Run it by hand from the Actions tab, with any commit, to try a change first.
 
 ## Generated images
 

@@ -1,0 +1,123 @@
+name: Station
+
+# A real station on a clean ARM machine, checked the way it lives in the field:
+# installed fresh at this commit, or installed at an older release and updated
+# to this commit by that release's own updater. Each then turns a recording into
+# detections, runs the unit files this release wrote, and loads every page --
+# signed in, so Settings, Review, Species Filter and Station Health are loaded
+# too. release.yml runs it before every release.
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      update_to:
+        description: Commit to install or update to (this one when empty)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  station:
+    name: from ${{ matrix.from }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # v1.73.1 is the last release before the code moved into station/.
+        from: [fresh, v1.73.1, previous]
+    env:
+      SMOKE_PASSWORD: station-ci-password
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: source
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: source/web-ui/package-lock.json
+
+      - name: Choose the releases
+        working-directory: source
+        env:
+          UPDATE_TO: ${{ inputs.update_to }}
+          FROM: ${{ matrix.from }}
+        run: |
+          target=$(git rev-parse "${UPDATE_TO:-HEAD}^{commit}")
+          case "$FROM" in
+            fresh) from=$target ;;
+            previous) from=$(git tag --list 'v*' --no-contains "$target" --sort=-v:refname | head -n 1) ;;
+            *) from=$FROM ;;
+          esac
+          echo "Installing $from, then updating to $target."
+          echo "TARGET=$target" >> "$GITHUB_ENV"
+          echo "FROM_REF=$from" >> "$GITHUB_ENV"
+
+      - name: Install
+        run: |
+          cp -a source "$HOME/BirdNET-Pi"
+          git -C "$HOME/BirdNET-Pi" checkout --quiet --detach "$FROM_REF"
+          if [ -x "$HOME/BirdNET-Pi/station/scripts/install_birdnet.sh" ]; then
+            "$HOME/BirdNET-Pi/station/scripts/install_birdnet.sh"
+          else
+            "$HOME/BirdNET-Pi/scripts/install_birdnet.sh"
+          fi
+
+      - name: Start the services a reboot would start
+        run: |
+          # Somewhere the test recording's magpie lives, or the location filter drops it.
+          sudo sed -i --follow-symlinks -E 's/^LATITUDE=.*/LATITUDE=52.1/; s/^LONGITUDE=.*/LONGITUDE=5.1/' /etc/birdnet/birdnet.conf
+          sudo systemctl daemon-reload
+          sudo systemctl start "$(systemd-escape -p --suffix=mount "$HOME/BirdSongs/StreamData")"
+          sudo systemctl start birdnet_analysis.service birdnet_web_ui.service
+
+      - name: Update to this commit with the installed release's updater
+        if: env.FROM_REF != env.TARGET
+        run: |
+          git -C source worktree add --quiet "$RUNNER_TEMP/target" "$TARGET"
+          (cd "$RUNNER_TEMP/target/web-ui" && npm ci --no-audit --no-fund)
+          GITHUB_SHA=$TARGET bash "$RUNNER_TEMP/target/station/scripts/package_release.sh" "ci-${TARGET:0:7}"
+          touch "$RUNNER_TEMP/before-update"
+          sudo source/station/tests/update_station.sh "$TARGET" "$RUNNER_TEMP/target/dist"
+          sudo systemctl start birdnet_analysis.service
+
+      - name: Systemd runs the unit files this release wrote
+        run: |
+          if [ "$FROM_REF" = "$TARGET" ]; then
+            source/station/tests/check_units.sh
+          else
+            source/station/tests/check_units.sh "$RUNNER_TEMP/before-update"
+          fi
+
+      - name: A recording becomes detections
+        run: |
+          source /etc/birdnet/birdnet.conf
+          until systemctl is-active --quiet birdnet_analysis.service; do sleep 2; done
+          sleep 20
+          cp "source/station/tests/testdata/Pica pica_30s.wav" "$RECS_DIR/StreamData/2024-02-24-birdnet-16:19:37.wav"
+          for _ in $(seq 1 60); do
+            count=$(sqlite3 "$HOME/BirdNET-Pi/station/scripts/birds.db" "select count(*) from detections where Sci_Name = 'Pica pica'")
+            [ "$count" -gt 0 ] && { echo "$count detections"; exit 0; }
+            sleep 3
+          done
+          echo "No detections were recorded." >&2
+          exit 1
+
+      - name: Every page loads, signed in and out
+        run: |
+          printf '%s\n%s\n' "$SMOKE_PASSWORD" "$SMOKE_PASSWORD" \
+            | sudo "$HOME/BirdNET-Pi/station/scripts/set_web_ui_password.sh"
+          cd source/web-ui
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          SMOKE_BASE_URL=http://localhost npx playwright test e2e/smoke.spec.ts
+
+      - name: Service logs
+        if: failure()
+        run: |
+          ls -l /etc/systemd/system /usr/lib/systemd/system | grep birdnet || true
+          journalctl -u birdnet_analysis.service -u birdnet_web_ui.service --no-pager -n 200

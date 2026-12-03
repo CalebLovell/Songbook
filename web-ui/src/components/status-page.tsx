@@ -24,7 +24,7 @@ export function StatusPage({
 	children: ReactNode;
 }) {
 	return (
-		<PageWrap className="space-y-page">
+		<PageWrap className="space-y-page" data-status-page={tone}>
 			<PageHeaderCard
 				icon={icon}
 				title={section}

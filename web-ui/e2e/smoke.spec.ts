@@ -6,11 +6,12 @@ import { DEV_PASSWORD } from "../src/lib/dev-password.ts";
  * Every page loads in a real browser: no error boundary, no uncaught
  * exception, no console error, and a heading on screen. Run it after
  * `npm run db:reset` and again after `npm run db:reset:empty` -- the empty
- * station is where most past breakages hid.
+ * station is where most past breakages hid. Set SMOKE_BASE_URL to run it
+ * against an installed station instead of the dev server.
  */
 
 const PUBLIC_PAGES = ["/today", "/timeline", "/detections", "/birds", "/learn"];
-const GATED_PAGES = ["/review", "/settings", "/species-filter"];
+const GATED_PAGES = ["/review", "/settings", "/species-filter", "/station"];
 // The dev server's own password; set SMOKE_PASSWORD to test any other station.
 const PASSWORD = process.env.SMOKE_PASSWORD ?? DEV_PASSWORD;
 
@@ -40,8 +41,8 @@ async function expectPageLoads(page: Page, path: string) {
 	await page.waitForLoadState("networkidle");
 
 	await expect(page.getByRole("heading").first()).toBeVisible();
-	await expect(page.getByText("This page couldn't load")).toHaveCount(0);
-	await expect(page.getByText("Page not found")).toHaveCount(0);
+	await expect(page.locator("[data-status-page]")).toHaveCount(0);
+	await expect(page).not.toHaveTitle(/(Error|Page not found)$/);
 	expect(errors, `${path} errors`).toEqual([]);
 }
 
@@ -67,7 +68,7 @@ test("the root address redirects to the live page", async ({ page }) => {
 
 test("an unknown address gets the not-found card", async ({ page }) => {
 	await page.goto("/no-such-page");
-	await expect(page.getByText("Page not found")).toBeVisible();
+	await expect(page.locator('[data-status-page="missing"]')).toBeVisible();
 });
 
 test.describe("gated pages", () => {
