@@ -107,6 +107,13 @@ EOF
 
   for unit in birdnet_web_ui.service birdnet_update.service birdnet_update_now.service \
       birdnet_update_check.service birdnet_update.timer; do
+    # Enabling a linked unit also links it into /etc/systemd/system, which wins
+    # over /usr/lib. On a station from before station/ that link still points
+    # at the old templates/ file, so systemd would keep running the old unit.
+    if [ -L "/etc/systemd/system/$unit" ] \
+        && [ "$(readlink "/etc/systemd/system/$unit")" != "$REPO_DIR/station/templates/$unit" ]; then
+      rm -f "/etc/systemd/system/$unit"
+    fi
     ln -sf "$REPO_DIR/station/templates/$unit" /usr/lib/systemd/system
   done
   systemctl daemon-reload
