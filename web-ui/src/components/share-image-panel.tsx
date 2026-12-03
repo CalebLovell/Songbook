@@ -22,6 +22,21 @@ function canCopyImage(): boolean {
 	);
 }
 
+function readDataUrl(blob: Blob): Promise<string> {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => resolve(String(reader.result));
+		reader.onerror = () => reject(reader.error);
+		reader.readAsDataURL(blob);
+	});
+}
+
+function holdHint(): string {
+	return window.matchMedia("(pointer: coarse)").matches
+		? "Press and hold the picture, then tap Share."
+		: "Right-click the picture and choose Copy Image.";
+}
+
 function canShareFile(file: File): boolean {
 	return (
 		typeof navigator.canShare === "function" &&
@@ -51,22 +66,22 @@ function ImagePanel({
 	const [rendered, setRendered] = useState<Rendered>({ status: "drawing" });
 	const [justCopied, setJustCopied] = useState(false);
 	const [offerCopy] = useState(canCopyImage);
+	const [hint] = useState(() => (offerCopy ? null : holdHint()));
 
 	useEffect(() => {
-		let url: string | null = null;
 		let live = true;
-		renderShareImage(model).then(
-			(blob) => {
-				if (!live) return;
-				url = URL.createObjectURL(blob);
+		renderShareImage(model)
+			.then(async (blob) => {
+				const url = await readDataUrl(blob);
 				const file = new File([blob], model.fileName, { type: "image/png" });
-				setRendered({ status: "ready", file, url });
-			},
-			() => live && setRendered({ status: "failed" }),
-		);
+				return { file, url };
+			})
+			.then(
+				({ file, url }) => live && setRendered({ status: "ready", file, url }),
+				() => live && setRendered({ status: "failed" }),
+			);
 		return () => {
 			live = false;
-			if (url) URL.revokeObjectURL(url);
 		};
 	}, [model]);
 
@@ -133,6 +148,10 @@ function ImagePanel({
 					</span>
 				)}
 			</div>
+
+			{hint && rendered.status !== "failed" && (
+				<p className="text-center text-muted-foreground text-sm">{hint}</p>
+			)}
 
 			<div className={MODAL_ACTIONS_CLASS}>
 				{rendered.status === "failed" ? (
