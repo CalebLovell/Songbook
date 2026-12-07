@@ -18,6 +18,11 @@ import { ShellBar, ShellSized, ShellText } from "~/components/ui/shell.tsx";
 import { UnsureMark } from "~/components/unsure-mark.tsx";
 import { applyClipBoost, useBoostQuietRecordings } from "~/lib/clip-boost.ts";
 import {
+	type ClipMark,
+	type ClipWindow,
+	placeClipMarks,
+} from "~/lib/clip-marks.ts";
+import {
 	clipAwaitsFirstSound,
 	clipNeedsLoad,
 	clipShouldPlay,
@@ -49,9 +54,15 @@ const META_DATE_CLASS =
 const LOOP_CLASS =
 	"aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:hover:text-primary-foreground";
 
+export type ClipHeard = {
+	windows: ClipWindow[];
+	extractionSeconds: number;
+};
+
 export function SpectrogramPlayer({
 	audioUrl,
 	speciesName,
+	heard,
 	aside,
 	playButtonRef,
 	fill = false,
@@ -59,6 +70,7 @@ export function SpectrogramPlayer({
 }: {
 	audioUrl: string;
 	speciesName?: string;
+	heard?: ClipHeard;
 	aside?: ReactNode;
 	playButtonRef?: Ref<HTMLButtonElement>;
 	fill?: boolean;
@@ -193,6 +205,11 @@ export function SpectrogramPlayer({
 		dispatch({ type: "toggle" });
 	}
 
+	function playFrom(seconds: number) {
+		if (duration) seekTo(seconds / duration);
+		if (!clipShouldPlay(state)) toggle();
+	}
+
 	function fractionAt(event: PointerEvent<HTMLDivElement>): number {
 		const box = event.currentTarget.getBoundingClientRect();
 		return (event.clientX - box.left) / box.width;
@@ -249,43 +266,73 @@ export function SpectrogramPlayer({
 	const isPlaying = clipShouldPlay(state);
 	const isLoading = clipAwaitsFirstSound(state);
 	const total = formatClock(duration ?? 0);
+	const marks =
+		heard && speciesName && duration
+			? placeClipMarks({
+					comName: speciesName,
+					windows: heard.windows,
+					extractionSeconds: heard.extractionSeconds,
+					durationSeconds: duration,
+				})
+			: [];
 
 	return (
 		<div className={fill ? "flex flex-1 flex-col" : undefined}>
-			<div
-				ref={sliderRef}
-				role="slider"
-				tabIndex={0}
-				aria-label={
-					speciesName ? `${speciesName} call position` : "Call position"
-				}
-				aria-valuemin={0}
-				aria-valuemax={Math.round(duration ?? 0)}
-				aria-valuenow={0}
-				aria-valuetext={`${spokenClock(0)} of ${spokenClock(duration ?? 0)}`}
-				onPointerDown={onPointerDown}
-				onPointerMove={onPointerMove}
-				onPointerUp={onPointerEnd}
-				onPointerCancel={onPointerEnd}
-				onLostPointerCapture={onPointerEnd}
-				onKeyDown={onKeyDown}
-				className={
-					fill ? `${SCRUBBER_CLASS} flex flex-1 flex-col` : SCRUBBER_CLASS
-				}
-			>
-				<Spectrogram
-					audioUrl={audioUrl}
-					onDecoded={setDuration}
-					className={className}
+			<div className={fill ? "relative flex flex-1 flex-col" : "relative"}>
+				<div
+					ref={sliderRef}
+					role="slider"
+					tabIndex={0}
+					aria-label={
+						speciesName ? `${speciesName} call position` : "Call position"
+					}
+					aria-valuemin={0}
+					aria-valuemax={Math.round(duration ?? 0)}
+					aria-valuenow={0}
+					aria-valuetext={`${spokenClock(0)} of ${spokenClock(duration ?? 0)}`}
+					onPointerDown={onPointerDown}
+					onPointerMove={onPointerMove}
+					onPointerUp={onPointerEnd}
+					onPointerCancel={onPointerEnd}
+					onLostPointerCapture={onPointerEnd}
+					onKeyDown={onKeyDown}
+					className={
+						fill ? `${SCRUBBER_CLASS} flex flex-1 flex-col` : SCRUBBER_CLASS
+					}
 				>
-					<div
-						ref={playheadRef}
-						aria-hidden="true"
-						className={`absolute inset-0 will-change-transform ${clipShowsPlayhead(state) ? "" : "opacity-0"}`}
+					<Spectrogram
+						audioUrl={audioUrl}
+						onDecoded={setDuration}
+						className={className}
 					>
-						<div className="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-ink" />
+						{marks.map((mark) => (
+							<ClipMarkBand
+								key={mark.comName + mark.start}
+								mark={mark}
+								duration={duration ?? 0}
+							/>
+						))}
+						<div
+							ref={playheadRef}
+							aria-hidden="true"
+							className={`absolute inset-0 will-change-transform ${clipShowsPlayhead(state) ? "" : "opacity-0"}`}
+						>
+							<div className="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-ink" />
+						</div>
+					</Spectrogram>
+				</div>
+				{marks.length > 0 ? (
+					<div className="pointer-events-none absolute inset-px overflow-hidden rounded-md">
+						{marks.map((mark) => (
+							<ClipMarkLabel
+								key={mark.comName + mark.start}
+								mark={mark}
+								duration={duration ?? 0}
+								onPlay={() => playFrom(mark.start)}
+							/>
+						))}
 					</div>
-				</Spectrogram>
+				) : null}
 			</div>
 
 			<div className={CONTROLS_CLASS}>
@@ -336,6 +383,62 @@ export function SpectrogramPlayer({
 					if (state.status !== "playing") paintFromAudio();
 				}}
 			/>
+		</div>
+	);
+}
+
+const MARK_ROW_REM = 1.375;
+
+function ClipMarkBand({
+	mark,
+	duration,
+}: {
+	mark: ClipMark;
+	duration: number;
+}) {
+	return (
+		<div
+			aria-hidden="true"
+			className={`absolute inset-y-0 ${mark.start > 0 ? "border-l" : ""} ${mark.end < duration ? "border-r" : ""} ${mark.primary ? "border-moss/60 bg-moss/12" : "border-sand border-dashed"}`}
+			style={{
+				left: `${(mark.start / duration) * 100}%`,
+				width: `${((mark.end - mark.start) / duration) * 100}%`,
+			}}
+		/>
+	);
+}
+
+function ClipMarkLabel({
+	mark,
+	duration,
+	onPlay,
+}: {
+	mark: ClipMark;
+	duration: number;
+	onPlay: () => void;
+}) {
+	const edge =
+		mark.labelSide === "left"
+			? { left: `${(mark.start / duration) * 100}%` }
+			: { right: `${(1 - mark.end / duration) * 100}%` };
+	return (
+		<div
+			className={`absolute flex px-0.5 ${mark.labelSide === "left" ? "justify-start" : "justify-end"}`}
+			style={{
+				...edge,
+				top: `${0.25 + mark.row * MARK_ROW_REM}rem`,
+				width: `${mark.labelReach * 100}%`,
+			}}
+		>
+			<button
+				type="button"
+				onClick={onPlay}
+				aria-label={`Play ${mark.comName} from ${spokenClock(mark.start)}`}
+				title={mark.comName}
+				className={`pointer-events-auto block min-w-0 max-w-full truncate rounded-full border px-1.5 font-medium text-[11px] leading-4 focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-1 ${mark.primary ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90" : "border-line bg-paper-raised/90 text-ink hover:bg-meadow"}`}
+			>
+				{mark.comName}
+			</button>
 		</div>
 	);
 }

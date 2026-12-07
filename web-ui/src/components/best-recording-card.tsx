@@ -58,6 +58,10 @@ export function BestRecordingCard({
 						key={recording.audioUrl}
 						audioUrl={recording.audioUrl}
 						speciesName={speciesName}
+						heard={{
+							windows: recording.windows,
+							extractionSeconds: recording.extractionSeconds,
+						}}
 						fill
 						className={PLOT_CLASS}
 						aside={

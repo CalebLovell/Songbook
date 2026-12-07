@@ -399,6 +399,18 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   the player a `key` per clip; it moves the playhead by `transform` written to the
   DOM, never through React state. Spectrograms draw in the browser, capped at
   15kHz, on the paper-to-moss ramp.
+  Best recording marks who sings when (`lib/clip-marks.ts`). BirdNET gives only
+  a 3-second window per detection, never a pitch, so the marks are time bands
+  and never boxes. The bird's own window is a moss band with a filled label.
+  Every other detection whose window falls in the clip gets a dashed sand band
+  with an outline label, and one species' touching windows merge into one band.
+  A clip is padded evenly around its window unless it was cut at a recording's
+  edge. A clip shorter than `EXTRACTION_LENGTH` is such a clip, and which edge
+  can't be known, so the bird's band spans the whole clip and no other bird is
+  marked. Labels sit at the top of the plot, on up to three rows, and the rest
+  are dropped. A label is a button beside the slider, never inside it: a tap
+  seeks to its band and plays. Detection times are whole seconds, so a band can
+  be up to a second off.
 - **Confirmations** all use `ConfirmDialog`: full-size buttons, an icon on each,
   Escape cancels, focus starts on Cancel. Both are `type="button"` because the
   dialog often sits inside the form it guards.

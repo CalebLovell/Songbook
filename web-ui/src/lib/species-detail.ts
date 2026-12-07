@@ -5,9 +5,12 @@ import { z } from "zod";
 import { db, sqlite } from "~/db/index.ts";
 import { detections } from "~/db/schema.ts";
 import { audioUrlFor } from "~/lib/audio.ts";
+import { clipWindows } from "~/lib/best-recording.server.ts";
 import { canHearEveryClip, hearableClips } from "~/lib/clip-access.server.ts";
+import type { ClipWindow } from "~/lib/clip-marks.ts";
 import { illustrationUrlFor } from "~/lib/illustrations.ts";
 import { clipKey, unsureClipKeys } from "~/lib/review.server.ts";
+import { readExtractionSeconds } from "~/lib/settings-config.server.ts";
 import {
 	type CatalogSpecies,
 	findCatalogSpeciesBySlug,
@@ -35,6 +38,8 @@ export type BestRecording = {
 	confidence: number | null;
 	audioUrl: string | null;
 	unsure: boolean;
+	extractionSeconds: number;
+	windows: ClipWindow[];
 };
 
 export type SpeciesDetail = {
@@ -239,6 +244,7 @@ export const getSpeciesDetail = createServerFn({ method: "GET" })
 			const comName = totals.comName;
 			const clips = await hearableClips(comName);
 			const best = clips.recordings.get(comName);
+			const extractionSeconds = await readExtractionSeconds();
 			const logPage = Math.min(
 				toPageNumber(visitsPage),
 				visitPageCount(totals.totalDetections),
@@ -298,6 +304,8 @@ export const getSpeciesDetail = createServerFn({ method: "GET" })
 							confidence: best.confidence,
 							audioUrl: audioUrlFor(best.date, comName, best.fileName),
 							unsure: unsureClipKeys(sqlite, [best]).has(clipKey(best)),
+							extractionSeconds,
+							windows: clipWindows(sqlite, best, extractionSeconds),
 						}
 					: null,
 				bestRecordingVoiceFiltered: clips.voiceFiltered.has(comName),

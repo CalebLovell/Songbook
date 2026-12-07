@@ -8,6 +8,7 @@ import test from "node:test";
 import {
 	bestRecordings,
 	checkUncheckedRecordings,
+	clipWindows,
 	isPublicRecording,
 	publicRecordings,
 	saveVoiceCheck,
@@ -367,4 +368,29 @@ test("a species with a public clip or a clip waiting is not voice filtered", () 
 		CHECKED_AT,
 	);
 	assert.equal(filtered(database, root).size, 0);
+});
+
+test("finds the other detection windows that fall inside a clip", () => {
+	const { database } = fixture(
+		[
+			["2026-06-30", "06:00:00", "Blue Jay", 0.98, "best.wav"],
+			["2026-06-30", "06:00:03", "Blue Jay", 0.7, "next.wav"],
+			["2026-06-30", "05:59:57", "House Finch", 0.8, "finch.wav"],
+			["2026-06-30", "06:00:10", "House Finch", 0.8, "later.wav"],
+			["2026-07-01", "06:00:00", "Carolina Wren", 0.9, "other-day.wav"],
+		],
+		[],
+	);
+	const windows = clipWindows(
+		database,
+		{ comName: "Blue Jay", date: "2026-06-30", time: "06:00:00" },
+		6,
+	);
+	assert.deepEqual(
+		[...windows].sort((a, b) => a.offsetSeconds - b.offsetSeconds),
+		[
+			{ comName: "House Finch", offsetSeconds: -3 },
+			{ comName: "Blue Jay", offsetSeconds: 3 },
+		],
+	);
 });

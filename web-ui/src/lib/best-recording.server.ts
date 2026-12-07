@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 
 import { commonNameSafe } from "~/lib/audio.ts";
+import { type ClipWindow, clipReachSeconds } from "~/lib/clip-marks.ts";
 import { resolveDetectionClipPath } from "~/lib/detection-file-path.server.ts";
 
 const CANDIDATE_CLIPS_PER_SPECIES = 10;
@@ -93,6 +94,56 @@ export function bestRecordings(
 		if (isOnDisk(extractedRoot, clip)) best.set(clip.comName, clip);
 	}
 	return best;
+}
+
+const TIME_ROUNDING_SECONDS = 1;
+const MAX_CLIP_WINDOWS = 40;
+
+export function clipWindows(
+	database: DatabaseSync,
+	clip: { comName: string; date: string; time: string },
+	extractionSeconds: number,
+): ClipWindow[] {
+	const at = secondsOfDay(clip.time);
+	if (at === null) return [];
+	const reach = clipReachSeconds(extractionSeconds) + TIME_ROUNDING_SECONDS;
+	const rows = database
+		.prepare(`
+			SELECT Com_Name AS comName, Time AS time
+			FROM detections
+			WHERE Date = ? AND Time BETWEEN ? AND ?
+			ORDER BY Confidence DESC
+			LIMIT ?
+		`)
+		.all(
+			clip.date,
+			clockOf(Math.max(0, Math.floor(at - reach))),
+			clockOf(Math.min(86_399, Math.ceil(at + reach))),
+			MAX_CLIP_WINDOWS,
+		) as { comName: string; time: string }[];
+	return rows.flatMap((row) => {
+		const seconds = secondsOfDay(row.time);
+		if (seconds === null) return [];
+		const offsetSeconds = seconds - at;
+		if (offsetSeconds === 0 && row.comName === clip.comName) return [];
+		return [{ comName: row.comName, offsetSeconds }];
+	});
+}
+
+function secondsOfDay(time: string): number | null {
+	const match = /^(\d{2}):(\d{2}):(\d{2})/.exec(time);
+	if (!match) return null;
+	return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+}
+
+function clockOf(seconds: number): string {
+	return [
+		Math.floor(seconds / 3600),
+		Math.floor(seconds / 60) % 60,
+		seconds % 60,
+	]
+		.map((part) => String(part).padStart(2, "0"))
+		.join(":");
 }
 
 function voiceChecksTableExists(database: DatabaseSync): boolean {

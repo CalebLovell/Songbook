@@ -12,6 +12,10 @@ import {
 } from "node:fs/promises";
 import type { z } from "zod";
 import {
+	DEFAULT_EXTRACTION_SECONDS,
+	DETECTION_WINDOW_SECONDS,
+} from "./clip-marks.ts";
+import {
 	HIGHLIGHT_THRESHOLDS,
 	type HighlightThresholds,
 	thresholdsFromSettings,
@@ -334,6 +338,20 @@ export async function readBoostQuietRecordings(
 		);
 	} catch {
 		return SETTINGS_DEFAULTS.playback.boostQuietRecordings;
+	}
+}
+
+export async function readExtractionSeconds(
+	settingsPath = resolveSettingsPath(),
+) {
+	try {
+		const values = parseBirdnetConfig(await readFile(settingsPath, "utf8"));
+		const raw = (values.EXTRACTION_LENGTH ?? "").trim();
+		return /^\d+$/.test(raw) && Number(raw) >= DETECTION_WINDOW_SECONDS
+			? Number(raw)
+			: DEFAULT_EXTRACTION_SECONDS;
+	} catch {
+		return DEFAULT_EXTRACTION_SECONDS;
 	}
 }
 
