@@ -317,7 +317,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   each bird's edge was tried and dropped). From `md` a
   narrow list to the left of the flock names the shown birds, busiest first, each
   row like a List-view row (painting thumb, name, total) on one 32px line, the name
-  in List view's moss 14px semibold though the row is not a link; a second line for the
+  in List view's moss 14px semibold; a second line for the
   scientific name, Visit log's larger text, ink names and hairlines between rows were
   tried and dropped. The list scrolls inside the card on a
   tighter inset than the card's own: `py-2` on the list and `px-3` on its rows leave 12px
@@ -325,10 +325,10 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   `p-page` measured level with the header but looked loose, and a flush top looked cramped.
   Each row spans the list from the card's border to the hairline beside the flock, its
   side padding inside the row and its focus ring inset.
-  Rows are toggle buttons, never links to the bird: hovering or focusing a
-  row lifts that bird and pops its tooltip, and clicking it pins that label until
-  it is clicked again or a pointer goes down outside the list. Hovering a bird
-  highlights its row. Birds are a mix of perched and
+  Each row is one link to the bird: hovering or focusing a row lifts that bird
+  and pops its tooltip, and clicking it opens the bird (rows as toggle buttons
+  that pinned the label were tried and dropped: reaching the bird took too
+  long). Hovering a bird highlights its row. Birds are a mix of perched and
   in-flight paintings: a quarter of those with a flight painting fly (20% to
   70% were compared), spread evenly across sizes by ranking the birds by
   detections, cutting them into one band per flier and flying one random bird

@@ -190,10 +190,6 @@ function CollageArea({
 	const navigate = useNavigate();
 	const [hoveredIndex, setHoveredIndex] = useState(-1);
 	const [tapped, setTapped] = useState(false);
-	const [pinnedName, setPinnedName] = useState<string | null>(null);
-	const pinnedIndex = birds.findIndex((bird) => bird.comName === pinnedName);
-	const listRef = useRef<HTMLUListElement>(null);
-	const shownIndex = hoveredIndex >= 0 ? hoveredIndex : pinnedIndex;
 	const lastPointerType = useRef("mouse");
 
 	const layout = useMemo<CollageLayout | null>(() => {
@@ -220,16 +216,6 @@ function CollageArea({
 			to: "/birds/$comName",
 			params: { comName: comNameToSlug(bird.comName) },
 		});
-
-	useEffect(() => {
-		if (!pinnedName) return;
-		const unpinOutside = (event: PointerEvent) => {
-			if (listRef.current?.contains(event.target as Node)) return;
-			setPinnedName(null);
-		};
-		document.addEventListener("pointerdown", unpinOutside);
-		return () => document.removeEventListener("pointerdown", unpinOutside);
-	}, [pinnedName]);
 
 	useEffect(() => {
 		if (!tapped) return;
@@ -260,16 +246,7 @@ function CollageArea({
 
 	return (
 		<div className={COLLAGE_BODY_CLASS}>
-			<NameList
-				ref={listRef}
-				birds={birds}
-				shownIndex={shownIndex}
-				pinnedIndex={pinnedIndex}
-				onHover={hover}
-				onPin={(comName) =>
-					setPinnedName((pinned) => (pinned === comName ? null : comName))
-				}
-			/>
+			<NameList birds={birds} hoveredIndex={hoveredIndex} onHover={hover} />
 			{/* biome-ignore lint/a11y/useKeyWithClickEvents: each bird is also a focusable link; the area only hit-tests silhouettes for the pointer */}
 			{/* biome-ignore lint/a11y/noStaticElementInteractions: as above */}
 			<div
@@ -309,7 +286,7 @@ function CollageArea({
 							const index = byKey.get(placement.key) ?? -1;
 							const bird = birds[index];
 							if (!bird) return null;
-							const lifted = shownIndex === index;
+							const lifted = hoveredIndex === index;
 							return (
 								<li
 									key={placement.key}
@@ -365,9 +342,9 @@ function CollageArea({
 				) : null}
 				{layout && size ? (
 					<HoverPopup
-						bird={birds[shownIndex]}
+						bird={birds[hoveredIndex]}
 						placement={layout.placements.find(
-							(placement) => placement.key === birds[shownIndex]?.comName,
+							(placement) => placement.key === birds[hoveredIndex]?.comName,
 						)}
 						areaWidth={size.width}
 						tapped={tapped}
@@ -384,19 +361,13 @@ function CollageArea({
 }
 
 function NameList({
-	ref,
 	birds,
-	shownIndex,
-	pinnedIndex,
+	hoveredIndex,
 	onHover,
-	onPin,
 }: {
-	ref: React.Ref<HTMLUListElement>;
 	birds: ShownCollageBird[];
-	shownIndex: number;
-	pinnedIndex: number;
+	hoveredIndex: number;
 	onHover: (index: number) => void;
-	onPin: (comName: string) => void;
 }) {
 	const ranked = birds
 		.map((bird, index) => ({ bird, index }))
@@ -406,13 +377,12 @@ function NameList({
 				a.bird.comName.localeCompare(b.bird.comName),
 		);
 	return (
-		<ul ref={ref} aria-label="Bird names" className={NAME_LIST_CLASS}>
+		<ul aria-label="Bird names" className={NAME_LIST_CLASS}>
 			{ranked.map(({ bird, index }) => (
 				<li key={bird.comName}>
-					<button
-						type="button"
-						aria-pressed={pinnedIndex === index}
-						onClick={() => onPin(bird.comName)}
+					<Link
+						to="/birds/$comName"
+						params={{ comName: comNameToSlug(bird.comName) }}
 						onPointerEnter={(event) => {
 							if (event.pointerType === "mouse") onHover(index);
 						}}
@@ -425,8 +395,8 @@ function NameList({
 						onBlur={() => onHover(-1)}
 						className={cn(
 							NAME_ROW_CLASS,
-							"w-full cursor-pointer text-left focus-visible:-outline-offset-2",
-							shownIndex === index && "bg-accent",
+							"w-full focus-visible:-outline-offset-2",
+							hoveredIndex === index && "bg-accent",
 						)}
 					>
 						<NameThumb bird={bird} />
@@ -434,7 +404,7 @@ function NameList({
 							{bird.comName}
 						</span>
 						<Count>{bird.count.toLocaleString()}</Count>
-					</button>
+					</Link>
 				</li>
 			))}
 		</ul>
