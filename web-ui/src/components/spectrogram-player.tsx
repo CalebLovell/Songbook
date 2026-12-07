@@ -302,13 +302,6 @@ export function SpectrogramPlayer({
 						onDecoded={setDuration}
 						className={className}
 					>
-						{marks.map((mark) => (
-							<ClipMarkBand
-								key={mark.comName + mark.start}
-								mark={mark}
-								duration={duration ?? 0}
-							/>
-						))}
 						<div
 							ref={playheadRef}
 							aria-hidden="true"
@@ -385,25 +378,6 @@ export function SpectrogramPlayer({
 }
 
 const MARK_ROW_REM = 1.375;
-
-function ClipMarkBand({
-	mark,
-	duration,
-}: {
-	mark: ClipMark;
-	duration: number;
-}) {
-	return (
-		<div
-			aria-hidden="true"
-			className={`absolute inset-y-0 ${mark.start > 0 ? "border-l" : ""} ${mark.end < duration ? "border-r" : ""} ${mark.primary ? "border-moss/60 bg-moss/12" : "border-sand border-dashed"}`}
-			style={{
-				left: `${(mark.start / duration) * 100}%`,
-				width: `${((mark.end - mark.start) / duration) * 100}%`,
-			}}
-		/>
-	);
-}
 
 function ClipMarkLabel({
 	mark,
