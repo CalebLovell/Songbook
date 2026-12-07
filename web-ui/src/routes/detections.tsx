@@ -8,7 +8,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import type { RowSelectionState } from "@tanstack/react-table";
 import { AudioWaveform, FileDown, X } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useDeferredValue, useState } from "react";
 import { CardHeader } from "~/components/card-header.tsx";
 import { DeleteDetectionsDialog } from "~/components/detections/delete-detections-dialog.tsx";
 import {
@@ -62,13 +62,19 @@ export const Route = createFileRoute("/detections")({
 const TABLE_CARD_CLASS =
 	"flex min-h-80 flex-col overflow-hidden [--card-edge:min(var(--page-gap),0.75rem)]";
 
+const IGNORE_SELECTION_CHANGE = () => {};
+const NO_SELECTION: RowSelectionState = {};
+
 function Detections() {
 	const search = Route.useSearch();
-	const page = useSkeletonMinimum(useQuery(detectionsQuery(search)).data);
+	const shownSearch = useDeferredValue(search);
+	const page = useDeferredValue(
+		useSkeletonMinimum(useQuery(detectionsQuery(search)).data),
+	);
 	const navigate = Route.useNavigate();
 	const queryClient = useQueryClient();
 	const runDeletion = useServerFn(deleteDetections);
-	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+	const [rowSelection, setRowSelection] = useState(NO_SELECTION);
 	const [deleteOpen, setDeleteOpen] = useState(false);
 	const selectedRowIds = Object.entries(rowSelection)
 		.filter(([, isSelected]) => isSelected)
@@ -80,7 +86,7 @@ function Detections() {
 		mutationFn: (rowIds: number[]) => runDeletion({ data: { rowIds } }),
 		onSuccess: async (result) => {
 			setDeleteOpen(false);
-			setRowSelection({});
+			setRowSelection(NO_SELECTION);
 			const deleted = `Deleted ${result.deletedRecords} ${plural(result.deletedRecords, "detection")}.`;
 			if (result.failedFiles > 0) {
 				toast.warning(deleted, {
@@ -107,6 +113,12 @@ function Detections() {
 	});
 	const isDeleting = deletion.isPending;
 	const confirmDeletion = () => deletion.mutate(selectedRowIds);
+	const changeTableSearch = useCallback(
+		(nextSearch: DetectionWorkspaceSearch) =>
+			navigate({ search: nextSearch, replace: true }),
+		[navigate],
+	);
+	const openDeleteDialog = useCallback(() => setDeleteOpen(true), []);
 
 	return (
 		<PageWrap className="flex h-full min-h-fit flex-col gap-page">
@@ -120,7 +132,7 @@ function Detections() {
 				<DetectionsFilters
 					search={search}
 					onSearchChange={(nextSearch) => {
-						setRowSelection({});
+						setRowSelection(NO_SELECTION);
 						navigate({ search: nextSearch, replace: true });
 					}}
 					tools={
@@ -191,15 +203,15 @@ function Detections() {
 				>
 					<DetectionsTable
 						page={page ?? null}
-						search={search}
-						onSearchChange={(nextSearch) =>
-							navigate({ search: nextSearch, replace: true })
-						}
+						search={shownSearch}
+						onSearchChange={changeTableSearch}
 						rowSelection={rowSelection}
-						onRowSelectionChange={page ? setRowSelection : () => {}}
+						onRowSelectionChange={
+							page ? setRowSelection : IGNORE_SELECTION_CHANGE
+						}
 						canDelete
 						canListen
-						onDeleteSelected={() => setDeleteOpen(true)}
+						onDeleteSelected={openDeleteDialog}
 					/>
 				</Card>
 			)}

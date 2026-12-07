@@ -333,12 +333,11 @@ export function SpeciesFilterPage({
 			}),
 		[custom, excluded, installed, whitelisted],
 	);
+	const fuse = useMemo(() => speciesFuse(viewRows), [viewRows]);
 	const searched = useMemo(() => {
 		if (!search.query) return viewRows;
-		return speciesFuse(viewRows)
-			.search(search.query)
-			.map((result) => result.item);
-	}, [search.query, viewRows]);
+		return fuse.search(search.query).map((result) => result.item);
+	}, [fuse, search.query, viewRows]);
 	const sorted = useMemo(
 		() => sortSpeciesFilterRows(searched, search.sort, search.direction),
 		[searched, search.sort, search.direction],

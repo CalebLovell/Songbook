@@ -10,6 +10,7 @@ import {
 import { ArrowRight, Calendar, Download, Trash2, X } from "lucide-react";
 import {
 	type CSSProperties,
+	memo,
 	type ReactNode,
 	type SyntheticEvent,
 	useId,
@@ -90,6 +91,8 @@ type DetectionsFiltersProps = Pick<
 	DetectionsTableProps,
 	"search" | "onSearchChange"
 > & { tools?: ReactNode };
+
+const SEARCH_COMMIT_DELAY_MS = 1000;
 
 const FIRST_COLUMN_CLASSES = "pl-page";
 const CELL_GAP = "px-cell";
@@ -304,6 +307,8 @@ export function DetectionsFilters({
 					<DebouncedSearchInput
 						aria-label="Search detections"
 						placeholder="Search…"
+						enterKeyHint="search"
+						commitDelayMs={SEARCH_COMMIT_DELAY_MS}
 						value={search.species ?? ""}
 						onCommit={(value) =>
 							updateSearch({ page: 1, species: value || undefined })
@@ -431,7 +436,7 @@ function SkeletonCell({
 	}
 }
 
-export function DetectionsTable({
+export const DetectionsTable = memo(function DetectionsTable({
 	page,
 	search,
 	onSearchChange,
@@ -897,4 +902,4 @@ export function DetectionsTable({
 			</div>
 		</div>
 	);
-}
+});

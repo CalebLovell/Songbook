@@ -6,7 +6,7 @@ import { Input } from "~/components/ui/input.tsx";
 import { useDraft } from "~/lib/use-draft.ts";
 import { cn } from "~/lib/utils.ts";
 
-const COMMIT_DELAY_MS = 200;
+const DEFAULT_COMMIT_DELAY_MS = 200;
 
 type SearchInputProps = Omit<React.ComponentProps<"input">, "value"> & {
 	value: string;
@@ -43,12 +43,15 @@ function SearchInput({
 function DebouncedSearchInput({
 	value,
 	onCommit,
+	commitDelayMs = DEFAULT_COMMIT_DELAY_MS,
+	onKeyDown,
 	...props
 }: Omit<SearchInputProps, "onClear" | "onChange"> & {
 	onCommit: (value: string) => void;
+	commitDelayMs?: number;
 }) {
 	const [draft, setDraft] = useDraft(value);
-	const commitLater = useDebouncedCallback(onCommit, COMMIT_DELAY_MS);
+	const commitLater = useDebouncedCallback(onCommit, commitDelayMs);
 
 	return (
 		<SearchInput
@@ -57,6 +60,10 @@ function DebouncedSearchInput({
 			onChange={(event) => {
 				setDraft(event.target.value);
 				commitLater(event.target.value);
+			}}
+			onKeyDown={(event) => {
+				if (event.key === "Enter") commitLater.flush();
+				onKeyDown?.(event);
 			}}
 			onClear={() => {
 				setDraft("");
