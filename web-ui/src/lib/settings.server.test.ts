@@ -144,7 +144,6 @@ test("a preferences reset returns only the preferences and leaves the station al
 			"CONFIDENCE=0.95",
 			"HIGHLIGHT_RARE_MAX=40",
 			"BIRD_ARTWORK=photos",
-			"BOOST_QUIET_RECORDINGS=0",
 			"BIRDWEATHER_ID=secret-that-must-survive",
 		].join("\n"),
 	);
@@ -156,7 +155,6 @@ test("a preferences reset returns only the preferences and leaves the station al
 	});
 	assert.equal(page.highlights.rareMax, 5);
 	assert.equal(page.artwork.preference, "illustrations");
-	assert.equal(page.playback.boostQuietRecordings, true);
 	assert.equal(page.detection.confidence, 0.95);
 	assert.equal(page.station.siteName, "Backyard");
 	assert.match(
@@ -174,14 +172,12 @@ test("saving preferences writes every part at once", async () => {
 	await savePreferences(
 		{
 			artwork: { preference: "photos" },
-			playback: { boostQuietRecordings: false },
 			highlights: { ...before.highlights, rareMax: 8 },
 		},
 		{ settingsPath: file },
 	);
 	const text = await readFile(file, "utf8");
 	assert.match(text, /^BIRD_ARTWORK=photos$/m);
-	assert.match(text, /^BOOST_QUIET_RECORDINGS=0$/m);
 	assert.match(text, /^HIGHLIGHT_RARE_MAX=8$/m);
 });
 

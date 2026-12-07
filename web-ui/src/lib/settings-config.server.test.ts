@@ -192,11 +192,11 @@ test("saves through a symlinked config into the real file", async (t) => {
 	}
 	await chmod(linkDirectory, 0o555);
 	try {
-		await writeSettingsCard("playback", { boostQuietRecordings: false }, link);
+		await writeSettingsCard("artwork", { preference: "photos" }, link);
 	} finally {
 		await chmod(linkDirectory, 0o755);
 	}
-	assert.match(await readFile(real, "utf8"), /^BOOST_QUIET_RECORDINGS=0$/m);
+	assert.match(await readFile(real, "utf8"), /^BIRD_ARTWORK=photos$/m);
 	assert.ok((await lstat(link)).isSymbolicLink());
 	assert.deepEqual(await readdir(path.dirname(real)), ["birdnet.conf"]);
 });
@@ -206,13 +206,13 @@ test("saves a writable config in a folder that takes no new files", async () => 
 	const directory = path.dirname(file);
 	await chmod(directory, 0o555);
 	try {
-		await writeSettingsCard("playback", { boostQuietRecordings: false }, file);
+		await writeSettingsCard("artwork", { preference: "photos" }, file);
 	} finally {
 		await chmod(directory, 0o755);
 	}
 	assert.equal(
 		await readFile(file, "utf8"),
-		"CONFIDENCE=0.7\nBOOST_QUIET_RECORDINGS=0\n",
+		"CONFIDENCE=0.7\nBIRD_ARTWORK=photos\n",
 	);
 	assert.deepEqual(await readdir(directory), ["birdnet.conf"]);
 });
@@ -228,7 +228,7 @@ test("a config that can't be written at all is left alone", async (t) => {
 	await chmod(directory, 0o555);
 	try {
 		await assert.rejects(
-			writeSettingsCard("playback", { boostQuietRecordings: false }, file),
+			writeSettingsCard("artwork", { preference: "photos" }, file),
 		);
 	} finally {
 		await chmod(directory, 0o755);
@@ -256,10 +256,10 @@ test("appends the Rare setting once and defaults older files", async () => {
 
 test("appends any key an older config never carried", async () => {
 	const file = await fixtureConfig("BIRDWEATHER_ID=keep-me\n");
-	await writeSettingsCard("playback", { boostQuietRecordings: false }, file);
+	await writeSettingsCard("artwork", { preference: "photos" }, file);
 	const text = await readFile(file, "utf8");
 	assert.match(text, /^BIRDWEATHER_ID=keep-me$/m);
-	assert.match(text, /^BOOST_QUIET_RECORDINGS=0$/m);
+	assert.match(text, /^BIRD_ARTWORK=photos$/m);
 });
 
 test("saving a card leaves the config-only audio, recording and storage values alone", async () => {

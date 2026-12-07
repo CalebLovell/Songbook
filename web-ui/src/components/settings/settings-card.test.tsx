@@ -36,7 +36,7 @@ test("one card holds every preference, with a single Rare", () => {
 	const markup = render(PREFERENCE_DEFAULTS);
 	assert.equal(markup.match(/<section/g)?.length, 1);
 	assert.equal(markup.match(/>Rare</g)?.length, 1);
-	for (const label of ["Show birds as", "Boost quiet recordings", "Vocal"])
+	for (const label of ["Show birds as", "Vocal"])
 		assert.ok(markup.includes(label), label);
 });
 

@@ -50,14 +50,7 @@ export const restartStationFn = createServerFn({ method: "POST" })
 	.validator(
 		z.object({
 			card: z
-				.enum([
-					"station",
-					"detection",
-					"highlights",
-					"artwork",
-					"playback",
-					"updates",
-				])
+				.enum(["station", "detection", "highlights", "artwork", "updates"])
 				.optional(),
 		}),
 	)

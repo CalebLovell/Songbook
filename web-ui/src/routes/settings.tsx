@@ -18,8 +18,8 @@ const settingsQuery = queryOptions({
 	...FORM_QUERY,
 	queryKey: ["settings-page"],
 	queryFn: async () => {
-		const { artwork, playback, highlights } = await getSettingsPage();
-		return { artwork, playback, highlights };
+		const { artwork, highlights } = await getSettingsPage();
+		return { artwork, highlights };
 	},
 });
 

@@ -94,7 +94,7 @@ export function SettingsCard({
 	const loading = !initial;
 	const form = useSettingsForm(initial, actions);
 	const [confirmingReset, setConfirmingReset] = useState(false);
-	const { artwork, playback, highlights } = form.values;
+	const { artwork, highlights } = form.values;
 	const setHighlight =
 		(key: keyof HighlightSettings) => (event: ChangeEvent<HTMLInputElement>) =>
 			form.setValues({
@@ -135,24 +135,6 @@ export function SettingsCard({
 							]}
 							onChange={(preference) =>
 								form.setValues({ ...form.values, artwork: { preference } })
-							}
-						/>
-					</Field>
-					<Field
-						label="Boost quiet recordings"
-						hint="Makes faint, far-off calls louder, and keeps loud ones from distorting. Live audio has its own controls."
-					>
-						<FieldChoice
-							value={playback.boostQuietRecordings ? "on" : "off"}
-							options={[
-								{ value: "on", label: "On" },
-								{ value: "off", label: "Off" },
-							]}
-							onChange={(choice) =>
-								form.setValues({
-									...form.values,
-									playback: { boostQuietRecordings: choice === "on" },
-								})
 							}
 						/>
 					</Field>

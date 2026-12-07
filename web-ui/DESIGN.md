@@ -586,15 +586,12 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   A guess is spoken and leaves its choice focusable (`aria-disabled`); focus then
   follows the round: Next after a right answer, the clip after Next, the results at
   the end.
-- **Settings** (`/settings`, signed in) is one card with one Save: Show birds as,
-  Boost quiet recordings, then Rare and the other Highlights thresholds. Nothing in it
+- **Settings** (`/settings`, signed in) is one card with one Save: Show birds as, then Rare
+  and the other Highlights thresholds. Nothing in it
   restarts anything. Reset settings sits in the card's footer, asks first, and returns
   every value to its default; Save and Reset show as disabled when there is nothing to do. Artwork picks illustrations or photos for the whole
   station; `SpeciesImage` applies it, so data keeps naming the painting and no page
   has to know.
-  Playback's boost (on by default) works the same way: `applyClipBoost` routes every
-  clip player through a shared gain and limiter during the tap, since iOS Safari only
-  starts audio from a gesture.
 - **Painting requests**: signed in, a bird page for a species without a painting
   (never a sound class) shows Request painting beside its eBird link. The station
   posts the bird, its station name and release to the maintainer's Google Form

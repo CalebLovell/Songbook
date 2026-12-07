@@ -13,7 +13,6 @@ import {
 	type ArtworkSettings,
 	type DetectionSettings,
 	type HighlightSettings,
-	type PlaybackSettings,
 	PREFERENCE_CARDS,
 	PREFERENCE_DEFAULTS,
 	type PreferenceSettings,
@@ -155,13 +154,6 @@ export function saveArtworkSettings(
 	dependencies: SettingsServerDependencies = {},
 ) {
 	return saveSettings("artwork", input, dependencies);
-}
-
-export function savePlaybackSettings(
-	input: PlaybackSettings,
-	dependencies: SettingsServerDependencies = {},
-) {
-	return saveSettings("playback", input, dependencies);
 }
 
 export async function savePreferences(

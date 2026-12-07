@@ -4,8 +4,6 @@ import {
 	artworkSettingsSchema,
 	detectionSettingsSchema,
 	highlightSettingsSchema,
-	playbackSettingsSchema,
-	SETTINGS_DEFAULTS,
 	stationSettingsSchema,
 } from "./settings-data.ts";
 
@@ -49,7 +47,6 @@ export const backupSettingsSchema = z.object({
 	detection: detectionSettingsSchema,
 	highlights: highlightSettingsSchema,
 	artwork: artworkSettingsSchema,
-	playback: playbackSettingsSchema.default(SETTINGS_DEFAULTS.playback),
 });
 export type BackupSettings = z.infer<typeof backupSettingsSchema>;
 

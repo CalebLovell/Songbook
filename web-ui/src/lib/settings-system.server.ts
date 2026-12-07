@@ -23,7 +23,6 @@ const SERVICES = {
 	detection: ["birdnet_analysis.service"],
 	highlights: [],
 	artwork: [],
-	playback: [],
 	updates: [],
 } as const satisfies Record<SettingsCardKind, readonly string[]>;
 

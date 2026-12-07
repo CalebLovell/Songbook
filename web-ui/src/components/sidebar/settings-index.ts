@@ -5,7 +5,6 @@ import {
 	SlidersHorizontal,
 	Sparkles,
 	Upload,
-	Volume2,
 } from "lucide-react";
 
 import type { SearchSetting } from "~/lib/site-search.ts";
@@ -46,20 +45,6 @@ export const SETTINGS_INDEX: SettingsIndexEntry[] = [
 			"paintings",
 			"photos",
 			"pictures",
-		],
-	}),
-	preference({
-		title: "Playback",
-		icon: Volume2,
-		fields: ["Boost quiet recordings"],
-		keywords: [
-			"preferences",
-			"volume",
-			"loud",
-			"louder",
-			"gain",
-			"compression",
-			"audio",
 		],
 	}),
 	preference({
