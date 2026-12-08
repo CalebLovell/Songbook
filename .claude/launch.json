@@ -3,9 +3,9 @@
 	"configurations": [
 		{
 			"name": "web-ui",
-			"runtimeExecutable": "bash",
+			"runtimeExecutable": "node",
 			"runtimeArgs": [
-				"scripts/dev-server.sh"
+				"scripts/dev-server.mjs"
 			],
 			"cwd": "web-ui",
 			"port": 5199

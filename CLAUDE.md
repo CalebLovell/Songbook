@@ -56,8 +56,14 @@ hands-on fixes. Every release must update them safely on its own.
   terminal, and do not pick a different port.
 - Reload the existing tab (navigate to the same URL, or `window.location.reload()`)
   rather than opening new tabs.
-- The launch config runs `web-ui/scripts/dev-server.sh`, which starts the
-  server detached (so it outlives the session that started it) or attaches to
-  the one already on 5199. Either way `preview_start` succeeds; never treat
-  "already running" as an error. Its log is `web-ui/.dev/dev-server-5199.log`.
-  Restart it only when needed, with `fuser -k 5199/tcp` then `preview_start`.
+- The launch config runs `node web-ui/scripts/dev-server.mjs` (Windows and
+  Linux), which starts the server detached (so it outlives the session that
+  started it) or attaches to the one already on 5199. Either way
+  `preview_start` succeeds; never treat "already running" as an error. When
+  5199 is busy the app moves the preview to another port (often 5200); the
+  script forwards that port to 5199, so either URL is the same server. Its log
+  is `web-ui/.dev/dev-server-5199.log`.
+- Restart it only when needed: stop whatever listens on 5199 (Windows:
+  `Stop-Process -Id (Get-NetTCPConnection -LocalPort 5199 -State Listen).OwningProcess`;
+  Linux: `fuser -k 5199/tcp`), then `preview_start`.
+- Dev mode reads `station/scripts/birds.db`, not the path in `.env.local`.
