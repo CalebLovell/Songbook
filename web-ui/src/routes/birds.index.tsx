@@ -446,7 +446,7 @@ function SpeciesCard({ card }: { card: LifeListCard }) {
 					</div>
 				</div>
 				{card.unsure ? (
-					<span className="relative z-10 -my-1.5">
+					<span className="relative z-10 -my-1.5 -mr-1.5">
 						<UnsureMark tooltip={UNSURE_SPECIES_NOTE} />
 					</span>
 				) : null}
