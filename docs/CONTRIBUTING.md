@@ -10,7 +10,7 @@ change before you build it.
 | --- | --- |
 | [`web-ui/`](../web-ui/README.md) | The website, built with React and TanStack Start. Its design rules are in [`DESIGN.md`](../web-ui/DESIGN.md). |
 | `station/` | Everything that runs on the Pi: recording, analysis, the installer, the updater and the systemd services. |
-| `docs/` | The setup guides and this file. How the web UI's routes, data loading and states are built lives in [`web-philosophy.md`](https://github.com/CalebLovell/claude-tools/blob/main/web-philosophy.md) in the claude-tools repo. |
+| `docs/` | The setup guides and this file. |
 | `newinstaller.sh` | The one-line installer people run on a fresh Pi. |
 | `scripts/update_birdnet_snippets.sh` | A stand-in kept at its old path, because updaters from older releases run it there. Don't move it. |
 
