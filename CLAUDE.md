@@ -7,7 +7,8 @@ The web UI lives in `web-ui/` (Vite + React + TanStack Start).
 
 Before any UI work, read:
 
-1. `docs/web-philosophy.md`: how every site is built (routes, URLs, data
+1. `~/Documents/Coding/claude-tools/web-philosophy.md` (repo
+   `CalebLovell/claude-tools`): how every site is built (routes, URLs, data
    loading, states, toasts, hooks, no comments in code).
 2. `web-ui/DESIGN.md`: this app's color tokens, type, spacing and components.
 3. The `@tanstack/intent` guidance in `web-ui/AGENTS.md` for the area of the
