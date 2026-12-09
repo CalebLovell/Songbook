@@ -115,7 +115,7 @@ Found a bug or have an idea? [Open an issue](https://github.com/CalebLovell/Song
   the K. Lisa Yang Center for Conservation Bioacoustics at the Cornell Lab of Ornithology.
 - **Songbook began** as a fork of [BirdNET-Pi](https://github.com/mcguirepr89/BirdNET-Pi) by
   [@mcguirepr89](https://github.com/mcguirepr89), continued by
-  [@Nachtzuster](https://github.com/Nachtzuster/BirdNET-Pi), and takes ideas from
+  [@Nachtzuster](https://github.com/Nachtzuster/BirdNET-Pi), and takes inspiration from
   [BirdNET-Pi Enhanced](https://github.com/zach7036/BirdNET-Pi-Enhanced-Version) by
   [@zach7036](https://github.com/zach7036) and
   [Avian Visitors](https://github.com/Twarner491/AvianVisitors) by
