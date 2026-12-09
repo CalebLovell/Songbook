@@ -164,6 +164,35 @@ ssh <user>@<hostname>.local 'sqlite3 ~/BirdNET-Pi/station/scripts/birds.db "sele
 - A mistyped Wi-Fi password or a 5 GHz-only network on a 3B+ gives exactly this result. Ethernet
   rules out Wi-Fi: with a cable, SSH works and `journalctl -u NetworkManager` shows the Wi-Fi error.
 
+### The station drops off the network now and then
+
+SSH and pings work only some of the time, or the public site shows Cloudflare 530 errors while
+`journalctl -u cloudflared` logs "no recent network activity". The Wi-Fi signal is weak where
+the Pi sits. Check it on the Pi:
+
+```bash
+nmcli -f IN-USE,CHAN,SIGNAL dev wifi list   # the * line; under about 50 is weak
+grep wlan0 /proc/net/wireless               # third number is dBm; below about -70 drops
+nmcli -g 802-11-wireless.band,802-11-wireless.powersave con show "$(nmcli -g GENERAL.CONNECTION dev show wlan0)"
+```
+
+Fixes, in order:
+
+1. Power saving off (`powersave` 2). Installs since this was added set it in
+   `/etc/NetworkManager/conf.d/songbook-wifi-powersave.conf`; older ones need it on the
+   connection.
+2. Lock the connection to 2.4 GHz (`802-11-wireless.band bg`) if the router offers 2.4 GHz under
+   the same network name; it reaches further through walls. Changing the band reconnects Wi-Fi,
+   so make the change from a script started with `sudo systemd-run` that runs `nmcli con up`,
+   pings the router, and sets the band back to `""` if that fails. Otherwise a failed switch
+   strands the Pi.
+3. Move the Pi closer, or have the person plug it into a Wi-Fi extender or mesh point that has an
+   Ethernet port. That beats any setting.
+
+A powerline adapter (a plug-in box with power, house and Ethernet lights and no Wi-Fi) only
+works as a pair, one by the router and one by the Pi, both in wall outlets rather than power
+strips.
+
 ### The password was never asked for
 
 The installer log (`~/installation-<date>.txt` on the Pi) says "The web UI has no password yet".

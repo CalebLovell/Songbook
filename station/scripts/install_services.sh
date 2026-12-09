@@ -47,6 +47,13 @@ set_hostname() {
   systemctl restart avahi-daemon.service
 }
 
+# Wi-Fi power saving makes the Pi's onboard Wi-Fi miss beacons and drop off
+# when the signal is weak. A station needs very little power for Wi-Fi.
+set_wifi_powersave_off() {
+  mkdir -p /etc/NetworkManager/conf.d
+  printf '[connection]\nwifi.powersave = 2\n' > /etc/NetworkManager/conf.d/songbook-wifi-powersave.conf
+}
+
 install_scripts() {
   ln -sf ${my_dir}/station/scripts/* /usr/local/bin/
 }
@@ -143,6 +150,7 @@ install_services() {
 
   install_depends
   set_hostname
+  set_wifi_powersave_off
   install_scripts
   install_birdnet_analysis
   install_recording_service

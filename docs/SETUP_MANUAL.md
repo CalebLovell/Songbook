@@ -121,6 +121,30 @@ newer.
   it. Your router can keep it from changing (look for "DHCP reservation").
 - Your device must be on the same Wi-Fi as the Pi, not a guest network.
 
+**The station goes offline, or opens only some of the time.** Its Wi-Fi is too weak where it
+sits; the Pi's antenna is small. Log in and run:
+
+```bash
+nmcli -f IN-USE,CHAN,SIGNAL dev wifi list
+```
+
+The line marked `*` is the Pi's connection. A signal under about 50 is weak. In order:
+- Move the Pi closer to the router, out of metal boxes, and off the floor.
+- If the channel is above 14, the Pi is on 5 GHz. 2.4 GHz reaches further through walls, and
+  the station needs little speed. If your router offers 2.4 GHz under the same network name
+  (most do), switch to it:
+
+  ```bash
+  c=$(nmcli -g GENERAL.CONNECTION dev show wlan0)
+  sudo nmcli con modify "$c" 802-11-wireless.band bg && sudo nmcli con up "$c"
+  ```
+
+  The connection drops for a few seconds. If the Pi doesn't come back, connect a cable, log in
+  and run the same lines with `""` in place of `bg`.
+- Plug the Pi into a Wi-Fi extender or mesh point that has an Ethernet port, placed between
+  the router and the Pi. The Pi then uses the cable, and the extender's stronger radio covers
+  the distance.
+
 **Audio input says no microphone, or silence.** Unplug the microphone, plug it into another USB
 port, then press **Check again**.
 
