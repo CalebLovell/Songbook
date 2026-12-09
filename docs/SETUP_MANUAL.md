@@ -15,8 +15,11 @@ One of each:
 | USB microphone | [Movo M1](https://www.amazon.com/dp/B0176NRE1G) | Yes |
 
 A Pi 4 is the easiest choice: it has 5 GHz Wi-Fi and room to spare. A Pi 5 should work too, but
-hasn't been tested yet. You also need a computer on the same Wi-Fi to set it up from. After that,
-any phone, tablet or computer on that Wi-Fi can open the station; it's been used from iPhones,
+hasn't been tested yet.
+
+You also need a computer on the same Wi-Fi to set it up from, and a way to plug the memory card
+into it. Most cards come with an SD adapter that fits a full-size SD slot; if your computer has no
+card slot, a USB microSD reader is about $10. After that, any phone, tablet or computer on that Wi-Fi can open the station; it's been used from iPhones,
 Android phones and desktop browsers.
 
 ## 1. Assemble
@@ -31,7 +34,7 @@ Android phones and desktop browsers.
 1. On your computer, install [Raspberry Pi Imager](https://www.raspberrypi.com/software/)
    **2.0 or newer**. On Linux, use the download from that page: older versions from your
    package manager ignore the Wi-Fi and SSH settings below.
-2. Put the memory card in your computer and open Imager.
+2. Put the memory card in your computer's card slot or USB reader, and open Imager.
 3. Choose:
    - **Device:** your Pi model.
    - **OS:** Raspberry Pi OS (other) → **Raspberry Pi OS Lite (64-bit)**.

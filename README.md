@@ -78,7 +78,9 @@ to friends from the **Share** button. Show the top birds or the highlights, in l
 | USB microphone | [Movo M1 on Amazon](https://www.amazon.com/dp/B0176NRE1G) | $20 |
 | **In all** | | **about $95** |
 
-Plus Wi-Fi or an Ethernet cable, and a computer to set it up from. A Pi 3B+ works too.
+Plus Wi-Fi or an Ethernet cable, and a computer to set it up from that can read the card: most
+cards come with an SD adapter for a full-size SD slot, and if your computer has no slot, a USB
+card reader is about $10. A Pi 3B+ works too.
 
 ## Quick start
 
