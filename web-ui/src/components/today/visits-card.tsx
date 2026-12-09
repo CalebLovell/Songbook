@@ -154,7 +154,13 @@ export function VisitsCard({
 				<EmptyNote>{EMPTY.window.today}</EmptyNote>
 			) : (
 				<div className="relative -mx-page flex min-h-0 flex-1 flex-col">
-					<ul ref={listRef} className="min-h-0 flex-1 divide-y overflow-y-auto">
+					{/* Opaque on purpose: Chrome redraws rows that scroll back into a
+					    see-through scroller on top of their old pixels, so their text
+					    comes back looking bold. */}
+					<ul
+						ref={listRef}
+						className="min-h-0 flex-1 divide-y overflow-y-auto bg-surface"
+					>
 						{orderedVisits.map((visit) => {
 							const clock = formatClockRange(visit.firstAt, visit.lastAt);
 							const age = formatTimeAgo(visit.ageMs + offsetMs);
