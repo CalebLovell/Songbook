@@ -17,7 +17,7 @@ import { buffer } from "node:stream/consumers";
 import { afterEach, test } from "node:test";
 import tar from "tar-stream";
 
-import { createBackupStream, type DataPaths } from "./data-backup.server.ts";
+import { createBackup, type DataPaths } from "./data-backup.server.ts";
 import {
 	CHECKSUMS_PATH,
 	isBackupPath,
@@ -118,7 +118,10 @@ function targetStation() {
 }
 
 async function backupBytes(paths: DataPaths, includeClips = true) {
-	return buffer(createBackupStream(paths, includeClips));
+	const { size, stream } = await createBackup(paths, includeClips);
+	const bytes = await buffer(stream);
+	assert.equal(bytes.length, size, "the download is the size it promised");
+	return bytes;
 }
 
 function detectionNames(paths: DataPaths) {
@@ -486,9 +489,46 @@ test("a backup too big for the disk is refused before receiving it", async () =>
 	);
 });
 
+test("a backup states its exact size, long and accented clip names included", async () => {
+	const longName = `${"Chipping_Sparrow-".repeat(8)}90-2026-07-07.mp3`;
+	const source = await makeStation("Sizes", SOURCE_ROWS, {
+		...SOURCE_CLIPS,
+		[`2026-07-07/Chipping_Sparrow/${longName}`]: "sparrow audio",
+		"2026-07-07/Bécasseau_variable/Bécasseau_variable-90-2026-07-07.mp3":
+			"dunlin audio",
+	});
+	for (const includeClips of [true, false]) {
+		const entries = await readEntries(await backupBytes(source, includeClips));
+		assert.equal(
+			entries.has(
+				"clips/By_Date/2026-07-07/Bécasseau_variable/Bécasseau_variable-90-2026-07-07.mp3",
+			),
+			includeClips,
+		);
+	}
+});
+
+test("a clip removed mid-download keeps the promised size and still restores", async () => {
+	const source = await sourceStation();
+	const target = await targetStation();
+	const { size, stream } = await createBackup(source, true);
+	await rm(
+		path.join(
+			source.extractedDir,
+			"By_Date/2026-07-05/American_Robin/American_Robin-90-2026-07-05.mp3",
+		),
+	);
+	const bytes = await buffer(stream);
+	assert.equal(bytes.length, size);
+
+	const preview = await stageBackup(Readable.from([bytes]), null, target);
+	assert.equal(preview.clipFiles, 1);
+	assert.equal(preview.detections, 3);
+});
+
 test("stopping a download early cleans up its temporary database", async () => {
 	const source = await sourceStation();
-	const stream = createBackupStream(source, true);
+	const { stream } = await createBackup(source, true);
 	await new Promise<void>((resolve) => stream.once("readable", resolve));
 	stream.destroy();
 	await new Promise((resolve) => setTimeout(resolve, 100));

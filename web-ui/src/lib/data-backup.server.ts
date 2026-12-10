@@ -4,11 +4,8 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Dirent } from "node:fs";
 import { mkdir, open, readdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
-import {
-	PassThrough,
-	pipeline as pipelineCallback,
-	type Readable,
-} from "node:stream";
+import { Readable } from "node:stream";
+import { buffer } from "node:stream/consumers";
 import { pipeline } from "node:stream/promises";
 import tar from "tar-stream";
 
@@ -110,6 +107,119 @@ export async function* clipFiles(
 	}
 }
 
+const BLOCK = 512;
+const END_OF_ARCHIVE = 2 * BLOCK;
+const ZERO_CHUNK = Buffer.alloc(64 * BLOCK);
+
+type PlannedEntry = { name: string; bytes: number } & (
+	| { data: Buffer }
+	| { filePath: string; size: number }
+);
+
+type BackupPlan = {
+	entries: PlannedEntry[];
+	checksumsLength: number;
+	size: number;
+};
+
+function paddedToBlock(size: number) {
+	return Math.ceil(size / BLOCK) * BLOCK;
+}
+
+// A plain ASCII name up to 100 characters fits one ustar header. Anything
+// else gets packed for real, so the count matches what tar-stream writes.
+async function headerBytes(name: string) {
+	if (/^[\x20-\x7e]{1,100}$/.test(name)) return BLOCK;
+	const pack = tar.pack();
+	pack.entry({ name }, Buffer.alloc(0));
+	pack.finalize();
+	return (await buffer(pack)).length - END_OF_ARCHIVE;
+}
+
+async function plannedEntry(
+	name: string,
+	source: { data: Buffer } | { filePath: string; size: number },
+): Promise<PlannedEntry> {
+	const size = "data" in source ? source.data.length : source.size;
+	return {
+		name,
+		bytes: (await headerBytes(name)) + paddedToBlock(size),
+		...source,
+	};
+}
+
+function entrySize(entry: PlannedEntry) {
+	return "data" in entry ? entry.data.length : entry.size;
+}
+
+async function planBackup(
+	paths: DataPaths,
+	includeClips: boolean,
+	snapshotPath: string,
+): Promise<BackupPlan> {
+	snapshotDatabase(paths.databasePath, snapshotPath);
+	const settings = await readBackupSettings(paths);
+	const manifest: BackupManifest = {
+		format: BACKUP_FORMAT,
+		formatVersion: BACKUP_FORMAT_VERSION,
+		createdAt: new Date().toISOString(),
+		stationName: settings.station.siteName,
+		includesClips: includeClips,
+	};
+	const entries = [
+		await plannedEntry(MANIFEST_PATH, {
+			data: Buffer.from(JSON.stringify(manifest, null, "\t")),
+		}),
+		await plannedEntry(SETTINGS_PATH, {
+			data: Buffer.from(JSON.stringify(settings, null, "\t")),
+		}),
+		await plannedEntry(DATABASE_PATH, {
+			filePath: snapshotPath,
+			size: (await stat(snapshotPath)).size,
+		}),
+	];
+	for (const file of SPECIES_LIST_FILES) {
+		let data: Buffer;
+		try {
+			data = await readFile(path.join(paths.speciesListDir, file));
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
+			throw error;
+		}
+		entries.push(await plannedEntry(`${SPECIES_LISTS_DIR}/${file}`, { data }));
+	}
+	if (includeClips) {
+		for await (const clip of clipFiles(paths.extractedDir)) {
+			let size: number;
+			try {
+				size = (await stat(clip.filePath)).size;
+			} catch {
+				continue;
+			}
+			entries.push(
+				await plannedEntry(clip.archivePath, { filePath: clip.filePath, size }),
+			);
+		}
+	}
+	const placeholder = "0".repeat(64);
+	const checksumsLength = Buffer.byteLength(
+		JSON.stringify(
+			Object.fromEntries(
+				entries.map((entry) => [
+					entry.name,
+					{ size: entrySize(entry), sha256: placeholder },
+				]),
+			),
+		),
+	);
+	let size =
+		(await headerBytes(CHECKSUMS_PATH)) +
+		paddedToBlock(checksumsLength) +
+		END_OF_ARCHIVE;
+	for (const entry of entries) size += entry.bytes;
+	return { entries, checksumsLength, size };
+}
+
 function addBuffer(
 	pack: tar.Pack,
 	checksums: BackupChecksums,
@@ -127,21 +237,26 @@ function addBuffer(
 	});
 }
 
+// Streams a file at the size the plan promised. A file that has gone or
+// changed size since is left out, and false tells the caller to make up its
+// bytes at the end.
 async function addFile(
 	pack: tar.Pack,
 	checksums: BackupChecksums,
 	name: string,
 	filePath: string,
+	plannedSize: number,
 ) {
 	let handle: Awaited<ReturnType<typeof open>>;
 	try {
 		handle = await open(filePath, "r");
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+		if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
 		throw error;
 	}
 	try {
 		const info = await handle.stat();
+		if (info.size !== plannedSize) return false;
 		const hash = createHash("sha256");
 		let entryDone: () => void = () => {};
 		let entryFailed: (error: Error) => void = () => {};
@@ -167,83 +282,101 @@ async function addFile(
 			finished,
 		]);
 		checksums[name] = { size: info.size, sha256: hash.digest("hex") };
+		return true;
 	} finally {
 		await handle.close();
 	}
 }
 
+// Writes the planned entries and returns how many bytes were left out, so
+// the download can still end at exactly the size it promised.
 async function writeBackup(
 	pack: tar.Pack,
-	output: PassThrough,
-	paths: DataPaths,
-	includeClips: boolean,
+	plan: BackupPlan,
+	snapshotPath: string,
+	stopped: () => boolean,
 ) {
-	await mkdir(paths.workDir, { recursive: true });
-	const snapshotPath = path.join(paths.workDir, `backup-${randomUUID()}.db`);
 	const checksums: BackupChecksums = {};
-	try {
-		snapshotDatabase(paths.databasePath, snapshotPath);
-		const settings = await readBackupSettings(paths);
-		const manifest: BackupManifest = {
-			format: BACKUP_FORMAT,
-			formatVersion: BACKUP_FORMAT_VERSION,
-			createdAt: new Date().toISOString(),
-			stationName: settings.station.siteName,
-			includesClips: includeClips,
-		};
-		await addBuffer(
+	let leftOut = 0;
+	for (const entry of plan.entries) {
+		if (stopped()) throw new Error("Backup download stopped");
+		if ("data" in entry) {
+			await addBuffer(pack, checksums, entry.name, entry.data);
+			continue;
+		}
+		const added = await addFile(
 			pack,
 			checksums,
-			MANIFEST_PATH,
-			Buffer.from(JSON.stringify(manifest, null, "\t")),
+			entry.name,
+			entry.filePath,
+			entry.size,
 		);
-		await addBuffer(
-			pack,
-			checksums,
-			SETTINGS_PATH,
-			Buffer.from(JSON.stringify(settings, null, "\t")),
-		);
-		await addFile(pack, checksums, DATABASE_PATH, snapshotPath);
-		await rm(snapshotPath, { force: true });
-		for (const file of SPECIES_LIST_FILES) {
-			await addFile(
-				pack,
-				checksums,
-				`${SPECIES_LISTS_DIR}/${file}`,
-				path.join(paths.speciesListDir, file),
-			);
-		}
-		if (includeClips) {
-			for await (const clip of clipFiles(paths.extractedDir)) {
-				if (output.destroyed) throw new Error("Backup download stopped");
-				await addFile(pack, checksums, clip.archivePath, clip.filePath);
-			}
-		}
-		await addBuffer(
-			pack,
-			{},
-			CHECKSUMS_PATH,
-			Buffer.from(JSON.stringify(checksums)),
-		);
-		pack.finalize();
-	} finally {
-		await rm(snapshotPath, { force: true });
+		if (!added) leftOut += entry.bytes;
+		if (entry.filePath === snapshotPath)
+			await rm(snapshotPath, { force: true });
 	}
+	// Left-out files shorten the checksum list: spaces keep it the planned
+	// length, and JSON ignores them.
+	const list = Buffer.from(JSON.stringify(checksums));
+	await addBuffer(
+		pack,
+		{},
+		CHECKSUMS_PATH,
+		Buffer.concat([
+			list,
+			Buffer.alloc(plan.checksumsLength - list.length, " "),
+		]),
+	);
+	pack.finalize();
+	return leftOut;
 }
 
-export function createBackupStream(
+// Empty blocks after the end of the archive: tar readers skip them.
+function* zeroBlocks(bytes: number) {
+	for (let left = bytes; left > 0; left -= ZERO_CHUNK.length)
+		yield left >= ZERO_CHUNK.length ? ZERO_CHUNK : ZERO_CHUNK.subarray(0, left);
+}
+
+// Snapshots the database and sizes every file before the first byte goes
+// out, so the download can say its exact size and the browser can show
+// progress and time left.
+export async function createBackup(
 	paths: DataPaths,
 	includeClips: boolean,
-): Readable {
+): Promise<{ size: number; stream: Readable }> {
+	await mkdir(paths.workDir, { recursive: true });
+	const snapshotPath = path.join(paths.workDir, `backup-${randomUUID()}.db`);
+	let plan: BackupPlan;
+	try {
+		plan = await planBackup(paths, includeClips, snapshotPath);
+	} catch (error) {
+		await rm(snapshotPath, { force: true });
+		throw error;
+	}
 	const pack = tar.pack();
-	const output = new PassThrough();
-	pipelineCallback(pack, output, () => {});
-	writeBackup(pack, output, paths, includeClips).catch((error) => {
-		if (!output.destroyed) console.error("[data] backup failed:", error);
+	let stopped = false;
+	const writing = writeBackup(pack, plan, snapshotPath, () => stopped);
+	writing.catch((error) => {
+		if (!stopped) console.error("[data] backup failed:", error);
 		pack.destroy(error as Error);
-		output.destroy(error as Error);
 	});
-	return output;
+	const removeSnapshot = () =>
+		rm(snapshotPath, { force: true }).catch(() => {});
+	const cleanUp = () => {
+		removeSnapshot();
+		writing.catch(() => {}).finally(removeSnapshot);
+	};
+	async function* chunks() {
+		try {
+			yield* pack;
+			yield* zeroBlocks(await writing);
+		} finally {
+			stopped = true;
+			pack.destroy();
+			cleanUp();
+		}
+	}
+	return { size: plan.size, stream: Readable.from(chunks()) };
 }
 
 export function readDetectionFigures(databasePath: string) {

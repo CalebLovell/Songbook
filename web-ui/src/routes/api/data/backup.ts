@@ -3,10 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { isSignedIn } from "~/lib/auth.server.ts";
 import { recordBackup } from "~/lib/backup-log.server.ts";
-import {
-	createBackupStream,
-	stationDataPaths,
-} from "~/lib/data-backup.server.ts";
+import { createBackup, stationDataPaths } from "~/lib/data-backup.server.ts";
 
 export const Route = createFileRoute("/api/data/backup")({
 	server: {
@@ -19,7 +16,7 @@ export const Route = createFileRoute("/api/data/backup")({
 				const day = new Date().toISOString().slice(0, 10);
 				const name = `songbook-backup-${day}${includeClips ? "" : "-no-clips"}.tar`;
 				const paths = stationDataPaths();
-				const stream = createBackupStream(paths, includeClips);
+				const { size, stream } = await createBackup(paths, includeClips);
 				request.signal.addEventListener("abort", () => stream.destroy());
 				stream.once("end", () => {
 					recordBackup(paths).catch(() => {});
@@ -27,6 +24,7 @@ export const Route = createFileRoute("/api/data/backup")({
 				return new Response(Readable.toWeb(stream) as ReadableStream, {
 					headers: {
 						"Content-Type": "application/x-tar",
+						"Content-Length": String(size),
 						"Content-Disposition": `attachment; filename="${name}"`,
 						"Cache-Control": "private, no-store",
 					},

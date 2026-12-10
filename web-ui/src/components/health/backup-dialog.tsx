@@ -22,9 +22,11 @@ function count(value: number) {
 
 function backupContents(summary: DataSummary, includeClips: boolean) {
 	const records = `${count(summary.detections)} detections, your settings and species lists`;
+	const progress =
+		"Your browser's downloads show how far along it is and the time left.";
 	if (!includeClips)
-		return `${records}. About ${formatBytes(summary.databaseBytes)}. The ${count(summary.clipFiles)} clips stay behind.`;
-	return `${records}, and ${count(summary.clipFiles)} clips. About ${formatBytes(summary.databaseBytes + summary.clipBytes)}.`;
+		return `${records}. About ${formatBytes(summary.databaseBytes)}. The ${count(summary.clipFiles)} clips stay behind. ${progress}`;
+	return `${records}, and ${count(summary.clipFiles)} clips. About ${formatBytes(summary.databaseBytes + summary.clipBytes)}. ${progress} A big one can take an hour or more away from home.`;
 }
 
 function BackupDialog({ onClose }: { onClose: () => void }) {
