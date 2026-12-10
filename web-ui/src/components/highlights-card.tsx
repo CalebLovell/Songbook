@@ -28,10 +28,11 @@ import {
 	type HighlightThresholds,
 	highlightGuide,
 } from "~/lib/highlight-thresholds.ts";
-import type {
-	Highlight,
-	HighlightBird,
-	SpeciesHighlightKind,
+import {
+	type Highlight,
+	type HighlightBird,
+	MAX_NAMED_BIRDS,
+	type SpeciesHighlightKind,
 } from "~/lib/highlights-data.ts";
 import { plural } from "~/lib/number-format.ts";
 import { comNameToSlug } from "~/lib/species-slug.ts";
@@ -283,14 +284,15 @@ function BirdNames({
 	birds: HighlightBird[];
 	total: number;
 }) {
-	const rest = total - birds.length;
+	const named = birds.slice(0, MAX_NAMED_BIRDS);
+	const rest = total - named.length;
 	return (
 		<>
-			{birds.map((bird, i) => (
+			{named.map((bird, i) => (
 				<Fragment key={bird.comName}>
 					{i === 0
 						? null
-						: rest === 0 && i === birds.length - 1
+						: rest === 0 && i === named.length - 1
 							? " and "
 							: ", "}
 					<Link

@@ -356,7 +356,7 @@ test("lines read in the card's order", () => {
 	);
 });
 
-test("a line names a few birds and counts the rest", () => {
+test("a line names every bird, however many", () => {
 	const names = Array.from({ length: MAX_NAMED_BIRDS + 3 }, (_, i) => `B${i}`);
 	const { highlights } = judge({
 		window: [day(Object.fromEntries(names.map((name) => [name, 1])))],
@@ -365,7 +365,7 @@ test("a line names a few birds and counts the rest", () => {
 	const found = line(highlights, "new");
 	assert.ok(found && "birds" in found);
 	assert.equal(found.total, MAX_NAMED_BIRDS + 3);
-	assert.equal(found.birds.length, MAX_NAMED_BIRDS);
+	assert.equal(found.birds.length, MAX_NAMED_BIRDS + 3);
 });
 
 test("time away and time silent count in the window's own unit", () => {

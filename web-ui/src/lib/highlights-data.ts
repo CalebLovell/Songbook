@@ -162,7 +162,7 @@ function speciesLine<Row extends { comName: string }>(
 	return {
 		kind,
 		total: rows.length,
-		birds: rows.slice(0, MAX_NAMED_BIRDS).map((row) => ({
+		birds: rows.map((row) => ({
 			comName: row.comName,
 			note: noteFor(row),
 		})),

@@ -2,15 +2,19 @@ import type { ShownCollageBird } from "~/lib/collage-birds.ts";
 import { type CollageTile, layoutCollage } from "~/lib/collage-layout.ts";
 import { maskForBird } from "~/lib/collage-masks.ts";
 import {
+	type HighlightsImageModel,
 	SHARE_IMAGE_HEIGHT,
 	SHARE_IMAGE_WIDTH,
 	type ShareImageArt,
 	type ShareImageModel,
 	type ShareImageRow,
+	type TopBirdsImageModel,
 } from "~/lib/share-image.ts";
+import { planSections, type SectionOp } from "~/lib/share-image-sections.ts";
 import {
 	fitSize,
 	type MeasureText,
+	NAME_SEPARATOR,
 	truncate,
 	wrapLines,
 } from "~/lib/share-image-text.ts";
@@ -130,13 +134,15 @@ function drawArt(
 	art: ShareImageArt,
 	image: HTMLImageElement | null,
 	box: Box,
+	align: "center" | "bottom" = "center",
 ) {
 	if (!art || !image) return;
+	const lift = align === "bottom" ? 1 : 0.5;
 
 	if (art.kind === "photo") {
 		const side = Math.min(box.width, box.height);
 		const x = box.x + (box.width - side) / 2;
-		const y = box.y + (box.height - side) / 2;
+		const y = box.y + (box.height - side) * lift;
 		const crop = Math.min(image.naturalWidth, image.naturalHeight);
 		ctx.save();
 		ctx.beginPath();
@@ -169,7 +175,7 @@ function drawArt(
 		bw * scale,
 		bh * scale,
 		box.x + (box.width - width) / 2,
-		box.y + (box.height - height) / 2,
+		box.y + (box.height - height) * lift,
 		width,
 		height,
 	);
@@ -181,7 +187,7 @@ const STATION_SIZE = 36;
 
 function headerBlock(
 	ctx: Ctx,
-	model: ShareImageModel,
+	model: Pick<ShareImageModel, "title" | "stationName">,
 	colors: ShareImageColors,
 ): Block {
 	const titleSize = fitSize(
@@ -302,15 +308,9 @@ function drawRowEnd(
 	mid: number,
 	colors: ShareImageColors,
 ): number {
-	const right = SHARE_IMAGE_WIDTH - MARGIN;
-	const color = colors["--muted-foreground"];
-	if (row.kind === "highlight") {
-		kicker(ctx, row.label, right, mid + 9, LABEL_SIZE, color, "right");
-		return trackedWidth(ctx, row.label, LABEL_SIZE);
-	}
-	text(ctx, row.count, right, mid + 13, {
+	text(ctx, row.count, SHARE_IMAGE_WIDTH - MARGIN, mid + 13, {
 		size: ROW_COUNT_SIZE,
-		color,
+		color: colors["--muted-foreground"],
 		align: "right",
 	});
 	return measurer(ctx, "normal")(row.count, ROW_COUNT_SIZE);
@@ -356,7 +356,10 @@ function rowsBlock(
 	};
 }
 
-function statsBlock(model: ShareImageModel, colors: ShareImageColors): Block {
+function statsBlock(
+	model: TopBirdsImageModel,
+	colors: ShareImageColors,
+): Block {
 	return {
 		height: 130,
 		draw(ctx, top) {
@@ -407,9 +410,31 @@ function statsBlock(model: ShareImageModel, colors: ShareImageColors): Block {
 	};
 }
 
-export async function renderShareImage(
-	model: ShareImageModel,
-	colors: ShareImageColors = readShareImageColors(),
+function blankCanvas(colors: ShareImageColors): [HTMLCanvasElement, Ctx] {
+	const canvas = document.createElement("canvas");
+	canvas.width = SHARE_IMAGE_WIDTH;
+	canvas.height = SHARE_IMAGE_HEIGHT;
+	const ctx = canvas.getContext("2d");
+	if (!ctx) throw new Error("Canvas is unavailable");
+	ctx.fillStyle = colors["--paper"];
+	ctx.fillRect(0, 0, SHARE_IMAGE_WIDTH, SHARE_IMAGE_HEIGHT);
+	ctx.textBaseline = "alphabetic";
+	return [canvas, ctx];
+}
+
+function encode(canvas: HTMLCanvasElement): Promise<Blob> {
+	return new Promise((resolve, reject) =>
+		canvas.toBlob(
+			(blob) =>
+				blob ? resolve(blob) : reject(new Error("Could not encode the image")),
+			"image/png",
+		),
+	);
+}
+
+async function renderTopBirds(
+	model: TopBirdsImageModel,
+	colors: ShareImageColors,
 ): Promise<Blob> {
 	const [images, collage] = await Promise.all([
 		Promise.all(
@@ -417,16 +442,7 @@ export async function renderShareImage(
 		),
 		sharedCollage(model.collage),
 	]);
-
-	const canvas = document.createElement("canvas");
-	canvas.width = SHARE_IMAGE_WIDTH;
-	canvas.height = SHARE_IMAGE_HEIGHT;
-	const ctx = canvas.getContext("2d");
-	if (!ctx) throw new Error("Canvas is unavailable");
-
-	ctx.fillStyle = colors["--paper"];
-	ctx.fillRect(0, 0, SHARE_IMAGE_WIDTH, SHARE_IMAGE_HEIGHT);
-	ctx.textBaseline = "alphabetic";
+	const [canvas, ctx] = blankCanvas(colors);
 
 	const header = headerBlock(ctx, model, colors);
 	const rows = rowsBlock(model.rows, images, colors);
@@ -449,12 +465,122 @@ export async function renderShareImage(
 		block.draw(ctx, top);
 		top += block.height + BLOCK_GAP;
 	}
+	return encode(canvas);
+}
 
-	return new Promise((resolve, reject) =>
-		canvas.toBlob(
-			(blob) =>
-				blob ? resolve(blob) : reject(new Error("Could not encode the image")),
-			"image/png",
+const HEADING_COUNT_SIZE = 48;
+const HEADING_LABEL_SIZE = 24;
+
+function drawHeading(
+	ctx: Ctx,
+	op: Extract<SectionOp, { kind: "heading" }>,
+	colors: ShareImageColors,
+) {
+	text(ctx, op.total, MARGIN, op.y + 44, {
+		size: HEADING_COUNT_SIZE,
+		weight: "bold",
+		color: colors["--moss"],
+	});
+	const labelX =
+		MARGIN + measurer(ctx, "bold")(op.total, HEADING_COUNT_SIZE) + 16;
+	kicker(
+		ctx,
+		op.label,
+		labelX,
+		op.y + 42,
+		HEADING_LABEL_SIZE,
+		colors["--muted-foreground"],
+	);
+	const ruleX = labelX + trackedWidth(ctx, op.label, HEADING_LABEL_SIZE) + 24;
+	ctx.fillStyle = colors["--line"];
+	ctx.fillRect(ruleX, op.y + 28, SHARE_IMAGE_WIDTH - MARGIN - ruleX, 2);
+}
+
+function drawNames(
+	ctx: Ctx,
+	op: Extract<SectionOp, { kind: "names" }>,
+	colors: ShareImageColors,
+) {
+	const measure = measurer(ctx, NAME_WEIGHT);
+	for (const [index, line] of op.lines.entries()) {
+		const y = op.y + index * op.lineHeight;
+		let x = op.x;
+		for (const [i, name] of line.entries()) {
+			if (i > 0) {
+				text(ctx, NAME_SEPARATOR, x, y, {
+					size: op.size,
+					weight: NAME_WEIGHT,
+					color: colors["--muted-foreground"],
+				});
+				x += measure(NAME_SEPARATOR, op.size);
+			}
+			text(ctx, name, x, y, {
+				size: op.size,
+				weight: NAME_WEIGHT,
+				color: colors["--moss"],
+			});
+			x += measure(name, op.size);
+		}
+	}
+}
+
+async function renderHighlights(
+	model: HighlightsImageModel,
+	colors: ShareImageColors,
+): Promise<Blob> {
+	const [canvas, ctx] = blankCanvas(colors);
+	const header = headerBlock(ctx, model, colors);
+	header.draw(ctx, EDGE);
+
+	const top = EDGE + header.height + BLOCK_GAP;
+	const plan = planSections(
+		model.sections,
+		{
+			left: MARGIN,
+			top,
+			width: CONTENT_WIDTH,
+			height: SHARE_IMAGE_HEIGHT - MARGIN - top,
+		},
+		measurer(ctx, NAME_WEIGHT),
+	);
+
+	const images = new Map<string, Promise<HTMLImageElement | null>>();
+	for (const op of plan.ops)
+		if (op.kind === "art" && op.art && !images.has(op.art.url))
+			images.set(op.art.url, loadImage(op.art.url));
+	const loaded = new Map(
+		await Promise.all(
+			[...images].map(async ([url, image]) => [url, await image] as const),
 		),
 	);
+
+	for (const op of plan.ops) {
+		if (op.kind === "heading") drawHeading(ctx, op, colors);
+		else if (op.kind === "names") drawNames(ctx, op, colors);
+		else if (op.kind === "art")
+			drawArt(
+				ctx,
+				op.art,
+				op.art ? (loaded.get(op.art.url) ?? null) : null,
+				op.box,
+				op.align,
+			);
+		else
+			text(ctx, op.text, op.x, op.y, {
+				size: op.size,
+				weight: NAME_WEIGHT,
+				color: colors["--moss"],
+				align: op.align,
+			});
+	}
+	return encode(canvas);
+}
+
+export function renderShareImage(
+	model: ShareImageModel,
+	colors: ShareImageColors = readShareImageColors(),
+): Promise<Blob> {
+	return model.kind === "top-birds"
+		? renderTopBirds(model, colors)
+		: renderHighlights(model, colors);
 }

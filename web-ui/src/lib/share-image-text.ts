@@ -54,3 +54,65 @@ export function wrapLines(
 	}
 	return kept.map((line) => truncate(measure, line, size, maxWidth));
 }
+
+export const NAME_SEPARATOR = " · ";
+
+/**
+ * Wraps a bird's name into at most `maxLines` lines, breaking at spaces or
+ * after a hyphen. Returns null when the name can't fit whole: names are never
+ * cut short.
+ */
+export function wrapName(
+	measure: MeasureText,
+	name: string,
+	size: number,
+	maxWidth: number,
+	maxLines: number,
+): string[] | null {
+	const pieces = name
+		.split(/\s+/)
+		.filter(Boolean)
+		.flatMap((word, wordIndex) =>
+			word
+				.split(/(?<=-)/)
+				.map((text, i) => ({ text, spaced: wordIndex > 0 && i === 0 })),
+		);
+	const lines: string[] = [];
+	let line = "";
+	for (const { text, spaced } of pieces) {
+		if (measure(text, size) > maxWidth) return null;
+		const joined = line ? `${line}${spaced ? " " : ""}${text}` : text;
+		if (!line || measure(joined, size) <= maxWidth) {
+			line = joined;
+		} else {
+			lines.push(line);
+			line = text;
+		}
+	}
+	if (line) lines.push(line);
+	return lines.length > maxLines ? null : lines;
+}
+
+/** Sets whole names into lines with a dot between them, never splitting one. */
+export function flowNames(
+	measure: MeasureText,
+	names: string[],
+	size: number,
+	maxWidth: number,
+): string[][] {
+	const separator = measure(NAME_SEPARATOR, size);
+	const lines: string[][] = [];
+	let used = 0;
+	for (const name of names) {
+		const width = measure(name, size);
+		const line = lines.at(-1);
+		if (line && used + separator + width <= maxWidth) {
+			line.push(name);
+			used += separator + width;
+		} else {
+			lines.push([name]);
+			used = width;
+		}
+	}
+	return lines;
+}

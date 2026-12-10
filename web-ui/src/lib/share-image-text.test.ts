@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { fitSize, truncate, wrapLines } from "~/lib/share-image-text.ts";
+import {
+	fitSize,
+	flowNames,
+	truncate,
+	wrapLines,
+	wrapName,
+} from "~/lib/share-image-text.ts";
 
 const measure = (text: string, size: number) => text.length * size;
 
@@ -39,4 +45,33 @@ test("wrapLines folds the overflow into the last line and truncates it", () => {
 		"aa bb",
 		"cc d…",
 	]);
+});
+
+test("wrapName breaks at spaces first", () => {
+	assert.deepEqual(wrapName(measure, "Northern Cardinal", 10, 100, 2), [
+		"Northern",
+		"Cardinal",
+	]);
+});
+
+test("wrapName may break after a hyphen", () => {
+	assert.deepEqual(wrapName(measure, "Red-shouldered", 10, 100, 2), [
+		"Red-",
+		"shouldered",
+	]);
+});
+
+test("wrapName refuses a name it would have to cut", () => {
+	assert.equal(wrapName(measure, "Hummingbird", 10, 100, 2), null);
+	assert.equal(wrapName(measure, "aa bb cc", 10, 20, 2), null);
+});
+
+test("flowNames keeps every name whole on a line", () => {
+	const lines = flowNames(
+		measure,
+		["Blue Jay", "House Finch", "Wren"],
+		10,
+		230,
+	);
+	assert.deepEqual(lines, [["Blue Jay", "House Finch"], ["Wren"]]);
 });

@@ -61,9 +61,7 @@ const build = (changes: Partial<ShareImageInput> = {}) =>
 
 test("the top birds image lists the five busiest birds in order", () => {
 	assert.deepEqual(
-		build()?.topBirds.rows.map(
-			(row) => row.kind === "count" && [row.comName, row.count],
-		),
+		build()?.topBirds.rows.map((row) => [row.comName, row.count]),
 		[
 			["Northern Cardinal", "900"],
 			["Carolina Wren", "120"],
@@ -83,36 +81,45 @@ test("a short day fills only the places it has", () => {
 	);
 });
 
-test("the highlights image has one bird per highlight, repeating none it can avoid", () => {
+test("the highlights image has a section per highlight, most notable first", () => {
 	assert.deepEqual(
-		build()?.highlights?.rows.map(
-			(row) => row.kind === "highlight" && [row.label, row.comName],
-		),
+		build()?.highlights?.sections.map((section) => [
+			section.label,
+			section.total,
+			section.birds.map((bird) => bird.comName),
+		]),
 		[
-			["New", "House Finch"],
-			["Regular", "Carolina Wren"],
-			["After dark", "Blue Jay"],
-			["Gone quiet", "Hermit Thrush"],
+			["New", 1, ["House Finch"]],
+			["After dark", 1, ["Blue Jay"]],
+			["Regular", 2, ["Blue Jay", "Carolina Wren"]],
+			["Gone quiet", 1, ["Hermit Thrush"]],
 		],
 	);
 });
 
-test("a bird that is the only choice for two highlights appears in both", () => {
+test("a bird in two highlights appears in both sections", () => {
 	assert.deepEqual(
 		build({
 			highlights: [
 				{ kind: "new", total: 1, birds: named("Blue Jay") },
 				{ kind: "vocal", total: 1, birds: named("Blue Jay") },
 			],
-		})?.highlights?.rows.map((row) => row.comName),
+		})?.highlights?.sections.map((section) => section.birds[0].comName),
 		["Blue Jay", "Blue Jay"],
 	);
 });
 
 test("a gone-quiet bird keeps its picture though it was not heard", () => {
-	const quiet = build()?.highlights?.rows.at(-1);
+	const quiet = build()?.highlights?.sections.at(-1)?.birds[0];
 	assert.equal(quiet?.comName, "Hermit Thrush");
 	assert.equal(quiet?.art?.kind, "painting");
+});
+
+test("a bird with no known species has no picture but keeps its name", () => {
+	const section = build({
+		highlights: [{ kind: "rare", total: 1, birds: named("Mystery Bird") }],
+	})?.highlights?.sections[0];
+	assert.deepEqual(section?.birds, [{ comName: "Mystery Bird", art: null }]);
 });
 
 test("there is no highlights image without a bird to highlight", () => {
@@ -121,12 +128,10 @@ test("there is no highlights image without a bird to highlight", () => {
 	assert.ok(images?.topBirds);
 });
 
-test("both images share the title, station, collage and stats", () => {
+test("both images share the title and station", () => {
 	const images = build();
 	assert.equal(images?.highlights?.title, images?.topBirds.title);
 	assert.equal(images?.highlights?.stationName, images?.topBirds.stationName);
-	assert.equal(images?.highlights?.collage, images?.topBirds.collage);
-	assert.deepEqual(images?.highlights?.stats, images?.topBirds.stats);
 });
 
 test("a painted bird carries its painting and bounds", () => {
@@ -174,7 +179,10 @@ test("the alt text says what the image shows", () => {
 		build({ birds: input.birds.slice(0, 1) })?.topBirds.alt,
 		"Daily — Nov 18. Blue Jay 40. Detections 1,234, Species 7, Peak hour 6 AM",
 	);
-	assert.match(build()?.highlights?.alt ?? "", /New: House Finch, Regular:/);
+	assert.equal(
+		build()?.highlights?.alt,
+		"Daily — Nov 18. New: House Finch. After dark: Blue Jay. Regular: Blue Jay, Carolina Wren. Gone quiet: Hermit Thrush",
+	);
 });
 
 test("the stats read detections, species and the peak hour", () => {

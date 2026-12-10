@@ -4,11 +4,7 @@ import {
 	type ShownCollageBird,
 	showCollageBirds,
 } from "~/lib/collage-birds.ts";
-import type {
-	Highlight,
-	HighlightBird,
-	SpeciesHighlightKind,
-} from "~/lib/highlights-data.ts";
+import type { Highlight, SpeciesHighlightKind } from "~/lib/highlights-data.ts";
 import { illustrationUrlFor, paintedBoundsFor } from "~/lib/illustrations.ts";
 import { plural } from "~/lib/number-format.ts";
 import type { PaintedBounds } from "~/lib/painted-species.ts";
@@ -19,15 +15,16 @@ export const SHARE_IMAGE_WIDTH = 1080;
 export const SHARE_IMAGE_HEIGHT = 1920;
 const TOP_BIRDS = 5;
 
-const HIGHLIGHT_LABELS: Record<SpeciesHighlightKind, string> = {
-	new: "New",
-	rare: "Rare",
-	vocal: "Vocal",
-	consistent: "Regular",
-	returned: "Returned",
-	"after-dark": "After dark",
-	routine: "Gone quiet",
-};
+/** Most notable first; when space runs short, the last ones give way first. */
+const SECTION_ORDER: { kind: SpeciesHighlightKind; label: string }[] = [
+	{ kind: "new", label: "New" },
+	{ kind: "rare", label: "Rare" },
+	{ kind: "returned", label: "Returned" },
+	{ kind: "vocal", label: "Vocal" },
+	{ kind: "after-dark", label: "After dark" },
+	{ kind: "consistent", label: "Regular" },
+	{ kind: "routine", label: "Gone quiet" },
+];
 
 export type ShareImageInput = {
 	heading: string[];
@@ -45,26 +42,46 @@ export type ShareImageArt =
 	| { kind: "photo"; url: string }
 	| null;
 
-export type ShareImageRow = { comName: string; art: ShareImageArt } & (
-	| { kind: "count"; count: string }
-	| { kind: "highlight"; label: string }
-);
+export type ShareImageRow = {
+	comName: string;
+	art: ShareImageArt;
+	count: string;
+};
 
 export type ShareImageStat = { label: string; value: string };
 
-export type ShareImageModel = {
+export type ShareImageBird = { comName: string; art: ShareImageArt };
+
+export type ShareImageSection = {
+	label: string;
+	total: number;
+	birds: ShareImageBird[];
+};
+
+type ShareImageFrame = {
 	title: string;
 	stationName: string | null;
-	collage: ShownCollageBird[];
-	rows: ShareImageRow[];
-	stats: ShareImageStat[];
 	alt: string;
 	fileName: string;
 };
 
+export type TopBirdsImageModel = ShareImageFrame & {
+	kind: "top-birds";
+	collage: ShownCollageBird[];
+	rows: ShareImageRow[];
+	stats: ShareImageStat[];
+};
+
+export type HighlightsImageModel = ShareImageFrame & {
+	kind: "highlights";
+	sections: ShareImageSection[];
+};
+
+export type ShareImageModel = TopBirdsImageModel | HighlightsImageModel;
+
 export type ShareImages = {
-	topBirds: ShareImageModel;
-	highlights: ShareImageModel | null;
+	topBirds: TopBirdsImageModel;
+	highlights: HighlightsImageModel | null;
 };
 
 export function artFor(sciName: string): ShareImageArt {
@@ -79,52 +96,28 @@ function busiestRows(birds: ShareImageInput["birds"]): ShareImageRow[] {
 		.sort((a, b) => b.count - a.count)
 		.slice(0, TOP_BIRDS)
 		.map(({ comName, sciName, count }) => ({
-			kind: "count",
 			comName,
 			count: count.toLocaleString(),
 			art: artFor(sciName),
 		}));
 }
 
-type SpeciesHighlight = {
-	kind: SpeciesHighlightKind;
-	birds: HighlightBird[];
-};
-
-function leadBirds(
-	highlights: SpeciesHighlight[],
-): Map<SpeciesHighlightKind, string> {
-	const leads = new Map<SpeciesHighlightKind, string>();
-	const taken = new Set<string>();
-	const fewestChoicesFirst = [...highlights].sort(
-		(a, b) => a.birds.length - b.birds.length,
-	);
-	for (const { kind, birds } of fewestChoicesFirst) {
-		const lead = birds.find((bird) => !taken.has(bird.comName)) ?? birds[0];
-		taken.add(lead.comName);
-		leads.set(kind, lead.comName);
-	}
-	return leads;
-}
-
-function highlightRows({
+function highlightSections({
 	highlights,
 	highlightSciNames,
-}: ShareImageInput): ShareImageRow[] {
-	const named = highlights.flatMap((highlight) =>
-		"birds" in highlight && highlight.birds.length > 0 ? [highlight] : [],
-	);
-	const leads = leadBirds(named);
-	return named.flatMap(({ kind }) => {
-		const comName = leads.get(kind);
-		if (!comName) return [];
-		const sciName = highlightSciNames[comName];
+}: ShareImageInput): ShareImageSection[] {
+	return SECTION_ORDER.flatMap(({ kind, label }) => {
+		const highlight = highlights.find((h) => h.kind === kind);
+		if (!highlight || !("birds" in highlight) || highlight.birds.length === 0)
+			return [];
 		return [
 			{
-				kind: "highlight" as const,
-				label: HIGHLIGHT_LABELS[kind],
-				comName,
-				art: sciName ? artFor(sciName) : null,
+				label,
+				total: highlight.total,
+				birds: highlight.birds.map(({ comName }) => {
+					const sciName = highlightSciNames[comName];
+					return { comName, art: sciName ? artFor(sciName) : null };
+				}),
 			},
 		];
 	});
@@ -148,48 +141,61 @@ function fileSlug(parts: string[]): string {
 		.replaceAll(/^-|-$/g, "");
 }
 
-function rowAlt(row: ShareImageRow): string {
-	return row.kind === "count"
-		? `${row.comName} ${row.count}`
-		: `${row.label}: ${row.comName}`;
-}
-
 export function buildShareImages(
 	input: ShareImageInput,
 	mixSeed: number,
 ): ShareImages | null {
 	if (input.birds.length === 0 || input.detections === 0) return null;
 
-	const shared = {
-		title: periodTitle(input.heading),
-		stationName: input.stationName?.trim() || null,
-		collage: collageFor(input.birds, mixSeed),
-		stats: [
-			{
-				label: plural(input.detections, "Detection"),
-				value: input.detections.toLocaleString(),
-			},
-			{ label: "Species", value: input.species.toLocaleString() },
-			...(input.peakHour === null
-				? []
-				: [{ label: "Peak hour", value: hourLabel(input.peakHour) }]),
-		],
-	};
-	const image = (rows: ShareImageRow[], nameParts: string[]) => ({
-		...shared,
-		rows,
-		alt: [
-			shared.title,
-			rows.map(rowAlt).join(", "),
-			shared.stats.map(({ label, value }) => `${label} ${value}`).join(", "),
-		].join(". "),
-		fileName: `${fileSlug(["songbook", ...input.heading, ...nameParts])}.png`,
-	});
+	const title = periodTitle(input.heading);
+	const stationName = input.stationName?.trim() || null;
+	const fileName = (nameParts: string[]) =>
+		`${fileSlug(["songbook", ...input.heading, ...nameParts])}.png`;
 
-	const highlights = highlightRows(input);
-	return {
-		topBirds: image(busiestRows(input.birds), ["top", "birds"]),
-		highlights:
-			highlights.length > 0 ? image(highlights, ["highlights"]) : null,
+	const rows = busiestRows(input.birds);
+	const stats = [
+		{
+			label: plural(input.detections, "Detection"),
+			value: input.detections.toLocaleString(),
+		},
+		{ label: "Species", value: input.species.toLocaleString() },
+		...(input.peakHour === null
+			? []
+			: [{ label: "Peak hour", value: hourLabel(input.peakHour) }]),
+	];
+	const topBirds: TopBirdsImageModel = {
+		kind: "top-birds",
+		title,
+		stationName,
+		collage: collageFor(input.birds, mixSeed),
+		rows,
+		stats,
+		alt: [
+			title,
+			rows.map((row) => `${row.comName} ${row.count}`).join(", "),
+			stats.map(({ label, value }) => `${label} ${value}`).join(", "),
+		].join(". "),
+		fileName: fileName(["top", "birds"]),
 	};
+
+	const sections = highlightSections(input);
+	const highlights: HighlightsImageModel | null =
+		sections.length === 0
+			? null
+			: {
+					kind: "highlights",
+					title,
+					stationName,
+					sections,
+					alt: [
+						title,
+						...sections.map(
+							({ label, birds }) =>
+								`${label}: ${birds.map((bird) => bird.comName).join(", ")}`,
+						),
+					].join(". "),
+					fileName: fileName(["highlights"]),
+				};
+
+	return { topBirds, highlights };
 }
