@@ -91,11 +91,12 @@
     "credit": "Aethonatic",
     "license": "cc0",
     "box": [
-      0.18,
-      0.85,
-      0.08,
-      0.82
-    ]
+      0.1516,
+      0.8188,
+      0,
+      1
+    ],
+    "pad": 1.0
   },
   "buteo-jamaicensis": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Red_tailed_hawk_on_Seedskadee_National_Wildlife_Refuge_%2841349835681%29.jpg/1280px-Red_tailed_hawk_on_Seedskadee_National_Wildlife_Refuge_%2841349835681%29.jpg",
@@ -211,11 +212,12 @@
     "credit": "no rights reserved",
     "license": "cc0",
     "box": [
-      0.0,
-      0.72,
-      0.1,
-      0.98
-    ]
+      0.0656,
+      0.7319,
+      0,
+      1
+    ],
+    "pad": 1.0
   },
   "colaptes-auratus": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Northern_flicker_%2853673689270%29.jpg/1280px-Northern_flicker_%2853673689270%29.jpg",
@@ -871,11 +873,12 @@
     "credit": "USFWS Midwest",
     "license": "public domain",
     "box": [
-      0.25,
-      0.95,
-      0.25,
-      0.88
-    ]
+      0.2354,
+      0.9018,
+      0,
+      1
+    ],
+    "pad": 1.0
   },
   "thryothorus-ludovicianus": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Carolina_Wren_%2817320262251%29.jpg/1280px-Carolina_Wren_%2817320262251%29.jpg",
