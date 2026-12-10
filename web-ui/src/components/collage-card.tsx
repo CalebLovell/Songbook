@@ -186,24 +186,27 @@ function CollageArea({
 }) {
 	const areaRef = useRef<HTMLDivElement>(null);
 	const size = useElementSize(areaRef);
-	const masks = useMasks(drawn);
+	// The last birds whose masks finished loading. A refresh that changes a count hands in new
+	// birds; laying out the previous ones until their masks load keeps the collage on screen
+	// instead of unmounting every bird and replaying its entrance.
+	const masked = useMasks(drawn);
 	const navigate = useNavigate();
 	const [hoveredIndex, setHoveredIndex] = useState(-1);
 	const [tapped, setTapped] = useState(false);
 	const lastPointerType = useRef("mouse");
 
 	const layout = useMemo<CollageLayout | null>(() => {
-		if (!masks || !size) return null;
+		if (!masked || !size) return null;
 		return layoutCollage(
-			drawn.map((bird, index) => ({
+			masked.birds.map((bird, index) => ({
 				key: bird.comName,
 				count: bird.count,
-				mask: masks[index],
+				mask: masked.masks[index],
 			})),
 			size.width,
 			size.height,
 		);
-	}, [drawn, masks, size]);
+	}, [masked, size]);
 
 	const hover = (index: number) => {
 		setTapped(false);
@@ -235,14 +238,28 @@ function CollageArea({
 		if (!area || !layout) return -1;
 		const box = area.getBoundingClientRect();
 		const owner =
-			drawn[ownerAt(layout, event.clientX - box.left, event.clientY - box.top)];
+			masked?.birds[
+				ownerAt(layout, event.clientX - box.left, event.clientY - box.top)
+			];
 		return owner ? (byKey.get(owner.comName) ?? -1) : -1;
 	};
-	const popRolls = useRef(new Map<string, number>());
-	const popDelays = useMemo(
-		() => randomPopDelays(layout?.placements ?? [], popRolls.current),
-		[layout],
-	);
+	// Each bird's entrance delay is fixed the first time it is laid out: the first layout
+	// staggers them all, a bird that arrives later pops at once, and a repack never shifts
+	// the delay of one already shown.
+	const popDelaysRef = useRef<Map<string, number> | null>(null);
+	const popDelays = useMemo(() => {
+		const placements = layout?.placements ?? [];
+		const known = popDelaysRef.current;
+		if (!known) {
+			if (placements.length === 0) return new Map<string, number>();
+			popDelaysRef.current = randomPopDelays(placements);
+			return popDelaysRef.current;
+		}
+		for (const placement of placements) {
+			if (!known.has(placement.key)) known.set(placement.key, 0);
+		}
+		return known;
+	}, [layout]);
 
 	return (
 		<div className={COLLAGE_BODY_CLASS}>
@@ -291,7 +308,7 @@ function CollageArea({
 								<li
 									key={placement.key}
 									className={cn(
-										"absolute animate-collage-pop motion-reduce:animate-none",
+										"absolute animate-collage-pop transition-[left,top,width,height] duration-500 ease-[ease] motion-reduce:animate-none motion-reduce:transition-none",
 										lifted && "z-10",
 									)}
 									style={{
@@ -460,15 +477,12 @@ function NameListSkeleton() {
 
 function randomPopDelays(
 	placements: readonly CollagePlacement[],
-	rolls: Map<string, number>,
 ): Map<string, number> {
-	const rollFor = (key: string) => {
-		const roll = rolls.get(key) ?? Math.random();
-		rolls.set(key, roll);
-		return roll;
-	};
+	const rolls = new Map(
+		placements.map((placement) => [placement.key, Math.random()]),
+	);
 	const sequence = [...placements].sort(
-		(a, b) => rollFor(a.key) - rollFor(b.key),
+		(a, b) => (rolls.get(a.key) ?? 0) - (rolls.get(b.key) ?? 0),
 	);
 	const last = Math.max(1, sequence.length - 1);
 	return new Map(
@@ -584,7 +598,10 @@ function useElementSize(ref: React.RefObject<HTMLElement | null>) {
 	return size;
 }
 
-function useMasks(birds: ShownCollageBird[]): CollageMask[] | null {
+function useMasks(birds: ShownCollageBird[]): {
+	birds: ShownCollageBird[];
+	masks: CollageMask[];
+} | null {
 	const [masks, setMasks] = useState<{
 		birds: ShownCollageBird[];
 		masks: CollageMask[];
@@ -598,5 +615,5 @@ function useMasks(birds: ShownCollageBird[]): CollageMask[] | null {
 			cancelled = true;
 		};
 	}, [birds]);
-	return masks?.birds === birds ? masks.masks : null;
+	return masks;
 }

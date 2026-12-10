@@ -149,6 +149,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   search; the specific scope goes in the `aria-label`.
 - Motion: 180ms ease for color/border/lift; `animate-rise-in` 700ms on mount;
   `animate-flash-in` 2.4s sand highlight for new arrivals; charts 500ms.
+  The collage pops each bird in once (a bird heard later pops alone) and a
+  refresh that resizes birds glides them over 500ms; it never redraws whole.
   Only linked cards lift on hover, and nothing inside them moves (a painting
   that grew on hover was tried and dropped; the collage is the exception). Data that replaces a skeleton fades in over 150ms:
   a card's children (never its header, marked `data-slot="card-header"`, so a
