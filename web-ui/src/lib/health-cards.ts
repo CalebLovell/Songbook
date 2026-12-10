@@ -1,4 +1,4 @@
-import { formatBytes } from "~/lib/data-backup-format.ts";
+import { type DataSummary, formatBytes } from "~/lib/data-backup-format.ts";
 import {
 	BOOT_GRACE_SECONDS,
 	type CheckState,
@@ -57,7 +57,6 @@ export type HealthAttention = { count: number; broken: boolean; label: string };
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-const STALE_BACKUP_SECONDS = 30 * DAY;
 const BACKUP_WORTHY_HISTORY_DAYS = 30;
 const NOT_KNOWN = "Not known";
 
@@ -370,23 +369,32 @@ function backupsCard(health: StationHealth): HealthCardView {
 				{ kind: "restore-backup", primary: false },
 			],
 		};
-	const stale = ageSeconds > STALE_BACKUP_SECONDS;
 	return {
 		...base,
-		tone: stale ? "warning" : "ok",
+		tone: "ok",
 		figure: `Last backup ${formatTimeAgo(ageSeconds * 1000)}`,
 		details: [],
-		problem: stale
-			? {
-					title: "Your last backup is over a month old",
-					detail: "Detections since then aren't in any backup.",
-				}
-			: null,
+		problem: null,
 		actions: [
 			{ kind: "download-backup" },
 			{ kind: "restore-backup", primary: false },
 		],
 	};
+}
+
+const SLOW_DOWNLOAD_BYTES = 1024 ** 3;
+
+// The Backups card's size line: what a download costs before it starts.
+export function backupSizeLine(
+	summary: Pick<DataSummary, "databaseBytes" | "clipBytes" | "clipFiles">,
+): string {
+	const records = formatBytes(summary.databaseBytes);
+	if (!summary.clipFiles) return `About ${records}.`;
+	const everything = summary.databaseBytes + summary.clipBytes;
+	const sizes = `About ${formatBytes(everything)} with clips, ${records} without.`;
+	return everything >= SLOW_DOWNLOAD_BYTES
+		? `${sizes} Over the internet the full one can take an hour or more.`
+		: sizes;
 }
 
 function storageInfo(threshold: number | null, action: FullDiskAction): string {

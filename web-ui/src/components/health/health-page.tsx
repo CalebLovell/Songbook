@@ -35,7 +35,7 @@ import { describeAudioProblem, type StationHealth } from "~/lib/health-data.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
 import type { UpdateState } from "~/lib/updates-data.ts";
 import { errorMessage } from "~/lib/utils.ts";
-import { BackupButton } from "./backup-dialog.tsx";
+import { BackupButton, BackupSize } from "./backup-dialog.tsx";
 import { DetectionButton, type DetectionEditing } from "./detection-dialog.tsx";
 import { RestoreButton } from "./restore-dialog.tsx";
 import {
@@ -206,6 +206,9 @@ function HealthCard({
 								{line}
 							</p>
 						))}
+				{card.actions.some((action) => action.kind === "download-backup") ? (
+					<BackupSize />
+				) : null}
 			</div>
 			{card.automaticUpdates ? (
 				<AutomaticUpdatesChoice setting={handlers.automaticUpdates} />

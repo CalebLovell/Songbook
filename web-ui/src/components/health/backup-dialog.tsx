@@ -12,6 +12,7 @@ import {
 	type DataSummary,
 	formatBytes,
 } from "~/lib/data-backup-format.ts";
+import { backupSizeLine } from "~/lib/health-cards.ts";
 import { dataSummaryQuery } from "./restore-dialog.tsx";
 
 type Contents = "clips" | "records";
@@ -27,6 +28,18 @@ function backupContents(summary: DataSummary, includeClips: boolean) {
 	if (!includeClips)
 		return `${records}. About ${formatBytes(summary.databaseBytes)}. The ${count(summary.clipFiles)} clips stay behind. ${progress}`;
 	return `${records}, and ${count(summary.clipFiles)} clips. About ${formatBytes(summary.databaseBytes + summary.clipBytes)}. ${progress} A big one can take an hour or more away from home.`;
+}
+
+// The Backups card's size line: what a download costs before it starts.
+export function BackupSize() {
+	const { data: summary } = useQuery(dataSummaryQuery);
+	return summary ? (
+		<p className="m-0 text-muted-foreground text-sm leading-relaxed">
+			{backupSizeLine(summary)}
+		</p>
+	) : (
+		<ShellText className="text-sm leading-relaxed" barClassName="w-72" />
+	);
 }
 
 function BackupDialog({ onClose }: { onClose: () => void }) {

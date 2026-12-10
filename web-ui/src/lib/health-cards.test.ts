@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { formatSpan, healthAttention, healthCards } from "./health-cards.ts";
+import {
+	backupSizeLine,
+	formatSpan,
+	healthAttention,
+	healthCards,
+} from "./health-cards.ts";
 import type { StationChecks, StationHealth } from "./health-data.ts";
 import type { UpdateState } from "./updates-data.ts";
 
@@ -426,4 +431,38 @@ test("a confirmed location whose time zone doesn't fit warns", () => {
 	assert.equal(fine.tone, "ok");
 	assert.equal(fine.problem, null);
 	assert.deepEqual(fine.details, ["Time zone America/Chicago."]);
+});
+
+test("an old backup is never flagged as overdue", () => {
+	const backups = card(
+		health({ backups: { ageSeconds: 90 * 86_400, historyDays: 400 } }),
+		"backups",
+	);
+	assert.equal(backups.tone, "ok");
+	assert.equal(backups.problem, null);
+	assert.match(backups.figure ?? "", /^Last backup /);
+});
+
+test("the backup size line gives both sizes and warns only about big downloads", () => {
+	const MB = 1024 ** 2;
+	assert.equal(
+		backupSizeLine({ databaseBytes: 23 * MB, clipBytes: 0, clipFiles: 0 }),
+		"About 23.0 MB.",
+	);
+	assert.equal(
+		backupSizeLine({
+			databaseBytes: 23 * MB,
+			clipBytes: 300 * MB,
+			clipFiles: 900,
+		}),
+		"About 323 MB with clips, 23.0 MB without.",
+	);
+	assert.equal(
+		backupSizeLine({
+			databaseBytes: 23 * MB,
+			clipBytes: 3970 * MB,
+			clipFiles: 45_321,
+		}),
+		"About 3.9 GB with clips, 23.0 MB without. Over the internet the full one can take an hour or more.",
+	);
 });
