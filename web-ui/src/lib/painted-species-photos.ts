@@ -13,6 +13,7 @@ export const PAINTED_SPECIES_PHOTOS = new Set([
 	"buteo-lineatus",
 	"calidris-minutilla",
 	"canis-latrans",
+	"canis-lupus",
 	"catharus-guttatus",
 	"catharus-ustulatus",
 	"certhia-americana",
