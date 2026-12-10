@@ -1,0 +1,994 @@
+{
+  "accipiter-cooperii": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Cooper%27s_Hawk_on_Seedskadee_National_Wildlife_Refuge_%2826108620533%29.jpg/1280px-Cooper%27s_Hawk_on_Seedskadee_National_Wildlife_Refuge_%2826108620533%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Cooper's_Hawk_on_Seedskadee_National_Wildlife_Refuge_(26108620533).jpg",
+    "credit": "USFWS Mountain-Prairie",
+    "license": "public domain",
+    "box": [
+      0.2,
+      0.6,
+      0.22,
+      0.68
+    ]
+  },
+  "actitis-macularius": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Spotted_sandpiper_%2852102107387%29.jpg/1280px-Spotted_sandpiper_%2852102107387%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Spotted_sandpiper_(52102107387).jpg",
+    "credit": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "public domain",
+    "box": [
+      0.18,
+      0.46,
+      0.42,
+      0.77
+    ]
+  },
+  "anas-crecca": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/108186568/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/108186568",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.28,
+      0.78,
+      0.28,
+      0.68
+    ]
+  },
+  "antigone-canadensis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Mississippi_Sandhill_crane_%2832386970198%29.jpg/1280px-Mississippi_Sandhill_crane_%2832386970198%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Mississippi_Sandhill_crane_(32386970198).jpg",
+    "credit": "USFWS/Southeast",
+    "license": "public domain",
+    "box": [
+      0.38,
+      0.66,
+      0.22,
+      0.85
+    ]
+  },
+  "archilochus-colubris": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Ruby-throated_hummingbird_%2853727355041%29.jpg/1280px-Ruby-throated_hummingbird_%2853727355041%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Ruby-throated_hummingbird_(53727355041).jpg",
+    "credit": "Courtney Celley, U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "public domain",
+    "box": [
+      0.12,
+      0.6,
+      0.25,
+      0.92
+    ]
+  },
+  "ardea-herodias": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Great_Blue_Heron_Bear_River_MBR_%2852101378695%29.jpg/1280px-Great_Blue_Heron_Bear_River_MBR_%2852101378695%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Great_Blue_Heron_Bear_River_MBR_(52101378695).jpg",
+    "credit": "USFWS Mountain-Prairie",
+    "license": "public domain",
+    "box": [
+      0.08,
+      0.85,
+      0.0,
+      0.75
+    ],
+    "pad": 1.0
+  },
+  "bombycilla-cedrorum": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/656371391/original.jpg",
+    "page": "https://www.inaturalist.org/photos/656371391",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "pad": 1.0
+  },
+  "branta-canadensis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Branta_canadensis_-_22_March_2026.jpg/1280px-Branta_canadensis_-_22_March_2026.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Branta_canadensis_-_22_March_2026.jpg",
+    "credit": "Aethonatic",
+    "license": "cc0",
+    "box": [
+      0.18,
+      0.85,
+      0.08,
+      0.82
+    ]
+  },
+  "buteo-jamaicensis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Red_tailed_hawk_on_Seedskadee_National_Wildlife_Refuge_%2841349835681%29.jpg/1280px-Red_tailed_hawk_on_Seedskadee_National_Wildlife_Refuge_%2841349835681%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Red_tailed_hawk_on_Seedskadee_National_Wildlife_Refuge_(41349835681).jpg",
+    "credit": "USFWS Mountain-Prairie",
+    "license": "public domain",
+    "box": [
+      0.52,
+      0.78,
+      0.3,
+      0.88
+    ]
+  },
+  "buteo-lineatus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/USFWS_redshouldered_hawk_%2824540719962%29.jpg/1280px-USFWS_redshouldered_hawk_%2824540719962%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:USFWS_redshouldered_hawk_(24540719962).jpg",
+    "credit": "USFWS Pacific, USFWS - Pacific Region",
+    "license": "public domain",
+    "box": [
+      0.42,
+      0.68,
+      0.28,
+      0.73
+    ]
+  },
+  "calidris-minutilla": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Least_Sandpiper_Huron_Wetland_Management_District_South_Dakota_%2853426767905%29.jpg/1280px-Least_Sandpiper_Huron_Wetland_Management_District_South_Dakota_%2853426767905%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Least_Sandpiper_Huron_Wetland_Management_District_South_Dakota_(53426767905).jpg",
+    "credit": "USFWS Mountain Prairie",
+    "license": "public domain",
+    "box": [
+      0.15,
+      0.62,
+      0.37,
+      0.8
+    ]
+  },
+  "canis-latrans": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Coyote_Tule_Lake_CA.jpg/1280px-Coyote_Tule_Lake_CA.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Coyote_Tule_Lake_CA.jpg",
+    "credit": "USFWS Pacific Southwest Region",
+    "license": "public domain",
+    "box": [
+      0.1,
+      0.88,
+      0.12,
+      0.9
+    ]
+  },
+  "canis-lupus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/6367395/original.jpg",
+    "page": "https://www.inaturalist.org/photos/6367395",
+    "credit": "iNaturalist observer",
+    "license": "cc0",
+    "box": [
+      0.38,
+      0.73,
+      0.27,
+      0.84
+    ]
+  },
+  "catharus-guttatus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Hermit_Thrush_%2830679275847%29.jpg/1280px-Hermit_Thrush_%2830679275847%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Hermit_Thrush_(30679275847).jpg",
+    "credit": "ShenandoahNPS",
+    "license": "public domain",
+    "box": [
+      0.2,
+      0.48,
+      0.38,
+      0.75
+    ]
+  },
+  "catharus-ustulatus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Swainson%27s_Thrush_Huron_Wetland_Management_District_%2853556824254%29.jpg/1280px-Swainson%27s_Thrush_Huron_Wetland_Management_District_%2853556824254%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Swainson's_Thrush_Huron_Wetland_Management_District_(53556824254).jpg",
+    "credit": "USFWS Mountain Prairie",
+    "license": "public domain",
+    "box": [
+      0.26,
+      0.4,
+      0.42,
+      0.75
+    ]
+  },
+  "certhia-americana": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Brown_creeper_%28Certhia_americana%29_searching_for_food_%2854268706856%29.jpg/1280px-Brown_creeper_%28Certhia_americana%29_searching_for_food_%2854268706856%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Brown_creeper_(Certhia_americana)_searching_for_food_(54268706856).jpg",
+    "credit": "YellowstoneNPS",
+    "license": "public domain",
+    "box": [
+      0.44,
+      0.58,
+      0.2,
+      0.8
+    ]
+  },
+  "chaetura-pelagica": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Chaetura_pelagica%2C_by_Lake_Erie%2C_Cleveland%2C_Ohio%2C_USA_339593191.jpg/1280px-Chaetura_pelagica%2C_by_Lake_Erie%2C_Cleveland%2C_Ohio%2C_USA_339593191.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Chaetura_pelagica,_by_Lake_Erie,_Cleveland,_Ohio,_USA_339593191.jpg",
+    "credit": "Adam Jackson",
+    "license": "cc0",
+    "box": [
+      0.44,
+      0.7,
+      0.03,
+      0.97
+    ]
+  },
+  "coccyzus-americanus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/538749396/original.jpg",
+    "page": "https://www.inaturalist.org/photos/538749396",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.0,
+      0.72,
+      0.1,
+      0.98
+    ]
+  },
+  "colaptes-auratus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Northern_flicker_%2853673689270%29.jpg/1280px-Northern_flicker_%2853673689270%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Northern_flicker_(53673689270).jpg",
+    "credit": "USFWS Midwest",
+    "license": "public domain",
+    "box": [
+      0.35,
+      0.48,
+      0.35,
+      0.68
+    ]
+  },
+  "contopus-virens": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Eastern_Wood-pewee_%2848935532662%29.jpg/1280px-Eastern_Wood-pewee_%2848935532662%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Eastern_Wood-pewee_(48935532662).jpg",
+    "credit": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "public domain",
+    "box": [
+      0.27,
+      0.62,
+      0.36,
+      0.8
+    ]
+  },
+  "coragyps-atratus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Black_Vulture-27527.jpg/1280px-Black_Vulture-27527.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Black_Vulture-27527.jpg",
+    "credit": "Black Vulture",
+    "license": "public domain",
+    "box": [
+      0.08,
+      0.92,
+      0.04,
+      0.82
+    ],
+    "pad": 1.0
+  },
+  "corthylio-calendula": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Regulus_calendula1.jpg/1280px-Regulus_calendula1.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Regulus_calendula1.jpg",
+    "credit": "unknown",
+    "license": "public domain",
+    "box": [
+      0.2,
+      0.75,
+      0.1,
+      0.95
+    ]
+  },
+  "corvus-brachyrhynchos": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/764750549/original.jpg",
+    "page": "https://www.inaturalist.org/photos/764750549",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "pad": 1.0
+  },
+  "corvus-corax": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/124354947/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/124354947",
+    "credit": "iNaturalist observer",
+    "license": "cc0",
+    "box": [
+      0.22,
+      0.68,
+      0.28,
+      0.85
+    ]
+  },
+  "dog": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Feral_Dog.jpg/1280px-Feral_Dog.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Feral_Dog.jpg",
+    "credit": "feral dog on Navassa Island",
+    "license": "public domain",
+    "box": [
+      0.15,
+      0.47,
+      0.4,
+      0.88
+    ]
+  },
+  "dryobates-pubescens": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Downy_Woodpecker_%28male%29_%2844895343544%29.jpg/1280px-Downy_Woodpecker_%28male%29_%2844895343544%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Downy_Woodpecker_(male)_(44895343544).jpg",
+    "credit": "Shenandoah NPS",
+    "license": "public domain",
+    "box": [
+      0.45,
+      0.92,
+      0.25,
+      0.78
+    ]
+  },
+  "dryobates-villosus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/660467781/original.jpg",
+    "page": "https://www.inaturalist.org/photos/660467781",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.03,
+      0.97,
+      0.08,
+      0.97
+    ],
+    "pad": 1.0
+  },
+  "dryocopus-pileatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/669090364/original.jpg",
+    "page": "https://www.inaturalist.org/photos/669090364",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "pad": 1.0
+  },
+  "dumetella-carolinensis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Catbird%2C_2023-04-27.jpg/1280px-Catbird%2C_2023-04-27.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Catbird,_2023-04-27.jpg",
+    "credit": "auburn",
+    "license": "cc0",
+    "box": [
+      0.3,
+      0.97,
+      0.25,
+      0.95
+    ],
+    "pad": 1.1
+  },
+  "empidonax-virescens": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Acadian_flycatcher_ORINWR_Michael_Schraam_USFWS_2020_%2850109299012%29.jpg/1280px-Acadian_flycatcher_ORINWR_Michael_Schraam_USFWS_2020_%2850109299012%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Acadian_flycatcher_ORINWR_Michael_Schraam_USFWS_2020_(50109299012).jpg",
+    "credit": "U.S. Fish and Wildlife Service - Northeast Region",
+    "license": "public domain",
+    "box": [
+      0.38,
+      0.9,
+      0.2,
+      0.55
+    ]
+  },
+  "falco-sparverius": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/American_Kestrel_%28f8e587ca-155d-451f-6732-536e54c5c2f0%29.jpg/1280px-American_Kestrel_%28f8e587ca-155d-451f-6732-536e54c5c2f0%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:American_Kestrel_(f8e587ca-155d-451f-6732-536e54c5c2f0).jpg",
+    "credit": "National Park Service",
+    "license": "public domain",
+    "box": [
+      0.03,
+      0.95,
+      0.0,
+      0.78
+    ],
+    "pad": 1.0
+  },
+  "gavia-immer": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Gavia_immer_1.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Gavia_immer_1.jpg",
+    "credit": "U.S. Fish and Wildlife Service",
+    "license": "public domain",
+    "box": [
+      0.2,
+      0.7,
+      0.38,
+      0.8
+    ]
+  },
+  "haemorhous-mexicanus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/72470599/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/72470599",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.3,
+      0.54,
+      0.05,
+      0.62
+    ],
+    "pad": 1.05
+  },
+  "haliaeetus-leucocephalus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/An_Adult_Bald_Eagle_%285657711575%29.jpg/1280px-An_Adult_Bald_Eagle_%285657711575%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:An_Adult_Bald_Eagle_(5657711575).jpg",
+    "credit": "U.S. Fish and Wildlife Service - Pacific Southwest Region",
+    "license": "public domain",
+    "box": [
+      0.37,
+      0.8,
+      0.12,
+      0.92
+    ]
+  },
+  "hirundo-rustica": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Barn_Swallow_%2834706316542%29.jpg/1280px-Barn_Swallow_%2834706316542%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Barn_Swallow_(34706316542).jpg",
+    "credit": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "public domain",
+    "box": [
+      0.33,
+      0.97,
+      0.22,
+      0.78
+    ],
+    "pad": 1.1
+  },
+  "hydroprogne-caspia": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Two_Caspian_terns_standing_in_the_sand_at_Waikanae_Beach.jpg/1280px-Two_Caspian_terns_standing_in_the_sand_at_Waikanae_Beach.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Two_Caspian_terns_standing_in_the_sand_at_Waikanae_Beach.jpg",
+    "credit": "Pseudopanax at English Wikipedia",
+    "license": "public domain",
+    "box": [
+      0.1,
+      0.5,
+      0.18,
+      0.76
+    ],
+    "pad": 1.1
+  },
+  "junco-hyemalis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/243303909/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/243303909",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.38,
+      0.82,
+      0.25,
+      0.75
+    ]
+  },
+  "larus-delawarensis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Ring-billed_gull%2C_2023-04-22.jpg/1280px-Ring-billed_gull%2C_2023-04-22.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Ring-billed_gull,_2023-04-22.jpg",
+    "credit": "auburn",
+    "license": "cc0",
+    "box": [
+      0.26,
+      0.86,
+      0.2,
+      0.75
+    ]
+  },
+  "leiothlypis-peregrina": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Tennessee_warbler_%2852869977024%29.jpg/1280px-Tennessee_warbler_%2852869977024%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Tennessee_warbler_(52869977024).jpg",
+    "credit": "USFWS Midwest Region from Midwest Region, United S",
+    "license": "public domain",
+    "box": [
+      0.17,
+      0.52,
+      0.3,
+      0.73
+    ]
+  },
+  "megaceryle-alcyon": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Belted_kingfisher_%2853267654093%29.jpg/1280px-Belted_kingfisher_%2853267654093%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Belted_kingfisher_(53267654093).jpg",
+    "credit": "USFWS Midwest Region from Midwest Region, United S",
+    "license": "public domain",
+    "box": [
+      0.37,
+      0.72,
+      0.35,
+      0.75
+    ],
+    "pad": 1.15
+  },
+  "melanerpes-carolinus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/270452252/original.jpg",
+    "page": "https://www.inaturalist.org/photos/270452252",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.15,
+      0.9,
+      0.05,
+      0.9
+    ],
+    "pad": 1.05
+  },
+  "melanerpes-erythrocephalus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Melanerpes_erythrocephalus_FWS_%28uncropped%29.jpg/1280px-Melanerpes_erythrocephalus_FWS_%28uncropped%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Melanerpes_erythrocephalus_FWS_(uncropped).jpg",
+    "credit": "USFWS, David Menke",
+    "license": "public domain",
+    "box": [
+      0.33,
+      0.67,
+      0.23,
+      0.58
+    ],
+    "pad": 1.1
+  },
+  "meleagris-gallopavo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Wild_turkey_-_DPLA_-_bae145b8faaf083f0fc4e0a96e8fcb14.jpg/1280px-Wild_turkey_-_DPLA_-_bae145b8faaf083f0fc4e0a96e8fcb14.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Wild_turkey_-_DPLA_-_bae145b8faaf083f0fc4e0a96e8fcb14.jpg",
+    "credit": "U.S. Fish and Wildlife Service (via DPLA)",
+    "license": "public domain",
+    "box": [
+      0.48,
+      0.86,
+      0.38,
+      0.8
+    ],
+    "pad": 1.15
+  },
+  "molothrus-ater": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/134762454/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/134762454",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.18,
+      0.52,
+      0.32,
+      0.78
+    ]
+  },
+  "myiarchus-crinitus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Great_Crested_Flycatcher_%2854309127293%29.jpg/1280px-Great_Crested_Flycatcher_%2854309127293%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Great_Crested_Flycatcher_(54309127293).jpg",
+    "credit": "USFWS Mountain Prairie",
+    "license": "public domain",
+    "box": [
+      0.08,
+      0.75,
+      0.17,
+      0.92
+    ],
+    "pad": 1.15
+  },
+  "pandion-haliaetus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/350948679/original.jpg",
+    "page": "https://www.inaturalist.org/photos/350948679",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.05,
+      0.78,
+      0.1,
+      0.92
+    ],
+    "pad": 1.05
+  },
+  "passer-domesticus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/A_Sparrow_in_Park.jpg/1280px-A_Sparrow_in_Park.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:A_Sparrow_in_Park.jpg",
+    "credit": "Dileepcyriac",
+    "license": "public domain",
+    "box": [
+      0.5,
+      0.92,
+      0.37,
+      0.8
+    ],
+    "pad": 1.2
+  },
+  "pheucticus-ludovicianus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Rose-breasted_grosbeak_%2853718114321%29.jpg/1280px-Rose-breasted_grosbeak_%2853718114321%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Rose-breasted_grosbeak_(53718114321).jpg",
+    "credit": "USFWS Midwest Region from Midwest Region, United S",
+    "license": "public domain",
+    "box": [
+      0.33,
+      0.8,
+      0.3,
+      0.78
+    ],
+    "pad": 1.2
+  },
+  "piranga-rubra": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Summer_Tanager_%2851177620670%29.jpg/1280px-Summer_Tanager_%2851177620670%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Summer_Tanager_(51177620670).jpg",
+    "credit": "U. S. Fish and Wildlife Service - Northeast Region",
+    "license": "public domain",
+    "box": [
+      0.25,
+      0.96,
+      0.2,
+      0.62
+    ],
+    "pad": 1.05
+  },
+  "poecile-atricapillus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339619545/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339619545",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.1,
+      0.55,
+      0.25,
+      0.78
+    ],
+    "pad": 1.25
+  },
+  "poecile-carolinensis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Carolina_Chickadee_%2849356402667%29.jpg/1280px-Carolina_Chickadee_%2849356402667%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Carolina_Chickadee_(49356402667).jpg",
+    "credit": "USFWS Headquarters",
+    "license": "public domain",
+    "box": [
+      0.17,
+      0.5,
+      0.18,
+      0.8
+    ]
+  },
+  "progne-subis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Progne_subis%2C_Atascadero%2C_San_Luis_Obispo%2C_California_3.jpg/1280px-Progne_subis%2C_Atascadero%2C_San_Luis_Obispo%2C_California_3.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Progne_subis,_Atascadero,_San_Luis_Obispo,_California_3.jpg",
+    "credit": "ALAN SCHMIERER from near Patagonia, AZ, USA",
+    "license": "cc0",
+    "box": [
+      0.2,
+      0.65,
+      0.25,
+      0.85
+    ]
+  },
+  "quiscalus-quiscula": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Common_grackle_%2850009111612%29.jpg/1280px-Common_grackle_%2850009111612%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Common_grackle_(50009111612).jpg",
+    "credit": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "public domain",
+    "box": [
+      0.33,
+      0.88,
+      0.3,
+      0.78
+    ]
+  },
+  "regulus-satrapa": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Golden-crowned_Kinglet_in_cedar.jpg/1280px-Golden-crowned_Kinglet_in_cedar.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Golden-crowned_Kinglet_in_cedar.jpg",
+    "credit": "PookieFugglestein",
+    "license": "cc0",
+    "box": [
+      0.33,
+      0.65,
+      0.37,
+      0.72
+    ]
+  },
+  "sayornis-phoebe": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Eastern_Phoebe_%2840519945623%29.jpg/1280px-Eastern_Phoebe_%2840519945623%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Eastern_Phoebe_(40519945623).jpg",
+    "credit": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "public domain",
+    "box": [
+      0.38,
+      0.68,
+      0.25,
+      0.75
+    ]
+  },
+  "sciurus-carolinensis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Eastern_grey_squirrel%2C_2023-04-25_-_2.jpg/1280px-Eastern_grey_squirrel%2C_2023-04-25_-_2.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Eastern_grey_squirrel,_2023-04-25_-_2.jpg",
+    "credit": "auburn",
+    "license": "cc0",
+    "box": [
+      0.15,
+      0.87,
+      0.13,
+      0.72
+    ]
+  },
+  "setophaga-coronata": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Myrtle_yellow-rumped_Warbler_Seedskadee_NWR_%2817565663621%29.jpg/1280px-Myrtle_yellow-rumped_Warbler_Seedskadee_NWR_%2817565663621%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Myrtle_yellow-rumped_Warbler_Seedskadee_NWR_(17565663621).jpg",
+    "credit": "breeding), USFWS Mountain-Prairie",
+    "license": "public domain",
+    "box": [
+      0.3,
+      0.95,
+      0.32,
+      0.8
+    ]
+  },
+  "setophaga-magnolia": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Magnolia_Warbler_%2814070422201%29.jpg/1280px-Magnolia_Warbler_%2814070422201%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Magnolia_Warbler_(14070422201).jpg",
+    "credit": "USFWS Headquarters",
+    "license": "public domain",
+    "box": [
+      0.4,
+      0.95,
+      0.32,
+      0.75
+    ]
+  },
+  "setophaga-palmarum": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Palm_Warbler_%2841957288602%29.jpg/1280px-Palm_Warbler_%2841957288602%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Palm_Warbler_(41957288602).jpg",
+    "credit": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "public domain",
+    "box": [
+      0.5,
+      0.7,
+      0.3,
+      0.72
+    ]
+  },
+  "setophaga-virens": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Black-throated_Green_Warbler_%2813887015608%29.jpg/1280px-Black-throated_Green_Warbler_%2813887015608%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Black-throated_Green_Warbler_(13887015608).jpg",
+    "credit": "USFWS Headquarters",
+    "license": "public domain",
+    "box": [
+      0.58,
+      0.82,
+      0.53,
+      0.8
+    ],
+    "pad": 1.6
+  },
+  "sialia-sialis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Eastern_Bluebird-27527-2.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Eastern_Bluebird-27527-2.jpg",
+    "credit": "Ken Thomas",
+    "license": "public domain",
+    "box": [
+      0.05,
+      0.98,
+      0.05,
+      0.95
+    ],
+    "pad": 1.0
+  },
+  "sitta-canadensis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Red-breasted_nuthatch_%2854138215085%29.jpg/1280px-Red-breasted_nuthatch_%2854138215085%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Red-breasted_nuthatch_(54138215085).jpg",
+    "credit": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "public domain",
+    "box": [
+      0.35,
+      0.83,
+      0.38,
+      0.75
+    ]
+  },
+  "sitta-carolinensis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/White-breasted_Nuthatch_%2851494496051%29.jpg/1280px-White-breasted_Nuthatch_%2851494496051%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:White-breasted_Nuthatch_(51494496051).jpg",
+    "credit": "Stephen Rahn",
+    "license": "cc0",
+    "box": [
+      0.24,
+      0.78,
+      0.47,
+      0.63
+    ],
+    "pad": 1.0
+  },
+  "sitta-pusilla": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/171460628/original.jpg",
+    "page": "https://www.inaturalist.org/photos/171460628",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.42,
+      0.62,
+      0.45,
+      0.66
+    ],
+    "pad": 1.6
+  },
+  "sphyrapicus-varius": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Yellow-bellied_sapsucker_%2853752103302%29.jpg/1280px-Yellow-bellied_sapsucker_%2853752103302%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Yellow-bellied_sapsucker_(53752103302).jpg",
+    "credit": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "public domain",
+    "box": [
+      0.4,
+      0.72,
+      0.25,
+      0.95
+    ]
+  },
+  "spinus-pinus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Pine_Siskin_%2831764407888%29.jpg/1280px-Pine_Siskin_%2831764407888%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pine_Siskin_(31764407888).jpg",
+    "credit": "Shenandoah NPS, ShenandoahNPS",
+    "license": "public domain",
+    "box": [
+      0.06,
+      0.7,
+      0.25,
+      0.78
+    ]
+  },
+  "spizella-pusilla": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/190744047/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/190744047",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.2,
+      0.62,
+      0.25,
+      0.85
+    ]
+  },
+  "streptopelia-decaocto": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Collared_dove_%2817840270935%29.jpg/1280px-Collared_dove_%2817840270935%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Collared_dove_(17840270935).jpg",
+    "credit": "Rob Mitchell",
+    "license": "cc0",
+    "box": [
+      0.28,
+      0.98,
+      0.18,
+      0.8
+    ],
+    "pad": 1.05
+  },
+  "strix-varia": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Barred_Owl_NPSPhoto%2C_R_Cammauf_%282%29_%289099324521%29.jpg/1280px-Barred_Owl_NPSPhoto%2C_R_Cammauf_%282%29_%289099324521%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Barred_Owl_NPSPhoto,_R_Cammauf_(2)_(9099324521).jpg",
+    "credit": "Everglades NPS, evergladesnps",
+    "license": "public domain",
+    "box": [
+      0.38,
+      0.6,
+      0.22,
+      0.68
+    ]
+  },
+  "sturnella-magna": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Eastern_Meadowlark_Sturnella_magna_02.jpg/1280px-Eastern_Meadowlark_Sturnella_magna_02.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Eastern_Meadowlark_Sturnella_magna_02.jpg",
+    "credit": "Nosferattus",
+    "license": "cc0",
+    "box": [
+      0.27,
+      0.8,
+      0.12,
+      0.85
+    ]
+  },
+  "tamias-striatus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Streifen-Backenh%C3%B6rnchen_%28Tamias_striatus%29_im_St._Louis_County_%28Minnesota%29.jpg/1280px-Streifen-Backenh%C3%B6rnchen_%28Tamias_striatus%29_im_St._Louis_County_%28Minnesota%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Streifen-Backenh%C3%B6rnchen_(Tamias_striatus)_im_St._Louis_County_(Minnesota).jpg",
+    "credit": "USFWS Midwest",
+    "license": "public domain",
+    "box": [
+      0.25,
+      0.95,
+      0.25,
+      0.88
+    ]
+  },
+  "thryothorus-ludovicianus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Carolina_Wren_%2817320262251%29.jpg/1280px-Carolina_Wren_%2817320262251%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Carolina_Wren_(17320262251).jpg",
+    "credit": "USFWS Headquarters",
+    "license": "public domain",
+    "box": [
+      0.33,
+      0.88,
+      0.22,
+      0.92
+    ],
+    "pad": 1.1
+  },
+  "tringa-flavipes": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Lesser_Yellowlegs_%2813876469794%29.jpg/1280px-Lesser_Yellowlegs_%2813876469794%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Lesser_Yellowlegs_(13876469794).jpg",
+    "credit": "USFWS Mountain-Prairie",
+    "license": "public domain",
+    "box": [
+      0.35,
+      0.92,
+      0.1,
+      0.55
+    ]
+  },
+  "tringa-melanoleuca": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Parker_River_National_Wildlife_Refuge%2C_MA._Credit-_Matt_Poole-USFWS_%2811805401893%29.jpg/1280px-Parker_River_National_Wildlife_Refuge%2C_MA._Credit-_Matt_Poole-USFWS_%2811805401893%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Parker_River_National_Wildlife_Refuge,_MA._Credit-_Matt_Poole-USFWS_(11805401893).jpg",
+    "credit": "Matt Poole, U.S. Fish and Wildlife Service - Northeast Region",
+    "license": "public domain",
+    "box": [
+      0.1,
+      0.7,
+      0.18,
+      0.55
+    ],
+    "pad": 1.15
+  },
+  "troglodytes-aedon": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/House_Wren_in_DeWitt%2C_MI_%2833761820763%29.jpg/1280px-House_Wren_in_DeWitt%2C_MI_%2833761820763%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:House_Wren_in_DeWitt,_MI_(33761820763).jpg",
+    "credit": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "public domain",
+    "box": [
+      0.3,
+      0.88,
+      0.23,
+      0.6
+    ],
+    "pad": 1.1
+  },
+  "turdus-migratorius": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/181981477/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/181981477",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.12,
+      0.58,
+      0.25,
+      0.75
+    ]
+  },
+  "tyrannus-tyrannus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Eastern_kingbird_at_Seedskadee_National_Wildlife_Refuge_%2852084299922%29.jpg/1280px-Eastern_kingbird_at_Seedskadee_National_Wildlife_Refuge_%2852084299922%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Eastern_kingbird_at_Seedskadee_National_Wildlife_Refuge_(52084299922).jpg",
+    "credit": "USFWS Mountain Prairie",
+    "license": "public domain",
+    "box": [
+      0.27,
+      0.95,
+      0.22,
+      0.8
+    ],
+    "pad": 1.15
+  },
+  "zenaida-macroura": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Mourning_Dove-27527.jpg/1280px-Mourning_Dove-27527.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Mourning_Dove-27527.jpg",
+    "credit": "Ken Thomas",
+    "license": "public domain",
+    "box": [
+      0.12,
+      0.68,
+      0.1,
+      0.85
+    ],
+    "pad": 1.05
+  },
+  "zonotrichia-albicollis": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/White-Throated_Sparrow_%289597198645%29.jpg/1280px-White-Throated_Sparrow_%289597198645%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:White-Throated_Sparrow_(9597198645).jpg",
+    "credit": "Shenandoah  National Park from Virginia",
+    "license": "public domain",
+    "box": [
+      0.3,
+      0.97,
+      0.18,
+      0.62
+    ],
+    "pad": 1.15
+  },
+  "zonotrichia-leucophrys": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/White-crowned_Sparrow_%2851834947275%29.jpg/1280px-White-crowned_Sparrow_%2851834947275%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:White-crowned_Sparrow_(51834947275).jpg",
+    "credit": "ShenandoahNPS",
+    "license": "public domain",
+    "box": [
+      0.08,
+      0.6,
+      0.27,
+      0.78
+    ]
+  }
+}

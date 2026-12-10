@@ -20,8 +20,9 @@
 
     check   confirm every URL in photos.json still serves an image
 
-    web     resize references/ for the web UI's photo preference, into
-            web-ui/public/photos/, and regenerate the list of them
+    web     crop the photos in web-photos.json for the web UI's photo
+            preference, into web-ui/public/photos/, and regenerate the
+            list of them
 
 Usage:
     python photos.py rank [--out ranking.csv]
@@ -66,6 +67,8 @@ REFERENCE_TS = REPO_ROOT / 'web-ui' / 'src' / 'lib' / 'reference-photos.ts'
 REFERENCES_DIR = HERE / 'references'
 WEB_PHOTOS_DIR = REPO_ROOT / 'web-ui' / 'public' / 'photos'
 WEB_PHOTOS_TS = REPO_ROOT / 'web-ui' / 'src' / 'lib' / 'painted-species-photos.ts'
+WEB_PHOTOS_JSON = HERE / 'web-photos.json'
+WEB_ORIGINALS_DIR = PHOTOS_DIR / 'web-originals'
 WEB_PHOTO_SIZE = 480
 INAT_API = 'https://api.inaturalist.org/v1'
 PHOTO_HOSTS = {'inaturalist-open-data.s3.amazonaws.com', 'upload.wikimedia.org'}
@@ -566,19 +569,29 @@ def cmd_adopt(args) -> None:
     print(f'{len(merged)} photos -> {PHOTOS_LIST.name}, {REFERENCE_TS.name}')
 
 
-WEB_PHOTO_FOCUS = {
-    'corvus-brachyrhynchos': (1.0, 0.5),
-    'dryocopus-pileatus': (0.5, 0.1),
-    'dumetella-carolinensis': (0.0, 0.5),
-    'hirundo-rustica': (0.0, 0.5),
-    'junco-hyemalis': (1.0, 0.5),
-    'melanerpes-carolinus': (0.5, 0.0),
-    'passer-domesticus': (0.2, 0.5),
-    'setophaga-coronata': (0.0, 0.5),
-    'sitta-carolinensis': (0.85, 0.5),
-    'streptopelia-decaocto': (0.0, 0.5),
-    'zenaida-macroura': (0.0, 0.5),
-}
+WEB_PHOTO_PAD = 1.35
+
+
+def square_around(size: tuple[int, int], box: list[float], pad: float = WEB_PHOTO_PAD) -> tuple[int, int, int, int]:
+    """The square crop of an image of `size` that holds the animal in `box`
+    ([left, right, top, bottom] as fractions of the width and height) with
+    `pad` times its longer side, slid back inside the image at an edge and
+    no bigger than the image's shorter side."""
+    width, height = size
+    left, right, top, bottom = box
+    side = min(max((right - left) * width, (bottom - top) * height) * pad, width, height)
+    x = min(max((left + right) / 2 * width - side / 2, 0), width - side)
+    y = min(max((top + bottom) / 2 * height - side / 2, 0), height - side)
+    return round(x), round(y), round(x + side), round(y + side)
+
+
+def _web_original(slug: str, url: str) -> Path:
+    """The full photo behind a web crop, downloaded once into work/."""
+    path = WEB_ORIGINALS_DIR / f'{slug}{Path(urllib.parse.urlparse(url).path).suffix.lower() or ".jpg"}'
+    if not path.exists():
+        WEB_ORIGINALS_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(http_get_bytes(url))
+    return path
 
 
 def render_web_photos_ts(slugs: list[str]) -> str:
@@ -593,23 +606,29 @@ def render_web_photos_ts(slugs: list[str]) -> str:
 
 
 def cmd_web(args) -> None:
-    """A species in photos.json shows that linked photo, so it gets no file here;
-    list one there when its reference suits painting but isn't a photo."""
+    """Crop each painted species' web photo (web-photos.json: the full photo's
+    URL and where the animal is in it) to a square with room around the
+    animal. The web UI prefers this file to the species' linked photo in
+    photos.json, which stays the painting reference."""
     painted = installed_slugs(PUBLIC_DIR)[0]
-    listed = _read_json(PHOTOS_LIST, {})
-    slugs = [slug for slug in painted if slug not in listed and (REFERENCES_DIR / f'{slug}.jpg').exists()]
+    crops = _read_json(WEB_PHOTOS_JSON, {})
+    if not crops:
+        raise SystemExit(f'{WEB_PHOTOS_JSON.name} is missing or empty; not touching {WEB_PHOTOS_DIR}')
+    slugs = [slug for slug in painted if slug in crops]
     WEB_PHOTOS_DIR.mkdir(parents=True, exist_ok=True)
     for stale in WEB_PHOTOS_DIR.glob('*.webp'):
         if stale.stem not in slugs:
             stale.unlink()
     for slug in slugs:
-        with Image.open(REFERENCES_DIR / f'{slug}.jpg') as image:
-            square = ImageOps.fit(ImageOps.exif_transpose(image).convert('RGB'), (WEB_PHOTO_SIZE, WEB_PHOTO_SIZE),
-                                  centering=WEB_PHOTO_FOCUS.get(slug, (0.5, 0.5)))
-            square.save(WEB_PHOTOS_DIR / f'{slug}.webp', quality=80, method=6)
+        crop = crops[slug]
+        with Image.open(_web_original(slug, crop['url'])) as image:
+            image = ImageOps.exif_transpose(image).convert('RGB')
+            square = image.crop(square_around(image.size, crop['box'], crop.get('pad', WEB_PHOTO_PAD)))
+            square.resize((WEB_PHOTO_SIZE, WEB_PHOTO_SIZE), Image.LANCZOS).save(
+                WEB_PHOTOS_DIR / f'{slug}.webp', quality=80, method=6)
     WEB_PHOTOS_TS.write_text(render_web_photos_ts(slugs), encoding='utf-8', newline='\n')
     print(f'{len(slugs)} photos -> {WEB_PHOTOS_DIR}')
-    print('painted without a photo:', sorted(set(painted) - set(slugs) - set(listed)))
+    print('painted with only a linked photo:', sorted(set(painted) - set(slugs)))
 
 
 def cmd_check(args) -> None:
@@ -682,7 +701,7 @@ def main(argv=None):
     check = commands.add_parser('check', help='confirm every listed URL still serves an image')
     check.set_defaults(run=cmd_check)
 
-    web = commands.add_parser('web', help="resize references/ for the web UI's photo preference")
+    web = commands.add_parser('web', help="crop web-photos.json for the web UI's photo preference")
     web.set_defaults(run=cmd_web)
 
     args = parser.parse_args(argv)
