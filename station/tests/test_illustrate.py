@@ -435,7 +435,8 @@ class AnatomyReferenceTest(unittest.TestCase):
         illustrate.REFERENCES_DIR, illustrate.WORK_DIR, illustrate.PHOTOS_PATH = self.saved
 
     def list_photo(self):
-        illustrate.PHOTOS_PATH.write_text(json.dumps({"tringa-flavipes": {"url": "https://upload.wikimedia.org/x.jpg"}}))
+        listed = {"tringa-flavipes": {"url": "https://upload.wikimedia.org/x.jpg"}}
+        illustrate.PHOTOS_PATH.write_text(json.dumps(listed))
 
     def test_anatomy_reference_prefers_committed_file(self):
         committed = illustrate.REFERENCES_DIR / "tringa-flavipes.jpg"

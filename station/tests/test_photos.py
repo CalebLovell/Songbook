@@ -148,7 +148,8 @@ class CandidateTests(unittest.TestCase):
         obs["results"][0]["photos"][0]["url"] = "https://static.inaturalist.org/photos/1/square.jpg"
         wiki = commons("CC0")
         wiki["query"]["pages"]["1"]["imageinfo"][0]["thumburl"] = "https://example.com/x.jpg"
-        out = photos.fetch_candidates(SP, stub({"/taxa": inat_taxon(), "/observations": obs, "commons.wikimedia": wiki}))
+        responses = {"/taxa": inat_taxon(), "/observations": obs, "commons.wikimedia": wiki}
+        out = photos.fetch_candidates(SP, stub(responses))
         self.assertEqual([c["url"].split("/")[2] for c in out["candidates"]],
                          ["inaturalist-open-data.s3.amazonaws.com"])
 
@@ -252,7 +253,13 @@ class SheetTests(unittest.TestCase):
 
     def test_sheet_lists_only_candidates_that_downloaded(self):
         state = sheet_state(1)
-        photos.download_candidates(state, lambda url: tiny_jpeg() if url.endswith("/2.jpg") else (_ for _ in ()).throw(OSError()))
+
+        def fetch(url):
+            if url.endswith("/2.jpg"):
+                return tiny_jpeg()
+            raise OSError()
+
+        photos.download_candidates(state, fetch)
         photos.build_sheets(state)
         rows = json.loads((photos.PHOTOS_DIR / "sheets" / "sheet-01.json").read_text(encoding="utf-8"))
         self.assertEqual(rows[0]["candidates"], [2])
@@ -288,8 +295,9 @@ class SheetTests(unittest.TestCase):
 
 def adopt_state():
     def cand(slug, n):
-        return {"n": n, "url": f"https://upload.wikimedia.org/{slug}/{n}.jpg", "page": f"https://example.org/{slug}/{n}",
-                "license": "cc0" if n == 1 else "public domain", "credit": f"someone {n}", "source": "inaturalist"}
+        return {"n": n, "url": f"https://upload.wikimedia.org/{slug}/{n}.jpg",
+                "page": f"https://example.org/{slug}/{n}", "license": "cc0" if n == 1 else "public domain",
+                "credit": f"someone {n}", "source": "inaturalist"}
     return {
         slug: {"slug": slug, "sci_name": f"Genus {slug}", "com_name": f"Bird {slug}", "taxon_ok": True,
                "inat_name": f"Genus {slug}", "candidates": [cand(slug, 1), cand(slug, 2)]}
