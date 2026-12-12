@@ -98,8 +98,8 @@ class Store:
         self._busy_ms = busy_timeout_ms
         ensure_schema(self._db, busy_timeout_ms)
 
-    def save(self, detections: list[Detection]) -> None:
-        """Cut clips and insert one recording's rows in a single transaction; raises StoreError if it can't."""
+    def save(self, detections: list[Detection]) -> int:
+        """Cut clips and insert one recording's rows in one transaction; rows saved, StoreError if it can't."""
         length = self._settings.current().extraction_length
         created: list[Path] = []
         keep: list[tuple[Detection, str]] = []
@@ -114,6 +114,7 @@ class Store:
                     keep.append((d, name))
             if keep:
                 self._insert(keep)
+            return len(keep)
         except BaseException:
             for p in created:
                 p.unlink(missing_ok=True)
@@ -164,6 +165,8 @@ class Store:
                 if not delays:
                     raise StoreError(f"database stayed locked: {exc}") from exc
                 self._sleep(delays.pop(0))
+            except sqlite3.Error as exc:
+                raise StoreError(f"database error: {exc}") from exc
 
     def _write(self, values: list[tuple]) -> None:
         con = _connect(self._db, self._busy_ms)
@@ -173,7 +176,10 @@ class Store:
                 con.executemany(_INSERT, values)
                 con.execute("COMMIT")
             except BaseException:
-                con.execute("ROLLBACK")
+                try:
+                    con.execute("ROLLBACK")
+                except sqlite3.Error as exc:
+                    log.warning("rollback failed: %s", exc)
                 raise
         finally:
             con.close()

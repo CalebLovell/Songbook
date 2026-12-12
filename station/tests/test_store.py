@@ -205,3 +205,63 @@ def test_retry_succeeds_when_lock_released(env):
     s.save([det()])
     other.close()
     assert len(rows(env[1])) == 1
+
+
+# ---- caller contract: row count, any sqlite error -> StoreError
+
+def fake_cut(created):
+    def cut(d, path, length):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"mp3")
+        created.append(path)
+        return True
+    return cut
+
+
+def test_save_returns_rows_saved(env):
+    s = make(env)
+    created = []
+    s._cut = fake_cut(created)
+    assert s.save([det(), det(common="Blue Jay")]) == 2
+    assert s.save([]) == 0
+    s._cut = lambda d, path, length: False
+    assert s.save([det(common="Song Sparrow")]) == 0
+    assert len(rows(env[1])) == 2
+
+
+def test_any_sqlite_error_becomes_store_error_and_removes_clips(env):
+    s = make(env)
+    created = []
+    s._cut = fake_cut(created)
+
+    def broken(values):
+        raise sqlite3.DatabaseError("database disk image is malformed")
+
+    s._write = broken
+    with pytest.raises(StoreError) as info:
+        s.save([det()])
+    assert isinstance(info.value.__cause__, sqlite3.DatabaseError)
+    assert created and not any(p.exists() for p in created)
+
+
+class _FailingConnection:
+    """Insert fails with IntegrityError, then ROLLBACK fails too."""
+
+    def execute(self, sql, *args):
+        if sql == "ROLLBACK":
+            raise sqlite3.OperationalError("cannot rollback - no transaction is active")
+
+    def executemany(self, sql, values):
+        raise sqlite3.IntegrityError("NOT NULL constraint failed: detections.Sci_Name")
+
+    def close(self):
+        pass
+
+
+def test_failed_rollback_does_not_mask_original_error(env, monkeypatch):
+    s = make(env)
+    s._cut = fake_cut([])
+    monkeypatch.setattr(store_mod, "_connect", lambda db, ms: _FailingConnection())
+    with pytest.raises(StoreError) as info:
+        s.save([det()])
+    assert isinstance(info.value.__cause__, sqlite3.IntegrityError)
