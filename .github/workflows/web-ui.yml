@@ -1,8 +1,11 @@
 name: Web UI
 
-# Pull requests only: pushes to main are checked by release.yml, before it
-# decides whether to release.
+# Pull requests, and pushes to the v3-model branch: pushes to main are checked by
+# release.yml, before it decides whether to release.
 on:
+  push:
+    branches: ["v3-model"]
+    paths: ["web-ui/**", ".github/workflows/web-ui.yml"]
   pull_request:
     branches: ["main"]
     paths: ["web-ui/**", ".github/workflows/web-ui.yml"]
