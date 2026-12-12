@@ -236,21 +236,25 @@ sb_install_bundle() {
 
 # --- lock ----------------------------------------------------------------------------------------
 
-# sb_lock PATH: take an exclusive lock for this process without waiting; fails if it's held.
+# sb_lock PATH: take an exclusive lock for this process without waiting. Returns 0 when taken,
+# 1 when another process holds it, 2 when the lock can't be opened or created at all.
 # Uses flock on fd 9 where available (released when the process exits). Otherwise a PATH.d
 # folder holding the owner's pid; a folder whose owner is gone is taken over. sb_unlock frees it.
 sb_lock() {
     local lock=$1 dir pid
     if command -v flock >/dev/null 2>&1; then
-        exec 9>"$lock" || return 1
-        flock -n 9
-        return
-    fi
-    dir=$lock.d
-    if mkdir -- "$dir" 2>/dev/null; then
-        echo "$$" >"$dir/pid"
+        # >> so opening never truncates or recreates the file another process has locked.
+        { exec 9>>"$lock"; } 2>/dev/null || return 2
+        flock -n 9 || return 1
         return 0
     fi
+    dir=$lock.d
+    [[ -d $(dirname -- "$lock") && -w $(dirname -- "$lock") ]] || return 2
+    if mkdir -- "$dir" 2>/dev/null; then
+        echo "$$" >"$dir/pid" || return 2
+        return 0
+    fi
+    [[ -d $dir ]] || return 2
     pid=$(cat -- "$dir/pid" 2>/dev/null || true)
     if [[ $pid =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
         return 1
@@ -258,7 +262,7 @@ sb_lock() {
     # The owner is gone (or died before writing its pid): take the lock over.
     rm -rf -- "$dir"
     mkdir -- "$dir" 2>/dev/null || return 1
-    echo "$$" >"$dir/pid"
+    echo "$$" >"$dir/pid" || return 2
 }
 
 sb_unlock() {

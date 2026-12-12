@@ -31,8 +31,8 @@ TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'
 
 MODE=now
 STATION_USER="" HOME_DIR="" SRC="" WEB="" DATA_DIR="" STATUS=""
-TAG="" COMMIT="" BUNDLE="" SHA="" PREV_COMMIT="" PREV_RELEASE=""
-STATE="" CHANGED=0 DONE=0 LOCKED=0
+TAG="" COMMIT="" BUNDLE="" SHA="" PREV_COMMIT="" PREV_RELEASE="" PREV_VERSION=""
+STATE="" CHANGED=0 DONE=0 LOCKED=0 STEP_PREFIX="" APPLY_BEST="" APPLY_ERROR="" ROLLBACK_RESULT=""
 
 log() { printf '%s\n' "$*"; }
 usage() {
@@ -120,11 +120,16 @@ locate() {
 }
 
 take_lock() {
-    if ! sb_lock "$LOCK"; then
-        log "Another Songbook update is already running; leaving it to finish."
-        exit 0
-    fi
-    LOCKED=1
+    local rc=0
+    sb_lock "$LOCK" || rc=$?
+    case $rc in
+        0) LOCKED=1 ;;
+        1)
+            log "Another Songbook update is already running; leaving it to finish."
+            exit 0
+            ;;
+        *) fail "Couldn't open the update lock $LOCK." ;;
+    esac
 }
 
 # --- release lookup ------------------------------------------------------------------------------
@@ -162,6 +167,7 @@ find_latest() {
 }
 
 # --- applying a version --------------------------------------------------------------------------
+# shellcheck disable=SC2329  # called through try
 systemctl_do() {
     if [[ $SKIP == 1 ]]; then
         skipped "systemctl $*"
@@ -170,82 +176,183 @@ systemctl_do() {
     fi
 }
 
-# apply COMMIT RELEASE: check out COMMIT, refresh Python packages, models, units and labels, point
-# current at RELEASE (if given) and restart. Sets APPLY_ERROR and returns 1 on the first failure.
-apply() {
-    local commit=$1 release=$2
-    APPLY_ERROR=""
-    log "Applying $commit${release:+ with web UI $release}"
-    as_user git -C "$SRC" reset -q --hard ||
-        { APPLY_ERROR="git reset failed"; return 1; }
-    as_user git -C "$SRC" checkout -q --detach "$commit" ||
-        { APPLY_ERROR="couldn't check out $commit"; return 1; }
-    if [[ $SKIP == 1 ]]; then
-        skipped "pip install -r station/requirements.txt"
-        skipped "songbook-models"
-        skipped "songbook-system --user $STATION_USER --home $HOME_DIR --data-dir $DATA_DIR"
-    else
-        as_user_fn sb_pip "$SRC/.venv/bin/python" install -q -r "$SRC/station/requirements.txt" ||
-            { APPLY_ERROR="installing Python packages failed"; return 1; }
-        as_user "$SRC/station/bin/songbook-models" ||
-            { APPLY_ERROR="downloading the model failed"; return 1; }
-        "$SRC/station/bin/songbook-system" --user "$STATION_USER" --home "$HOME_DIR" --data-dir "$DATA_DIR" ||
-            { APPLY_ERROR="installing the services failed"; return 1; }
-    fi
-    # shellcheck disable=SC2016  # expanded by the inner bash
-    as_user env SONGBOOK_CONF="$CONF" bash -c 'cd "$1/station" && "$1/.venv/bin/python" -m songbook labels' \
-        _ "$SRC" || { APPLY_ERROR="writing labels.txt failed"; return 1; }
-    if [[ -n $release ]]; then
-        as_user_fn sb_switch_current "$WEB" "$release" ||
-            { APPLY_ERROR="couldn't switch the web UI to $release"; return 1; }
-    fi
-    systemctl_do daemon-reload || { APPLY_ERROR="systemctl daemon-reload failed"; return 1; }
-    systemctl_do restart songbook.service songbook-web.service ||
-        { APPLY_ERROR="restarting the services failed"; return 1; }
+# try WHAT COMMAND...: run COMMAND; on failure record WHAT in APPLY_ERROR. Returns 1 (stop) on
+# failure, except in best-effort mode, where the caller carries on with the next step.
+try() {
+    local what=$1
+    shift
+    "$@" && return 0
+    APPLY_ERROR+=${APPLY_ERROR:+; }$what
+    log "error: $what"
+    [[ -n $APPLY_BEST ]]
 }
 
+# Report the step being worked on, so a long update never looks stale to the web UI.
+step() {
+    log "$STEP_PREFIX: $1"
+    status updating "$STEP_PREFIX: $1…"
+}
+
+# apply COMMIT RELEASE [best-effort]: check out COMMIT, refresh Python packages, models, units and
+# labels, point current at RELEASE (if given), reload systemd and restart. Normally stops at the
+# first failure. With best-effort (rolling back) every step runs whatever failed before it, so
+# the station always ends on RELEASE and restarted. APPLY_ERROR lists what failed; returns 1 if
+# anything did.
+apply() {
+    local commit=$1 release=$2
+    APPLY_BEST=${3:-}
+    APPLY_ERROR=""
+    log "Applying $commit${release:+ with web UI $release}${APPLY_BEST:+ (best effort)}"
+
+    step "checking out the code"
+    if [[ -n $APPLY_BEST ]] && ! as_user git -C "$SRC" cat-file -e "$commit^{commit}" 2>/dev/null; then
+        as_user git -C "$SRC" fetch -q --depth 1 origin "$commit" || true
+    fi
+    try "git reset failed" as_user git -C "$SRC" reset -q --hard || return 1
+    try "couldn't check out $commit" as_user git -C "$SRC" checkout -q --detach "$commit" || return 1
+    step "installing Python packages"
+    if [[ $SKIP == 1 ]]; then
+        skipped "pip install -r station/requirements.txt"
+    else
+        try "installing Python packages failed" \
+            as_user_fn sb_pip "$SRC/.venv/bin/python" install -q -r "$SRC/station/requirements.txt" || return 1
+    fi
+    step "downloading the model"
+    if [[ $SKIP == 1 ]]; then
+        skipped "songbook-models"
+    else
+        try "downloading the model failed" as_user "$SRC/station/bin/songbook-models" || return 1
+    fi
+    step "installing the services"
+    if [[ $SKIP == 1 ]]; then
+        skipped "songbook-system --user $STATION_USER --home $HOME_DIR --data-dir $DATA_DIR"
+    else
+        try "installing the services failed" "$SRC/station/bin/songbook-system" \
+            --user "$STATION_USER" --home "$HOME_DIR" --data-dir "$DATA_DIR" || return 1
+    fi
+    step "writing labels"
+    # shellcheck disable=SC2016  # expanded by the inner bash
+    try "writing labels.txt failed" as_user env SONGBOOK_CONF="$CONF" \
+        bash -c 'cd "$1/station" && "$1/.venv/bin/python" -m songbook labels' _ "$SRC" || return 1
+    if [[ -n $release ]]; then
+        step "switching the web UI to $release"
+        try "couldn't switch the web UI to $release" as_user_fn sb_switch_current "$WEB" "$release" || return 1
+    fi
+    step "restarting Songbook"
+    try "systemctl daemon-reload failed" systemctl_do daemon-reload || return 1
+    try "restarting the services failed" systemctl_do restart songbook.service songbook-web.service || return 1
+    [[ -z $APPLY_ERROR ]]
+}
+
+# One health probe: the web UI answers below 500 and songbook.service is active. Prints the
+# services' restart counts (to spot a crash loop between probes); returns 1 if unhealthy.
+probe() {
+    local code
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -- "$HEALTH_URL" 2>/dev/null || true)
+    [[ $code =~ ^[1-4][0-9][0-9]$ ]] || return 1
+    if [[ $SKIP == 1 ]]; then
+        echo skipped
+        return 0
+    fi
+    systemctl is-active --quiet songbook.service || return 1
+    systemctl show -p NRestarts --value songbook.service songbook-web.service | tr '\n' ' '
+}
+
+# Healthy when two probes in a row pass with no service restarted in between, within
+# HEALTH_TRIES probes HEALTH_INTERVAL seconds apart.
 healthy() {
-    local i code
+    local i restarts last="" passes=0
+    step "checking that Songbook answers at $HEALTH_URL"
+    if [[ $SKIP == 1 ]]; then
+        skipped "systemctl is-active / NRestarts checks"
+    fi
     for ((i = 1; i <= HEALTH_TRIES; i++)); do
-        code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -- "$HEALTH_URL" 2>/dev/null || true)
-        if [[ $code =~ ^[1-4][0-9][0-9]$ ]]; then
-            if [[ $SKIP == 1 ]]; then
-                skipped "systemctl is-active songbook.service"
+        if restarts=$(probe); then
+            if ((passes)) && [[ $restarts == "$last" ]]; then
                 return 0
             fi
-            if systemctl is-active --quiet songbook.service; then
-                return 0
-            fi
+            passes=1
+            last=$restarts
+        else
+            passes=0
         fi
         ((i == HEALTH_TRIES)) || sleep "$HEALTH_INTERVAL"
     done
     return 1
 }
 
-# Put back the commit and web UI that ran before, then report REASON as the failure.
+# Put back the last known-good install (best effort, every step), restart, check its health and
+# print how that went, for the failure message.
+restore_previous() {
+    local problems
+    STEP_PREFIX="Rolling back to $PREV_VERSION"
+    log "Rolling back to $PREV_COMMIT${PREV_RELEASE:+ (web UI $PREV_RELEASE)}"
+    apply "$PREV_COMMIT" "$PREV_RELEASE" best-effort || true
+    problems=$APPLY_ERROR
+    [[ -n $PREV_RELEASE ]] || problems+=${problems:+; }"no previous web UI to switch back to"
+    if ! healthy; then
+        problems+=${problems:+; }"$PREV_VERSION didn't pass its health check either"
+    fi
+    if [[ -z $problems ]]; then
+        ROLLBACK_RESULT="Rolled back to $PREV_VERSION."
+    else
+        ROLLBACK_RESULT="Rollback incomplete: $problems; the station may need attention."
+    fi
+}
+
+# Put back what ran before (if anything changed), then report REASON as the failure.
 roll_back() {
     local reason=$1
     if ((CHANGED)); then
-        log "Rolling back to $PREV_COMMIT${PREV_RELEASE:+ (web UI $PREV_RELEASE)}"
-        if ! apply "$PREV_COMMIT" "$PREV_RELEASE"; then
-            reason="$reason Rolling back also failed ($APPLY_ERROR); the station may need attention."
-        fi
+        restore_previous
+        reason="$reason $ROLLBACK_RESULT"
     fi
     status failed "$reason"
     DONE=1
     exit 1
 }
 
-# Keep only the current and previous release folders.
+# Keep only the new release, the previous known-good one and whatever current points at.
 prune_releases() {
-    local dir name
+    local dir name keep_current
+    keep_current=$(sb_current_release "$WEB")
     for dir in "$WEB"/releases/*; do
         [[ -e $dir ]] || continue
         name=${dir##*/}
-        [[ $name == "$TAG" || ( -n $PREV_RELEASE && $name == "$PREV_RELEASE" ) ]] && continue
+        [[ $name == "$TAG" || $name == "$keep_current" ]] && continue
+        [[ -n $PREV_RELEASE && $name == "$PREV_RELEASE" ]] && continue
         log "Removing old web UI $name"
-        rm -rf -- "$dir"
+        rm -rf -- "$dir" || log "warning: couldn't remove $dir"
     done
+}
+
+# The last known-good install, from installed.json; HEAD and current only if there is none.
+remember_previous() {
+    local version="" commit="" current
+    current=$(sb_current_release "$WEB")
+    if [[ -f $WEB/installed.json ]]; then
+        version=$(sb_json_get version <"$WEB/installed.json")
+        commit=$(sb_json_get commit <"$WEB/installed.json")
+    fi
+    if [[ $commit =~ ^[0-9a-f]{40}$ ]]; then
+        PREV_COMMIT=$commit
+        if [[ -n $version && -f $WEB/releases/$version/server/index.mjs ]]; then
+            PREV_RELEASE=$version
+        elif [[ -n $current && $current != "$TAG" ]]; then
+            PREV_RELEASE=$current
+        fi
+    else
+        PREV_COMMIT=$(as_user git -C "$SRC" rev-parse HEAD)
+        PREV_RELEASE=$current
+    fi
+    PREV_VERSION=${version:-${PREV_RELEASE:-${PREV_COMMIT:0:7}}}
+    # An earlier update stopped half-way (power cut): the station isn't on its known-good install,
+    # so any failure from here on must put that back, even one before this run changes anything.
+    if [[ $(as_user git -C "$SRC" rev-parse HEAD) != "$PREV_COMMIT" ||
+        (-n $PREV_RELEASE && $current != "$PREV_RELEASE") ]]; then
+        log "The station isn't on its last good install ($PREV_VERSION); a failure will restore it."
+        CHANGED=1
+    fi
 }
 
 # shellcheck disable=SC2329  # run by the EXIT trap
@@ -254,20 +361,28 @@ on_exit() {
     if ((!DONE)) && [[ $STATE == checking || $STATE == updating ]]; then
         # Stopped by something unexpected: never leave the web UI waiting on "updating".
         DONE=1
+        local message="The updater stopped unexpectedly (exit $rc)."
         if [[ $STATE == updating ]] && ((CHANGED)); then
-            apply "$PREV_COMMIT" "$PREV_RELEASE" || true
+            restore_previous || true
+            message="$message $ROLLBACK_RESULT"
         fi
-        status failed "The updater stopped unexpectedly (exit $rc)."
+        status failed "$message"
     fi
     ((LOCKED)) && sb_unlock "$LOCK"
     return 0
 }
+
+# systemd stops the unit with SIGTERM: exit through the EXIT trap so a half-done update is rolled back.
+trap 'exit 143' TERM
+trap 'exit 130' INT
+trap 'exit 129' HUP
 
 # --- main ------------------------------------------------------------------------------------------
 main() {
     local installed automatic
     parse_args "$@"
     become_root "$@"
+    log "songbook-update[$$]: starting (mode $MODE)"
     locate
     take_lock
     trap on_exit EXIT
@@ -288,8 +403,8 @@ main() {
     fi
 
     status updating "Updating to $TAG…" target "$TAG" latest.version "$TAG" checkedAt "$(sb_now)"
-    PREV_COMMIT=$(as_user git -C "$SRC" rev-parse HEAD)
-    PREV_RELEASE=$(sb_current_release "$WEB")
+    STEP_PREFIX="Updating to $TAG"
+    remember_previous
 
     as_user git -C "$SRC" fetch -q -f --depth 1 origin tag "$TAG" ||
         roll_back "Couldn't fetch $TAG from the code repository."
@@ -308,12 +423,13 @@ main() {
     CHANGED=1
     apply "$COMMIT" "$TAG" || roll_back "Couldn't apply $TAG: $APPLY_ERROR."
     log "Waiting for Songbook to answer at $HEALTH_URL"
-    healthy || roll_back "$TAG didn't pass its health check (the web UI didn't respond or songbook.service isn't running); rolled back."
+    healthy || roll_back "$TAG didn't pass its health check (the web UI didn't respond or songbook.service isn't running)."
 
     as_user_fn sb_write_installed "$WEB" "$TAG" "$COMMIT" || log "warning: couldn't write installed.json"
-    prune_releases
-    status updated "Updated to $TAG."
+    # Installed and healthy: nothing from here on may roll it back.
     DONE=1
+    prune_releases || log "warning: couldn't remove old web UI releases"
+    status updated "Updated to $TAG."
 }
 
 # On one line: the checkout replaces this file mid-run, and bash reads scripts as it goes.

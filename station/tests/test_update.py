@@ -16,7 +16,6 @@ import socket
 import subprocess
 import tarfile
 import threading
-from functools import partial
 from pathlib import Path
 
 import pytest
@@ -118,8 +117,14 @@ class Station:
         venv_bin = self.src / ".venv" / "bin"
         venv_bin.mkdir(parents=True)
         self.python_log = self.root / "python.log"
+        # Lines in fail-labels ("all" or a tag) make `python -m songbook labels` fail for that code.
+        self.fail_labels = self.root / "fail-labels"
         (venv_bin / "python").write_text(
-            f'#!/usr/bin/env bash\necho "$PWD $*" >>"{posix(self.python_log)}"\n', newline="\n")
+            "#!/usr/bin/env bash\n"
+            f'echo "$PWD $* $(cat VERSION 2>/dev/null)" >>"{posix(self.python_log)}"\n'
+            f'f="{posix(self.fail_labels)}"\n'
+            '[[ -f $f ]] && grep -qx -e all -e "$(cat VERSION 2>/dev/null)" "$f" && exit 1\n'
+            "exit 0\n", newline="\n")
         (venv_bin / "python").chmod(0o755)
 
         # The installed web UI: releases/OLD (+ an older leftover), current -> OLD, installed.json.
@@ -191,22 +196,57 @@ class Station:
     def head(self) -> str:
         return git(self.src, "rev-parse", "HEAD")
 
+    def runs_old_code(self) -> bool:
+        """Health stand-in: the station is healthy only while the old commit is checked out."""
+        return (self.src / ".git" / "HEAD").read_text().strip() == self.commits[OLD]
+
+    def half_apply(self, tag: str) -> None:
+        """Leave the station as an interrupted update to TAG would: code and current moved, installed.json not."""
+        git(self.src, "fetch", "-q", "origin", "tag", tag)
+        git(self.src, "checkout", "-q", "--detach", tag)
+        server = self.web / "releases" / tag / "server"
+        server.mkdir(parents=True)
+        (server / "index.mjs").write_text(f"// server {tag}\n")
+        self.bash('ln -sfn "releases/$1" "$2/current"', tag, posix(self.web))
+
     def release_dirs(self) -> set[str]:
         return {p.name for p in (self.web / "releases").iterdir()}
 
 
 def states(result: subprocess.CompletedProcess) -> list[str]:
-    """The status states the updater logged, in order."""
-    return [line.split()[1] for line in result.stdout.splitlines() if line.startswith("status: ")]
+    """The status states the updater logged, in order (repeats of one state, e.g. per step, counted once)."""
+    found: list[str] = []
+    for line in result.stdout.splitlines():
+        if line.startswith("status: ") and (not found or found[-1] != line.split()[1]):
+            found.append(line.split()[1])
+    return found
 
 
 class Server:
-    """A local HTTP server serving a folder (and answering the health check)."""
+    """A local HTTP server serving a folder; /health/ answers 200 while health() is true, else 503."""
 
     def __init__(self, folder: Path) -> None:
-        handler = partial(http.server.SimpleHTTPRequestHandler, directory=str(folder))
-        handler.log_message = lambda *a, **k: None  # type: ignore[assignment]
-        self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        self.health = lambda: True
+        self.health_requests = 0
+        outer = self
+
+        class Handler(http.server.SimpleHTTPRequestHandler):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, directory=str(folder), **kwargs)
+
+            def do_GET(self):  # noqa: N802 (http.server's name)
+                if self.path.startswith("/health"):
+                    outer.health_requests += 1
+                    self.send_response(200 if outer.health() else 503)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                super().do_GET()
+
+            def log_message(self, *args, **kwargs):
+                pass
+
+        self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}"
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
         self.thread.start()
@@ -229,7 +269,7 @@ def station(tmp_path) -> Station:
 @pytest.fixture
 def server(station):
     srv = Server(station.root)
-    station.health_url = srv.url + "/"
+    station.health_url = srv.url + "/health/"
     yield srv
     srv.close()
 
@@ -348,7 +388,8 @@ def test_auto_with_automatic_updates_on_installs(station, server):
     assert station.current() == f"releases/{NEW}"
 
 
-def test_failed_health_check_rolls_back(station):
+def test_failed_health_check_rolls_back(station, server):
+    server.health = station.runs_old_code
     before_installed = station.installed()
     result = station.run()
     assert result.returncode == 1
@@ -356,10 +397,139 @@ def test_failed_health_check_rolls_back(station):
     assert states(result)[-1] == "failed"
     status = station.status()
     assert status["state"] == "failed"
-    assert "health" in status["message"].lower() or "didn't respond" in status["message"]
+    assert "health check" in status["message"]
+    assert f"Rolled back to {OLD}." in status["message"]
+    assert "incomplete" not in status["message"]
     assert station.current() == f"releases/{OLD}"
     assert station.head() == station.commits[OLD]
     assert station.installed() == before_installed
+
+
+def test_health_needs_two_passes_in_a_row(station, server):
+    answers = iter([True, False] * 10)
+    server.health = lambda: next(answers)
+    result = station.run(SONGBOOK_HEALTH_TRIES="4")
+    assert result.returncode == 1
+    assert "health check" in station.status()["message"]
+
+
+def test_health_passes_after_a_slow_start(station, server):
+    answers = iter([False, True, True, True, True, True])
+    server.health = lambda: next(answers)
+    result = station.run(SONGBOOK_HEALTH_TRIES="3")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert station.status()["state"] == "updated"
+
+
+def test_rollback_that_fails_its_health_check_is_reported_incomplete(station):
+    result = station.run()  # the health URL never answers, before or after rolling back
+    assert result.returncode == 1
+    message = station.status()["message"]
+    assert "rollback incomplete" in message.lower()
+    assert "Rolled back to" not in message
+    assert station.current() == f"releases/{OLD}"
+    assert station.head() == station.commits[OLD]
+
+
+def test_mid_apply_failure_rolls_back(station, server):
+    station.fail_labels.write_text(NEW + "\n")
+    result = station.run()
+    assert result.returncode == 1
+    message = station.status()["message"]
+    assert station.status()["state"] == "failed"
+    assert "labels" in message and f"Rolled back to {OLD}." in message
+    assert station.current() == f"releases/{OLD}"
+    assert station.head() == station.commits[OLD]
+    # The labels were rebuilt for the old code on the way back.
+    assert station.python_log.read_text().splitlines()[-1].endswith(OLD)
+
+
+def test_rollback_step_failure_still_restores_current(station, server):
+    station.fail_labels.write_text("all\n")
+    result = station.run()
+    assert result.returncode == 1
+    message = station.status()["message"]
+    assert "rollback incomplete" in message.lower()
+    assert "labels" in message
+    assert station.current() == f"releases/{OLD}"
+    assert station.head() == station.commits[OLD]
+    # Every rollback step still ran: the services were reloaded and restarted after the failure.
+    tail = result.stdout[result.stdout.index("Rolling back"):]
+    assert "daemon-reload" in tail and "restart songbook.service songbook-web.service" in tail
+
+
+def test_interrupted_update_rolls_back_to_the_installed_release(station, server):
+    station.half_apply(NEW)
+    server.health = station.runs_old_code
+    result = station.run()
+    assert result.returncode == 1
+    assert f"Rolled back to {OLD}." in station.status()["message"]
+    assert station.current() == f"releases/{OLD}"
+    assert station.head() == station.commits[OLD]
+    assert OLD in station.release_dirs()
+
+
+def test_interrupted_update_restored_even_when_failing_before_any_change(station, server):
+    station.half_apply(NEW)
+    station.publish(NEW, commit=station.commits[OLD])
+    result = station.run()
+    assert result.returncode == 1
+    assert "doesn't match" in station.status()["message"]
+    assert f"Rolled back to {OLD}." in station.status()["message"]
+    assert station.current() == f"releases/{OLD}"
+    assert station.head() == station.commits[OLD]
+
+
+def test_interrupted_update_then_success_keeps_the_installed_release(station, server):
+    station.half_apply(NEW)
+    result = station.run()
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert station.current() == f"releases/{NEW}"
+    assert station.release_dirs() == {OLD, NEW}
+
+
+def test_status_is_refreshed_at_each_step(station, server):
+    result = station.run()
+    assert result.returncode == 0, result.stdout + result.stderr
+    steps = [line for line in result.stdout.splitlines() if line.startswith(f"status: updating - Updating to {NEW}:")]
+    for step in ("installing Python packages", "downloading the model", "installing the services",
+                 "writing labels", "switching the web UI", "restarting", "checking"):
+        assert any(step in line for line in steps), step
+
+
+def test_stopped_updater_rolls_back_from_its_exit_trap(station, server):
+    server.health = lambda: False
+    proc = subprocess.Popen(
+        [BASH, posix(UPDATE)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+        env=bash_env(station.env(SONGBOOK_HEALTH_TRIES="120", SONGBOOK_HEALTH_INTERVAL="0.5")))
+    lines = []
+    try:
+        for line in proc.stdout:
+            lines.append(line)
+            if line.startswith("Waiting for Songbook"):
+                break
+        pid = next(ln.split("[", 1)[1].split("]", 1)[0] for ln in lines if ln.startswith("songbook-update["))
+        assert station.current() == f"releases/{NEW}"
+        server.health = station.runs_old_code
+        subprocess.run([BASH, "-c", f"kill -TERM {pid}"], check=True, env=bash_env())
+        rest = proc.stdout.read()
+        assert proc.wait(timeout=120) != 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+    status = station.status()
+    assert status["state"] == "failed", "".join(lines) + rest
+    assert "stopped" in status["message"]
+    assert f"Rolled back to {OLD}." in status["message"]
+    assert station.current() == f"releases/{OLD}"
+    assert station.head() == station.commits[OLD]
+
+
+def test_lock_that_cannot_be_opened_is_an_error(station):
+    result = station.run("--check", SONGBOOK_LOCK=posix(station.root / "no" / "such" / "dir" / "x.lock"))
+    assert result.returncode == 1
+    assert station.status()["state"] == "failed"
+    assert "lock" in station.status()["message"]
 
 
 def test_commit_mismatch_fails_without_changes(station):
