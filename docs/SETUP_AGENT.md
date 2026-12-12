@@ -113,15 +113,15 @@ on the network. Re-running it is safe: it keeps the settings and data.
 
 **Success:** "Songbook is installed. After the restart, open:" with the station's
 `http://songbook….local` address and IP address, then "Connection … closed" as the Pi reboots.
-Use the new name from here on. If it stops, it prints "Songbook install stopped (<step>): …"
+Use the new name from here on: call it `<station>` (for example `songbook`), so the address is `<station>.local`. If it stops, it prints "Songbook install stopped (<step>): …"
 saying what to fix; fix that and run the same command again.
 
 ## 6. Verify
 
-Wait for SSH again (step 3, with the new name), then give the services a minute:
+Wait for SSH again (step 3, with `<station>` in place of `<hostname>`), then give the services a minute:
 
 ```bash
-ssh <user>@<hostname>.local 'systemctl is-active songbook songbook-web; systemctl is-enabled songbook-update.timer; systemctl --failed --no-legend; test -f /etc/songbook/web-ui/auth.conf && echo password-set; grep -E "^(LATITUDE|LONGITUDE|SITE_NAME)=" /etc/songbook/songbook.conf; hostname -I'
+ssh <user>@<station>.local 'systemctl is-active songbook songbook-web; systemctl is-enabled songbook-update.timer; systemctl --failed --no-legend; test -f /etc/songbook/web-ui/auth.conf && echo password-set; grep -E "^(LATITUDE|LONGITUDE|SITE_NAME)=" /etc/songbook/songbook.conf; hostname -I'
 ```
 
 **Success:**
@@ -134,20 +134,20 @@ ssh <user>@<hostname>.local 'systemctl is-active songbook songbook-web; systemct
 Then check that recordings are being analysed:
 
 ```bash
-ssh <user>@<hostname>.local 'journalctl -u songbook --since "-2 min" --no-pager | grep -c " windows, "'
+ssh <user>@<station>.local 'journalctl -u songbook --since "-2 min" --no-pager | grep -c " windows, "'
 ```
 
 A count above 0 means recordings are being analysed (one line per recording). For a summary of
 settings, model files, database and recordings, run:
 
 ```bash
-ssh <user>@<hostname>.local 'cd ~/songbook/station && ~/songbook/.venv/bin/python -m songbook check'
+ssh <user>@<station>.local 'cd ~/songbook/station && ~/songbook/.venv/bin/python -m songbook check'
 ```
 
 Then check the pages:
 
 ```bash
-ssh <user>@<hostname>.local 'for page in today timeline birds learn; do curl -s -o /dev/null -w "%{http_code} " http://localhost/$page; done'
+ssh <user>@<station>.local 'for page in today timeline birds learn; do curl -s -o /dev/null -w "%{http_code} " http://localhost/$page; done'
 ```
 
 **Success:** `200 200 200 200`.
@@ -156,7 +156,7 @@ ssh <user>@<hostname>.local 'for page in today timeline birds learn; do curl -s 
 
 Tell the person:
 
-- Open `http://<hostname>.local`, or `http://<IP address>` if that name doesn't load. Type the
+- Open `http://<station>.local`, or `http://<IP address>` if that name doesn't load. Type the
   `http://`.
 - On Android, use the IP address: Android often can't open `.local` names. On any phone, **Add to
   Home Screen** opens the station like an app.
@@ -168,7 +168,7 @@ Tell the person:
   the mic, for 30 seconds in a quiet room. You can watch for it:
 
 ```bash
-ssh <user>@<hostname>.local 'sqlite3 ~/songbook-data/songbook.db "select Com_Name, round(Confidence,2), Time from detections order by rowid desc limit 5"'
+ssh <user>@<station>.local 'sqlite3 ~/songbook-data/songbook.db "select Com_Name, round(Confidence,2), Time from detections order by rowid desc limit 5"'
 ```
 
 ## When something is wrong
@@ -218,7 +218,7 @@ The installer said "No terminal attached" or "No password set" at the "Web UI pa
 (usually because `ssh` ran without `-t`). Have the person set it in a terminal they can type into:
 
 ```bash
-ssh -t <user>@<hostname>.local '~/songbook/station/bin/songbook-password'
+ssh -t <user>@<station>.local '~/songbook/station/bin/songbook-password'
 ```
 
 ### The person can't sign in
@@ -235,7 +235,7 @@ above. After 20 wrong tries, sign-in makes them wait 30 seconds, doubling each t
 
 ### Station says no microphone, or silence
 
-Check that the Pi sees a capture device with `ssh <user>@<hostname>.local 'arecord -l'`. The
+Check that the Pi sees a capture device with `ssh <user>@<station>.local 'arecord -l'`. The
 station records from the ALSA device in `REC_CARD` (`default` unless changed) in
 `/etc/songbook/songbook.conf`. When recording fails, `journalctl -u songbook` shows the recorder
 retrying ("could not start recording", or arecord exiting with its last output), and "no new
