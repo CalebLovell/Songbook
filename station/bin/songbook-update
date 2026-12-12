@@ -251,8 +251,9 @@ apply() {
     [[ -z $APPLY_ERROR ]]
 }
 
-# One health probe: the web UI answers below 500 and songbook.service is active. Prints the
-# services' restart counts (to spot a crash loop between probes); returns 1 if unhealthy.
+# One health probe: the web UI answers below 500 and songbook.service is active (Type=notify: it
+# has loaded its models and started its workers). Prints the services' restart counts (to spot a
+# crash loop between probes); returns 1 if unhealthy.
 probe() {
     local code
     code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -- "$HEALTH_URL" 2>/dev/null || true)

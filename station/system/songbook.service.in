@@ -5,7 +5,10 @@ After=network.target
 RequiresMountsFor=@DATA_DIR@/incoming
 
 [Service]
-Type=simple
+# Ready (READY=1) only once the models are loaded and the workers run: the updater's health
+# check relies on that. A Pi 4 can take a while to load the model.
+Type=notify
+TimeoutStartSec=180
 User=@USER@
 WorkingDirectory=@HOME@/songbook/station
 ExecStart=@HOME@/songbook/.venv/bin/python -m songbook run

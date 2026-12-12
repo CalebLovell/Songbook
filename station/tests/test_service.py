@@ -1,8 +1,12 @@
 """Tests for songbook.service: the restart-on-error worker supervisor."""
 import logging
 import signal
+import socket
+import sys
 import threading
 import time
+
+import pytest
 
 from songbook import service
 
@@ -141,3 +145,49 @@ def test_main_stops_cleanly_on_sigint():
 def test_log_format_is_level_component_message():
     record = logging.LogRecord("songbook.recorder", logging.WARNING, __file__, 1, "child %s", ("x",), None)
     assert service.LogFormatter().format(record) == "WARNING recorder: child x"
+
+
+# ---- systemd readiness (Type=notify)
+
+def test_notify_ready_without_notify_socket_is_quiet(caplog):
+    assert service.notify_ready({}) is False
+    assert not caplog.records
+
+
+@pytest.mark.skipif(not hasattr(socket, "AF_UNIX") or sys.platform == "win32",
+                    reason="needs AF_UNIX datagram sockets")
+def test_notify_ready_sends_ready_to_the_notify_socket(tmp_path):
+    path = str(tmp_path / "notify.sock")
+    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as listener:
+        listener.bind(path)
+        listener.settimeout(5)
+        assert service.notify_ready({"NOTIFY_SOCKET": path}) is True
+        assert listener.recv(64) == b"READY=1"
+
+
+def test_notify_ready_survives_an_unreachable_socket(tmp_path):
+    assert service.notify_ready({"NOTIFY_SOCKET": str(tmp_path / "missing.sock")}) is False
+
+
+def test_main_reports_ready_only_once_workers_run():
+    stop = threading.Event()
+    w = Steady()
+    seen = []
+
+    def notify():
+        seen.append(w.starts)
+        stop.set()
+
+    assert service.main(workers={"w": w}, stop=stop, restart_delay_s=0.01, notify=notify) == 0
+    assert len(seen) == 1
+
+
+def test_main_does_not_report_ready_when_startup_fails(monkeypatch):
+    def broken():
+        raise RuntimeError("model missing")
+
+    monkeypatch.setattr(service, "build_workers", broken)
+    monkeypatch.setattr(service, "setup_logging", lambda: None)
+    called = []
+    assert service.main(notify=lambda: called.append(1)) == 1
+    assert called == []

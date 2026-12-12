@@ -127,6 +127,9 @@ def test_songbook_service(rendered):
     assert one(u, "Service", "Restart") == "always"
     assert one(u, "Service", "RestartSec") == "5"
     assert one(u, "Service", "Nice") == "0"
+    # Ready (READY=1) only once the models are loaded and the workers run; a Pi needs time for that.
+    assert one(u, "Service", "Type") == "notify"
+    assert int(one(u, "Service", "TimeoutStartSec")) >= 180
     assert one(u, "Install", "WantedBy") == "multi-user.target"
     after = " ".join(values(u, "Unit", "After")).split()
     assert "network.target" in after

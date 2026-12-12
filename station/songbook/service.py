@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import collections
 import logging
+import os
 import signal
+import socket
 import sys
 import threading
 import time
 from pathlib import Path
-from typing import Callable, Mapping, Optional, Protocol
+from typing import Any, Callable, Mapping, Optional, Protocol
 
 log = logging.getLogger("songbook.service")
 
@@ -44,11 +46,30 @@ def setup_logging(level: int = logging.INFO) -> None:
     root.setLevel(level)
 
 
+def notify_ready(env: Mapping[str, str] = os.environ) -> bool:
+    """Tell systemd (Type=notify) the station is up: READY=1 to $NOTIFY_SOCKET. False, quietly, without one."""
+    address = env.get("NOTIFY_SOCKET", "")
+    if not address or not hasattr(socket, "AF_UNIX"):
+        return False
+    if address.startswith("@"):
+        address = "\0" + address[1:]  # abstract namespace
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
+            sock.connect(address)
+            sock.sendall(b"READY=1")
+    except OSError as exc:
+        log.warning("could not notify systemd at %s: %s", env.get("NOTIFY_SOCKET"), exc)
+        return False
+    return True
+
+
 def supervise(workers: Mapping[str, Worker], stop: threading.Event, *, restart_delay_s: float = RESTART_DELAY_S,
               failure_window_s: float = FAILURE_WINDOW_S, max_failures: int = MAX_FAILURES,
-              clock: Callable[[], float] = time.monotonic, stop_timeout_s: float = STOP_TIMEOUT_S) -> int:
+              clock: Callable[[], float] = time.monotonic, stop_timeout_s: float = STOP_TIMEOUT_S,
+              on_started: Optional[Callable[[], Any]] = None) -> int:
     """Run each worker on its own thread until `stop` is set, restarting one that raises (or returns early)
-    after a delay. Returns 1 when a worker fails `max_failures` times within the window, else 0."""
+    after a delay; `on_started` is called once every thread is running. Returns 1 when a worker fails
+    `max_failures` times within the window, else 0."""
     fatal = threading.Event()
 
     def keep_running(name: str, worker: Worker) -> None:
@@ -78,6 +99,8 @@ def supervise(workers: Mapping[str, Worker], stop: threading.Event, *, restart_d
                for name, w in workers.items()]
     for t in threads:
         t.start()
+    if on_started is not None:
+        on_started()
     while not stop.wait(0.2):
         pass
     deadline = time.monotonic() + stop_timeout_s
@@ -122,8 +145,9 @@ def build_workers(model_dir: Path = MODEL_DIR) -> dict[str, Worker]:
 
 def main(workers: Optional[Mapping[str, Worker]] = None, *, stop: Optional[threading.Event] = None,
          restart_delay_s: float = RESTART_DELAY_S, failure_window_s: float = FAILURE_WINDOW_S,
-         max_failures: int = MAX_FAILURES) -> int:
-    """Run the station until SIGTERM/SIGINT (exit 0) or a worker keeps failing (exit 1)."""
+         max_failures: int = MAX_FAILURES, notify: Optional[Callable[[], Any]] = None) -> int:
+    """Run the station until SIGTERM/SIGINT (exit 0) or a worker keeps failing (exit 1). Once the workers
+    run, `notify` (default: READY=1 to systemd) reports the service ready."""
     stop = stop or threading.Event()
     if workers is None:
         setup_logging()
@@ -143,7 +167,7 @@ def main(workers: Optional[Mapping[str, Worker]] = None, *, stop: Optional[threa
             previous[sig] = signal.signal(sig, on_signal)
     try:
         code = supervise(workers, stop, restart_delay_s=restart_delay_s, failure_window_s=failure_window_s,
-                         max_failures=max_failures)
+                         max_failures=max_failures, on_started=notify or notify_ready)
     finally:
         for sig, handler in previous.items():
             signal.signal(sig, handler)  # type: ignore[arg-type]
