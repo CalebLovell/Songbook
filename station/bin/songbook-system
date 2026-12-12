@@ -78,6 +78,16 @@ mount_unit_name() {
     fi
 }
 
+# Collapse repeated slashes and drop a trailing one.
+tidy_path() {
+    local p=$1
+    while [[ $p == *//* ]]; do
+        p=${p//\/\//\/}
+    done
+    [[ $p == / ]] || p=${p%/}
+    printf '%s' "$p"
+}
+
 check_user() {
     [[ $1 =~ ^[a-z_][a-z0-9_-]*$ ]] || die "user '$1' isn't a plain user name"
     [[ $1 != root ]] || die "the station user can't be root; pass --user <name>"
@@ -170,7 +180,10 @@ install_all() {
     for f in "$work"/systemd/*; do
         run_root install -m 0644 "$f" "$SYSTEMD_DIR/$(basename "$f")"
     done
-    run_root install -m 0440 "$work/sudoers.d/songbook" "$SUDOERS_FILE"
+    # Atomic: sudo ignores file names containing a dot, so a half-written .songbook.new is
+    # harmless; the rename then swaps the checked file in at once.
+    run_root install -m 0440 "$work/sudoers.d/songbook" "$(dirname "$SUDOERS_FILE")/.songbook.new"
+    run_root mv -f "$(dirname "$SUDOERS_FILE")/.songbook.new" "$SUDOERS_FILE"
     run_root systemctl daemon-reload
     run_root systemctl enable "$MOUNT_UNIT" songbook.service songbook-web.service songbook-update.timer
     echo "Installed Songbook units for $USER_NAME (data in $DATA_DIR)"
@@ -202,13 +215,13 @@ main() {
         HOME_DIR=$(getent passwd "$USER_NAME" | cut -d: -f6) || true
         [[ -n $HOME_DIR ]] || die "can't find the home of $USER_NAME; pass --home"
     fi
-    HOME_DIR=${HOME_DIR%/}
+    HOME_DIR=$(tidy_path "$HOME_DIR")
     check_path home "$HOME_DIR"
     if [[ -z $DATA_DIR ]]; then
         DATA_DIR=$(config_data_dir)
         DATA_DIR=${DATA_DIR:-$HOME_DIR/songbook-data}
     fi
-    DATA_DIR=${DATA_DIR%/}
+    DATA_DIR=$(tidy_path "$DATA_DIR")
     check_path "data dir" "$DATA_DIR"
     MOUNT_UNIT=$(mount_unit_name "$DATA_DIR/incoming")
 

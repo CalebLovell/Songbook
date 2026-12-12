@@ -68,6 +68,9 @@ main() {
         shift
     done
 
+    # As root, ~ is /root: the wrong web UI and data folders, and sudo is the wrong tool anyway.
+    [[ $EUID -ne 0 ]] || die "run this as the station user, not as root (it uses sudo itself)"
+
     data=$(data_dir)
     mount=$("$SCRIPT_DIR/songbook-system" --mount-name "$data/incoming")
 

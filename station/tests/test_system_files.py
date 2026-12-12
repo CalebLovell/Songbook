@@ -30,7 +30,8 @@ SUDO_COMMANDS = [
     "/usr/bin/systemctl start songbook.service",
     "/usr/bin/systemctl --no-block reboot",
     "/usr/bin/systemctl --no-block poweroff",
-    "/usr/bin/timedatectl set-timezone *",
+    # The contract's <Area/City> wildcard, as a sudo regex that matches only a timezone name.
+    "/usr/bin/timedatectl ^set-timezone [A-Za-z_+-]+(/[A-Za-z0-9_+-]+)*$",
     "/usr/bin/tee /etc/timezone",
     "/usr/bin/systemctl start songbook-update-check.service",
     "/usr/bin/systemctl start --no-block songbook-update-now.service",
@@ -202,6 +203,30 @@ def test_sudoers_is_exactly_the_contract_commands(rendered):
     assert lines == [f"pi ALL=(root) NOPASSWD: {cmd}" for cmd in SUDO_COMMANDS]
 
 
+def test_timezone_rule_is_a_regex_for_one_name(rendered):
+    text = (rendered / "sudoers.d" / "songbook").read_text(encoding="utf-8")
+    assert "set-timezone *" not in text
+    rule = re.compile(r"^set-timezone [A-Za-z_+-]+(/[A-Za-z0-9_+-]+)*$")
+    for ok in ("set-timezone Europe/Amsterdam", "set-timezone America/Argentina/Buenos_Aires",
+               "set-timezone Etc/GMT+5", "set-timezone UTC"):
+        assert rule.match(ok), ok
+    for bad in ("set-timezone Europe/Amsterdam --host=x", "set-timezone ../etc", "set-timezone",
+                "set-timezone A B", "set-ntp false"):
+        assert not rule.match(bad), bad
+
+
+def test_double_slashes_are_collapsed(tmp_path):
+    result = render(tmp_path, home="//home//pi/", data="/home//pi///songbook-data/")
+    assert result.returncode == 0, result.stderr
+    assert f"systemd/{MOUNT_NAME}" in manifest(tmp_path)
+    u = units(tmp_path)
+    assert one(u["songbook.service"], "Service", "ExecStart") == "/home/pi/songbook/.venv/bin/python -m songbook run"
+    assert one(u[MOUNT_NAME], "Mount", "Where") == "/home/pi/songbook-data/incoming"
+    for path in tmp_path.rglob("*"):
+        if path.is_file() and path.name != "MANIFEST":
+            assert "//" not in path.read_text(encoding="utf-8"), path.name
+
+
 def test_other_user_home_and_data_dir(tmp_path):
     result = render(tmp_path, user="song-bird", home="/srv/song-bird", data="/data/my-songs.v2")
     assert result.returncode == 0, result.stderr
@@ -328,6 +353,13 @@ def test_install_validates_sudoers_then_installs_and_enables(tmp_path):
     reload_ = [i for i, c in enumerate(calls) if c == "systemctl daemon-reload"]
     enable = [c for c in calls if c.startswith("systemctl enable")]
     assert visudo and reload_ and visudo[0] < reload_[0]
+    # Sudoers goes in atomically: a dotted temp name (sudo skips it), then a rename.
+    sudoers = posix(tmp_path / "etc" / "sudoers.d")
+    staged = [i for i, c in enumerate(calls)
+              if c.startswith("sudo install -m 0440 ") and c.endswith(f"{sudoers}/.songbook.new")]
+    moved = [i for i, c in enumerate(calls) if c == f"sudo mv -f {sudoers}/.songbook.new {sudoers}/songbook"]
+    assert staged and moved and staged[0] < moved[0]
+    assert not (tmp_path / "etc" / "sudoers.d" / ".songbook.new").exists()
     assert enable == [f"systemctl enable {INSTALL_MOUNT} songbook.service songbook-web.service songbook-update.timer"]
 
 

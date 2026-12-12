@@ -1,11 +1,12 @@
 # Managed by Songbook (station/bin/songbook-system); install and update overwrite this file.
-# Exactly the commands the web UI runs with sudo, nothing else.
+# Exactly the commands the web UI runs with sudo, nothing else. The timezone rule is a sudo
+# regex (sudo 1.9.10+) matching one timezone name such as Europe/Amsterdam.
 @USER@ ALL=(root) NOPASSWD: /usr/bin/systemctl restart songbook.service
 @USER@ ALL=(root) NOPASSWD: /usr/bin/systemctl stop songbook.service
 @USER@ ALL=(root) NOPASSWD: /usr/bin/systemctl start songbook.service
 @USER@ ALL=(root) NOPASSWD: /usr/bin/systemctl --no-block reboot
 @USER@ ALL=(root) NOPASSWD: /usr/bin/systemctl --no-block poweroff
-@USER@ ALL=(root) NOPASSWD: /usr/bin/timedatectl set-timezone *
+@USER@ ALL=(root) NOPASSWD: /usr/bin/timedatectl ^set-timezone [A-Za-z_+-]+(/[A-Za-z0-9_+-]+)*$
 @USER@ ALL=(root) NOPASSWD: /usr/bin/tee /etc/timezone
 @USER@ ALL=(root) NOPASSWD: /usr/bin/systemctl start songbook-update-check.service
 @USER@ ALL=(root) NOPASSWD: /usr/bin/systemctl start --no-block songbook-update-now.service

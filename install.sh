@@ -122,6 +122,9 @@ get_code() {
         die "couldn't fetch '$REF' from $REPO (a commit needs its full 40-character SHA)"
     git -C "$SRC" checkout -q --detach FETCH_HEAD ||
         die "couldn't check out '$REF' in $SRC; local changes there? (git -C $SRC status)"
+    if [[ ! -x $SRC/station/bin/songbook-system ]]; then
+        die "'$REF' predates the Songbook station rewrite (no station/bin/songbook-system). Set SONGBOOK_REF to a newer branch, tag or commit."
+    fi
     info "Checked out $(git -C "$SRC" rev-parse --short=7 HEAD)"
 }
 
@@ -165,10 +168,40 @@ locate() {
     return 1
 }
 
+# DATA_DIR from an existing config (quotes, CR and repeated slashes removed), or nothing.
+config_data_dir() {
+    local line value=""
+    while IFS= read -r line || [[ -n $line ]]; do
+        if [[ $line =~ ^[[:space:]]*DATA_DIR[[:space:]]*=(.*)$ ]]; then
+            value=${BASH_REMATCH[1]}
+        fi
+    done <"$CONF"
+    value=${value%$'\r'}
+    value=${value#\"}
+    value=${value%\"}
+    while [[ $value == *//* ]]; do
+        value=${value//\/\//\/}
+    done
+    [[ $value == / ]] || value=${value%/}
+    printf '%s' "$value"
+}
+
 write_config() {
     step "Writing settings"
     sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 755 "$CONF_DIR"
-    local lat=0 lon=0 place="" tz="" current_tz
+    if [[ -e $CONF ]]; then
+        # Re-run: keep every setting, and use the data folder this station already has.
+        local existing
+        existing=$(config_data_dir)
+        if [[ -n $existing ]]; then
+            [[ $existing == /* ]] || die "DATA_DIR in $CONF ('$existing') isn't an absolute path; fix it and run again"
+            DATA=$existing
+        fi
+        info "Keeping the existing $CONF (data in $DATA)"
+        return
+    fi
+
+    local lat=0 lon=0 place="" tz="" current_tz tmp
     if locate; then
         lat=$(LC_ALL=C printf '%.4f' "$(jq -r '.lat' <<<"$LOCATION_JSON")")
         lon=$(LC_ALL=C printf '%.4f' "$(jq -r '.lon' <<<"$LOCATION_JSON")")
@@ -179,13 +212,9 @@ write_config() {
         tz=$(jq -r '.timezone // empty' <<<"$LOCATION_JSON")
     fi
 
-    if [[ -e $CONF ]]; then
-        info "Keeping the existing $CONF"
-    else
-        local tmp
-        tmp=$(mktemp "$CONF_DIR/.songbook.conf.XXXXXX")
-        CLEANUP_PATHS+=("$tmp")
-        cat >"$tmp" <<EOF
+    tmp=$(mktemp "$CONF_DIR/.songbook.conf.XXXXXX")
+    CLEANUP_PATHS+=("$tmp")
+    cat >"$tmp" <<EOF
 # Songbook station settings. The web UI's Settings page edits this file; you can too
 # (KEY=value, one per line). Restart songbook.service after editing by hand.
 SITE_NAME="Songbook Station"
@@ -212,13 +241,12 @@ DATA_DIR=$DATA
 AUTOMATIC_UPDATE=1
 UPDATE_REPO=$REPO
 EOF
-        chmod 664 "$tmp"
-        mv -f -- "$tmp" "$CONF"
-        if [[ -n $place ]]; then
-            info "Location from this network: $place ($lat, $lon)"
-        else
-            info "Couldn't guess the location; set it in the web UI's Settings."
-        fi
+    chmod 664 "$tmp"
+    mv -f -- "$tmp" "$CONF"
+    if [[ -n $place ]]; then
+        info "Location from this network: $place ($lat, $lon)"
+    else
+        info "Couldn't guess the location; set it in the web UI's Settings."
     fi
 
     current_tz=$(timedatectl show -p Timezone --value 2>/dev/null || cat /etc/timezone 2>/dev/null || true)
@@ -262,9 +290,8 @@ set_hostname() {
         fi
     done
     [[ -n $name ]] || die "songbook, songbook-2 … songbook-20 are all taken on this network"
-    if [[ $(hostname) != "$name" ]]; then
-        sudo hostnamectl set-hostname "$name"
-    fi
+    # Hosts and user-data first, so the new name resolves the moment it is set
+    # (otherwise sudo warns "unable to resolve host" and waits on DNS).
     if grep -q '^127\.0\.1\.1[[:space:]]' /etc/hosts; then
         sudo sed -i --follow-symlinks "s/^127\.0\.1\.1[[:space:]].*/127.0.1.1\t$name/" /etc/hosts
     else
@@ -272,6 +299,9 @@ set_hostname() {
     fi
     if [[ -f /boot/firmware/user-data ]] && grep -q '^hostname:' /boot/firmware/user-data; then
         sudo sed -i --follow-symlinks "s/^hostname:.*/hostname: $name/" /boot/firmware/user-data
+    fi
+    if [[ $(hostname) != "$name" ]]; then
+        sudo hostnamectl set-hostname "$name"
     fi
     sudo systemctl enable avahi-daemon >/dev/null
     sudo systemctl restart avahi-daemon
@@ -344,22 +374,32 @@ activate_web_ui() {
     info "Web UI $version is installed"
 }
 
-# Install the published bundle when REF is a release tag of exactly this commit.
-web_ui_from_release() {
-    local commit=$1 tmp json bundle sha version unpacked root
+# True (and RELEASE_JSON set) when REF is a release tag whose release.json names exactly this
+# commit. Only checks: it may return 1, so it must not do any installing.
+RELEASE_JSON=""
+release_matches() {
+    local commit=$1 json
     [[ $REF =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
+    json=$(curl -fsSL --retry 3 --max-time 60 "https://github.com/$REPO/releases/download/$REF/release.json" \
+        2>/dev/null) || return 1
+    [[ $(jq -r '.commit // empty' <<<"$json") == "$commit" ]] || return 1
+    [[ $(jq -r '.version // empty' <<<"$json") == "$REF" ]] || return 1
+    [[ $(jq -r '.bundle // empty' <<<"$json") =~ ^[A-Za-z0-9._-]+$ ]] || return 1
+    [[ -n $(jq -r '.sha256 // empty' <<<"$json") ]] || return 1
+    RELEASE_JSON=$json
+}
+
+# Install the bundle release_matches found. Runs with errexit on: any failure stops the install.
+web_ui_from_release() {
+    local commit=$1 tmp bundle sha version unpacked root
+    version=$(jq -r '.version' <<<"$RELEASE_JSON")
+    bundle=$(jq -r '.bundle' <<<"$RELEASE_JSON")
+    sha=$(jq -r '.sha256' <<<"$RELEASE_JSON")
     tmp=$(mktemp -d)
     CLEANUP_PATHS+=("$tmp")
-    json=$(curl -fsSL --retry 3 --max-time 60 "https://github.com/$REPO/releases/download/$REF/release.json" 2>/dev/null) ||
-        return 1
-    [[ $(jq -r '.commit // empty' <<<"$json") == "$commit" ]] || return 1
-    version=$(jq -r '.version // empty' <<<"$json")
-    bundle=$(jq -r '.bundle // empty' <<<"$json")
-    sha=$(jq -r '.sha256 // empty' <<<"$json")
-    [[ $version == "$REF" && $bundle =~ ^[A-Za-z0-9._-]+$ && -n $sha ]] || return 1
-    info "Downloading the $REF web UI bundle"
+    info "Downloading the $version web UI bundle"
     curl -fL --retry 3 --connect-timeout 20 --max-time 1800 -sS -o "$tmp/$bundle" \
-        "https://github.com/$REPO/releases/download/$REF/$bundle" || return 1
+        "https://github.com/$REPO/releases/download/$REF/$bundle" || die "couldn't download $bundle"
     [[ $(sha256sum "$tmp/$bundle" | cut -d' ' -f1) == "$sha" ]] || die "$bundle failed its SHA-256 check"
     unpacked=$tmp/unpacked
     mkdir -p "$unpacked"
@@ -367,7 +407,7 @@ web_ui_from_release() {
     if [[ -f $unpacked/server/index.mjs ]]; then
         root=$unpacked
     else
-        root=$(find "$unpacked" -mindepth 2 -maxdepth 3 -path '*/server/index.mjs' -printf '%h\n' | head -n 1)
+        root=$(find "$unpacked" -mindepth 2 -maxdepth 3 -path '*/server/index.mjs' -printf '%h\n' | head -n 1 || true)
         root=${root%/server}
     fi
     [[ -n $root && -f $root/server/index.mjs ]] || die "$bundle has no server/index.mjs"
@@ -402,7 +442,11 @@ web_ui() {
     local commit
     commit=$(git -C "$SRC" rev-parse HEAD)
     mkdir -p "$WEB"
-    web_ui_from_release "$commit" || web_ui_from_source "$commit"
+    if release_matches "$commit"; then
+        web_ui_from_release "$commit"
+    else
+        web_ui_from_source "$commit"
+    fi
 }
 
 # 13 --------------------------------------------------------------------------------------------
