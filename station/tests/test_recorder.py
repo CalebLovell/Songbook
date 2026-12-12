@@ -1,0 +1,276 @@
+"""Tests for songbook.recorder: commands and child supervision."""
+import subprocess
+import sys
+import threading
+import time
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from songbook.config import Settings
+from songbook.recorder import Recorder, recording_commands
+
+INCOMING = Path("/data/incoming")
+
+
+def flag(cmd, name):
+    return cmd[cmd.index(name) + 1]
+
+
+# ---- recording_commands
+
+def test_microphone_command():
+    s = Settings(channels=2, recording_length=15, rec_card="default")
+    cmds = recording_commands(s, INCOMING)
+    assert len(cmds) == 1
+    cmd = cmds[0]
+    assert cmd[0] == "arecord"
+    assert flag(cmd, "-D") == "default"
+    assert flag(cmd, "-f") == "S16_LE"
+    assert flag(cmd, "-c") == "2"
+    assert flag(cmd, "-r") == "48000"
+    assert flag(cmd, "-t") == "wav"
+    assert flag(cmd, "--max-file-time") == "15"
+    assert "--use-strftime" in cmd
+    assert Path(cmd[-1]).parent == INCOMING
+    assert cmd[-1].endswith("%Y-%m-%d-songbook-%H:%M:%S.wav")
+
+
+def test_microphone_command_follows_settings():
+    cmd = recording_commands(Settings(channels=1, recording_length=30, rec_card="hw:1,0"), INCOMING)[0]
+    assert (flag(cmd, "-D"), flag(cmd, "-c"), flag(cmd, "--max-file-time")) == ("hw:1,0", "1", "30")
+
+
+def test_stream_commands():
+    s = Settings(channels=1, recording_length=15,
+                 rtsp_stream=("rtsp://cam.local/live", "https://radio.example/stream.mp3"))
+    cmds = recording_commands(s, INCOMING)
+    assert len(cmds) == 2
+    rtsp, http = cmds
+    for n, cmd in enumerate(cmds, start=1):
+        assert cmd[0] == "ffmpeg"
+        assert flag(cmd, "-ar") == "48000"
+        assert flag(cmd, "-ac") == "1"
+        assert flag(cmd, "-c:a") == "pcm_s16le"
+        assert flag(cmd, "-f") == "segment"
+        assert flag(cmd, "-segment_time") == "15"
+        assert flag(cmd, "-strftime") == "1"
+        assert flag(cmd, "-reset_timestamps") == "1"
+        assert Path(cmd[-1]).parent == INCOMING
+        assert cmd[-1].endswith(f"%Y-%m-%d-songbook-RTSP_{n}-%H:%M:%S.wav")
+    assert flag(rtsp, "-i") == "rtsp://cam.local/live"
+    assert flag(rtsp, "-rtsp_transport") == "tcp"
+    assert int(flag(rtsp, "-timeout")) <= 10_000_000
+    assert flag(http, "-i") == "https://radio.example/stream.mp3"
+    assert "-rtsp_transport" not in http
+    assert int(flag(http, "-rw_timeout")) <= 10_000_000
+    assert rtsp.index("-rtsp_transport") < rtsp.index("-i")
+
+
+# ---- supervision
+
+class FakeSource:
+    def __init__(self, settings):
+        self.settings = settings
+
+    def current(self):
+        return self.settings
+
+
+class FakeClock:
+    def __init__(self):
+        self.t = 0.0
+
+    def __call__(self):
+        return self.t
+
+
+def failing(settings, incoming):
+    return [[sys.executable, "-c", "exit(1)"]]
+
+
+def sleeping(settings, incoming):
+    return [[sys.executable, "-c", "import time; time.sleep(60)"]]
+
+
+def run_in_thread(rec):
+    stop = threading.Event()
+    t = threading.Thread(target=rec.run, args=(stop,), daemon=True)
+    t.start()
+    return stop, t
+
+
+def wait_for(cond, timeout=10.0):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if cond():
+            return True
+        time.sleep(0.01)
+    return False
+
+
+def test_failing_child_restarts_with_growing_delay(tmp_path):
+    clock = FakeClock()
+    delays = []
+    stop = threading.Event()
+
+    def sleep(event, seconds):
+        delays.append(seconds)
+        clock.t += seconds
+        if len(delays) >= 7:
+            stop.set()
+
+    rec = Recorder(FakeSource(Settings()), tmp_path, command_factory=failing, clock=clock, sleep=sleep,
+                   poll_s=0.01)
+    t = threading.Thread(target=rec.run, args=(stop,), daemon=True)
+    t.start()
+    t.join(30)
+    assert not t.is_alive()
+    assert delays[:7] == [2, 4, 8, 16, 32, 60, 60]
+
+
+def test_delay_resets_after_a_long_run(tmp_path):
+    clock = FakeClock()
+    delays = []
+    stop = threading.Event()
+    long_runs = iter([False, False, True, False])
+
+    def popen(*args, **kw):
+        proc = subprocess.Popen(*args, **kw)
+        if next(long_runs, False):
+            clock.t += 61  # this child "ran" for 61 s before failing
+        return proc
+
+    def sleep(event, seconds):
+        delays.append(seconds)
+        clock.t += seconds
+        if len(delays) >= 4:
+            stop.set()
+
+    rec = Recorder(FakeSource(Settings()), tmp_path, command_factory=failing, clock=clock, sleep=sleep,
+                   popen=popen, poll_s=0.01)
+    t = threading.Thread(target=rec.run, args=(stop,), daemon=True)
+    t.start()
+    t.join(30)
+    assert delays[:4] == [2, 4, 2, 4]
+
+
+def test_settings_change_restarts_children(tmp_path):
+    source = FakeSource(Settings(rec_card="default"))
+    seen = []
+    procs = []
+
+    def factory(settings, incoming):
+        seen.append(settings.rec_card)
+        return sleeping(settings, incoming)
+
+    def popen(*args, **kw):
+        proc = subprocess.Popen(*args, **kw)
+        procs.append(proc)
+        return proc
+
+    rec = Recorder(source, tmp_path, command_factory=factory, popen=popen, poll_s=0.01)
+    stop, t = run_in_thread(rec)
+    try:
+        assert wait_for(lambda: len(procs) == 1)
+        source.settings = replace(source.settings, confidence=0.5)  # not a recording setting
+        time.sleep(0.2)
+        assert len(procs) == 1 and procs[0].poll() is None
+        source.settings = replace(source.settings, rec_card="hw:1,0")
+        assert wait_for(lambda: len(procs) == 2)
+        assert procs[0].wait(10) is not None
+        assert seen == ["default", "hw:1,0"]
+        assert procs[1].poll() is None
+    finally:
+        stop.set()
+        t.join(15)
+    assert not t.is_alive()
+    assert all(p.poll() is not None for p in procs)
+
+
+@pytest.mark.parametrize("field,value", [("rtsp_stream", ("rtsp://x/1",)), ("channels", 1),
+                                         ("recording_length", 30)])
+def test_each_recording_setting_restarts(tmp_path, field, value):
+    source = FakeSource(Settings())
+    procs = []
+
+    def popen(*args, **kw):
+        procs.append(subprocess.Popen(*args, **kw))
+        return procs[-1]
+
+    rec = Recorder(source, tmp_path, command_factory=sleeping, popen=popen, poll_s=0.01)
+    stop, t = run_in_thread(rec)
+    try:
+        assert wait_for(lambda: len(procs) == 1)
+        source.settings = replace(source.settings, **{field: value})
+        assert wait_for(lambda: len(procs) == 2)
+    finally:
+        stop.set()
+        t.join(15)
+
+
+def test_pause_and_resume(tmp_path):
+    procs = []
+
+    def popen(*args, **kw):
+        procs.append(subprocess.Popen(*args, **kw))
+        return procs[-1]
+
+    rec = Recorder(FakeSource(Settings()), tmp_path, command_factory=sleeping, popen=popen, poll_s=0.01)
+    stop, t = run_in_thread(rec)
+    try:
+        assert wait_for(lambda: len(procs) == 1)
+        rec.pause()
+        assert procs[0].poll() is not None  # stopped before pause() returns
+        time.sleep(0.2)
+        assert len(procs) == 1
+        rec.resume()
+        assert wait_for(lambda: len(procs) == 2)
+    finally:
+        stop.set()
+        t.join(15)
+    assert not t.is_alive()
+    assert all(p.poll() is not None for p in procs)
+
+
+def test_stop_terminates_children_promptly(tmp_path):
+    procs = []
+
+    def popen(*args, **kw):
+        procs.append(subprocess.Popen(*args, **kw))
+        return procs[-1]
+
+    rec = Recorder(FakeSource(Settings()), tmp_path, command_factory=sleeping, popen=popen, poll_s=0.01)
+    stop, t = run_in_thread(rec)
+    assert wait_for(lambda: len(procs) == 1)
+    began = time.monotonic()
+    stop.set()
+    t.join(15)
+    assert not t.is_alive()
+    assert time.monotonic() - began < 5
+    assert procs[0].poll() is not None
+
+
+def test_loop_survives_a_failing_step(tmp_path):
+    calls = []
+    procs = []
+
+    def factory(settings, incoming):
+        calls.append(1)
+        if len(calls) == 1:
+            raise OSError("incoming folder not writable")
+        return sleeping(settings, incoming)
+
+    def popen(*args, **kw):
+        procs.append(subprocess.Popen(*args, **kw))
+        return procs[-1]
+
+    rec = Recorder(FakeSource(Settings()), tmp_path, command_factory=factory, popen=popen, poll_s=0.01)
+    stop, t = run_in_thread(rec)
+    try:
+        assert wait_for(lambda: len(procs) == 1)
+    finally:
+        stop.set()
+        t.join(15)
+    assert not t.is_alive()
