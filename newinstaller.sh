@@ -46,7 +46,8 @@ fi
 REPO=${BIRDNET_REPO:-CalebLovell/Songbook}
 # The newest release, so the station starts on the same version the updater
 # would bring it to; main only while the project has no releases yet.
-branch=$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null | jq -r '.tag_name // empty')
+# BIRDNET_BRANCH installs a branch instead, for trying unreleased work.
+branch=${BIRDNET_BRANCH:-$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null | jq -r '.tag_name // empty')}
 branch=${branch:-main}
 git clone -b $branch --depth=1 https://github.com/${REPO}.git ${HOME}/BirdNET-Pi || {
   echo "The installation exited unsuccessfully."

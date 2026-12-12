@@ -62,6 +62,9 @@ LOCATION_PLACE="$LOCATION_PLACE"
 
 SF_THRESH=0.03
 
+## MODEL picks the detection model. This branch runs BirdNET+ V3.0 (pruned).
+MODEL=BirdNET+_V3.0_Global_12K_FP16_pruned
+
 #---------------------  BirdWeather Station Information -----------------------#
 #_____________The variable below can be set to have your BirdNET-Pi____________#
 #__________________also act as a BirdWeather listening station_________________#

@@ -56,6 +56,9 @@ cd $my_dir/station/scripts || exit 1
 CURRENT_TIMEZONE=$(timedatectl show --value --property=Timezone)
 [ -f /etc/timezone ] && echo "$CURRENT_TIMEZONE" | sudo tee /etc/timezone > /dev/null
 
+# BirdNET+ V3.0 isn't in the repo: fetch it from Zenodo, checksums checked.
+./install_v3_model.sh || exit 1
+
 ./install_language_label.sh || exit 1
 
 exit 0
