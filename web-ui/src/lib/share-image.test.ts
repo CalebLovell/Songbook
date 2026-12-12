@@ -97,6 +97,17 @@ test("the highlights image has a section per highlight, most notable first", () 
 	);
 });
 
+test("a section with one regular says Regular", () => {
+	const highlights = input.highlights.map((h) =>
+		h.kind === "consistent" ? { ...h, total: 1, birds: named("Blue Jay") } : h,
+	);
+	assert.ok(
+		build({ highlights })?.highlights?.sections.some(
+			(section) => section.label === "Regular",
+		),
+	);
+});
+
 test("a bird in two highlights appears in both sections", () => {
 	assert.deepEqual(
 		build({
