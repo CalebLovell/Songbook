@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Sequence
 
 import numpy as np
 import soundfile as sf
@@ -103,6 +104,15 @@ def chunk_audio(signal: np.ndarray, rate: int, seconds: float, overlap: float,
 def voice_depth(privacy_threshold: float, n_classes: int) -> int:
     """How many top ranks count as 'voice': the PRIVACY_THRESHOLD share of classes, never below 10."""
     return max(_MIN_VOICE_DEPTH, math.ceil(n_classes * privacy_threshold / 100.0))
+
+
+def keep_needed(pred: Sequence[tuple[str, float]], top_n: int, confidence: float) -> Prediction:
+    """The part of a ranked window the analysis uses: the top `top_n` ranks (the voice mask's depth),
+    or more if more classes score at or above `confidence`."""
+    n = 0
+    while n < len(pred) and pred[n][1] >= confidence:
+        n += 1
+    return list(pred[:max(n, top_n)])
 
 
 def mask_voices(preds: list[Prediction], human_label: str, top_n: int) -> list[Prediction | None]:

@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
+from songbook import pipeline as pipeline_mod
 from songbook import store as store_mod
 from songbook.analyzer import RecordingInfo, parse_recording_name
 from songbook.config import Settings, SettingsSource
@@ -476,3 +477,23 @@ def test_process_logs_detections_and_saved(tmp_path, labels_dir, caplog):
     assert a.process(path) == 1
     line = [r.getMessage() for r in caplog.records if r.getMessage().startswith(path.name)][0]
     assert "2 windows, 2 detections, 1 saved, 0 voice windows masked" in line
+
+
+@pytest.mark.parametrize("privacy,depth", [(0, 10), (3, 30)])
+def test_each_window_keeps_only_what_the_analysis_needs(tmp_path, labels_dir, monkeypatch, privacy, depth):
+    """1000 classes per window, one above CONFIDENCE: a window keeps only its top voice-depth ranks."""
+    kept_sizes = []
+    real_mask = pipeline_mod.mask_voices
+
+    def spy(preds, human, top_n):
+        kept_sizes.extend(len(p) for p in preds)
+        return real_mask(preds, human, top_n)
+
+    monkeypatch.setattr(pipeline_mod, "mask_voices", spy)
+    store = FakeStore()
+    a = analyzer(tmp_path, labels_dir, store=store, source=FakeSource(Settings(privacy_threshold=privacy,
+                                                                               overlap=1.5)))
+    a.process(wav(a.incoming, name("06:31:15"), seconds=15))
+    assert len(kept_sizes) == 10  # 15 s at overlap 1.5: starts 0, 1.5, … 13.5
+    assert max(kept_sizes) == depth
+    assert len(store.calls[0]) == 10

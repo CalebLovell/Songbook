@@ -11,6 +11,7 @@ from songbook.analyzer import (
     RecordingInfo,
     SpeciesLists,
     chunk_audio,
+    keep_needed,
     load_species_lists,
     mask_voices,
     parse_recording_name,
@@ -272,3 +273,26 @@ def test_wren_fixtures_with_real_classifier():
     dets = pick_detections(info, plain, Settings(), None, SpeciesLists(set(), set(), set()),
                            {}, duration_s=15.0)
     assert any(d.sci == "Thryothorus ludovicianus" and d.time == "09:59:43" for d in dets)
+
+
+# ---- keeping only what a window needs
+
+def test_keep_needed_keeps_voice_depth_or_everything_above_the_cutoff():
+    ranked = [(f"Sp{i}", 0.95 - i * 0.05) for i in range(19)] + [(HUMAN, 0.0)]
+    assert keep_needed(ranked, 10, 0.7) == ranked[:10]  # 6 above 0.7: the voice depth wins
+    assert keep_needed(ranked, 3, 0.7) == ranked[:6]  # cutoff inclusive (0.70 kept)
+    assert keep_needed(ranked, 50, 0.7) == ranked
+    assert keep_needed([], 10, 0.7) == []
+
+
+def test_keep_needed_gives_the_same_masks_and_detections():
+    wins = [window(), window(human_rank=9), window(), window(human_rank=12), window()]
+    trimmed = [keep_needed(w, 10, 0.85) for w in wins]
+    assert all(len(w) == 10 for w in trimmed)
+    full_masked = mask_voices(wins, HUMAN, 10)
+    trim_masked = mask_voices(trimmed, HUMAN, 10)
+    assert [w is None for w in full_masked] == [w is None for w in trim_masked]
+    s = Settings(confidence=0.85)
+    lists = SpeciesLists(set(), set(), set())
+    full = pick_detections(rec(), full_masked, s, None, lists, {})
+    assert full and full == pick_detections(rec(), trim_masked, s, None, lists, {})

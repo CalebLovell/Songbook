@@ -7,12 +7,13 @@ import threading
 import time
 from datetime import date
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import Callable, Protocol, Sequence
 
 from songbook.analyzer import (
     Detection,
     RecordingInfo,
     chunk_audio,
+    keep_needed,
     load_species_lists,
     mask_voices,
     parse_recording_name,
@@ -40,7 +41,7 @@ class _Classifier(Protocol):
     chunk_seconds: int
     human_label: str
 
-    def predict(self, chunk, sensitivity: float) -> list[tuple[str, float]]: ...
+    def predict(self, chunk, sensitivity: float) -> Sequence[tuple[str, float]]: ...
 
 
 class _Geo(Protocol):
@@ -192,8 +193,11 @@ class Analyzer:
         clf = self._clf
         audio = read_audio(path, clf.sample_rate)
         chunks = chunk_audio(audio, clf.sample_rate, clf.chunk_seconds, settings.overlap)
-        preds = [clf.predict(chunk, settings.sensitivity) for _, chunk in chunks]
-        kept = mask_voices(preds, clf.human_label, voice_depth(settings.privacy_threshold, len(clf.labels)))
+        depth = voice_depth(settings.privacy_threshold, len(clf.labels))
+        # Each window keeps only its top ranks (voice mask) and the classes at or above CONFIDENCE.
+        preds = [keep_needed(clf.predict(chunk, settings.sensitivity), depth, settings.confidence)
+                 for _, chunk in chunks]
+        kept = mask_voices(preds, clf.human_label, depth)
         detections = pick_detections(info, kept, settings, self._allowed(settings, info.start.date()),
                                      load_species_lists(self._lists_dir), self._names_for(settings.database_lang),
                                      duration_s=len(audio) / clf.sample_rate)

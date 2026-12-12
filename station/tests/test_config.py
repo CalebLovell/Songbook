@@ -65,7 +65,7 @@ def test_clamping(tmp_path, caplog):
     with caplog.at_level(logging.WARNING):
         s = load_settings(write(tmp_path / "c.conf", text))
     assert s.confidence == 0.99 and s.sensitivity == 0.5 and s.channels == 2
-    assert s.extraction_length == 3 and s.overlap == 2.9
+    assert s.extraction_length == 3 and s.overlap == 1.5
     assert len(caplog.records) == 5
 
 
@@ -177,3 +177,9 @@ def test_expanduser_failure_is_a_bad_value(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "expanduser", boom)
     s = load_settings(write(tmp_path / "c.conf", "DATA_DIR=~/x\n"))
     assert s.site_name == "Songbook Station"
+
+
+def test_overlap_is_capped_at_1_5(tmp_path):
+    assert load_settings(write(tmp_path / "a.conf", "OVERLAP=1.5\n")).overlap == 1.5
+    assert load_settings(write(tmp_path / "b.conf", "OVERLAP=1.6\n")).overlap == 1.5
+    assert load_settings(write(tmp_path / "c.conf", "OVERLAP=2.9\n")).overlap == 1.5

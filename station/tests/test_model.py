@@ -63,3 +63,14 @@ def test_carolina_wren_top_in_3_to_6_s(clf):
     top_name, top_score = clf.predict(window, 1.0)[0]
     assert top_name == "Thryothorus ludovicianus"
     assert top_score > 0.5
+
+
+def test_predict_is_sliced_without_listing_every_class(clf):
+    from songbook.analyzer import keep_needed
+    rng = np.random.default_rng(3)
+    chunk = (rng.standard_normal(96000) * 0.05).astype(np.float32)
+    ranked = clf.predict(chunk, 1.25)
+    assert not isinstance(ranked, list)
+    top = ranked[:10]
+    assert top == list(ranked)[:10]
+    assert keep_needed(ranked, 10, 0.99) == top

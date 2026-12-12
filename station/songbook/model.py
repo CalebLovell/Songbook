@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +12,24 @@ from songbook.labels import load_labels
 
 MODEL_FILE = "BirdNET+_V3.0_Global_12K_FP16_pruned.tflite"
 _EPS = 1e-7
+
+
+class Ranking(Sequence):
+    """Every class's (scientific name, score), highest first, backed by numpy arrays: indexing or slicing
+    builds only the pairs asked for."""
+
+    def __init__(self, labels: list[str], order: np.ndarray, scores: np.ndarray) -> None:
+        self._labels = labels
+        self._order = order
+        self._scores = scores
+
+    def __len__(self) -> int:
+        return len(self._order)
+
+    def __getitem__(self, key):  # type: ignore[override]
+        if isinstance(key, slice):
+            return [(self._labels[i], float(s)) for i, s in zip(self._order[key], self._scores[key])]
+        return self._labels[self._order[key]], float(self._scores[key])
 
 
 class Classifier:
@@ -46,9 +65,10 @@ class Classifier:
             self._interp.invoke()
             return self._interp.get_tensor(self._output)[0].copy()
 
-    def predict(self, chunk: np.ndarray, sensitivity: float) -> list[tuple[str, float]]:
-        """(scientific name, sensitivity-adjusted score) for every class, highest first."""
+    def predict(self, chunk: np.ndarray, sensitivity: float) -> Ranking:
+        """(scientific name, sensitivity-adjusted score) for every class, highest first; slice it
+        (see `analyzer.keep_needed`) rather than listing all 11,725."""
         p = np.clip(self.scores(chunk).astype(np.float64), _EPS, 1 - _EPS)
         adjusted = 1.0 / (1.0 + np.exp(-(2.0 - sensitivity) * np.log(p / (1.0 - p))))
         order = np.argsort(-adjusted, kind="stable")
-        return [(self.labels[i], float(adjusted[i])) for i in order]
+        return Ranking(self.labels, order, adjusted[order])

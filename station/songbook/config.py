@@ -165,7 +165,7 @@ _SPEC: dict[str, tuple[Callable[[str, str, Any], Any], bool]] = {
     "SF_THRESH": (_num(float, 0, 1), False),
     "CONFIDENCE": (_num(float, 0.01, 0.99), False),
     "SENSITIVITY": (_num(float, 0.5, 1.5), False),
-    "OVERLAP": (_num(float, 0, 2.9), False),
+    "OVERLAP": (_num(float, 0, 1.5), False),
     "PRIVACY_THRESHOLD": (_num(float, 0, 3), False),
     "RECORDING_LENGTH": (_num(int, 1), False),
     "EXTRACTION_LENGTH": (_extraction, True),
