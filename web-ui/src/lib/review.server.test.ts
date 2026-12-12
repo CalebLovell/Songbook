@@ -29,7 +29,7 @@ function fixture() {
 		"Piranga olivacea",
 		"Scarlet Tanager",
 		0.4,
-		"Scarlet_Tanager-a.mp3",
+		"Scarlet_Tanager-40-2026-07-27-songbook-06-00-00.mp3",
 	);
 	insert.run(
 		"2026-07-26",
@@ -37,7 +37,7 @@ function fixture() {
 		"Cyanocitta cristata",
 		"Blue Jay",
 		0.2,
-		"Blue_Jay-a.mp3",
+		"Blue_Jay-20-2026-07-26-songbook-06-00-00.mp3",
 	);
 	insert.run(
 		"2026-07-25",
@@ -45,7 +45,7 @@ function fixture() {
 		"Cyanocitta cristata",
 		"Blue Jay",
 		1,
-		"Blue_Jay-confirmed.mp3",
+		"Blue_Jay-100-2026-07-25-songbook-06-00-00.mp3",
 	);
 	return database;
 }
@@ -81,7 +81,7 @@ function bandedFixture() {
 
 test("the queue holds only rarely heard species, rarest first", async () => {
 	const database = bandedFixture();
-	const root = await mkdtemp(path.join(tmpdir(), "birdnet-review-rare-"));
+	const root = await mkdtemp(path.join(tmpdir(), "songbook-review-rare-"));
 	const audio = path.join(root, "By_Date", "2026-07-27", "Cedar_Waxwing");
 	mkdirSync(audio, { recursive: true });
 	writeFileSync(path.join(audio, "Cedar_Waxwing-0.mp3"), "audio");
@@ -99,7 +99,7 @@ test("the queue holds only rarely heard species, rarest first", async () => {
 
 test("the queue pages in order, and a page past the end falls back", async () => {
 	const database = bandedFixture();
-	const root = await mkdtemp(path.join(tmpdir(), "birdnet-review-paged-"));
+	const root = await mkdtemp(path.join(tmpdir(), "songbook-review-paged-"));
 	const all = loadReviewPage(database, root, { page: 1 }, 9, 50);
 	const second = loadReviewPage(database, root, { page: 2 }, 9, 4);
 	assert.equal(second.page, 2);
@@ -114,7 +114,7 @@ test("the queue pages in order, and a page past the end falls back", async () =>
 
 test("an empty queue says whether the station has recorded anything", async () => {
 	const database = bandedFixture();
-	const root = await mkdtemp(path.join(tmpdir(), "birdnet-review-empty-"));
+	const root = await mkdtemp(path.join(tmpdir(), "songbook-review-empty-"));
 	const nothingQueued = loadReviewPage(database, root, { page: 1 }, 0, 50);
 	assert.equal(nothingQueued.total, 0);
 	assert.equal(nothingQueued.hasAnyDetections, true);
@@ -128,7 +128,9 @@ test("an empty queue says whether the station has recorded anything", async () =
 
 test("configured rarity changes the queue, counting the threshold itself as rare", async () => {
 	const database = bandedFixture();
-	const root = await mkdtemp(path.join(tmpdir(), "birdnet-review-configured-"));
+	const root = await mkdtemp(
+		path.join(tmpdir(), "songbook-review-configured-"),
+	);
 	const underThree = loadReviewPage(database, root, { page: 1 }, 2, 50);
 	assert.deepEqual(
 		[...new Set(underThree.candidates.map((row) => row.comName))],
@@ -149,7 +151,7 @@ test("a recording BirdNET was already sure about stays out of the queue", async 
 			"UPDATE detections SET Confidence=0.95 WHERE File_Name='Common_Loon-0.mp3'",
 		)
 		.run();
-	const root = await mkdtemp(path.join(tmpdir(), "birdnet-review-confident-"));
+	const root = await mkdtemp(path.join(tmpdir(), "songbook-review-confident-"));
 	const page = loadReviewPage(database, root, { page: 1 }, 9, 50);
 	assert.equal(
 		page.candidates.some((row) => (row.confidence ?? 0) >= 0.9),
@@ -184,13 +186,13 @@ test("a detection marked not sure leaves the queue and stays flagged", () => {
 			date: "2026-07-27",
 			time: "06:00",
 			comName: "Scarlet Tanager",
-			fileName: "Scarlet_Tanager-a.mp3",
+			fileName: "Scarlet_Tanager-40-2026-07-27-songbook-06-00-00.mp3",
 		},
 		{
 			date: "2026-07-26",
 			time: "06:00",
 			comName: "Blue Jay",
-			fileName: "Blue_Jay-a.mp3",
+			fileName: "Blue_Jay-20-2026-07-26-songbook-06-00-00.mp3",
 		},
 	];
 	assert.equal(unsureClipKeys(database, clips).size, 0);
@@ -215,7 +217,7 @@ test("signing off twice leaves one review", () => {
 
 test("a signed-off detection drops out of the queue", async () => {
 	const database = bandedFixture();
-	const root = await mkdtemp(path.join(tmpdir(), "birdnet-review-signed-"));
+	const root = await mkdtemp(path.join(tmpdir(), "songbook-review-signed-"));
 	const before = loadReviewPage(database, root, { page: 1 }, 9, 50);
 	assert.equal(before.total, 6);
 	const waxwing = before.candidates.find(
@@ -234,7 +236,7 @@ test("a signed-off detection drops out of the queue", async () => {
 
 test("deleting a detection takes its review with it", async () => {
 	const database = bandedFixture();
-	const root = await mkdtemp(path.join(tmpdir(), "birdnet-review-deleted-"));
+	const root = await mkdtemp(path.join(tmpdir(), "songbook-review-deleted-"));
 	const page = loadReviewPage(database, root, { page: 1 }, 9, 50);
 	const row = page.candidates[0];
 	assert.ok(row);
@@ -246,7 +248,7 @@ test("deleting a detection takes its review with it", async () => {
 
 test("the queue works on a station that has never reviewed anything", async () => {
 	const database = bandedFixture();
-	const root = await mkdtemp(path.join(tmpdir(), "birdnet-review-virgin-"));
+	const root = await mkdtemp(path.join(tmpdir(), "songbook-review-virgin-"));
 	assert.equal(
 		database.prepare("SELECT 1 FROM sqlite_master WHERE name='reviews'").get(),
 		undefined,
@@ -265,12 +267,15 @@ test("recategorizing a shared recording copies assets for the selected row", asy
 			"Piranga olivacea",
 			"Scarlet Tanager",
 			0.5,
-			"Scarlet_Tanager-a.mp3",
+			"Scarlet_Tanager-40-2026-07-27-songbook-06-00-00.mp3",
 		);
-	const root = await mkdtemp(path.join(tmpdir(), "birdnet-review-shared-"));
+	const root = await mkdtemp(path.join(tmpdir(), "songbook-review-shared-"));
 	const oldDir = path.join(root, "By_Date", "2026-07-27", "Scarlet_Tanager");
 	mkdirSync(oldDir, { recursive: true });
-	const oldAudio = path.join(oldDir, "Scarlet_Tanager-a.mp3");
+	const oldAudio = path.join(
+		oldDir,
+		"Scarlet_Tanager-40-2026-07-27-songbook-06-00-00.mp3",
+	);
 	writeFileSync(oldAudio, "shared audio");
 	await recategorizeDetection(
 		database,
@@ -284,7 +289,7 @@ test("recategorizing a shared recording copies assets for the selected row", asy
 		"By_Date",
 		"2026-07-27",
 		"Blue_Jay",
-		"Blue_Jay-a.mp3",
+		"Blue_Jay-40-2026-07-27-songbook-06-00-00.mp3",
 	);
 	assert.equal(readFileSync(oldAudio, "utf8"), "shared audio");
 	assert.equal(readFileSync(newAudio, "utf8"), "shared audio");
@@ -297,7 +302,10 @@ test("recategorizing a shared recording copies assets for the selected row", asy
 		.prepare("SELECT Com_Name, File_Name, action FROM reviews")
 		.get();
 	assert.equal(review?.Com_Name, "Blue Jay");
-	assert.equal(review?.File_Name, "Blue_Jay-a.mp3");
+	assert.equal(
+		review?.File_Name,
+		"Blue_Jay-40-2026-07-27-songbook-06-00-00.mp3",
+	);
 	assert.equal(review?.action, "recategorized");
 	database.close();
 });
@@ -307,10 +315,13 @@ test("recategorization restores audio when updating the detection fails", async 
 	database.exec(
 		"CREATE TRIGGER locked BEFORE UPDATE ON detections BEGIN SELECT RAISE(ABORT, 'detection locked'); END",
 	);
-	const root = await mkdtemp(path.join(tmpdir(), "birdnet-review-rollback-"));
+	const root = await mkdtemp(path.join(tmpdir(), "songbook-review-rollback-"));
 	const oldDir = path.join(root, "By_Date", "2026-07-27", "Scarlet_Tanager");
 	mkdirSync(oldDir, { recursive: true });
-	const oldAudio = path.join(oldDir, "Scarlet_Tanager-a.mp3");
+	const oldAudio = path.join(
+		oldDir,
+		"Scarlet_Tanager-40-2026-07-27-songbook-06-00-00.mp3",
+	);
 	writeFileSync(oldAudio, "audio");
 	await assert.rejects(
 		recategorizeDetection(

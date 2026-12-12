@@ -14,10 +14,10 @@ import {
 
 async function useFixtureAuthFile() {
 	const file = path.join(
-		await mkdtemp(path.join(tmpdir(), "birdnet-auth-svc-")),
+		await mkdtemp(path.join(tmpdir(), "songbook-auth-svc-")),
 		"web-ui-auth.conf",
 	);
-	process.env.BIRDNET_AUTH_CONF = file;
+	process.env.SONGBOOK_AUTH_CONF = file;
 	return file;
 }
 
@@ -70,7 +70,7 @@ test("an unset station is locked and says so, for status and for unlock", async 
 		unlocked: false,
 		state: "not-set-up",
 	});
-	assert.deepEqual(await attemptUnlock("birdnet"), {
+	assert.deepEqual(await attemptUnlock("songbook"), {
 		ok: false,
 		reason: "not-set-up",
 	});

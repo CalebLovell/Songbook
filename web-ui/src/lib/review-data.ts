@@ -27,26 +27,22 @@ export const UNSURE_NOTE =
 export const UNSURE_SPECIES_NOTE =
 	"Every recording of this bird is marked as not sure. It may not have been here.";
 
-export function parseSpeciesCatalog(text: string): SpeciesOption[] {
-	const parsed = JSON.parse(text) as Record<string, unknown>;
-	return Object.entries(parsed)
-		.filter(
-			(entry): entry is [string, string] =>
-				entry[0].trim().length > 0 &&
-				typeof entry[1] === "string" &&
-				entry[1].trim().length > 0,
-		)
-		.map(([sciName, comName]) => ({ sciName, comName }))
-		.sort((a, b) => a.comName.localeCompare(b.comName));
-}
+// What follows the species in a clip's name: <P>-<date>-songbook-[RTSP_<n>-]<time>.<ext>.
+// On the Pi the time is HH:MM:SS; dev clips on Windows write HH-MM-SS.
+const CLIP_NAME_REST =
+	/^\d+-\d{4}-\d{2}-\d{2}-songbook-(?:RTSP_\d+-)?\d{2}[:-]\d{2}[:-]\d{2}\.[a-z0-9]+$/i;
 
+/** The clip's name under its new species, keeping the rest; null for a name
+ * that isn't a Songbook clip of the old species. */
 export function recategorizedFileName(
 	fileName: string,
 	oldCommonName: string,
 	newCommonName: string,
 ): string | null {
 	const prefix = `${commonNameSafe(oldCommonName)}-`;
-	return fileName.startsWith(prefix)
-		? `${commonNameSafe(newCommonName)}-${fileName.slice(prefix.length)}`
+	if (!fileName.startsWith(prefix)) return null;
+	const rest = fileName.slice(prefix.length);
+	return CLIP_NAME_REST.test(rest)
+		? `${commonNameSafe(newCommonName)}-${rest}`
 		: null;
 }

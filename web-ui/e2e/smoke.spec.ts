@@ -25,7 +25,7 @@ function collectErrors(page: Page) {
 		errors.push(`console: ${message.text()}`);
 	});
 	page.on("response", (response) => {
-		// A clip that is no longer on disk is normal: BirdNET-Pi purges old
+		// A clip that is no longer on disk is normal: the station purges old
 		// recordings, and the seed only writes one clip per species.
 		if (response.status() < 400) return;
 		if (new URL(response.url()).pathname.startsWith("/api/audio/")) return;

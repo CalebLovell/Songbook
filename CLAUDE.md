@@ -66,4 +66,6 @@ hands-on fixes. Every release must update them safely on its own.
 - Restart it only when needed: stop whatever listens on 5199 (Windows:
   `Stop-Process -Id (Get-NetTCPConnection -LocalPort 5199 -State Listen).OwningProcess`;
   Linux: `fuser -k 5199/tcp`), then `preview_start`.
-- Dev mode reads `station/scripts/birds.db`, not the path in `.env.local`.
+- Dev mode reads the dev data folder `station/dev/data` (`songbook.db`, `clips/`),
+  seeded by `npm run db:reset`, not the path in `.env.local`. Its config is
+  `web-ui/.dev/songbook.conf` and its password `songbook-dev-password`.

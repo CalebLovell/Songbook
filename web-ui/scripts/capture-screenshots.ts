@@ -38,7 +38,10 @@ const SAMPLE_CONFIG = [
 	"",
 ].join("\n");
 
-const db = new DatabaseSync(path.resolve("../station/scripts/birds.db"), {
+// The dev data folder that `npm run db:reset` seeds.
+const DATA_DIR = path.resolve("../station/dev/data");
+
+const db = new DatabaseSync(path.join(DATA_DIR, "songbook.db"), {
 	readOnly: true,
 });
 const { Date: busiestDay } = db
@@ -120,7 +123,7 @@ if (!existsSync(SERVER_ENTRY)) {
 }
 
 const configDir = await mkdtemp(path.join(tmpdir(), "songbook-screenshots-"));
-const configFile = path.join(configDir, "birdnet.conf");
+const configFile = path.join(configDir, "songbook.conf");
 const authFile = path.join(configDir, "auth.conf");
 const password = randomBytes(18).toString("base64url");
 const binDir = path.join(configDir, "bin");
@@ -130,7 +133,7 @@ await writeFile(path.join(binDir, "systemctl"), "#!/bin/sh\nexit 0\n");
 await chmod(path.join(binDir, "systemctl"), 0o755);
 execFileSync(process.execPath, [PASSWORD_CLI], {
 	input: password,
-	env: { ...process.env, BIRDNET_AUTH_CONF: authFile },
+	env: { ...process.env, SONGBOOK_AUTH_CONF: authFile },
 	stdio: ["pipe", "ignore", "inherit"],
 });
 await mkdir(OUTPUT_DIR, { recursive: true });
@@ -140,9 +143,9 @@ const server = spawn(process.execPath, [SERVER_ENTRY], {
 		...process.env,
 		PORT: String(PORT),
 		HOST: "127.0.0.1",
-		BIRDNET_CONF: configFile,
-		BIRDNET_DB_PATH: path.resolve("../station/scripts/birds.db"),
-		BIRDNET_AUTH_CONF: authFile,
+		SONGBOOK_CONF: configFile,
+		SONGBOOK_DATA_DIR: DATA_DIR,
+		SONGBOOK_AUTH_CONF: authFile,
 		PATH: `${binDir}${path.delimiter}${process.env.PATH}`,
 	},
 	stdio: "ignore",

@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { openWritableDetectionsDb, sqlite } from "~/db/index.ts";
-import { extractedDir } from "~/lib/audio.server.ts";
+import { clipsDir } from "~/lib/audio.server.ts";
 import { requireUnlocked } from "~/lib/auth.ts";
 import {
 	correctDetection,
@@ -24,7 +24,7 @@ export const getReviewPage = createServerFn({ method: "GET" })
 	.handler(async ({ data }) =>
 		loadReviewPage(
 			sqlite,
-			extractedDir(),
+			clipsDir(),
 			data,
 			(await readHighlightThresholds()).rareMax,
 		),
@@ -74,7 +74,7 @@ export const recategorizeReviewDetection = createServerFn({ method: "POST" })
 		try {
 			return await recategorizeDetection(
 				writable,
-				extractedDir(),
+				clipsDir(),
 				data.rowId,
 				data as SpeciesOption,
 				loadSpeciesCatalog(),
@@ -89,11 +89,7 @@ export const deleteReviewDetection = createServerFn({ method: "POST" })
 	.handler(async ({ data }) => {
 		const writable = openWritableDetectionsDb();
 		try {
-			return await deleteDetectionDirectly(
-				writable,
-				extractedDir(),
-				data.rowId,
-			);
+			return await deleteDetectionDirectly(writable, clipsDir(), data.rowId);
 		} finally {
 			writable.close();
 		}

@@ -3,7 +3,7 @@ import { and, asc, count, desc, gte, inArray, lte, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, openWritableDetectionsDb, sqlite } from "~/db/index.ts";
 import { type Detection, detections } from "~/db/schema.ts";
-import { extractedDir } from "~/lib/audio.server.ts";
+import { clipsDir } from "~/lib/audio.server.ts";
 import { audioUrlFor } from "~/lib/audio.ts";
 import { requireUnlocked } from "~/lib/auth.ts";
 import { hearableClips } from "~/lib/clip-access.server.ts";
@@ -202,7 +202,7 @@ async function deleteUnreferencedClips(
 			);
 		if (references > 0) continue;
 
-		const outcome = await removeClipFile(extractedDir(), clip);
+		const outcome = await removeClipFile(clipsDir(), clip);
 		if (outcome === "deleted") deletedFiles += 1;
 		else if (outcome === "missing") missingFiles += 1;
 		else failedFiles += 1;

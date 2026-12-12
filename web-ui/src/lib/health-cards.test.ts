@@ -180,11 +180,11 @@ test("two microphones are both named", () => {
 
 test("the default name warns in yellow and keeps the name showing", () => {
 	const name = card(
-		health({ name: { state: "default", name: "Backyard Station" } }),
+		health({ name: { state: "default", name: "Songbook Station" } }),
 		"name",
 	);
 	assert.equal(name.tone, "warning");
-	assert.equal(name.figure, "Backyard Station");
+	assert.equal(name.figure, "Songbook Station");
 	assert.equal(name.problem?.title, "The station has the default name");
 	assert.deepEqual(name.actions, [{ kind: "edit-name", primary: false }]);
 });

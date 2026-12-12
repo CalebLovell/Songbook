@@ -6,7 +6,7 @@ import { resolveDetectionClipPath } from "./detection-file-path.server.ts";
 
 const root = path.resolve("clips");
 
-test("resolves a detection clip beneath the extracted root", () => {
+test("resolves a detection clip beneath the clips root", () => {
 	assert.equal(
 		resolveDetectionClipPath(root, {
 			date: "2026-07-23",
@@ -17,7 +17,7 @@ test("resolves a detection clip beneath the extracted root", () => {
 	);
 });
 
-test("rejects a clip path that escapes the extracted root", () => {
+test("rejects a clip path that escapes the clips root", () => {
 	assert.equal(
 		resolveDetectionClipPath(root, {
 			date: "2026-07-23",

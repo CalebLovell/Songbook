@@ -5,7 +5,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { AuthFile } from "./auth-file.server.ts";
 import { SESSION_IDLE_DAYS } from "./auth-limits.ts";
 
-export const UNLOCK_COOKIE_NAME = "birdnet_unlock";
+export const UNLOCK_COOKIE_NAME = "songbook_unlock";
 
 const SESSION_IDLE_MS = SESSION_IDLE_DAYS * 24 * 60 * 60 * 1000;
 export const COOKIE_MAX_AGE_SECONDS = SESSION_IDLE_MS / 1000;

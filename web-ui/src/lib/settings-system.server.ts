@@ -4,6 +4,10 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 
 import type { SettingsCardKind } from "./settings-data.ts";
+import { skipSystemActions } from "./station-paths.server.ts";
+
+/** The station's one service: it records and analyses. */
+export const STATION_SERVICE = "songbook.service";
 
 export type SettingsCommandRunner = (
 	executable: string,
@@ -19,8 +23,8 @@ export type SettingsSystemContext = {
 };
 
 const SERVICES = {
-	station: ["birdnet_analysis.service"],
-	detection: ["birdnet_analysis.service"],
+	station: [STATION_SERVICE],
+	detection: [STATION_SERVICE],
 	highlights: [],
 	artwork: [],
 	updates: [],
@@ -50,10 +54,7 @@ export function servicesFor(
 }
 
 function skipRequested(context: SettingsSystemContext) {
-	return (
-		context.skipSystemActions === true ||
-		process.env.BIRDNET_SKIP_SYSTEM_ACTIONS === "1"
-	);
+	return context.skipSystemActions === true || skipSystemActions();
 }
 
 export async function restartServices(
@@ -68,17 +69,12 @@ export async function restartServices(
 	return { attempted: true, skipped: false };
 }
 
-const RECORDING_SERVICES = [
-	"birdnet_recording.service",
-	"birdnet_analysis.service",
-];
-
 export async function stopStationServices(
 	context: SettingsSystemContext = {},
 	runner: SettingsCommandRunner = defaultRunner,
 ) {
 	if (skipRequested(context)) return { attempted: false, skipped: true };
-	await runner("sudo", ["systemctl", "stop", ...RECORDING_SERVICES]);
+	await runner("sudo", ["systemctl", "stop", STATION_SERVICE]);
 	return { attempted: true, skipped: false };
 }
 
@@ -87,7 +83,7 @@ export async function startStationServices(
 	runner: SettingsCommandRunner = defaultRunner,
 ) {
 	if (skipRequested(context)) return { attempted: false, skipped: true };
-	await runner("sudo", ["systemctl", "start", ...RECORDING_SERVICES]);
+	await runner("sudo", ["systemctl", "start", STATION_SERVICE]);
 	return { attempted: true, skipped: false };
 }
 

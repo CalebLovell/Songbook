@@ -1,1 +1,1 @@
-export const DEV_PASSWORD = "birdnet-dev-password";
+export const DEV_PASSWORD = "songbook-dev-password";

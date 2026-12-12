@@ -22,9 +22,9 @@ const withPrivacy = (privacyThreshold: number) => ({
 
 async function fixtureConfig(contents: string) {
 	const directory = await mkdtemp(
-		path.join(tmpdir(), "birdnet-settings-save-"),
+		path.join(tmpdir(), "songbook-settings-save-"),
 	);
-	const file = path.join(directory, "birdnet.conf");
+	const file = path.join(directory, "songbook.conf");
 	await writeFile(file, contents, "utf8");
 	return { directory, file };
 }
@@ -80,7 +80,7 @@ test("loads normalized configuration", async () => {
 			'SITE_NAME="Backyard"',
 			"LATITUDE=41.1",
 			"LONGITUDE=-93.2",
-			"MODEL=BirdNET_GLOBAL_6K_V2.4_Model_FP16",
+			"MODEL=BirdNET+_V3.0_Global_12K_FP16_pruned",
 			"DATA_MODEL_VERSION=1",
 			"SF_THRESH=0.03",
 			"CONFIDENCE=0.7",
@@ -183,7 +183,7 @@ test("saving preferences writes every part at once", async () => {
 
 test("a config still naming removed models loads and saves", async () => {
 	const { file } = await fixtureConfig(
-		"DATA_MODEL_VERSION=1\nMODEL=BirdNET_6K_GLOBAL_MODEL\nCONFIDENCE=0.8\n",
+		"DATA_MODEL_VERSION=1\nMODEL=Retired_Model_V1\nCONFIDENCE=0.8\n",
 	);
 	const page = await loadSettingsPageData({
 		settingsPath: file,
@@ -240,7 +240,7 @@ test("restart bounces exactly the named card's services", async () => {
 	});
 	assert.equal(result.status, "restarted");
 	assert.deepEqual(commands, [
-		["sudo", "systemctl", "restart", "birdnet_analysis.service"],
+		["sudo", "systemctl", "restart", "songbook.service"],
 	]);
 });
 
@@ -294,14 +294,14 @@ test("a failed restart explains the consequence without exposing systemctl", asy
 test("configuration access errors do not reveal paths", async () => {
 	const missing = path.join(
 		tmpdir(),
-		"birdnet-secret-location",
+		"songbook-secret-location",
 		"missing.conf",
 	);
 	await assert.rejects(
 		loadSettingsPageData({ settingsPath: missing }),
 		(error: Error) => {
 			assert.equal(error.message, "BirdNET settings are unavailable.");
-			assert.doesNotMatch(error.message, /birdnet-secret-location/);
+			assert.doesNotMatch(error.message, /songbook-secret-location/);
 			return true;
 		},
 	);

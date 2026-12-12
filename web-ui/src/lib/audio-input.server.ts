@@ -113,11 +113,7 @@ async function recordingPeak(file: string): Promise<number | null> {
 	}
 }
 
-export async function readSoundPeak(
-	recsDir: string | undefined,
-): Promise<number | null> {
-	if (!recsDir) return null;
-	const dir = path.join(recsDir, "StreamData");
+export async function readSoundPeak(dir: string): Promise<number | null> {
 	try {
 		const names = (await readdir(dir)).filter((name) => name.endsWith(".wav"));
 		const files = await Promise.all(

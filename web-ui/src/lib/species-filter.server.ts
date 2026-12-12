@@ -2,7 +2,6 @@ import "@tanstack/react-start/server-only";
 
 import { createHash, randomUUID } from "node:crypto";
 import {
-	access,
 	chmod,
 	mkdir,
 	readFile,
@@ -11,7 +10,6 @@ import {
 	stat,
 	writeFile,
 } from "node:fs/promises";
-import { homedir } from "node:os";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { openDetectionsDatabase } from "~/db/open.server.ts";
@@ -23,19 +21,20 @@ import type {
 	SpeciesListName,
 } from "./species-filter-data.ts";
 import { normalizeSpeciesFilterSave } from "./species-filter-data.ts";
+import {
+	labelsPath,
+	listsDir,
+	stationDatabasePath,
+} from "./station-paths.server.ts";
 
 export type InstalledSpecies = { sciName: string; comName: string };
 
 type SpeciesFilterDependencies = {
 	listDirectory?: string;
-	modelDirectory?: string;
+	labelsPath?: string;
 	database?: DatabaseSync;
 	databasePath?: string;
-	extractedRoot?: string;
 };
-
-const DETECTION_MODEL = "BirdNET_GLOBAL_6K_V2.4_Model_FP16";
-const V3_LABELS_FILE = "BirdNET+_V3.0_Global_12K_Labels.csv";
 
 const LIST_FILES: Record<SpeciesListName, string> = {
 	custom: "include_species_list.txt",
@@ -44,15 +43,11 @@ const LIST_FILES: Record<SpeciesListName, string> = {
 };
 
 export function resolveSpeciesListDirectory(): string {
-	return (
-		process.env.BIRDNET_SPECIES_LIST_DIR ?? path.join(homedir(), "BirdNET-Pi")
-	);
+	return listsDir();
 }
 
-export function resolveSpeciesModelDirectory(): string {
-	return (
-		process.env.BIRDNET_MODEL_DIR ?? path.resolve(process.cwd(), "../model")
-	);
+export function resolveSpeciesLabelsPath(): string {
+	return labelsPath();
 }
 
 async function readTextIfPresent(filePath: string) {
@@ -66,58 +61,17 @@ async function readTextIfPresent(filePath: string) {
 	}
 }
 
+// labels.txt holds one "Sci_Common" line per class the classifier can emit.
 export async function loadInstalledSpeciesCatalog(
 	dependencies: SpeciesFilterDependencies = {},
 ): Promise<InstalledSpecies[]> {
-	const modelDirectory =
-		dependencies.modelDirectory ?? resolveSpeciesModelDirectory();
-	const v3 = await loadV3SpeciesCatalog(modelDirectory);
-	if (v3) return v3;
-	const [labelsText, localizedText] = await Promise.all([
-		readFile(
-			path.join(modelDirectory, `${DETECTION_MODEL}_Labels.txt`),
-			"utf8",
-		),
-		readFile(path.join(modelDirectory, "l18n", "labels_en.json"), "utf8"),
-	]);
-	const localized = JSON.parse(localizedText) as Record<string, unknown>;
-	const seen = new Set<string>();
-	const result: InstalledSpecies[] = [];
-	for (const raw of labelsText.split(/\r?\n/)) {
-		const label = raw.trim();
-		const separator = label.indexOf("_");
-		const legacyScientific = separator > 0 ? label.slice(0, separator) : "";
-		const sciName =
-			typeof localized[label] === "string"
-				? label
-				: typeof localized[legacyScientific] === "string"
-					? legacyScientific
-					: label;
-		const comName = localized[sciName];
-		if (!sciName || typeof comName !== "string" || !comName.trim()) continue;
-		if (seen.has(sciName)) continue;
-		seen.add(sciName);
-		result.push({ sciName, comName: comName.trim() });
-	}
-	return sortCatalog(result);
-}
-
-// BirdNET+ V3 stations: labels.txt holds the active model's "Sci_Common" lines.
-async function loadV3SpeciesCatalog(
-	modelDirectory: string,
-): Promise<InstalledSpecies[] | null> {
-	try {
-		await access(path.join(modelDirectory, V3_LABELS_FILE));
-	} catch {
-		return null;
-	}
-	const labels = await readTextIfPresent(
-		path.join(modelDirectory, "labels.txt"),
+	const text = await readFile(
+		dependencies.labelsPath ?? resolveSpeciesLabelsPath(),
+		"utf8",
 	);
-	if (!labels.exists) return null;
 	const seen = new Set<string>();
 	const result: InstalledSpecies[] = [];
-	for (const raw of labels.text.split(/\r?\n/)) {
+	for (const raw of text.split(/\r?\n/)) {
 		const separator = raw.indexOf("_");
 		if (separator <= 0) continue;
 		const sciName = raw.slice(0, separator).trim();
@@ -245,10 +199,7 @@ function openHistoryDatabase(dependencies: SpeciesFilterDependencies) {
 	if (dependencies.database) {
 		return { database: dependencies.database, owned: false };
 	}
-	const databasePath =
-		dependencies.databasePath ??
-		process.env.BIRDNET_DB_PATH ??
-		path.resolve(process.cwd(), "../scripts/birds.db");
+	const databasePath = dependencies.databasePath ?? stationDatabasePath();
 	return {
 		database: openDetectionsDatabase(databasePath, { readOnly: true }),
 		owned: true,

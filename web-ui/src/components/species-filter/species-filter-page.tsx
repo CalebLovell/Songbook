@@ -459,7 +459,7 @@ export function SpeciesFilterPage({
 		const url = URL.createObjectURL(blob);
 		const anchor = document.createElement("a");
 		anchor.href = url;
-		anchor.download = "birdnet-species-lists.json";
+		anchor.download = "songbook-species-lists.json";
 		anchor.click();
 		URL.revokeObjectURL(url);
 	}

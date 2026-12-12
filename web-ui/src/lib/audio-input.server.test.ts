@@ -48,10 +48,11 @@ function wav(samples: number[], channels = 2, sampleRate = 48_000) {
 }
 
 let root: string;
+const incoming = () => path.join(root, "incoming");
 
 before(async () => {
 	root = await mkdtemp(path.join(tmpdir(), "songbook-audio-"));
-	await mkdir(path.join(root, "StreamData"));
+	await mkdir(incoming());
 });
 
 after(async () => {
@@ -102,25 +103,22 @@ test("the newest recording's last seconds give the sound level", async () => {
 	const loud = Array.from({ length: second * 2 }, (_, index) =>
 		index === second ? 8_192 : 0,
 	);
-	await writeFile(path.join(root, "StreamData", "a.wav"), wav(loud));
-	assert.equal(await readSoundPeak(root), 0.25);
+	await writeFile(path.join(incoming(), "a.wav"), wav(loud));
+	assert.equal(await readSoundPeak(incoming()), 0.25);
 });
 
 test("a recording under a second long falls back to the one before", async () => {
-	await writeFile(
-		path.join(root, "StreamData", "b.wav"),
-		wav(Array(1_000).fill(0)),
-	);
-	assert.equal(await readSoundPeak(root), 0.25);
+	await writeFile(path.join(incoming(), "b.wav"), wav(Array(1_000).fill(0)));
+	assert.equal(await readSoundPeak(incoming()), 0.25);
 });
 
 test("silence reads as a zero peak", async () => {
-	await rm(path.join(root, "StreamData"), { recursive: true });
-	await mkdir(path.join(root, "StreamData"));
+	await rm(incoming(), { recursive: true });
+	await mkdir(incoming());
 	await writeFile(
-		path.join(root, "StreamData", "c.wav"),
+		path.join(incoming(), "c.wav"),
 		wav(Array(48_000 * 2 * 2).fill(0)),
 	);
-	assert.equal(await readSoundPeak(root), 0);
+	assert.equal(await readSoundPeak(incoming()), 0);
 	assert.equal(await readSoundPeak(path.join(root, "nowhere")), null);
 });

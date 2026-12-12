@@ -2,12 +2,12 @@ import "@tanstack/react-start/server-only";
 
 import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { homedir, setPriority } from "node:os";
+import { setPriority } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
 
 import { dataVersion, openWritableDetectionsDb, sqlite } from "~/db/index.ts";
-import { extractedDir } from "~/lib/audio.server.ts";
+import { clipsDir } from "~/lib/audio.server.ts";
 import {
 	type BestRecording,
 	checkUncheckedRecordings,
@@ -15,6 +15,7 @@ import {
 } from "~/lib/best-recording.server.ts";
 import { resolveDetectionClipPath } from "~/lib/detection-file-path.server.ts";
 import { shareRead } from "~/lib/shared-read.ts";
+import { pythonPath } from "~/lib/station-paths.server.ts";
 
 const LOWEST_PRIORITY = 19;
 const CLIP_TIMEOUT_MS = 60_000;
@@ -36,13 +37,6 @@ function voiceCheckScript(): string {
 		: path.resolve("voice-check/voice_check.py");
 }
 
-function pythonPath(): string {
-	return (
-		process.env.BIRDNET_PYTHON ??
-		path.join(homedir(), "BirdNET-Pi/birdnet/bin/python3")
-	);
-}
-
 function isMissingPython(error: unknown): boolean {
 	const { code, syscall } = error as NodeJS.ErrnoException;
 	return code === "ENOENT" && syscall?.startsWith("spawn") === true;
@@ -56,7 +50,7 @@ function reportFailedCheck(error: unknown): void {
 	if (reportedMissingPython) return;
 	reportedMissingPython = true;
 	console.warn(
-		`[voice-check] skipped, clips stay private: no Python at ${pythonPath()}. Set BIRDNET_PYTHON to run it.`,
+		`[voice-check] skipped, clips stay private: no Python at ${pythonPath()}. Set SONGBOOK_PYTHON to run it.`,
 	);
 }
 
@@ -88,7 +82,7 @@ function startScorer(): {
 
 	return {
 		scoreClip: async (clip) => {
-			const clipPath = resolveDetectionClipPath(extractedDir(), {
+			const clipPath = resolveDetectionClipPath(clipsDir(), {
 				date: clip.date,
 				commonName: clip.comName,
 				fileName: clip.fileName,
@@ -123,7 +117,7 @@ async function runVoiceChecks(unchecked: BestRecording[]): Promise<void> {
 	try {
 		await checkUncheckedRecordings(
 			database,
-			extractedDir(),
+			clipsDir(),
 			scorer.scoreClip,
 			unchecked,
 		);
@@ -135,7 +129,7 @@ async function runVoiceChecks(unchecked: BestRecording[]): Promise<void> {
 
 const scanForNewBestClips = shareRead(
 	async () => {
-		const { unchecked } = publicRecordings(sqlite, extractedDir());
+		const { unchecked } = publicRecordings(sqlite, clipsDir());
 		if (unchecked.length > 0) await runVoiceChecks(unchecked);
 	},
 	{ maxAgeMs: IDLE_SCAN_MAX_AGE_MS, version: dataVersion },

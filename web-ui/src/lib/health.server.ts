@@ -2,13 +2,12 @@ import "@tanstack/react-start/server-only";
 
 import { readFile, stat, statfs } from "node:fs/promises";
 import { hostname, uptime } from "node:os";
-import path from "node:path";
 
 import { min, sql } from "drizzle-orm";
 
 import { db } from "~/db/index.ts";
 import { detections } from "~/db/schema.ts";
-import { extractedDir } from "~/lib/audio.server.ts";
+import { clipsDir } from "~/lib/audio.server.ts";
 import { readMicrophones, readSoundPeak } from "~/lib/audio-input.server.ts";
 import { readLastBackupMs } from "~/lib/backup-log.server.ts";
 import { stationDataPaths } from "~/lib/data-backup.server.ts";
@@ -34,9 +33,10 @@ import {
 import { readPiReadings } from "~/lib/pi-readings.server.ts";
 import { currentTimezone } from "~/lib/settings.server.ts";
 import {
-	parseBirdnetConfig,
+	parseStationConfig,
 	resolveSettingsPath,
 } from "~/lib/settings-config.server.ts";
+import { incomingDir } from "~/lib/station-paths.server.ts";
 import { readAnalyzerState } from "~/lib/station-status.server.ts";
 
 const DEFAULT_RECORDING_LENGTH_SECONDS = 15;
@@ -46,7 +46,7 @@ type DiskReading = { usedPercent: number | null; freeBytes: number | null };
 
 async function readDisk(): Promise<DiskReading> {
 	try {
-		const disk = await statfs(extractedDir());
+		const disk = await statfs(clipsDir());
 		return {
 			usedPercent: dfUsedPercent(disk),
 			freeBytes: disk.bavail * disk.bsize,
@@ -58,18 +58,15 @@ async function readDisk(): Promise<DiskReading> {
 
 async function readConfig(): Promise<Record<string, string> | null> {
 	try {
-		return parseBirdnetConfig(await readFile(resolveSettingsPath(), "utf8"));
+		return parseStationConfig(await readFile(resolveSettingsPath(), "utf8"));
 	} catch {
 		return null;
 	}
 }
 
-async function streamDataChangedMs(
-	recsDir: string | undefined,
-): Promise<number | null> {
-	if (!recsDir) return null;
+async function incomingChangedMs(): Promise<number | null> {
 	try {
-		return (await stat(path.join(recsDir, "StreamData"))).mtimeMs;
+		return (await stat(incomingDir())).mtimeMs;
 	} catch {
 		return null;
 	}
@@ -156,9 +153,9 @@ export async function loadStationHealth({
 		timezone,
 	] = await Promise.all([
 		readDisk(),
-		streamDataChangedMs(config?.RECS_DIR),
+		incomingChangedMs(),
 		readMicrophones(),
-		readSoundPeak(config?.RECS_DIR),
+		readSoundPeak(incomingDir()),
 		readAnalyzerState(),
 		readPiReadings(),
 		lastBackupMs(),

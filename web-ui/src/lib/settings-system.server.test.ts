@@ -14,8 +14,8 @@ function recordingRunner(calls: unknown[]): SettingsCommandRunner {
 
 test("each card can invoke only its allowlisted services", async () => {
 	const expected = {
-		station: ["birdnet_analysis.service"],
-		detection: ["birdnet_analysis.service"],
+		station: ["songbook.service"],
+		detection: ["songbook.service"],
 		artwork: [],
 	} as const;
 	for (const [kind, services] of Object.entries(expected)) {
@@ -59,7 +59,7 @@ test("Station applies a changed timezone without constructing a shell command", 
 		},
 		{
 			executable: "sudo",
-			args: ["systemctl", "restart", "birdnet_analysis.service"],
+			args: ["systemctl", "restart", "songbook.service"],
 			stdin: undefined,
 		},
 	]);
@@ -121,7 +121,7 @@ test("Station skips timezone commands when it did not change", async () => {
 	assert.deepEqual(calls, [
 		{
 			executable: "sudo",
-			args: ["systemctl", "restart", "birdnet_analysis.service"],
+			args: ["systemctl", "restart", "songbook.service"],
 			stdin: undefined,
 		},
 	]);

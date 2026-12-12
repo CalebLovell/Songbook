@@ -3,12 +3,21 @@ import "@tanstack/react-start/server-only";
 import { spawn } from "node:child_process";
 
 import type { ServiceState } from "./health-data.ts";
+import { STATION_SERVICE } from "./settings-system.server.ts";
 import { shareRead } from "./shared-read.ts";
 import type { StationStatus } from "./station-status.ts";
 
-const LIVE_SERVICES = ["birdnet_recording.service", "birdnet_analysis.service"];
+export const STATION_STATUS_COMMAND = [
+	"is-active",
+	"--quiet",
+	STATION_SERVICE,
+] as const;
 
-const ANALYZER_SERVICE = "birdnet_analysis.service";
+export const ANALYZER_STATE_COMMAND = [
+	"show",
+	STATION_SERVICE,
+	"--property=LoadState,ActiveState,ActiveEnterTimestampMonotonic",
+] as const;
 
 const TIMEOUT_MS = 3_000;
 
@@ -16,7 +25,7 @@ const TIMEOUT_MS = 3_000;
 const STATION_STATUS_TTL_MS = 25_000;
 
 function runSystemctl(
-	args: string[],
+	args: readonly string[],
 ): Promise<{ code: number | null; output: string } | null> {
 	return new Promise((resolve) => {
 		let settled = false;
@@ -29,7 +38,7 @@ function runSystemctl(
 
 		let child: ReturnType<typeof spawn>;
 		try {
-			child = spawn("systemctl", args, {
+			child = spawn("systemctl", [...args], {
 				shell: false,
 				stdio: ["ignore", "pipe", "ignore"],
 				windowsHide: true,
@@ -53,11 +62,7 @@ function runSystemctl(
 }
 
 export async function readAnalyzerState(): Promise<ServiceState | null> {
-	const result = await runSystemctl([
-		"show",
-		ANALYZER_SERVICE,
-		"--property=LoadState,ActiveState,ActiveEnterTimestampMonotonic",
-	]);
+	const result = await runSystemctl(ANALYZER_STATE_COMMAND);
 	if (result?.code !== 0) return null;
 	const loadState = /^LoadState=(.+)$/m.exec(result.output)?.[1]?.trim();
 	const activeState = /^ActiveState=(.+)$/m.exec(result.output)?.[1]?.trim();
@@ -71,7 +76,7 @@ export async function readAnalyzerState(): Promise<ServiceState | null> {
 }
 
 async function queryStationStatus(): Promise<StationStatus> {
-	const result = await runSystemctl(["is-active", "--quiet", ...LIVE_SERVICES]);
+	const result = await runSystemctl(STATION_STATUS_COMMAND);
 	if (!result) return "unknown";
 	return result.code === 0 ? "live" : "offline";
 }

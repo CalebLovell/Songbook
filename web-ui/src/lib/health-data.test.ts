@@ -41,7 +41,7 @@ const HEALTHY: StationReadings = {
 	latitude: "45.5",
 	longitude: "-75.1",
 	siteName: "Maple Street Feeders",
-	hostname: "birdnetpi",
+	hostname: "songbook",
 	diskUsedPercent: 45,
 	purgeThreshold: 95,
 	fullDiskAction: "purge",
@@ -293,10 +293,10 @@ test("the name is healthy once it differs from the hostname", () => {
 
 test("an empty name is to do, and the default or hostname is flagged", () => {
 	assert.equal(checkName({ ...HEALTHY, siteName: "  " }), "failing");
-	assert.equal(checkName({ ...HEALTHY, siteName: "birdnetpi" }), "default");
-	assert.equal(checkName({ ...HEALTHY, siteName: "BirdNetPi " }), "default");
+	assert.equal(checkName({ ...HEALTHY, siteName: "songbook" }), "default");
+	assert.equal(checkName({ ...HEALTHY, siteName: "Songbook " }), "default");
 	assert.equal(
-		checkName({ ...HEALTHY, siteName: "backyard station" }),
+		checkName({ ...HEALTHY, siteName: "songbook station" }),
 		"default",
 	);
 });
@@ -413,14 +413,16 @@ test("power is low now before it dipped earlier", () => {
 	assert.equal(checkPower({ now: true, sinceBoot: true }), "low");
 });
 
-test("BirdNET-Pi's model file reads as a model name", () => {
+test("the station's model file reads as a model name", () => {
 	assert.equal(
-		formatModelName("BirdNET_GLOBAL_6K_V2.4_Model_FP16"),
-		"BirdNET 2.4",
+		formatModelName("BirdNET+_V3.0_Global_12K_FP16_pruned"),
+		"BirdNET+ V3.0 (pruned)",
 	);
 	assert.equal(
-		formatModelName("BirdNET_6K_GLOBAL_MODEL"),
-		"BirdNET 6K GLOBAL MODEL",
+		formatModelName("BirdNET+_V3.0_Global_12K_FP16"),
+		"BirdNET+ V3.0",
 	);
+	assert.equal(formatModelName("Some Other Model"), "Some Other Model");
+	assert.equal(formatModelName("custom_model"), "custom model");
 	assert.equal(formatModelName(undefined), null);
 });

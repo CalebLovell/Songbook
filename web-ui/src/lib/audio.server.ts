@@ -2,11 +2,9 @@ import "@tanstack/react-start/server-only";
 
 import path from "node:path";
 
-export function extractedDir(): string {
-	return path.resolve(
-		process.env.BIRDNET_EXTRACTED_DIR ?? "../../BirdSongs/Extracted",
-	);
-}
+import { clipsDir } from "./station-paths.server.ts";
+
+export { clipsDir };
 
 const EXTENSION_MIME: Record<string, string> = {
 	".mp3": "audio/mpeg",
@@ -15,8 +13,8 @@ const EXTENSION_MIME: Record<string, string> = {
 	".ogg": "audio/ogg",
 };
 
-export function resolveExtractedFile(relativePath: string): string | null {
-	const root = extractedDir();
+export function resolveClipFile(relativePath: string): string | null {
+	const root = clipsDir();
 	const resolved = path.resolve(root, relativePath);
 	if (resolved !== root && !resolved.startsWith(root + path.sep)) {
 		return null;

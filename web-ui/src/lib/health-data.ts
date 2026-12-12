@@ -4,7 +4,7 @@ export type NameState = CheckState | "default";
 
 export type LocationState = CheckState | "guessed";
 
-export const DEFAULT_SITE_NAME = "Backyard Station";
+export const DEFAULT_SITE_NAME = "Songbook Station";
 
 export type ServiceState = {
 	loadState: string;
@@ -329,8 +329,12 @@ export function checkPower(underVoltage: UnderVoltage | null): PowerState {
 export function formatModelName(model: string | undefined): string | null {
 	const trimmed = model?.trim();
 	if (!trimmed) return null;
-	const version = /_V(\d+(?:\.\d+)*)/i.exec(trimmed)?.[1];
-	if (/^BirdNET_GLOBAL/i.test(trimmed) && version) return `BirdNET ${version}`;
+	// BirdNET+_V3.0_Global_12K_FP16_pruned reads as "BirdNET+ V3.0 (pruned)".
+	const versioned = /^(.+?)_(V\d+(?:\.\d+)*)(?:_|$)/i.exec(trimmed);
+	if (versioned) {
+		const pruned = /_pruned$/i.test(trimmed) ? " (pruned)" : "";
+		return `${versioned[1].replaceAll("_", " ")} ${versioned[2]}${pruned}`;
+	}
 	return trimmed.replaceAll("_", " ");
 }
 

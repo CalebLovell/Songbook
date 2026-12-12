@@ -25,12 +25,12 @@ import { DEFAULT_SITE_NAME } from "./src/lib/health-data.ts";
  */
 function devStationPassword(): Plugin {
 	return {
-		name: "birdnet-dev-station-password",
+		name: "songbook-dev-station-password",
 		apply: "serve",
 		config() {
 			const file = path.resolve(".dev/auth.conf");
-			process.env.BIRDNET_AUTH_CONF ??= file;
-			if (process.env.BIRDNET_AUTH_CONF !== file || existsSync(file)) return;
+			process.env.SONGBOOK_AUTH_CONF ??= file;
+			if (process.env.SONGBOOK_AUTH_CONF !== file || existsSync(file)) return;
 			mkdirSync(path.dirname(file), { recursive: true });
 			// The same tool the Pi sets its password with, rather than importing
 			// the app's auth code here: Vite loads this file before the app's
@@ -55,28 +55,30 @@ const DEV_STATION_LOCATION = {
 };
 
 /**
- * Gives `npm run dev` a BirdNET config of its own (`.dev/birdnet.conf`), as a
- * fresh install writes it after guessing the location from its IP, so Health
+ * Gives `npm run dev` a station config of its own (`.dev/songbook.conf`), as
+ * a fresh install writes it after guessing the location from its IP, so Health
  * and Settings have a station name and location to show and edit, and the
  * timeline has sunrise and sunset. A config still at 0, 0 gets the same
  * guessed location on start. Delete it to start over. Saving never touches
- * the system: dev skips the service restarts and time zone changes. The
- * database and model are this checkout's, in station/; a station's service
- * names its own.
+ * the system: dev skips the service restarts and time zone changes. The data
+ * folder (database, clips, species lists) is station/dev/data, which
+ * `npm run db:reset` seeds, and the model is this checkout's station/model; a
+ * station's service names its own.
  */
 function devStationConfig(): Plugin {
 	return {
-		name: "birdnet-dev-station-config",
+		name: "songbook-dev-station-config",
 		apply: "serve",
 		config() {
-			process.env.BIRDNET_SKIP_SYSTEM_ACTIONS ??= "1";
-			process.env.BIRDNET_DB_PATH ??= path.resolve(
-				"../station/scripts/birds.db",
-			);
-			process.env.BIRDNET_MODEL_DIR ??= path.resolve("../station/model");
-			const file = path.resolve(".dev/birdnet.conf");
-			process.env.BIRDNET_CONF ??= file;
-			if (process.env.BIRDNET_CONF !== file) return;
+			process.env.SONGBOOK_SKIP_SYSTEM_ACTIONS ??= "1";
+			const data = path.resolve("../station/dev/data");
+			process.env.SONGBOOK_DATA_DIR ??= data;
+			if (process.env.SONGBOOK_DATA_DIR === data)
+				mkdirSync(data, { recursive: true });
+			process.env.SONGBOOK_MODEL_DIR ??= path.resolve("../station/model");
+			const file = path.resolve(".dev/songbook.conf");
+			process.env.SONGBOOK_CONF ??= file;
+			if (process.env.SONGBOOK_CONF !== file) return;
 			if (existsSync(file)) {
 				guessDevLocationIfUnset(file);
 				return;
@@ -115,8 +117,8 @@ function guessDevLocationIfUnset(file: string) {
 	writeFileSync(file, updated);
 }
 
-// Run from the real folder even when started through a link to it (the old
-// BirdNET-Pi-Live path is a junction to this checkout): Vite and Nitro take
+// Run from the real folder even when started through a link to it (a junction
+// or symlink to this checkout): Vite and Nitro take
 // their root from the working directory, Node resolves modules by real path,
 // and when the two disagree the dev server can't load its own entry files.
 process.chdir(realpathSync.native(process.cwd()));

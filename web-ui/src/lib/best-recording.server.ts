@@ -74,8 +74,8 @@ function candidateClips(
 		.all(CANDIDATE_CLIPS_PER_SPECIES) as BestRecording[];
 }
 
-function isOnDisk(extractedRoot: string, clip: BestRecording): boolean {
-	const filePath = resolveDetectionClipPath(extractedRoot, {
+function isOnDisk(clipsRoot: string, clip: BestRecording): boolean {
+	const filePath = resolveDetectionClipPath(clipsRoot, {
 		date: clip.date,
 		commonName: clip.comName,
 		fileName: clip.fileName,
@@ -85,13 +85,13 @@ function isOnDisk(extractedRoot: string, clip: BestRecording): boolean {
 
 export function bestRecordings(
 	database: DatabaseSync,
-	extractedRoot: string,
+	clipsRoot: string,
 	comName?: string,
 ): Map<string, BestRecording> {
 	const best = new Map<string, BestRecording>();
 	for (const clip of candidateClips(database, comName)) {
 		if (best.has(clip.comName)) continue;
-		if (isOnDisk(extractedRoot, clip)) best.set(clip.comName, clip);
+		if (isOnDisk(clipsRoot, clip)) best.set(clip.comName, clip);
 	}
 	return best;
 }
@@ -218,14 +218,14 @@ function publicCandidates(
 
 export function publicRecordings(
 	database: DatabaseSync,
-	extractedRoot: string,
+	clipsRoot: string,
 	comName?: string,
 ): PublicRecordings {
 	const recordings = new Map<string, BestRecording>();
 	const nextToCheck = new Map<string, BestRecording>();
 	for (const { voiceScore, ...clip } of publicCandidates(database, comName)) {
 		if (recordings.has(clip.comName)) continue;
-		if (!isOnDisk(extractedRoot, clip)) continue;
+		if (!isOnDisk(clipsRoot, clip)) continue;
 		if (voiceScore !== null) {
 			recordings.set(clip.comName, clip);
 		} else if (!nextToCheck.has(clip.comName)) {
@@ -237,7 +237,7 @@ export function publicRecordings(
 
 export function voiceFilteredSpecies(
 	database: DatabaseSync,
-	extractedRoot: string,
+	clipsRoot: string,
 	{ recordings, unchecked }: PublicRecordings,
 	comName?: string,
 ): Set<string> {
@@ -266,14 +266,14 @@ export function voiceFilteredSpecies(
 	for (const clip of voiced) {
 		if (filtered.has(clip.comName)) continue;
 		if (recordings.has(clip.comName) || waiting.has(clip.comName)) continue;
-		if (isOnDisk(extractedRoot, clip)) filtered.add(clip.comName);
+		if (isOnDisk(clipsRoot, clip)) filtered.add(clip.comName);
 	}
 	return filtered;
 }
 
 export function isPublicRecording(
 	database: DatabaseSync,
-	extractedRoot: string,
+	clipsRoot: string,
 	clip: { date: string; speciesDir: string; fileName: string },
 ): boolean {
 	const rows = database
@@ -283,7 +283,7 @@ export function isPublicRecording(
 		.all(clip.date, clip.fileName) as { comName: string }[];
 	return rows.some(({ comName }) => {
 		if (commonNameSafe(comName) !== clip.speciesDir) return false;
-		const { recordings } = publicRecordings(database, extractedRoot, comName);
+		const { recordings } = publicRecordings(database, clipsRoot, comName);
 		const recording = recordings.get(comName);
 		return (
 			recording?.date === clip.date && recording.fileName === clip.fileName
@@ -307,11 +307,11 @@ export function saveVoiceCheck(
 
 export async function checkUncheckedRecordings(
 	database: DatabaseSync,
-	extractedRoot: string,
+	clipsRoot: string,
 	scoreClip: (clip: BestRecording) => Promise<number>,
 	firstUnchecked: BestRecording[] = publicRecordings(
 		database,
-		extractedRoot,
+		clipsRoot,
 	).unchecked,
 	now: () => Date = () => new Date(),
 ): Promise<void> {
@@ -321,6 +321,6 @@ export async function checkUncheckedRecordings(
 			const voiceScore = await scoreClip(clip);
 			saveVoiceCheck(database, clip, voiceScore, now().toISOString());
 		}
-		unchecked = publicRecordings(database, extractedRoot).unchecked;
+		unchecked = publicRecordings(database, clipsRoot).unchecked;
 	}
 }

@@ -10,20 +10,20 @@ const LOG_FILE = "last-backup.json";
 
 const backupLogSchema = z.object({ at: z.number().int().positive() });
 
-function logPath(paths: Pick<DataPaths, "workDir">) {
-	return path.join(paths.workDir, LOG_FILE);
+function logPath(paths: Pick<DataPaths, "backupsDir">) {
+	return path.join(paths.backupsDir, LOG_FILE);
 }
 
 export async function recordBackup(
-	paths: Pick<DataPaths, "workDir">,
+	paths: Pick<DataPaths, "backupsDir">,
 	nowMs = Date.now(),
 ): Promise<void> {
-	await mkdir(paths.workDir, { recursive: true });
+	await mkdir(paths.backupsDir, { recursive: true });
 	await writeFile(logPath(paths), JSON.stringify({ at: nowMs }));
 }
 
 export async function readLastBackupMs(
-	paths: Pick<DataPaths, "workDir">,
+	paths: Pick<DataPaths, "backupsDir">,
 ): Promise<number | null> {
 	try {
 		const parsed = backupLogSchema.safeParse(

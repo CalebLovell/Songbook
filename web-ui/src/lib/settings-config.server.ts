@@ -32,7 +32,7 @@ import {
 } from "./settings-data.ts";
 
 export function resolveSettingsPath() {
-	return process.env.BIRDNET_CONF ?? "/etc/birdnet/birdnet.conf";
+	return process.env.SONGBOOK_CONF ?? "/etc/songbook/songbook.conf";
 }
 
 function decodeShellValue(value: string) {
@@ -44,7 +44,7 @@ function decodeShellValue(value: string) {
 	return value;
 }
 
-export function parseBirdnetConfig(text: string): Record<string, string> {
+export function parseStationConfig(text: string): Record<string, string> {
 	const values: Record<string, string> = {};
 	for (const line of text.split(/\r?\n/)) {
 		const match = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/.exec(line);
@@ -97,7 +97,7 @@ export async function readSettingsPageValues(
 	settingsPath = resolveSettingsPath(),
 	timezone = Intl.DateTimeFormat().resolvedOptions().timeZone,
 ): Promise<SettingsByKind> {
-	const values = parseBirdnetConfig(await readFile(settingsPath, "utf8"));
+	const values = parseStationConfig(await readFile(settingsPath, "utf8"));
 	const defaults = SETTINGS_DEFAULTS;
 	return {
 		station: parseSettingsCard("station", {
@@ -256,8 +256,8 @@ export async function writeSettingsCard<K extends SettingsCardKind>(
 		await chmod(temporaryPath, sourceStat.mode);
 		await rename(temporaryPath, settingsPath);
 	} catch (error) {
-		// Editing /etc/birdnet/birdnet.conf with sed -i swaps the link to it for a
-		// file in a folder only root can add to; the file itself stays writable.
+		// A config folder the web UI can't add to (changed by hand) still leaves
+		// the file itself writable: save it in place instead.
 		if (!isPermissionError(error)) throw error;
 		await writeFile(settingsPath, updated, "utf8");
 	} finally {
@@ -270,7 +270,7 @@ export async function readHighlightThresholds(
 	settingsPath = resolveSettingsPath(),
 ): Promise<HighlightThresholds> {
 	try {
-		const values = parseBirdnetConfig(await readFile(settingsPath, "utf8"));
+		const values = parseStationConfig(await readFile(settingsPath, "utf8"));
 		const defaults = SETTINGS_DEFAULTS.highlights;
 		const parsed = highlightSettingsSchema.safeParse({
 			rareMax: integerValue(values, "HIGHLIGHT_RARE_MAX", defaults.rareMax),
@@ -308,7 +308,7 @@ export async function readArtworkPreference(
 ) {
 	try {
 		return artworkPreferenceFrom(
-			parseBirdnetConfig(await readFile(settingsPath, "utf8")),
+			parseStationConfig(await readFile(settingsPath, "utf8")),
 		);
 	} catch {
 		return SETTINGS_DEFAULTS.artwork.preference;
@@ -319,7 +319,7 @@ export async function readExtractionSeconds(
 	settingsPath = resolveSettingsPath(),
 ) {
 	try {
-		const values = parseBirdnetConfig(await readFile(settingsPath, "utf8"));
+		const values = parseStationConfig(await readFile(settingsPath, "utf8"));
 		const raw = (values.EXTRACTION_LENGTH ?? "").trim();
 		return /^\d+$/.test(raw) && Number(raw) >= DETECTION_WINDOW_SECONDS
 			? Number(raw)
@@ -331,7 +331,7 @@ export async function readExtractionSeconds(
 
 export async function readSiteName(settingsPath = resolveSettingsPath()) {
 	try {
-		const values = parseBirdnetConfig(await readFile(settingsPath, "utf8"));
+		const values = parseStationConfig(await readFile(settingsPath, "utf8"));
 		return (values.SITE_NAME ?? "").trim();
 	} catch {
 		return "";

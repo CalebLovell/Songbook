@@ -4,7 +4,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { parseBirdnetConfig } from "~/lib/settings-config.server.ts";
+import { parseStationConfig } from "~/lib/settings-config.server.ts";
 
 import { MIN_PASSWORD_LENGTH } from "./auth-limits.ts";
 
@@ -18,7 +18,7 @@ export type AuthFile = { hash: string; nonce: string };
 export class AuthConfigError extends Error {}
 
 export function resolveAuthPath() {
-	return process.env.BIRDNET_AUTH_CONF ?? "/etc/birdnet/web-ui/auth.conf";
+	return process.env.SONGBOOK_AUTH_CONF ?? "/etc/songbook/web-ui/auth.conf";
 }
 
 export function hashPassword(password: string, salt = randomBytes(16)) {
@@ -99,7 +99,7 @@ export async function readAuthFile(
 		);
 	}
 
-	const values = parseBirdnetConfig(text);
+	const values = parseStationConfig(text);
 	if (values.WEB_UI_PWD_IS_DEFAULT === "1") return null;
 
 	const hash = values.WEB_UI_PWD_HASH ?? "";

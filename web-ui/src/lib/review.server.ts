@@ -14,13 +14,12 @@ import {
 import { HIGHLIGHT_THRESHOLDS } from "~/lib/highlight-thresholds.ts";
 import { illustrationUrlFor } from "~/lib/illustrations.ts";
 import {
-	parseSpeciesCatalog,
 	REVIEW_PAGE_SIZE,
 	type ReviewSearch,
 	recategorizedFileName,
 	type SpeciesOption,
 } from "~/lib/review-data.ts";
-import { resolveSpeciesModelDirectory } from "~/lib/species-filter.server.ts";
+import { resolveSpeciesLabelsPath } from "~/lib/species-filter.server.ts";
 import { type SpeciesLink, speciesLinkFor } from "~/lib/species-link.ts";
 
 export type ReviewCandidate = {
@@ -120,7 +119,7 @@ export function countReviewQueue(
 
 export function loadReviewPage(
 	database: DatabaseSync,
-	extractedRoot: string,
+	clipsRoot: string,
 	search: ReviewSearch,
 	rareSpeciesMax = HIGHLIGHT_THRESHOLDS.rareMax,
 	pageSize = REVIEW_PAGE_SIZE,
@@ -153,7 +152,7 @@ export function loadReviewPage(
 				commonName: row.comName,
 				fileName: row.fileName,
 			};
-			const filePath = resolveDetectionClipPath(extractedRoot, clip);
+			const filePath = resolveDetectionClipPath(clipsRoot, clip);
 			return {
 				...row,
 				audioUrl: audioUrlFor(row.date, row.comName, row.fileName),
@@ -165,31 +164,24 @@ export function loadReviewPage(
 	};
 }
 
-export function loadSpeciesCatalog(labelsPath?: string): SpeciesOption[] {
-	const configured = labelsPath ?? process.env.BIRDNET_LABELS_PATH;
-	const jsonPath = path.join(
-		resolveSpeciesModelDirectory(),
-		"l18n/labels_en.json",
-	);
-	if (configured && existsSync(configured)) {
-		const text = readFileSync(configured, "utf8");
-		if (text.trimStart().startsWith("{")) return parseSpeciesCatalog(text);
-		return text
-			.split(/\r?\n/)
-			.flatMap((line) => {
-				const separator = line.indexOf("_");
-				return separator > 0
-					? [
-							{
-								sciName: line.slice(0, separator),
-								comName: line.slice(separator + 1),
-							},
-						]
-					: [];
-			})
-			.sort((a, b) => a.comName.localeCompare(b.comName));
-	}
-	return parseSpeciesCatalog(readFileSync(jsonPath, "utf8"));
+// labels.txt: one "Sci_Common" line per class the classifier can emit.
+export function loadSpeciesCatalog(
+	labelsPath = resolveSpeciesLabelsPath(),
+): SpeciesOption[] {
+	return readFileSync(labelsPath, "utf8")
+		.split(/\r?\n/)
+		.flatMap((line) => {
+			const separator = line.indexOf("_");
+			return separator > 0
+				? [
+						{
+							sciName: line.slice(0, separator),
+							comName: line.slice(separator + 1),
+						},
+					]
+				: [];
+		})
+		.sort((a, b) => a.comName.localeCompare(b.comName));
 }
 
 function target(database: DatabaseSync, rowId: number) {
@@ -299,7 +291,7 @@ export function unsureClipKeys(
 
 export async function recategorizeDetection(
 	database: DatabaseSync,
-	extractedRoot: string,
+	clipsRoot: string,
 	rowId: number,
 	species: SpeciesOption,
 	catalog: SpeciesOption[],
@@ -320,12 +312,12 @@ export async function recategorizeDetection(
 	);
 	if (!fileName)
 		throw new Error("Recording filename cannot be recategorized safely");
-	const oldPath = resolveDetectionClipPath(extractedRoot, {
+	const oldPath = resolveDetectionClipPath(clipsRoot, {
 		date: row.date,
 		commonName: row.comName,
 		fileName: row.fileName,
 	});
-	const newPath = resolveDetectionClipPath(extractedRoot, {
+	const newPath = resolveDetectionClipPath(clipsRoot, {
 		date: row.date,
 		commonName: species.comName,
 		fileName,
@@ -377,7 +369,7 @@ export async function recategorizeDetection(
 
 export async function deleteDetectionDirectly(
 	database: DatabaseSync,
-	extractedRoot: string,
+	clipsRoot: string,
 	rowId: number,
 ) {
 	const row = target(database, rowId);
@@ -396,7 +388,7 @@ export async function deleteDetectionDirectly(
 		missingFiles = 0,
 		failedFiles = 0;
 	if (references === 0) {
-		const outcome = await removeClipFile(extractedRoot, {
+		const outcome = await removeClipFile(clipsRoot, {
 			date: row.date,
 			commonName: row.comName,
 			fileName: row.fileName,

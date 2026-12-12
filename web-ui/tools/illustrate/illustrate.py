@@ -47,7 +47,7 @@ from typing import Callable
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[2]
 
-DEFAULT_DB = REPO_ROOT / 'station' / 'scripts' / 'birds.db'
+DEFAULT_DB = REPO_ROOT / 'station' / 'dev' / 'data' / 'songbook.db'
 PROMPT_PATH = HERE / 'prompt.md'
 NOTES_PATH = HERE / 'notes.json'
 STYLE_DIR = HERE / 'style'
@@ -894,7 +894,7 @@ def cmd_install(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--db', type=Path, default=DEFAULT_DB, help='birds.db to take species from')
+    parser.add_argument('--db', type=Path, default=DEFAULT_DB, help='station database to take species from')
     commands = parser.add_subparsers(dest='command', required=True)
 
     commands.add_parser('species', help='list species and their progress').set_defaults(run=cmd_species)

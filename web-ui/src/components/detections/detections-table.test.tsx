@@ -85,7 +85,7 @@ test("each recording can be downloaded under a readable name", () => {
 		Sci_Name: "Dryobates villosus",
 		Com_Name: "Hairy Woodpecker",
 		Confidence: 0.71,
-		File_Name: "Hairy_Woodpecker-71-2026-11-20-birdnet-14:46:00.mp3",
+		File_Name: "Hairy_Woodpecker-71-2026-11-20-songbook-14:46:00.mp3",
 	} as DetectionTableRow;
 	const listening = renderToStaticMarkup(
 		<DetectionsTable

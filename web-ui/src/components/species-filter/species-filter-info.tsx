@@ -41,10 +41,9 @@ export function SpeciesFilterInfo() {
 			</p>
 			<p>
 				<strong>Export</strong> saves the Custom, Always detect and Never detect
-				lists as one file, which works with BirdNET-Pi's own lists.{" "}
-				<strong>Import</strong> replaces all three lists with the ones in a
-				file. <strong>Reset</strong> empties all three, so every species goes
-				back to Automatic.
+				lists as one file. <strong>Import</strong> replaces all three lists with
+				the ones in a file. <strong>Reset</strong> empties all three, so every
+				species goes back to Automatic.
 			</p>
 		</InfoTip>
 	);

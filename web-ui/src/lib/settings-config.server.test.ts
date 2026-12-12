@@ -15,7 +15,7 @@ import path from "node:path";
 import test from "node:test";
 
 import {
-	parseBirdnetConfig,
+	parseStationConfig,
 	readHighlightThresholds,
 	readSettingsPageValues,
 	resolveSettingsPath,
@@ -23,14 +23,14 @@ import {
 } from "./settings-config.server.ts";
 
 async function fixtureConfig(contents: string) {
-	const directory = await mkdtemp(path.join(tmpdir(), "birdnet-settings-"));
-	const file = path.join(directory, "birdnet.conf");
+	const directory = await mkdtemp(path.join(tmpdir(), "songbook-settings-"));
+	const file = path.join(directory, "songbook.conf");
 	await writeFile(file, contents, "utf8");
 	return file;
 }
 
 test("parses quoted, unquoted, and blank shell assignments", () => {
-	const parsed = parseBirdnetConfig(
+	const parsed = parseStationConfig(
 		[
 			"# comment",
 			'SITE_NAME="Creek \\"North\\""',
@@ -43,16 +43,19 @@ test("parses quoted, unquoted, and blank shell assignments", () => {
 	assert.equal(parsed.EXTRACTION_LENGTH, "");
 });
 
-test("uses BIRDNET_CONF before the production path", () => {
-	const previous = process.env.BIRDNET_CONF;
-	process.env.BIRDNET_CONF = "C:\\fixture\\birdnet.conf";
+test("uses SONGBOOK_CONF before the production path", () => {
+	const previous = process.env.SONGBOOK_CONF;
+	process.env.SONGBOOK_CONF = "C:\\fixture\\songbook.conf";
 	try {
-		assert.equal(resolveSettingsPath(), "C:\\fixture\\birdnet.conf");
+		assert.equal(resolveSettingsPath(), "C:\\fixture\\songbook.conf");
 	} finally {
-		if (previous === undefined) delete process.env.BIRDNET_CONF;
-		else process.env.BIRDNET_CONF = previous;
+		if (previous === undefined) delete process.env.SONGBOOK_CONF;
+		else process.env.SONGBOOK_CONF = previous;
 	}
-	assert.equal(resolveSettingsPath(), previous ?? "/etc/birdnet/birdnet.conf");
+	assert.equal(
+		resolveSettingsPath(),
+		previous ?? "/etc/songbook/songbook.conf",
+	);
 });
 
 test("updates only Station assignments and preserves the document", async () => {
@@ -86,7 +89,7 @@ test("updates only Station assignments and preserves the document", async () => 
 	assert.match(after, /^BIRDWEATHER_ID=secret-that-must-survive$/m);
 	assert.match(after, /^RTSP_STREAM="rtsp:\/\/bird:secret@camera\/live"$/m);
 	assert.equal((await stat(file)).mode & 0o777, originalMode);
-	assert.deepEqual(await readdir(path.dirname(file)), ["birdnet.conf"]);
+	assert.deepEqual(await readdir(path.dirname(file)), ["songbook.conf"]);
 });
 
 test("a guessed location stays guessed until the location itself is saved", async () => {
@@ -166,7 +169,7 @@ test("a saved site name reads back unchanged in the web UI", async () => {
 	for (const siteName of SHELL_ACTIVE_NAMES) {
 		const file = await fixtureConfig('SITE_NAME="Backyard"\n');
 		await saveSiteName(siteName, file);
-		const parsed = parseBirdnetConfig(await readFile(file, "utf8"));
+		const parsed = parseStationConfig(await readFile(file, "utf8"));
 		assert.equal(parsed.SITE_NAME, siteName);
 	}
 });
@@ -176,14 +179,14 @@ test("replacement patterns in a value don't rewrite the rest of the file", async
 	await saveSiteName("a$&b$'c$`d", file);
 	const after = await readFile(file, "utf8");
 	assert.equal(after.split("\n").length, 8);
-	assert.equal(parseBirdnetConfig(after).SITE_NAME, "a$&b$'c$`d");
-	assert.equal(parseBirdnetConfig(after).AFTER, "2");
+	assert.equal(parseStationConfig(after).SITE_NAME, "a$&b$'c$`d");
+	assert.equal(parseStationConfig(after).AFTER, "2");
 });
 
 test("saves through a symlinked config into the real file", async (t) => {
 	const real = await fixtureConfig("CONFIDENCE=0.7\n");
-	const linkDirectory = await mkdtemp(path.join(tmpdir(), "birdnet-etc-"));
-	const link = path.join(linkDirectory, "birdnet.conf");
+	const linkDirectory = await mkdtemp(path.join(tmpdir(), "songbook-etc-"));
+	const link = path.join(linkDirectory, "songbook.conf");
 	try {
 		await symlink(real, link);
 	} catch {
@@ -198,7 +201,7 @@ test("saves through a symlinked config into the real file", async (t) => {
 	}
 	assert.match(await readFile(real, "utf8"), /^BIRD_ARTWORK=photos$/m);
 	assert.ok((await lstat(link)).isSymbolicLink());
-	assert.deepEqual(await readdir(path.dirname(real)), ["birdnet.conf"]);
+	assert.deepEqual(await readdir(path.dirname(real)), ["songbook.conf"]);
 });
 
 test("saves a writable config in a folder that takes no new files", async () => {
@@ -214,7 +217,7 @@ test("saves a writable config in a folder that takes no new files", async () => 
 		await readFile(file, "utf8"),
 		"CONFIDENCE=0.7\nBIRD_ARTWORK=photos\n",
 	);
-	assert.deepEqual(await readdir(directory), ["birdnet.conf"]);
+	assert.deepEqual(await readdir(directory), ["songbook.conf"]);
 });
 
 test("a config that can't be written at all is left alone", async (t) => {

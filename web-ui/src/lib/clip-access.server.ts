@@ -1,7 +1,7 @@
 import "@tanstack/react-start/server-only";
 
 import { sqlite } from "~/db/index.ts";
-import { extractedDir } from "~/lib/audio.server.ts";
+import { clipsDir } from "~/lib/audio.server.ts";
 import { readUnlockStatus } from "~/lib/auth.server.ts";
 import {
 	type BestRecording,
@@ -30,18 +30,13 @@ export async function hearableClips(comName?: string): Promise<{
 }> {
 	if (await canHearEveryClip()) {
 		return {
-			recordings: bestRecordings(sqlite, extractedDir(), comName),
+			recordings: bestRecordings(sqlite, clipsDir(), comName),
 			voiceFiltered: new Set(),
 		};
 	}
-	const visible = publicRecordings(sqlite, extractedDir(), comName);
+	const visible = publicRecordings(sqlite, clipsDir(), comName);
 	return {
 		recordings: visible.recordings,
-		voiceFiltered: voiceFilteredSpecies(
-			sqlite,
-			extractedDir(),
-			visible,
-			comName,
-		),
+		voiceFiltered: voiceFilteredSpecies(sqlite, clipsDir(), visible, comName),
 	};
 }

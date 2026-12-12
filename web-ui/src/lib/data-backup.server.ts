@@ -11,7 +11,6 @@ import tar from "tar-stream";
 
 import { openDetectionsDatabase } from "~/db/open.server.ts";
 
-import { extractedDir } from "./audio.server.ts";
 import {
 	BACKUP_FORMAT,
 	BACKUP_FORMAT_VERSION,
@@ -34,26 +33,28 @@ import {
 	resolveSettingsPath,
 } from "./settings-config.server.ts";
 import { resolveSpeciesListDirectory } from "./species-filter.server.ts";
+import {
+	backupsDir,
+	clipsDir,
+	stationDatabasePath,
+} from "./station-paths.server.ts";
 
 export type DataPaths = {
 	databasePath: string;
-	extractedDir: string;
+	clipsDir: string;
 	settingsPath: string;
 	speciesListDir: string;
-	workDir: string;
+	backupsDir: string;
 	timezone?: string;
 };
 
 export function stationDataPaths(): DataPaths {
-	const extracted = extractedDir();
 	return {
-		databasePath: path.resolve(
-			process.env.BIRDNET_DB_PATH ?? "../scripts/birds.db",
-		),
-		extractedDir: extracted,
+		databasePath: stationDatabasePath(),
+		clipsDir: clipsDir(),
 		settingsPath: resolveSettingsPath(),
 		speciesListDir: resolveSpeciesListDirectory(),
-		workDir: path.join(path.dirname(extracted), "Songbook-data"),
+		backupsDir: backupsDir(),
 	};
 }
 
@@ -87,9 +88,9 @@ async function directoryEntries(directory: string): Promise<Dirent[]> {
 }
 
 export async function* clipFiles(
-	extracted: string,
+	clips: string,
 ): AsyncGenerator<{ archivePath: string; filePath: string }> {
-	const byDate = path.join(extracted, "By_Date");
+	const byDate = path.join(clips, "By_Date");
 	for (const date of await directoryEntries(byDate)) {
 		if (!date.isDirectory() || !/^\d{4}-\d{2}-\d{2}$/.test(date.name)) continue;
 		const dateDir = path.join(byDate, date.name);
@@ -189,7 +190,7 @@ async function planBackup(
 		entries.push(await plannedEntry(`${SPECIES_LISTS_DIR}/${file}`, { data }));
 	}
 	if (includeClips) {
-		for await (const clip of clipFiles(paths.extractedDir)) {
+		for await (const clip of clipFiles(paths.clipsDir)) {
 			let size: number;
 			try {
 				size = (await stat(clip.filePath)).size;
@@ -344,8 +345,8 @@ export async function createBackup(
 	paths: DataPaths,
 	includeClips: boolean,
 ): Promise<{ size: number; stream: Readable }> {
-	await mkdir(paths.workDir, { recursive: true });
-	const snapshotPath = path.join(paths.workDir, `backup-${randomUUID()}.db`);
+	await mkdir(paths.backupsDir, { recursive: true });
+	const snapshotPath = path.join(paths.backupsDir, `backup-${randomUUID()}.db`);
 	let plan: BackupPlan;
 	try {
 		plan = await planBackup(paths, includeClips, snapshotPath);
@@ -402,10 +403,10 @@ export function readDetectionFigures(databasePath: string) {
 	}
 }
 
-export async function readClipTotals(extracted: string) {
+export async function readClipTotals(clips: string) {
 	let clipFileCount = 0;
 	let clipBytes = 0;
-	for await (const clip of clipFiles(extracted)) {
+	for await (const clip of clipFiles(clips)) {
 		try {
 			const info = await stat(clip.filePath);
 			clipFileCount += 1;
@@ -425,7 +426,7 @@ export async function readStationFigures(
 	const figures = readDetectionFigures(paths.databasePath);
 	const [info, clips] = await Promise.all([
 		stat(paths.databasePath),
-		readClipTotals(paths.extractedDir),
+		readClipTotals(paths.clipsDir),
 	]);
 	return { ...figures, ...clips, databaseBytes: info.size };
 }

@@ -3,10 +3,12 @@ import "@tanstack/react-start/server-only";
 import type { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 
+import { stationDatabasePath } from "~/lib/station-paths.server.ts";
+
 import { openDetectionsDatabase } from "./open.server.ts";
 import * as schema from "./schema.ts";
 
-const dbPath = process.env.BIRDNET_DB_PATH ?? "../scripts/birds.db";
+const dbPath = stationDatabasePath();
 
 const CREATE_DETECTIONS_TABLE = `
 CREATE TABLE IF NOT EXISTS detections (

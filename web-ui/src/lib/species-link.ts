@@ -11,32 +11,26 @@ const EBIRD_CODES: Record<string, string> = {
 const INATURALIST_TAXA: Record<string, number> = inaturalistTaxa;
 
 export const SOUND_CLASSES = new Set([
-	// BirdNET+ V3's sound classes
+	// BirdNET+ V3's Anthropogenic, Geophony and Music classes
 	"Aircraft",
 	"Boat",
 	"Chainsaw",
+	"Engine",
 	"Explosion",
 	"Fire",
+	"Fireworks",
+	"Gun",
 	"Hammer",
 	"Motor vehicle",
 	"Music",
 	"Power tool",
 	"Sawing",
+	"Siren",
 	"Train",
 	"Vehicle horn",
-	"Dog",
-	"Engine",
-	"Environmental",
-	"Fireworks",
-	"Gun",
+	// and people
+	"Homo sapiens",
 	"Human",
-	"Human non-vocal",
-	"Human vocal",
-	"Human whistle",
-	"Noise",
-	"Non-Bird",
-	"Power tools",
-	"Siren",
 ]);
 
 export type SpeciesLink = { href: string; site: "eBird" | "iNaturalist" };

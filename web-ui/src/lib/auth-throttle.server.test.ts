@@ -12,7 +12,7 @@ import {
 
 async function makeThrottle(clock: { value: number }) {
 	const statePath = path.join(
-		await mkdtemp(path.join(tmpdir(), "birdnet-throttle-")),
+		await mkdtemp(path.join(tmpdir(), "songbook-throttle-")),
 		"throttle.json",
 	);
 	return {

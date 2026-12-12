@@ -33,27 +33,31 @@ test("an unknown binomial falls back to iNaturalist's search", () => {
 });
 
 test("a sound class has no page", () => {
-	assert.equal(speciesLinkFor("Dog"), null);
-	assert.equal(speciesLinkFor("Human vocal"), null);
 	assert.equal(speciesLinkFor("Engine"), null);
+	assert.equal(speciesLinkFor("Siren"), null);
+	assert.equal(speciesLinkFor("Homo sapiens"), null);
 });
 
-test("BirdNET+ V3 sound classes are sounds, not species", async () => {
+test("the sound classes are exactly BirdNET+ V3's non-animal classes and people", async () => {
 	const { SOUND_CLASSES } = await import("./species-link.ts");
-	for (const name of [
-		"Chainsaw",
+	assert.deepEqual([...SOUND_CLASSES].sort(), [
 		"Aircraft",
 		"Boat",
+		"Chainsaw",
+		"Engine",
 		"Explosion",
 		"Fire",
+		"Fireworks",
+		"Gun",
 		"Hammer",
+		"Homo sapiens",
+		"Human",
 		"Motor vehicle",
 		"Music",
 		"Power tool",
-		"Train",
 		"Sawing",
+		"Siren",
+		"Train",
 		"Vehicle horn",
-	]) {
-		assert.equal(SOUND_CLASSES.has(name), true, name);
-	}
+	]);
 });

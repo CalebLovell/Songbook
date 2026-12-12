@@ -16,33 +16,24 @@ import {
 	loadInstalledSpeciesCatalog,
 	loadSpeciesFilterPage,
 	parseSpeciesList,
+	resolveSpeciesLabelsPath,
 	resolveSpeciesListDirectory,
-	resolveSpeciesModelDirectory,
 	saveSpeciesFilterLists,
 } from "./species-filter.server.ts";
 
 async function fixture() {
-	const root = await mkdtemp(path.join(tmpdir(), "birdnet-species-filter-"));
+	const root = await mkdtemp(path.join(tmpdir(), "songbook-species-filter-"));
 	const lists = path.join(root, "lists");
-	const model = path.join(root, "model");
-	await Promise.all([
-		import("node:fs/promises").then(({ mkdir }) => mkdir(lists)),
-		import("node:fs/promises").then(({ mkdir }) =>
-			mkdir(path.join(model, "l18n"), { recursive: true }),
-		),
-	]);
+	const labels = path.join(root, "labels.txt");
+	await import("node:fs/promises").then(({ mkdir }) => mkdir(lists));
 	await writeFile(
-		path.join(model, "BirdNET_GLOBAL_6K_V2.4_Model_FP16_Labels.txt"),
-		["Canis latrans", "Sciurus carolinensis", "Unknownus modelii"].join("\n"),
-		"utf8",
-	);
-	await writeFile(
-		path.join(model, "l18n", "labels_en.json"),
-		JSON.stringify({
-			"Canis latrans": "Coyote",
-			"Sciurus carolinensis": "Eastern Gray Squirrel",
-			"Didelphis virginiana": "Virginia Opossum",
-		}),
+		labels,
+		[
+			"Sciurus carolinensis_Eastern Gray Squirrel",
+			"Canis latrans_Coyote",
+			"Unknownus modelii",
+			"",
+		].join("\n"),
 		"utf8",
 	);
 	await writeFile(
@@ -91,22 +82,28 @@ async function fixture() {
 		0.82,
 		"squirrel-a.mp3",
 	);
-	return { root, lists, model, database };
+	return { root, lists, labels, database };
 }
 
-test("environment overrides resolve list and model directories lazily", () => {
-	const oldLists = process.env.BIRDNET_SPECIES_LIST_DIR;
-	const oldModel = process.env.BIRDNET_MODEL_DIR;
-	process.env.BIRDNET_SPECIES_LIST_DIR = "C:\\fixture\\lists";
-	process.env.BIRDNET_MODEL_DIR = "C:\\fixture\\model";
+test("environment overrides resolve the lists folder and labels file lazily", () => {
+	const oldLists = process.env.SONGBOOK_LISTS_DIR;
+	const oldLabels = process.env.SONGBOOK_LABELS_PATH;
+	process.env.SONGBOOK_LISTS_DIR = path.resolve("fixture", "lists");
+	process.env.SONGBOOK_LABELS_PATH = path.resolve("fixture", "labels.txt");
 	try {
-		assert.equal(resolveSpeciesListDirectory(), "C:\\fixture\\lists");
-		assert.equal(resolveSpeciesModelDirectory(), "C:\\fixture\\model");
+		assert.equal(
+			resolveSpeciesListDirectory(),
+			path.resolve("fixture", "lists"),
+		);
+		assert.equal(
+			resolveSpeciesLabelsPath(),
+			path.resolve("fixture", "labels.txt"),
+		);
 	} finally {
-		if (oldLists === undefined) delete process.env.BIRDNET_SPECIES_LIST_DIR;
-		else process.env.BIRDNET_SPECIES_LIST_DIR = oldLists;
-		if (oldModel === undefined) delete process.env.BIRDNET_MODEL_DIR;
-		else process.env.BIRDNET_MODEL_DIR = oldModel;
+		if (oldLists === undefined) delete process.env.SONGBOOK_LISTS_DIR;
+		else process.env.SONGBOOK_LISTS_DIR = oldLists;
+		if (oldLabels === undefined) delete process.env.SONGBOOK_LABELS_PATH;
+		else process.env.SONGBOOK_LABELS_PATH = oldLabels;
 	}
 });
 
@@ -127,29 +124,12 @@ test("list parser accepts scientific-only and legacy scientific_common lines", (
 	);
 });
 
-test("catalog contains only labels the active classifier can emit", async () => {
-	const item = await fixture();
-	try {
-		assert.deepEqual(
-			await loadInstalledSpeciesCatalog({
-				modelDirectory: item.model,
-			}),
-			[
-				{ sciName: "Canis latrans", comName: "Coyote" },
-				{ sciName: "Sciurus carolinensis", comName: "Eastern Gray Squirrel" },
-			],
-		);
-	} finally {
-		item.database.close();
-	}
-});
-
 test("page joins policy files with detection history and preserves unresolved lines", async () => {
 	const item = await fixture();
 	try {
 		const page = await loadSpeciesFilterPage({
 			listDirectory: item.lists,
-			modelDirectory: item.model,
+			labelsPath: item.labels,
 			database: item.database,
 		});
 		assert.equal(page.customMode, true);
@@ -181,7 +161,7 @@ test("missing list files are treated as empty and recorded as absent", async () 
 		);
 		const page = await loadSpeciesFilterPage({
 			listDirectory: item.lists,
-			modelDirectory: item.model,
+			labelsPath: item.labels,
 			database: item.database,
 		});
 		assert.equal(page.listFiles.whitelisted, false);
@@ -202,7 +182,7 @@ test("save writes canonical sorted lists, preserves unknowns, modes, and revisio
 		const beforeMode = (await stat(includePath)).mode & 0o777;
 		const page = await loadSpeciesFilterPage({
 			listDirectory: item.lists,
-			modelDirectory: item.model,
+			labelsPath: item.labels,
 			database: item.database,
 		});
 		const result = await saveSpeciesFilterLists(
@@ -215,7 +195,7 @@ test("save writes canonical sorted lists, preserves unknowns, modes, and revisio
 			},
 			{
 				listDirectory: item.lists,
-				modelDirectory: item.model,
+				labelsPath: item.labels,
 				database: item.database,
 			},
 		);
@@ -240,7 +220,7 @@ test("save writes canonical sorted lists, preserves unknowns, modes, and revisio
 				},
 				{
 					listDirectory: item.lists,
-					modelDirectory: item.model,
+					labelsPath: item.labels,
 					database: item.database,
 				},
 			),
@@ -261,7 +241,7 @@ test("save removes only explicitly named unresolved tokens", async () => {
 	try {
 		const dependencies = {
 			listDirectory: item.lists,
-			modelDirectory: item.model,
+			labelsPath: item.labels,
 			database: item.database,
 		};
 		const page = await loadSpeciesFilterPage(dependencies);
@@ -289,7 +269,7 @@ test("save enforces exclusion precedence and keeps Always species in Custom scop
 	try {
 		const dependencies = {
 			listDirectory: item.lists,
-			modelDirectory: item.model,
+			labelsPath: item.labels,
 			database: item.database,
 		};
 		const page = await loadSpeciesFilterPage(dependencies);
@@ -319,16 +299,11 @@ test("save enforces exclusion precedence and keeps Always species in Custom scop
 	}
 });
 
-test("catalog lists BirdNET+ V3 species from labels.txt when V3 is installed", async () => {
+test("catalog lists the classifier's species from labels.txt", async () => {
 	const item = await fixture();
 	try {
 		await writeFile(
-			path.join(item.model, "BirdNET+_V3.0_Global_12K_Labels.csv"),
-			"ix,birdnet_id,scientific_name,common_name\n",
-			"utf8",
-		);
-		await writeFile(
-			path.join(item.model, "labels.txt"),
+			item.labels,
 			[
 				"Leuconotopicus villosus_Hairy Woodpecker",
 				"Homo sapiens_Human",
@@ -338,12 +313,25 @@ test("catalog lists BirdNET+ V3 species from labels.txt when V3 is installed", a
 			"utf8",
 		);
 		assert.deepEqual(
-			await loadInstalledSpeciesCatalog({ modelDirectory: item.model }),
+			await loadInstalledSpeciesCatalog({ labelsPath: item.labels }),
 			[
 				{ sciName: "Canis latrans", comName: "Coyote" },
 				{ sciName: "Leuconotopicus villosus", comName: "Hairy Woodpecker" },
 				{ sciName: "Homo sapiens", comName: "Human" },
 			],
+		);
+	} finally {
+		item.database.close();
+	}
+});
+
+test("without labels.txt there is no catalog to fall back on", async () => {
+	const item = await fixture();
+	try {
+		await import("node:fs/promises").then(({ rm }) => rm(item.labels));
+		await assert.rejects(
+			loadInstalledSpeciesCatalog({ labelsPath: item.labels }),
+			/ENOENT/,
 		);
 	} finally {
 		item.database.close();

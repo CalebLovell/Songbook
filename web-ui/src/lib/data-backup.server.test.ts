@@ -69,11 +69,11 @@ async function makeStation(
 	const root = await mkdtemp(path.join(tmpdir(), `songbook-${name}-`));
 	directories.push(root);
 	const paths: DataPaths = {
-		databasePath: path.join(root, "birds.db"),
-		extractedDir: path.join(root, "Extracted"),
-		settingsPath: path.join(root, "birdnet.conf"),
+		databasePath: path.join(root, "songbook.db"),
+		clipsDir: path.join(root, "clips"),
+		settingsPath: path.join(root, "songbook.conf"),
 		speciesListDir: path.join(root, "lists"),
-		workDir: path.join(root, "Songbook-data"),
+		backupsDir: path.join(root, "backups"),
 		timezone: "UTC",
 	};
 	seedDatabase(paths.databasePath, rows);
@@ -87,7 +87,7 @@ async function makeStation(
 		`${name} excluded\n`,
 	);
 	for (const [relative, contents] of Object.entries(clips)) {
-		const file = path.join(paths.extractedDir, "By_Date", relative);
+		const file = path.join(paths.clipsDir, "By_Date", relative);
 		await mkdir(path.dirname(file), { recursive: true });
 		await writeFile(file, contents);
 	}
@@ -187,7 +187,7 @@ test("a backup carries the data and leaves machine settings and secrets out", as
 	assert.doesNotMatch(text, /secret-password|machine-mic|user:pw/);
 	assert.match(text, /"siteName": "Source"/);
 
-	assert.deepEqual(await readdir(source.workDir), []);
+	assert.deepEqual(await readdir(source.backupsDir), []);
 });
 
 test("a backup without clips still restores, and keeps this station's clips", async () => {
@@ -207,7 +207,7 @@ test("a backup without clips still restores, and keeps this station's clips", as
 	assert.ok(
 		existsSync(
 			path.join(
-				target.extractedDir,
+				target.clipsDir,
 				"By_Date/2026-01-01/Common_Raven/Common_Raven-90-2026-01-01.mp3",
 			),
 		),
@@ -267,11 +267,11 @@ test("restoring swaps everything in, keeps machine settings, and can be undone",
 	liveReader.close();
 
 	const restoredClip = path.join(
-		target.extractedDir,
+		target.clipsDir,
 		"By_Date/2026-07-05/American_Robin/American_Robin-90-2026-07-05.mp3",
 	);
 	const oldClip = path.join(
-		target.extractedDir,
+		target.clipsDir,
 		"By_Date/2026-01-01/Common_Raven/Common_Raven-90-2026-01-01.mp3",
 	);
 	assert.equal(await readFile(restoredClip, "utf8"), "robin audio");
@@ -335,7 +335,7 @@ test("a restore that fails partway puts the station's data back", async () => {
 		null,
 		target,
 	);
-	const blocked = path.join(target.workDir, "blocked");
+	const blocked = path.join(target.backupsDir, "blocked");
 	await writeFile(blocked, "a file where a folder has to go");
 	const failing = { ...target, speciesListDir: blocked };
 
@@ -352,7 +352,7 @@ test("a restore that fails partway puts the station's data back", async () => {
 	assert.equal(
 		await readFile(
 			path.join(
-				target.extractedDir,
+				target.clipsDir,
 				"By_Date/2026-01-01/Common_Raven/Common_Raven-90-2026-01-01.mp3",
 			),
 			"utf8",
@@ -372,7 +372,7 @@ test("a restore that can't save a safety copy changes nothing", async () => {
 	);
 	const failing = {
 		...target,
-		settingsPath: path.join(target.workDir, "missing.conf"),
+		settingsPath: path.join(target.backupsDir, "missing.conf"),
 	};
 	await assert.rejects(applyStagedRestore(preview.id, failing, NO_SYSTEM));
 	assert.deepEqual(detectionNames(target), ["Common Raven"]);
@@ -437,7 +437,7 @@ test("broken files are refused and leave nothing behind", async () => {
 			"a clip path that climbs out",
 			await packEntries([["clips/By_Date/2026-01-01/../../../evil.mp3", "x"]]),
 		],
-		["an unknown file", await packEntries([["birdnet.conf", "x"]])],
+		["an unknown file", await packEntries([["songbook.conf", "x"]])],
 		["a newer format", await packEntries(newer), /newer version/],
 	];
 	for (const [name, archive, message] of cases) {
@@ -447,7 +447,7 @@ test("broken files are refused and leave nothing behind", async () => {
 		).catch((error) => {
 			throw new Error(`${name}: ${error}`);
 		});
-		assert.ok(!existsSync(path.join(target.workDir, "staging")), name);
+		assert.ok(!existsSync(path.join(target.backupsDir, "staging")), name);
 		assert.deepEqual(detectionNames(target), ["Common Raven"], name);
 	}
 });
@@ -514,7 +514,7 @@ test("a clip removed mid-download keeps the promised size and still restores", a
 	const { size, stream } = await createBackup(source, true);
 	await rm(
 		path.join(
-			source.extractedDir,
+			source.clipsDir,
 			"By_Date/2026-07-05/American_Robin/American_Robin-90-2026-07-05.mp3",
 		),
 	);
@@ -532,7 +532,7 @@ test("stopping a download early cleans up its temporary database", async () => {
 	await new Promise<void>((resolve) => stream.once("readable", resolve));
 	stream.destroy();
 	await new Promise((resolve) => setTimeout(resolve, 100));
-	assert.deepEqual(await readdir(source.workDir), []);
+	assert.deepEqual(await readdir(source.backupsDir), []);
 });
 
 async function csvText(paths: DataPaths, query = {}) {
@@ -582,7 +582,7 @@ test("the CSV filters by date and by the Detections search's matches", async () 
 test("the CSV quotes awkward values and pages through big tables", async () => {
 	const root = await mkdtemp(path.join(tmpdir(), "songbook-csv-"));
 	directories.push(root);
-	const databasePath = path.join(root, "birds.db");
+	const databasePath = path.join(root, "songbook.db");
 	const rows: [string, string, string][] = [
 		["2026-01-01", "Quoted name", 'A "quoted", name'],
 	];

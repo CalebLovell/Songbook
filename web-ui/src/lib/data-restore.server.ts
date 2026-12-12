@@ -110,7 +110,7 @@ async function exclusively<T>(work: () => Promise<T>): Promise<T> {
 }
 
 function stagingDir(paths: DataPaths) {
-	return path.join(paths.workDir, "staging");
+	return path.join(paths.backupsDir, "staging");
 }
 
 function payloadDir(paths: DataPaths) {
@@ -122,7 +122,7 @@ function readyFile(paths: DataPaths) {
 }
 
 function safetyDir(paths: DataPaths) {
-	return path.join(paths.workDir, "safety");
+	return path.join(paths.backupsDir, "safety");
 }
 
 function safetyFile(paths: DataPaths) {
@@ -130,7 +130,7 @@ function safetyFile(paths: DataPaths) {
 }
 
 function byDateDir(paths: DataPaths) {
-	return path.join(paths.extractedDir, "By_Date");
+	return path.join(paths.clipsDir, "By_Date");
 }
 
 async function pathExists(target: string) {
@@ -287,7 +287,7 @@ function readBackupFigures(databasePath: string) {
 
 async function checkFreeSpace(paths: DataPaths, incomingBytes: number | null) {
 	if (incomingBytes === null) return;
-	const disk = await statfs(paths.workDir);
+	const disk = await statfs(paths.backupsDir);
 	if (disk.bavail * disk.bsize < incomingBytes + DISK_HEADROOM_BYTES)
 		throw new RestoreRefused(
 			"The station doesn't have enough free disk space to receive this backup. Nothing was changed.",
@@ -457,7 +457,7 @@ async function applySettings(sourceDir: string, paths: DataPaths) {
 async function swapClips(paths: DataPaths, incoming: string, aside: string) {
 	const current = byDateDir(paths);
 	await mkdir(path.dirname(aside), { recursive: true });
-	await mkdir(paths.extractedDir, { recursive: true });
+	await mkdir(paths.clipsDir, { recursive: true });
 	const hadClips = await pathExists(current);
 	if (hadClips) await rename(current, aside);
 	try {
@@ -473,7 +473,7 @@ async function swapClips(paths: DataPaths, incoming: string, aside: string) {
 }
 
 async function writeSafetyCopy(paths: DataPaths, includesClips: boolean) {
-	const partial = path.join(paths.workDir, "safety.partial");
+	const partial = path.join(paths.backupsDir, "safety.partial");
 	await rm(partial, { recursive: true, force: true });
 	await mkdir(path.join(partial, "data"), { recursive: true });
 	snapshotDatabase(paths.databasePath, path.join(partial, DATABASE_PATH));
@@ -643,7 +643,7 @@ export function undoLastRestore(
 			throw new RestoreRefused("There's no restore to undo.", 409);
 		const safety = safetyDir(paths);
 		const safetyClips = path.join(safety, ...CLIPS_DIR.split("/"));
-		const discard = path.join(paths.workDir, "discard");
+		const discard = path.join(paths.backupsDir, "discard");
 		const previousTimezone = paths.timezone ?? (await currentTimezone());
 		await rm(discard, { recursive: true, force: true });
 		await pauseStation(dependencies);

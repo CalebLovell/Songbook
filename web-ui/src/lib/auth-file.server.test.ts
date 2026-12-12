@@ -15,7 +15,7 @@ import {
 } from "./auth-file.server.ts";
 
 async function fixtureDir() {
-	return mkdtemp(path.join(tmpdir(), "birdnet-auth-"));
+	return mkdtemp(path.join(tmpdir(), "songbook-auth-"));
 }
 
 test("hashes are salted, so the same password never yields the same string", () => {
@@ -53,7 +53,7 @@ test("a file left by the old shipped default reads as no password set", async ()
 	await writeFile(
 		file,
 		[
-			`WEB_UI_PWD_HASH=${hashPassword("birdnet")}`,
+			`WEB_UI_PWD_HASH=${hashPassword("songbook")}`,
 			"WEB_UI_PWD_IS_DEFAULT=1",
 			`WEB_UI_SESSION_NONCE=${"a".repeat(32)}`,
 			"",
@@ -99,14 +99,14 @@ test("a malformed file locks rather than failing open", async () => {
 	await assert.rejects(() => readAuthFile(file), AuthConfigError);
 });
 
-test("uses BIRDNET_AUTH_CONF before the production path", () => {
-	const previous = process.env.BIRDNET_AUTH_CONF;
-	process.env.BIRDNET_AUTH_CONF = "C:\\fixture\\web-ui-auth.conf";
+test("uses SONGBOOK_AUTH_CONF before the production path", () => {
+	const previous = process.env.SONGBOOK_AUTH_CONF;
+	process.env.SONGBOOK_AUTH_CONF = "C:\\fixture\\web-ui-auth.conf";
 	try {
 		assert.equal(resolveAuthPath(), "C:\\fixture\\web-ui-auth.conf");
 	} finally {
-		if (previous === undefined) delete process.env.BIRDNET_AUTH_CONF;
-		else process.env.BIRDNET_AUTH_CONF = previous;
+		if (previous === undefined) delete process.env.SONGBOOK_AUTH_CONF;
+		else process.env.SONGBOOK_AUTH_CONF = previous;
 	}
-	assert.equal(resolveAuthPath(), "/etc/birdnet/web-ui/auth.conf");
+	assert.equal(resolveAuthPath(), "/etc/songbook/web-ui/auth.conf");
 });

@@ -28,9 +28,9 @@ afterEach(async () => {
 });
 
 async function databaseWithOneDetection() {
-	const directory = await mkdtemp(path.join(tmpdir(), "birdnet-open-db-"));
+	const directory = await mkdtemp(path.join(tmpdir(), "songbook-open-db-"));
 	directories.push(directory);
-	const databasePath = path.join(directory, "birds.db");
+	const databasePath = path.join(directory, "songbook.db");
 	const database = new DatabaseSync(databasePath);
 	database.exec(`PRAGMA journal_mode = DELETE;
 		CREATE TABLE detections (Com_Name TEXT NOT NULL);
