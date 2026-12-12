@@ -6,5 +6,8 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+# Room for a full update, or a best-effort rollback with pip and model downloads.
+TimeoutStartSec=1h
+TimeoutStopSec=15min
 User=root
 ExecStart=@HOME@/songbook/station/bin/songbook-update --auto

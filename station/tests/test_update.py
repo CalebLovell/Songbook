@@ -119,11 +119,15 @@ class Station:
         self.python_log = self.root / "python.log"
         # Lines in fail-labels ("all" or a tag) make `python -m songbook labels` fail for that code.
         self.fail_labels = self.root / "fail-labels"
+        # A tag in slow-labels makes labels for that code take 4 s (to signal the updater meanwhile).
+        self.slow_labels = self.root / "slow-labels"
         (venv_bin / "python").write_text(
             "#!/usr/bin/env bash\n"
             f'echo "$PWD $* $(cat VERSION 2>/dev/null)" >>"{posix(self.python_log)}"\n'
             f'f="{posix(self.fail_labels)}"\n'
             '[[ -f $f ]] && grep -qx -e all -e "$(cat VERSION 2>/dev/null)" "$f" && exit 1\n'
+            f's="{posix(self.slow_labels)}"\n'
+            '[[ -f $s ]] && grep -qx "$(cat VERSION 2>/dev/null)" "$s" && { echo slow-labels-started; sleep 4; }\n'
             "exit 0\n", newline="\n")
         (venv_bin / "python").chmod(0o755)
 
@@ -523,6 +527,59 @@ def test_stopped_updater_rolls_back_from_its_exit_trap(station, server):
     assert f"Rolled back to {OLD}." in status["message"]
     assert station.current() == f"releases/{OLD}"
     assert station.head() == station.commits[OLD]
+
+
+def test_second_signal_does_not_abandon_the_rollback(station, server):
+    server.health = lambda: False
+    station.slow_labels.write_text(OLD + "\n")
+    proc = subprocess.Popen(
+        [BASH, posix(UPDATE)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+        env=bash_env(station.env(SONGBOOK_HEALTH_TRIES="120", SONGBOOK_HEALTH_INTERVAL="0.5")))
+    lines = []
+    try:
+        for line in proc.stdout:
+            lines.append(line)
+            if line.startswith("Waiting for Songbook"):
+                break
+        pid = next(ln.split("[", 1)[1].split("]", 1)[0] for ln in lines if ln.startswith("songbook-update["))
+        server.health = station.runs_old_code
+        subprocess.run([BASH, "-c", f"kill -TERM {pid}"], check=True, env=bash_env())
+        for line in proc.stdout:
+            lines.append(line)
+            if "slow-labels-started" in line:
+                break
+        # A second stop request while the rollback is rebuilding the old labels.
+        subprocess.run([BASH, "-c", f"kill -TERM {pid}"], check=True, env=bash_env())
+        lines.append(proc.stdout.read())
+        proc.wait(timeout=120)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+    status = station.status()
+    assert f"Rolled back to {OLD}." in status["message"], "".join(lines)
+    assert station.current() == f"releases/{OLD}"
+    assert station.head() == station.commits[OLD]
+
+
+def test_invalid_installed_version_is_not_used_as_a_path(station, server):
+    # installed.json names a version that would leave releases/; a folder exists where it points.
+    bogus = station.web / "v1.0.0" / "server"
+    bogus.mkdir(parents=True)
+    (bogus / "index.mjs").write_text("// not a release\n")
+    data = station.installed()
+    data["version"] = "../v1.0.0"
+    (station.web / "installed.json").write_text(json.dumps(data))
+    server.health = station.runs_old_code
+    result = station.run()
+    assert result.returncode == 1
+    assert station.current() == f"releases/{OLD}"
+    assert station.head() == station.commits[OLD]
+
+
+def test_a_single_health_try_still_works(station, server):
+    result = station.run(SONGBOOK_HEALTH_TRIES="1")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert station.status()["state"] == "updated"
 
 
 def test_lock_that_cannot_be_opened_is_an_error(station):

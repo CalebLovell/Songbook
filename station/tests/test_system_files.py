@@ -171,6 +171,9 @@ def test_update_services(rendered, name, exec_start):
     assert one(u, "Service", "Type") == "oneshot"
     assert one(u, "Service", "User") == "root"
     assert one(u, "Service", "ExecStart") == exec_start
+    # Room for a full update, or a best-effort rollback with pip and model downloads.
+    assert one(u, "Service", "TimeoutStartSec") == "1h"
+    assert one(u, "Service", "TimeoutStopSec") == "15min"
     assert "network-online.target" in " ".join(values(u, "Unit", "After")).split()
     assert "network-online.target" in " ".join(values(u, "Unit", "Wants")).split()
     assert "Install" not in u

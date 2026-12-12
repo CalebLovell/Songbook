@@ -11,9 +11,10 @@
 #
 # Environment overrides (tests): SONGBOOK_HOME (the station user's home), SONGBOOK_CONF,
 # SONGBOOK_RELEASES_URL (base URL holding <tag>/release.json and <tag>/<bundle>),
-# SONGBOOK_LATEST_TAG (skip the GitHub API), SONGBOOK_HEALTH_URL, SONGBOOK_HEALTH_TRIES,
-# SONGBOOK_HEALTH_INTERVAL, SONGBOOK_LOCK, SONGBOOK_SKIP_SYSTEMCTL=1 (skip sudo, systemctl,
-# songbook-system, pip and songbook-models, logging each skipped step).
+# SONGBOOK_LATEST_TAG (skip the GitHub API), SONGBOOK_HEALTH_URL, SONGBOOK_HEALTH_TRIES (at
+# least 2: health needs two passes in a row), SONGBOOK_HEALTH_INTERVAL, SONGBOOK_LOCK,
+# SONGBOOK_SKIP_SYSTEMCTL=1 (skip sudo, systemctl, songbook-system, pip and songbook-models,
+# logging each skipped step).
 set -Eeuo pipefail
 
 SELF=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")
@@ -26,6 +27,8 @@ CONF=${SONGBOOK_CONF:-/etc/songbook/songbook.conf}
 LOCK=${SONGBOOK_LOCK:-/run/lock/songbook-update.lock}
 HEALTH_URL=${SONGBOOK_HEALTH_URL:-http://127.0.0.1/}
 HEALTH_TRIES=${SONGBOOK_HEALTH_TRIES:-30}
+# Health needs two passing probes in a row, so fewer than 2 tries is raised to 2.
+((HEALTH_TRIES >= 2)) || HEALTH_TRIES=2
 HEALTH_INTERVAL=${SONGBOOK_HEALTH_INTERVAL:-3}
 TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'
 
@@ -334,6 +337,12 @@ remember_previous() {
         version=$(sb_json_get version <"$WEB/installed.json")
         commit=$(sb_json_get commit <"$WEB/installed.json")
     fi
+    # The version becomes a path under releases/: anything but a release tag or dev-<sha7> counts
+    # as missing.
+    if ! [[ $version =~ $TAG_RE || $version =~ ^dev-[0-9a-f]{7}$ ]]; then
+        [[ -z $version ]] || log "Ignoring the invalid version '$version' in installed.json"
+        version=""
+    fi
     if [[ $commit =~ ^[0-9a-f]{40}$ ]]; then
         PREV_COMMIT=$commit
         if [[ -n $version && -f $WEB/releases/$version/server/index.mjs ]]; then
@@ -358,6 +367,8 @@ remember_previous() {
 # shellcheck disable=SC2329  # run by the EXIT trap
 on_exit() {
     local rc=$?
+    # A second stop request must not abandon a rollback half-way.
+    trap '' TERM INT HUP
     if ((!DONE)) && [[ $STATE == checking || $STATE == updating ]]; then
         # Stopped by something unexpected: never leave the web UI waiting on "updating".
         DONE=1
