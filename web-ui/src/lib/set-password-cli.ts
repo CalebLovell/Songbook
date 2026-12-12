@@ -5,7 +5,7 @@ function readPasswordFromStdin() {
 		if (process.stdin.isTTY) {
 			reject(
 				new Error(
-					"No password on stdin. Run station/scripts/set_web_ui_password.sh instead.",
+					"No password on stdin. Run ~/songbook/station/bin/songbook-password instead.",
 				),
 			);
 			return;
