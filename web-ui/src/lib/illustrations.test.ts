@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
 	illustrationUrlFor,
+	isPainted,
 	isPhotoUrl,
 	paintedBoundsFor,
 	photoInPlaceOfPainting,
@@ -65,5 +66,13 @@ test("a versioned painting URL still finds its bounds and its photo", () => {
 	assert.equal(
 		photoInPlaceOfPainting("/illustrations/x-2.webp?v=1", { x: PHOTO }),
 		PHOTO,
+	);
+});
+
+test("birds renamed by BirdNET+ V3 keep their painting", () => {
+	assert.equal(isPainted("Leuconotopicus villosus"), true);
+	assert.equal(
+		illustrationUrlFor("Leuconotopicus villosus", "perched", {}, null),
+		"/illustrations/dryobates-villosus.webp",
 	);
 });

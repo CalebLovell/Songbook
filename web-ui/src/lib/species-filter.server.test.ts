@@ -318,3 +318,34 @@ test("save enforces exclusion precedence and keeps Always species in Custom scop
 		item.database.close();
 	}
 });
+
+test("catalog lists BirdNET+ V3 species from labels.txt when V3 is installed", async () => {
+	const item = await fixture();
+	try {
+		await writeFile(
+			path.join(item.model, "BirdNET+_V3.0_Global_12K_Labels.csv"),
+			"ix,birdnet_id,scientific_name,common_name\n",
+			"utf8",
+		);
+		await writeFile(
+			path.join(item.model, "labels.txt"),
+			[
+				"Leuconotopicus villosus_Hairy Woodpecker",
+				"Homo sapiens_Human",
+				"Canis latrans_Coyote",
+				"",
+			].join("\n"),
+			"utf8",
+		);
+		assert.deepEqual(
+			await loadInstalledSpeciesCatalog({ modelDirectory: item.model }),
+			[
+				{ sciName: "Canis latrans", comName: "Coyote" },
+				{ sciName: "Leuconotopicus villosus", comName: "Hairy Woodpecker" },
+				{ sciName: "Homo sapiens", comName: "Human" },
+			],
+		);
+	} finally {
+		item.database.close();
+	}
+});

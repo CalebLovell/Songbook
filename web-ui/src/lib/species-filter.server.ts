@@ -2,6 +2,7 @@ import "@tanstack/react-start/server-only";
 
 import { createHash, randomUUID } from "node:crypto";
 import {
+	access,
 	chmod,
 	mkdir,
 	readFile,
@@ -34,6 +35,7 @@ type SpeciesFilterDependencies = {
 };
 
 const DETECTION_MODEL = "BirdNET_GLOBAL_6K_V2.4_Model_FP16";
+const V3_LABELS_FILE = "BirdNET+_V3.0_Global_12K_Labels.csv";
 
 const LIST_FILES: Record<SpeciesListName, string> = {
 	custom: "include_species_list.txt",
@@ -69,6 +71,8 @@ export async function loadInstalledSpeciesCatalog(
 ): Promise<InstalledSpecies[]> {
 	const modelDirectory =
 		dependencies.modelDirectory ?? resolveSpeciesModelDirectory();
+	const v3 = await loadV3SpeciesCatalog(modelDirectory);
+	if (v3) return v3;
 	const [labelsText, localizedText] = await Promise.all([
 		readFile(
 			path.join(modelDirectory, `${DETECTION_MODEL}_Labels.txt`),
@@ -95,6 +99,37 @@ export async function loadInstalledSpeciesCatalog(
 		seen.add(sciName);
 		result.push({ sciName, comName: comName.trim() });
 	}
+	return sortCatalog(result);
+}
+
+// BirdNET+ V3 stations: labels.txt holds the active model's "Sci_Common" lines.
+async function loadV3SpeciesCatalog(
+	modelDirectory: string,
+): Promise<InstalledSpecies[] | null> {
+	try {
+		await access(path.join(modelDirectory, V3_LABELS_FILE));
+	} catch {
+		return null;
+	}
+	const labels = await readTextIfPresent(
+		path.join(modelDirectory, "labels.txt"),
+	);
+	if (!labels.exists) return null;
+	const seen = new Set<string>();
+	const result: InstalledSpecies[] = [];
+	for (const raw of labels.text.split(/\r?\n/)) {
+		const separator = raw.indexOf("_");
+		if (separator <= 0) continue;
+		const sciName = raw.slice(0, separator).trim();
+		const comName = raw.slice(separator + 1).trim();
+		if (!sciName || !comName || seen.has(sciName)) continue;
+		seen.add(sciName);
+		result.push({ sciName, comName });
+	}
+	return sortCatalog(result);
+}
+
+function sortCatalog(result: InstalledSpecies[]): InstalledSpecies[] {
 	return result.sort(
 		(a, b) =>
 			a.comName.localeCompare(b.comName) || a.sciName.localeCompare(b.sciName),

@@ -14,8 +14,20 @@ export const ARTWORK_PREFERENCES = ["illustrations", "photos"] as const;
 export type ArtworkPreference = (typeof ARTWORK_PREFERENCES)[number];
 export const DEFAULT_ARTWORK_PREFERENCE: ArtworkPreference = "illustrations";
 
+// BirdNET+ V3 renamed these birds; their artwork is filed under the old name.
+const RENAMED_SPECIES: Record<string, string> = {
+	"Anarhynchus nivosus": "Charadrius nivosus",
+	"Astur cooperii": "Accipiter cooperii",
+	"Hesperiphona vespertina": "Coccothraustes vespertinus",
+	"Icterus bullockiorum": "Icterus bullockii",
+	"Leuconotopicus villosus": "Dryobates villosus",
+	"Nannus hiemalis": "Troglodytes hiemalis",
+	"Nannus pacificus": "Troglodytes pacificus",
+};
+
 function slugify(sciName: string): string {
-	return sciName.trim().toLowerCase().replaceAll(/\s+/g, "-");
+	const name = sciName.trim();
+	return (RENAMED_SPECIES[name] ?? name).toLowerCase().replaceAll(/\s+/g, "-");
 }
 
 export function isPainted(sciName: string): boolean {
