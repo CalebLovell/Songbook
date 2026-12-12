@@ -7,6 +7,8 @@ from collections import OrderedDict
 from configparser import ConfigParser
 from itertools import chain
 
+from .v3_labels import is_v3, load_v3_labels, v3_names
+
 _settings = None
 
 BASE_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -68,6 +70,8 @@ def get_wav_files():
 def get_language(language=None):
     if language is None:
         language = get_settings()['DATABASE_LANG']
+    if is_v3():
+        return v3_names(language)
     file_name = os.path.join(MODEL_PATH, f'l18n/labels_{language}.json')
     with open(file_name) as f:
         ret = json.loads(f.read())
@@ -81,6 +85,8 @@ def save_language(labels, language):
 
 
 def get_model_labels():
+    if is_v3():
+        return [row['scientific_name'] for row in load_v3_labels()]
     file_name = os.path.join(MODEL_PATH, f'{MODEL_NAME}_Labels.txt')
     with open(file_name) as f:
         labels = [line.strip() for line in f.readlines()]
