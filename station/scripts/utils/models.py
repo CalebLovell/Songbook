@@ -147,6 +147,9 @@ class V3GeoModel:
 
     def get_species_list(self, labels):
         """Allowed scientific names among `labels` (the classifier's, in output order)."""
+        if self._species is None and self._mdata_params[:2] == (0, 0):
+            log.warning('Location not set (0, 0): the geomodel is off until it is')
+            self._species = []
         if self._species is None:
             from .v3_labels import load_v3_labels
             sample = np.array([self._mdata_params], dtype='float32')

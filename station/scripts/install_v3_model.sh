@@ -5,7 +5,7 @@
 set -uo pipefail
 
 MODEL_DIR=${MODEL_DIR:-"$(cd "$(dirname "$0")/../model" && pwd)"}
-BASE_URL=https://zenodo.org/records/24362980/files
+BASE_URL=${BASE_URL:-https://zenodo.org/records/24362980/files}
 
 FILES=(
   "BirdNET+_V3.0_Global_12K_FP16_pruned.tflite a3575f46173acbe089cabe076b85998b"
@@ -17,14 +17,14 @@ md5_of() {
 }
 
 fetch() {
-  local name=$1 sum=$2 target=$MODEL_DIR/$1 tmp
+  local name=$1 sum=$2 target=$MODEL_DIR/$1
   if [ "$(md5_of "$target")" = "$sum" ]; then
     echo "$name is already in place"
     return 0
   fi
   echo "Downloading $name"
   tmp=$(mktemp "$MODEL_DIR/.download.XXXXXX") || return 1
-  if ! curl -fL --retry 3 -sS -o "$tmp" "$BASE_URL/$name?download=1"; then
+  if ! curl -fL --retry 3 --connect-timeout 20 --max-time 1800 -sS -o "$tmp" "$BASE_URL/$name?download=1"; then
     rm -f "$tmp"
     echo "Could not download $name" >&2
     return 1
@@ -37,6 +37,9 @@ fetch() {
   chmod 644 "$tmp"
   mv -f "$tmp" "$target"
 }
+
+tmp=
+trap 'rm -f "$tmp"' EXIT
 
 status=0
 for entry in "${FILES[@]}"; do

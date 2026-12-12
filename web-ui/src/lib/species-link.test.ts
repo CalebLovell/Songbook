@@ -37,3 +37,23 @@ test("a sound class has no page", () => {
 	assert.equal(speciesLinkFor("Human vocal"), null);
 	assert.equal(speciesLinkFor("Engine"), null);
 });
+
+test("BirdNET+ V3 sound classes are sounds, not species", async () => {
+	const { SOUND_CLASSES } = await import("./species-link.ts");
+	for (const name of [
+		"Chainsaw",
+		"Aircraft",
+		"Boat",
+		"Explosion",
+		"Fire",
+		"Hammer",
+		"Motor vehicle",
+		"Music",
+		"Power tool",
+		"Train",
+		"Sawing",
+		"Vehicle horn",
+	]) {
+		assert.equal(SOUND_CLASSES.has(name), true, name);
+	}
+});

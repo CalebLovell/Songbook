@@ -11,6 +11,19 @@ const EBIRD_CODES: Record<string, string> = {
 const INATURALIST_TAXA: Record<string, number> = inaturalistTaxa;
 
 export const SOUND_CLASSES = new Set([
+	// BirdNET+ V3's sound classes
+	"Aircraft",
+	"Boat",
+	"Chainsaw",
+	"Explosion",
+	"Fire",
+	"Hammer",
+	"Motor vehicle",
+	"Music",
+	"Power tool",
+	"Sawing",
+	"Train",
+	"Vehicle horn",
 	"Dog",
 	"Engine",
 	"Environmental",

@@ -44,8 +44,9 @@ class TestV3GeoModel(unittest.TestCase):
                          if r['birdnet_id'] not in geo_ids and r['taxon_group'] == 'Aves')
         self.assertNotIn(uncovered['scientific_name'], allowed)
 
-    def test_geomodel_returns_species_at_null_island(self):
-        self.assertTrue(self.species(0, 0, 20))
+    def test_unset_location_allows_everything(self):
+        # 0, 0 means the location was never set; an empty list lets run_analysis allow all species.
+        self.assertEqual(self.species(0, 0, 20), [])
 
     def test_threshold_applies(self):
         self.assertLess(len(self.species(*HOME, 20, thresh=0.25)), len(self.species(*HOME, 20, thresh=0.03)))
