@@ -88,7 +88,7 @@ function DetectionDialog({
 						<FieldInput
 							type="number"
 							min={0}
-							max={2.9}
+							max={1.5}
 							step={0.1}
 							required
 							unit="s"

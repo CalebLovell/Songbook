@@ -7,12 +7,12 @@ test("accepts inclusive detector boundaries", () => {
 	const settings = parseSettingsCard("detection", {
 		confidence: 0.99,
 		sensitivity: 0.5,
-		overlap: 2.9,
+		overlap: 1.5,
 		privacyThreshold: 3,
 	});
 	assert.equal(settings.confidence, 0.99);
 	assert.equal(settings.sensitivity, 0.5);
-	assert.equal(settings.overlap, 2.9);
+	assert.equal(settings.overlap, 1.5);
 });
 
 test("rejects detector values outside their supported ranges", () => {
@@ -32,7 +32,9 @@ test("rejects detector values outside their supported ranges", () => {
 	assert.throws(() =>
 		parseSettingsCard("detection", { ...valid, sensitivity: 1.51 }),
 	);
-	assert.throws(() => parseSettingsCard("detection", { ...valid, overlap: 3 }));
+	assert.throws(() =>
+		parseSettingsCard("detection", { ...valid, overlap: 1.51 }),
+	);
 });
 
 test("validates station coordinates, timezone, and safe text", () => {

@@ -33,7 +33,7 @@ export const stationSettingsSchema = z.object({
 export const detectionSettingsSchema = z.object({
 	confidence: z.number().finite().min(0.01).max(0.99),
 	sensitivity: z.number().finite().min(0.5).max(1.5),
-	overlap: z.number().finite().min(0).max(2.9),
+	overlap: z.number().finite().min(0).max(1.5),
 	privacyThreshold: z.number().finite().min(0).max(3),
 });
 
