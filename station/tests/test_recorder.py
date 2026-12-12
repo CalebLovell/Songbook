@@ -274,3 +274,66 @@ def test_loop_survives_a_failing_step(tmp_path):
         stop.set()
         t.join(15)
     assert not t.is_alive()
+
+
+def test_failing_step_backs_off_and_logs_one_traceback(tmp_path, caplog):
+    clock = FakeClock()
+    delays = []
+    stop = threading.Event()
+    calls = []
+    source = FakeSource(Settings())
+    procs = []
+
+    def factory(settings, incoming):
+        calls.append(settings.rec_card)
+        if len(calls) in (3, 5):
+            return sleeping(settings, incoming)
+        raise OSError("incoming folder not writable")
+
+    def popen(*args, **kw):
+        procs.append(subprocess.Popen(*args, **kw))
+        return procs[-1]
+
+    def sleep(event, seconds):
+        delays.append(seconds)
+        clock.t += seconds
+
+    caplog.set_level("WARNING", logger="songbook.recorder")
+    rec = Recorder(source, tmp_path, command_factory=factory, popen=popen, clock=clock, sleep=sleep, poll_s=0.01)
+    t = threading.Thread(target=rec.run, args=(stop,), daemon=True)
+    t.start()
+    try:
+        assert wait_for(lambda: len(procs) == 1)
+        assert delays == [2, 4]
+        source.settings = replace(source.settings, rec_card="hw:1,0")  # next start fails once more
+        assert wait_for(lambda: len(procs) == 2)
+    finally:
+        stop.set()
+        t.join(15)
+    assert delays == [2, 4, 2]  # backoff resets after a successful start
+    failures = [r for r in caplog.records if "recording" in r.getMessage() and "start" in r.getMessage()]
+    assert [r.exc_info is not None for r in failures] == [True, False, True]
+    assert all("\n" not in r.getMessage() for r in failures)
+
+
+def test_failing_step_backoff_caps_at_60(tmp_path):
+    clock = FakeClock()
+    delays = []
+    stop = threading.Event()
+
+    def factory(settings, incoming):
+        raise OSError("nope")
+
+    def sleep(event, seconds):
+        delays.append(seconds)
+        clock.t += seconds
+        if len(delays) >= 7:
+            stop.set()
+
+    rec = Recorder(FakeSource(Settings()), tmp_path, command_factory=factory, clock=clock, sleep=sleep,
+                   poll_s=0.01)
+    t = threading.Thread(target=rec.run, args=(stop,), daemon=True)
+    t.start()
+    t.join(15)
+    assert not t.is_alive()
+    assert delays == [2, 4, 8, 16, 32, 60, 60]

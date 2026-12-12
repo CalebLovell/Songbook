@@ -450,3 +450,12 @@ def test_process_real_store_error_keeps_copy(real_parts):
     with pytest.raises(StoreError):
         a.process(copy, RecordingInfo(copy, WREN_START, None))
     assert copy.exists()
+
+
+def test_process_logs_detections_and_saved(tmp_path, labels_dir, caplog):
+    caplog.set_level("INFO", logger="songbook.pipeline")
+    a = analyzer(tmp_path, labels_dir, store=FakeStore(saved=1))
+    path = wav(a.incoming, name("06:31:15"))
+    assert a.process(path) == 1
+    line = [r.getMessage() for r in caplog.records if r.getMessage().startswith(path.name)][0]
+    assert "2 windows, 2 detections, 1 saved, 0 voice windows masked" in line

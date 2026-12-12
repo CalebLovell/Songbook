@@ -153,12 +153,20 @@ class Recorder:
 
     def run(self, stop: threading.Event) -> None:
         """Record until `stop` is set, restarting children on failure or when recording settings change."""
+        delay = 0.0
         try:
             while not stop.is_set():
                 try:
                     self._step()
-                except Exception:
-                    log.exception("could not start recording; retrying")
+                except Exception as exc:
+                    delay = FIRST_DELAY_S if delay == 0 else min(delay * 2, MAX_DELAY_S)
+                    if delay == FIRST_DELAY_S:
+                        log.exception("could not start recording: %s; retrying in %.0f s", exc, delay)
+                    else:
+                        log.warning("could not start recording again: %s; retrying in %.0f s", exc, delay)
+                    self._sleep(stop, delay)
+                    continue
+                delay = 0.0
                 stop.wait(self._poll)
         finally:
             with self._lock:

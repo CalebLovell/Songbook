@@ -193,8 +193,8 @@ class Analyzer:
         if detections and not saved:
             raise StoreError(f"none of the {len(detections)} detections in {path.name} could be saved")
         self._delete(path)
-        log.info("%s: %d windows, %d detections, %d voice windows masked, %.1f s", path.name, len(chunks),
-                 saved, sum(w is None for w in kept), time.monotonic() - began)
+        log.info("%s: %d windows, %d detections, %d saved, %d voice windows masked, %.1f s", path.name,
+                 len(chunks), len(detections), saved, sum(w is None for w in kept), time.monotonic() - began)
         return saved
 
     def _attempt(self, path: Path, length: float) -> None:
