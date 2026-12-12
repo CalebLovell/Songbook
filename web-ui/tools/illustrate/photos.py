@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Collects CC0 reference photos for common North American birds.
 
-    rank    score every species BirdNET knows by how widely and how often
-            its location model expects it across the US and Canada, and
+    rank    score every bird BirdNET+ V3.0 knows by how widely and how
+            often its location model expects it across the US and Canada, and
             write the result to ranking.csv
 
     candidates
@@ -55,9 +55,9 @@ from illustrate import DEFAULT_DB, PUBLIC_DIR, WORK_DIR, installed_slugs, load_s
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[2]
 MODEL_DIR = REPO_ROOT / 'station' / 'model'
-MDATA_MODEL = MODEL_DIR / 'BirdNET_GLOBAL_6K_V2.4_MData_Model_V2_FP16.tflite'
-LABELS = MODEL_DIR / 'BirdNET_GLOBAL_6K_V2.4_Model_FP16_Labels.txt'
-COMMON_NAMES = MODEL_DIR / 'l18n' / 'labels_en.json'
+GEO_MODEL = MODEL_DIR / 'BirdNET+_Geomodel_V3.0.5_Global_14K_FP16.tflite'
+GEO_LABELS = MODEL_DIR / 'BirdNET+_Geomodel_V3.0.5_Global_14K_Labels.txt'
+LABELS_CSV = MODEL_DIR / 'BirdNET+_V3.0_Global_12K_Labels.csv'
 RANKING_CSV = HERE / 'ranking.csv'
 PHOTOS_DIR = WORK_DIR / 'photos'
 CANDIDATES_JSON = PHOTOS_DIR / 'candidates.json'
@@ -148,9 +148,9 @@ def _load_interpreter(model_path: Path):
     return interpreter
 
 
-def _model_outputs() -> Iterable[np.ndarray]:
-    """Location model output for every grid point in every week."""
-    interpreter = _load_interpreter(MDATA_MODEL)
+def _model_outputs(indices: list[int]) -> Iterable[np.ndarray]:
+    """Location model output at `indices` for every grid point in every week."""
+    interpreter = _load_interpreter(GEO_MODEL)
     input_idx = interpreter.get_input_details()[0]['index']
     output_idx = interpreter.get_output_details()[0]['index']
     for lat, lon in GRID:
@@ -158,20 +158,24 @@ def _model_outputs() -> Iterable[np.ndarray]:
             sample = np.expand_dims(np.array([lat, lon, week], dtype='float32'), 0)
             interpreter.set_tensor(input_idx, sample)
             interpreter.invoke()
-            yield interpreter.get_tensor(output_idx)[0].copy()
+            yield interpreter.get_tensor(output_idx)[0][indices].copy()
 
 
-def load_labels() -> list[str]:
-    """Model labels as Sci_Com. The labels file may hold only the scientific
-    name, in which case the common name comes from l18n/labels_en.json."""
-    common = json.loads(COMMON_NAMES.read_text(encoding='utf-8'))
-    labels = []
-    for line in LABELS.read_text(encoding='utf-8').splitlines():
-        if not line.strip():
-            continue
-        sci_name, _, com_name = line.partition('_')
-        labels.append(f'{sci_name}_{com_name or common.get(sci_name, sci_name)}')
-    return labels
+def load_labels() -> tuple[list[int], list[str]]:
+    """The birds the classifier knows, as (location model output index, Sci_Com label) lists.
+    Names come from the classifier's labels CSV; the location model's labels file gives the order."""
+    with open(LABELS_CSV, encoding='utf-8', newline='') as f:
+        birds = {row['birdnet_id']: (row['scientific_name'], row['common_name'])
+                 for row in csv.DictReader(f) if row['taxon_group'] == 'Aves'}
+    indices, labels = [], []
+    geo_ids = [line.split('\t', 1)[0].strip() for line in GEO_LABELS.read_text(encoding='utf-8').splitlines()
+               if line.strip()]
+    for i, birdnet_id in enumerate(geo_ids):
+        if birdnet_id in birds:
+            sci_name, com_name = birds[birdnet_id]
+            indices.append(i)
+            labels.append(f'{sci_name}_{com_name}')
+    return indices, labels
 
 
 # --------------------------------------------------------------------------
@@ -665,8 +669,8 @@ def cmd_candidates(args) -> None:
 
 
 def cmd_rank(args) -> None:
-    labels = load_labels()
-    ranked = score_species(_model_outputs(), labels, THRESHOLD)
+    indices, labels = load_labels()
+    ranked = score_species(_model_outputs(indices), labels, THRESHOLD)
     write_ranking(args.out, ranked)
     print(f'Wrote {len(ranked)} species to {args.out}')
     for rank, (sci_name, com_name, score) in enumerate(ranked[:10], 1):

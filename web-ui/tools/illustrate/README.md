@@ -2,7 +2,7 @@
 
 `illustrate.py` paints the web UI's species illustrations: a perched pose
 (`<slug>.webp`) and a flight pose (`<slug>-2.webp`) for every species in
-`station/scripts/birds.db`, mammals included (at rest / in motion). They're in the
+`station/dev/data/songbook.db`, mammals included (at rest / in motion). They're in the
 style of Ohara Koson's kacho-e woodblock prints, painted by Gemini from our
 own prompt and public-domain style plates.
 
@@ -78,9 +78,10 @@ holds URLs (iNaturalist and Wikimedia Commons only) with the credit and
 licence, and no images are committed. Candidates download into
 `work/photos/`, which git ignores. Run from `web-ui/tools/illustrate`:
 
-1. `python photos.py rank` ranks the birds seen in the US and Canada.
+1. `python photos.py rank` ranks the birds seen in the US and Canada, using the BirdNET+ V3.0
+   location model and labels in `station/model/`.
 2. `python photos.py candidates` takes the top 300 of that ranking
-   (`--top`), plus everything in `station/scripts/birds.db` (`--db`), minus painted
+   (`--top`), plus everything in `station/dev/data/songbook.db` (`--db`), minus painted
    species, and fetches up to five CC0/PD photos per species. It resumes where it stopped, and records species with none.
    Eastern birds rank low, so the first run used `--top 500`.
 3. `python photos.py sheets` makes contact sheets (8 species per sheet,
