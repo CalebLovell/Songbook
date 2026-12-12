@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SEED_SCRIPT = REPO_ROOT / "scripts" / "seed_test_data.py"
+SEED_SCRIPT = REPO_ROOT / "dev" / "seed_test_data.py"
 
 CREATE_DETECTIONS = """
 CREATE TABLE detections (

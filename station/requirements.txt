@@ -1,9 +1,0 @@
-ai-edge-litert
-librosa
-tzlocal
-numpy
-inotify
-requests
-pillow
-soundfile
-soxr
