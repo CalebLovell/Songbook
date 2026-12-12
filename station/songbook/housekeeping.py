@@ -23,6 +23,7 @@ STATE_FILE = ".songbook-state.json"
 INTERVAL_S = 300.0
 PURGE_BATCH = 25
 PURGE_MARGIN = 2.0
+INCOMING_CAPACITY = 64 * 1024 * 1024  # the incoming tmpfs (size=64M)
 INCOMING_HIGH = 80.0
 INCOMING_LOW = 60.0
 STALE_OTHER_S = 3600.0
@@ -115,7 +116,8 @@ class Housekeeper:
                  disk_usage: Callable[[Path], DiskUsage] = shutil.disk_usage, now: Callable[[], float] = time.time,
                  parse_clip: ClipParser = parse_clip_name,
                  parse_recording: Callable[[Path], RecordingInfo] = parse_recording_name,
-                 interval_s: float = INTERVAL_S) -> None:
+                 interval_s: float = INTERVAL_S, incoming_capacity: int = INCOMING_CAPACITY,
+                 busy: Callable[[], set[Path]] = set) -> None:
         self._settings = settings_source
         self._data = Path(data_dir)
         self._recorder = recorder
@@ -124,6 +126,8 @@ class Housekeeper:
         self._parse_clip = parse_clip
         self._parse_rec = parse_recording
         self._interval = interval_s
+        self._capacity = incoming_capacity
+        self._busy = busy
         self._paused = False
 
     @property
@@ -251,20 +255,21 @@ class Housekeeper:
     # ---- incoming
 
     def _overflow(self) -> int:
-        """Drop the oldest ready recordings while incoming is over-full; how many were dropped."""
+        """Drop the oldest ready recordings while the WAVs in incoming fill most of its 64 MB; how many were
+        dropped. Measured from the WAV sizes, so it works the same whether or not the tmpfs is mounted."""
         if not self.incoming.is_dir():
             return 0
-        usage = self._percent(self.incoming)
-        if usage is None or usage <= INCOMING_HIGH:
+        usage = self._incoming_fill()
+        if usage <= INCOMING_HIGH:
             return 0
         length = self._settings.current().recording_length
         ready = finished_recordings(self.incoming, length, now=self._now, parse=self._parse_rec)
-        newest = self._newest_per_source()
+        keep = self._newest_per_source() | set(self._busy())
         dropped = 0
         for path in ready:
             if usage < INCOMING_LOW:
                 break
-            if path in newest:
+            if path in keep:
                 continue
             try:
                 path.unlink()
@@ -275,11 +280,20 @@ class Housekeeper:
                 continue
             dropped += 1
             log.warning("incoming is %.0f %% full: analysis has fallen behind; dropped %s", usage, path.name)
-            measured = self._percent(self.incoming)
-            if measured is None:
-                break
-            usage = measured
+            usage = self._incoming_fill()
         return dropped
+
+    def _incoming_fill(self) -> float:
+        """Total size of the WAVs in incoming as a percentage of the incoming tmpfs size."""
+        total = 0
+        for path in self.incoming.glob("*"):
+            if path.suffix.lower() != ".wav":
+                continue
+            try:
+                total += path.stat().st_size
+            except OSError:
+                continue
+        return 100.0 * total / self._capacity if self._capacity > 0 else 0.0
 
     def _newest_per_source(self) -> set[Path]:
         newest: dict[int | None, RecordingInfo] = {}

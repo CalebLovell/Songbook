@@ -196,6 +196,23 @@ def test_process_saves_and_deletes(tmp_path, labels_dir):
     assert geo.calls == [(42.5, -71.25, 46, 0.05)]  # 12 December: (12-1)*4 + 2
 
 
+def test_current_is_the_file_in_flight(tmp_path, labels_dir):
+    seen = []
+
+    class Watching(FakeStore):
+        def save(self, detections):
+            seen.append(a.current)
+            return super().save(detections)
+
+    a = analyzer(tmp_path, labels_dir, store=Watching(fail=True))
+    assert a.current is None
+    path = wav(a.incoming, name("06:31:15"))
+    with pytest.raises(StoreError):
+        a.process(path)
+    assert seen == [path]
+    assert a.current is None
+
+
 def test_process_with_explicit_info(tmp_path, labels_dir):
     store = FakeStore()
     a = analyzer(tmp_path, labels_dir, store=store)

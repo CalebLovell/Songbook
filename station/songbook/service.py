@@ -116,7 +116,7 @@ def build_workers(model_dir: Path = MODEL_DIR) -> dict[str, Worker]:
     store = Store(source, db, data / "clips")
     recorder = Recorder(source, data / "incoming")
     analyzer = Analyzer(source, classifier, geo, store, data / "incoming", data / "lists", model_dir=model_dir)
-    housekeeper = Housekeeper(source, data, recorder)
+    housekeeper = Housekeeper(source, data, recorder, busy=lambda: {p} if (p := analyzer.current) else set())
     return {"recorder": recorder, "analyzer": analyzer, "housekeeping": housekeeper}
 
 

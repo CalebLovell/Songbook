@@ -53,7 +53,8 @@ def _cmd_labels(_args: argparse.Namespace) -> int:
     except (OSError, KeyError, ValueError) as exc:
         print(f"could not write labels: {exc}", file=sys.stderr)
         return 1
-    count = sum(1 for _ in open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as f:
+        count = sum(1 for _ in f)
     print(f"wrote {count} labels ({settings.database_lang}) to {path}")
     return 0
 

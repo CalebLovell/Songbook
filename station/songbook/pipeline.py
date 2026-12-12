@@ -131,6 +131,7 @@ class Analyzer:
         self._seen: set[str] = set()
         self._last_arrival: float | None = None
         self._warned_stuck = False
+        self.current: Path | None = None
 
     def run(self, stop: threading.Event) -> None:
         """Process recordings until `stop` is set; one bad file never ends the loop."""
@@ -161,9 +162,16 @@ class Analyzer:
 
     def process(self, path: Path, info: RecordingInfo | None = None) -> int:
         """Analyse one recording, save its detections and delete it; rows saved.
-        Raises (keeping the file) when the store fails; bad names and empty files are deleted."""
+        Raises (keeping the file) when the store fails; bad names and empty files are deleted.
+        `current` holds the path while this runs."""
+        self.current = Path(path)
+        try:
+            return self._process(Path(path), info)
+        finally:
+            self.current = None
+
+    def _process(self, path: Path, info: RecordingInfo | None) -> int:
         began = time.monotonic()
-        path = Path(path)
         if info is None:
             try:
                 info = self._parse(path)

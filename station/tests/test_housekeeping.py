@@ -120,35 +120,34 @@ def test_purge_candidates_keep_zero_and_missing_root(tmp_path):
 # ---- Housekeeper helpers
 
 class Disk:
-    """Fake disk_usage: clips filesystem usage = base + 1 % per clip file; incoming = 10 % per file."""
+    """Fake disk_usage: one filesystem for everything, usage = base + per_clip % per clip file."""
 
-    def __init__(self, data_dir, base=90.0, per_clip=1.0, per_rec=10.0):
+    def __init__(self, data_dir, base=90.0, per_clip=1.0):
         self.data_dir = data_dir
         self.base = base
         self.per_clip = per_clip
-        self.per_rec = per_rec
         self.measured = []
 
     def __call__(self, path):
         path = Path(path)
         self.measured.append(path.name)
-        if path.name == "incoming":
-            used = self.per_rec * sum(1 for _ in path.iterdir())
-        else:
-            clips = list((self.data_dir / "clips").rglob("*.mp3"))
-            used = self.base + self.per_clip * len(clips)
-        used = min(used, 100.0)
+        clips = list((self.data_dir / "clips").rglob("*.mp3"))
+        used = min(self.base + self.per_clip * len(clips), 100.0)
         return Usage(100.0, used, 100.0 - used)
 
 
-def make(tmp_path, disk, recorder=None, **settings):
+INCOMING_BYTES = 1000  # stand-in tmpfs size: a default 100-byte recording fills 10 %
+
+
+def make(tmp_path, disk, recorder=None, busy=None, **settings):
     data_dir = tmp_path / "data"
     (data_dir / "incoming").mkdir(parents=True, exist_ok=True)
     (data_dir / "clips" / "By_Date").mkdir(parents=True, exist_ok=True)
     disk.data_dir = data_dir
     source = FakeSource(Settings(data_dir=data_dir, **settings))
     hk = Housekeeper(source, data_dir, recorder or FakeRecorder(), disk_usage=disk, now=lambda: NOW,
-                     parse_clip=parse_clip, parse_recording=parse_rec)
+                     parse_clip=parse_clip, parse_recording=parse_rec, incoming_capacity=INCOMING_BYTES,
+                     busy=busy or set)
     return hk, data_dir
 
 
@@ -247,7 +246,7 @@ def test_keep_mode_pauses_then_resumes_recorder(tmp_path, caplog):
 # ---- incoming folder
 
 def test_overfull_incoming_drops_oldest_ready_not_newest_per_source(tmp_path, caplog):
-    disk = Disk(None, base=0.0, per_rec=10.0)
+    disk = Disk(None, base=0.0)
     hk, data = make(tmp_path, disk)
     inc = data / "incoming"
     mic = [rec(inc, f"06:00:{s:02d}") for s in (0, 15, 30, 45)]
@@ -267,11 +266,11 @@ def test_overfull_incoming_drops_oldest_ready_not_newest_per_source(tmp_path, ca
 
 
 def test_overfull_incoming_never_drops_newest_even_if_still_over(tmp_path):
-    disk = Disk(None, base=0.0, per_rec=45.0)
+    disk = Disk(None, base=0.0)
     hk, data = make(tmp_path, disk)
     inc = data / "incoming"
-    a = rec(inc, "06:00:00", age_s=100)
-    b = rec(inc, "06:00:15", age_s=100)
+    a = rec(inc, "06:00:00", age_s=100, size=450)
+    b = rec(inc, "06:00:15", age_s=100, size=450)
     hk.run_once()
     assert not a.exists() and b.exists()
     assert state(data)["dropped_recordings"] == 1
@@ -281,14 +280,14 @@ def test_overfull_incoming_never_drops_newest_even_if_still_over(tmp_path):
 
 
 def test_counter_survives_a_new_housekeeper(tmp_path):
-    disk = Disk(None, base=0.0, per_rec=45.0)
+    disk = Disk(None, base=0.0)
     hk, data = make(tmp_path, disk)
     inc = data / "incoming"
-    rec(inc, "06:00:00")
-    rec(inc, "06:00:15")
+    rec(inc, "06:00:00", size=450)
+    rec(inc, "06:00:15", size=450)
     hk.run_once()
     hk2, _ = make(tmp_path, disk)
-    rec(inc, "06:00:30")
+    rec(inc, "06:00:30", size=450)
     hk2.run_once()
     st = state(data)
     assert st["dropped_recordings"] == 2
@@ -296,8 +295,42 @@ def test_counter_survives_a_new_housekeeper(tmp_path):
     assert not list(data.glob(".songbook-state.json.*"))
 
 
+def test_incoming_on_a_busy_disk_with_little_audio_drops_nothing(tmp_path):
+    """No tmpfs mounted: incoming shares an 85 %-full data disk but holds only a few MB of WAVs."""
+    disk = Disk(None, base=85.0, per_clip=0.0)
+    data = tmp_path / "data"
+    disk.data_dir = data
+    inc = data / "incoming"
+    inc.mkdir(parents=True)
+    files = [rec(inc, f"06:00:{s:02d}", size=1_000_000) for s in (0, 15, 30, 45)]
+    hk = Housekeeper(FakeSource(Settings(data_dir=data)), data, FakeRecorder(), disk_usage=disk, now=lambda: NOW,
+                     parse_recording=parse_rec)
+    hk.run_once()
+    assert all(p.exists() for p in files)
+    assert state(data)["dropped_recordings"] == 0
+
+
+def test_incoming_fill_is_wav_bytes_against_64_mb():
+    from songbook.housekeeping import INCOMING_CAPACITY
+    assert INCOMING_CAPACITY == 64 * 1024 * 1024
+
+
+def test_overfull_incoming_skips_the_file_being_analysed(tmp_path):
+    disk = Disk(None, base=0.0)
+    busy = set()
+    hk, data = make(tmp_path, disk, busy=lambda: set(busy))
+    inc = data / "incoming"
+    a = rec(inc, "06:00:00", size=300)
+    b = rec(inc, "06:00:15", size=300)
+    c = rec(inc, "06:00:30", size=300)
+    busy.add(a)
+    hk.run_once()  # 90 %: a is busy, c is newest, so only b can go (-> 60 %, not under; nothing else)
+    assert a.exists() and not b.exists() and c.exists()
+    assert state(data)["dropped_recordings"] == 1
+
+
 def test_stale_files_in_incoming_are_deleted(tmp_path):
-    disk = Disk(None, base=0.0, per_rec=0.0)
+    disk = Disk(None, base=0.0)
     hk, data = make(tmp_path, disk)
     inc = data / "incoming"
     old_junk = inc / "junk.tmp"
@@ -326,7 +359,7 @@ def test_run_once_survives_missing_folders_and_disk_errors(tmp_path):
 def test_run_loops_until_stopped(tmp_path):
     import threading
 
-    disk = Disk(None, base=0.0, per_rec=0.0)
+    disk = Disk(None, base=0.0)
     hk, data = make(tmp_path, disk)
     stop = threading.Event()
     calls = []

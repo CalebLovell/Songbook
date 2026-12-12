@@ -130,8 +130,36 @@ def test_check_reports_data(tmp_path, small_dir, monkeypatch, capsys):
     assert "2026-12-12 06:31:18 Blue Jay" in out
     assert "a.wav" in out
     assert "dropped recordings: 3" in out.lower()
-    assert "md5 mismatch" in out.lower()
-    assert "md5 ok" in out.lower() or CSV_NAME in out
+    for name in cli.DOWNLOADED_MD5:
+        line = next(line for line in out.splitlines() if name in line)
+        assert "mismatch" in line.lower(), line
+
+
+def test_check_reports_missing_downloads(tmp_path, small_dir, monkeypatch, capsys):
+    (small_dir / CSV_NAME).unlink()
+    monkeypatch.setenv("SONGBOOK_CONF", str(write_conf(tmp_path, tmp_path / "data")))
+    monkeypatch.setattr(cli, "MODEL_DIR", small_dir)
+    assert cli.main(["check"]) == 0
+    out = capsys.readouterr().out
+    for name in cli.DOWNLOADED_MD5:
+        line = next(line for line in out.splitlines() if name in line)
+        assert "missing" in line.lower(), line
+
+
+def test_labels_command_closes_its_file(tmp_path, small_dir, monkeypatch):
+    opened = []
+
+    def tracking_open(*args, **kwargs):
+        f = open(*args, **kwargs)
+        opened.append(f)
+        return f
+
+    monkeypatch.setenv("SONGBOOK_CONF", str(write_conf(tmp_path, tmp_path / "data")))
+    monkeypatch.setattr(cli, "MODEL_DIR", small_dir)
+    monkeypatch.setattr(cli, "open", tracking_open, raising=False)
+    assert cli.main(["labels"]) == 0
+    assert opened and all(f.closed for f in opened)
+    del opened[:]
 
 
 def test_md5_ok_for_matching_file(tmp_path, monkeypatch):
