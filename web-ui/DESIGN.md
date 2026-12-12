@@ -686,8 +686,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
 
 ## Data and security
 
-- **`detections` can't grow a column**: BirdNET-Pi's writers INSERT positionally, so
-  a new column stops the station recording. Review state lives in `reviews`, keyed
+- **`detections` can't grow a column**: its columns are a fixed contract with the
+  station, so the web UI never adds one. Review state lives in `reviews`, keyed
   on date, time, species and file (rowids get recycled), created on first write and
   never on a read path. Review never writes to `detections.Confidence`, and a
   sign-off is removed with its detection.

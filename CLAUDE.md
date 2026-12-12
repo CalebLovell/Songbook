@@ -1,6 +1,9 @@
 # Songbook
 
-Station code (the BirdNET-Pi fork that runs on each Pi) lives in `station/`.
+Station code (what runs on each Pi) lives in `station/`: the Python package
+`station/songbook/` (`python -m songbook run|labels|check`), the scripts in
+`station/bin/` and the systemd and sudoers templates in `station/system/`.
+The installer is the top-level `install.sh`.
 The web UI lives in `web-ui/` (Vite + React + TanStack Start).
 
 ## UI work
@@ -17,23 +20,34 @@ Before any UI work, read:
 Stations are deployed at several locations, and some can't be reached for
 hands-on fixes. Every release must update them safely on its own.
 
-- Any change to paths, the updater (`station/scripts/update_birdnet.sh`,
-  `update_birdnet_snippets.sh`, `pre_update.sh`), systemd units, cron or where
-  data lives must keep updating from an old release working and keep rollback
-  working. Simulate the old-release → new-release update locally first.
-- Never move or put at risk `birds.db` or other runtime data.
-- Keep the top-level `scripts/update_birdnet_snippets.sh` stand-in: every
-  updater from before the `station/` move (v1.0.0–v1.73.1) runs that exact path
-  after checkout. Migrated stations keep `birds.db`, `disk_check_exclude.txt`,
-  `model/labels.txt` and their units in the old top-level folders, linked from
-  the new paths.
-- The web UI's built-in path defaults (`../scripts/birds.db`, `../model`) stay
-  as they are: web UIs running beside another BirdNET-Pi rely on them.
-- On a station, `/etc/birdnet/birdnet.conf` is a symlink to
-  `~/BirdNET-Pi/birdnet.conf`. Edit the target (or use
-  `sed -i --follow-symlinks`), never `sed -i` the link: that replaces it with a
-  root-owned plain file and every web UI settings save fails. After a hand
-  edit, check `ls -l /etc/birdnet/birdnet.conf` still shows a link.
+On a station:
+
+| What | Where |
+| --- | --- |
+| Code checkout and venv | `~/songbook`, `~/songbook/.venv` |
+| Models | `~/songbook/station/model/` (V3 classifier downloaded by `station/bin/songbook-models`) |
+| Settings | `/etc/songbook/songbook.conf` (a real file owned by the station user) |
+| Web UI password | `/etc/songbook/web-ui/auth.conf` |
+| Data | `~/songbook-data`: `songbook.db`, `clips/By_Date/`, `lists/`, `backups/`, `incoming/` (tmpfs) |
+| Web UI and Node | `~/songbook-web/releases/<version>`, `~/songbook-web/current`, `/opt/songbook-node` |
+| Units | `songbook.service` (records and analyses), `songbook-web.service`, `songbook-update.timer` and the `songbook-update*.service`s, the `incoming` mount; sudoers `/etc/sudoers.d/songbook` |
+
+- Any change to paths, the installer (`install.sh`), the updater
+  (`station/bin/songbook-update`, `songbook-lib.sh`, `songbook-system`), the
+  unit or sudoers templates (`station/system/`) or where data lives must keep
+  updating from the current release working and keep rollback working.
+  Simulate the release → new-release update locally first.
+- Never move or put at risk `~/songbook-data` (`songbook.db`, clips, species
+  lists) or `/etc/songbook/songbook.conf`.
+- `/etc/songbook/songbook.conf` is a plain file in a folder the station user
+  owns; the web UI saves it by writing a temp file and renaming it. Keep it
+  owned by that user (never write it with `sudo` or as root).
+- Units and the sudoers grant are rendered from `station/system/` by
+  `station/bin/songbook-system`; edit the templates, not the installed files.
+  Local overrides go in drop-ins (`/etc/systemd/system/songbook-web.service.d/`),
+  which install and update never touch.
+- Troubleshoot a station with `cd ~/songbook/station && ~/songbook/.venv/bin/python -m songbook check`
+  and `journalctl -u songbook -u songbook-web`.
 
 ## Git and releases
 

@@ -66,10 +66,11 @@ Android phones and desktop browsers.
 Paste this into that terminal:
 
 ```bash
-curl -s https://raw.githubusercontent.com/CalebLovell/Songbook/main/newinstaller.sh | bash
+curl -fsSL https://raw.githubusercontent.com/CalebLovell/Songbook/main/install.sh | bash
 ```
 
-1. Wait about 10 minutes.
+1. Wait about 10 minutes. It installs Songbook into `~/songbook`, downloads the BirdNET+ V3.0
+   model, and keeps your recordings and detections in `~/songbook-data`.
 2. When asked, choose a password for the Songbook website. Nothing shows as you type. Type it
    twice.
 3. It prints the station's address and restarts the Pi. Note the address.
@@ -152,12 +153,24 @@ port, then press **Check again**.
 and run:
 
 ```bash
-sudo ~/BirdNET-Pi/station/scripts/set_web_ui_password.sh
+~/songbook/station/bin/songbook-password
 ```
 
 After 20 wrong tries, sign-in makes you wait.
 
 **No birds after a day.** Check **Station → Audio input**, then repeat step 6.
+
+**Anything else.** Log in to the Pi and run:
+
+```bash
+cd ~/songbook/station && ~/songbook/.venv/bin/python -m songbook check
+```
+
+It prints the settings, whether the model files, database and recordings folder are in order,
+and how many recordings were dropped. The station's own log is
+`journalctl -u songbook.service`, and the website's is `journalctl -u songbook-web.service`.
+Settings live in `/etc/songbook/songbook.conf`; after editing it by hand, run
+`sudo systemctl restart songbook.service`.
 
 ## Running the station
 
@@ -170,8 +183,12 @@ After 20 wrong tries, sign-in makes you wait.
 **Uninstall:**
 
 ```bash
-/usr/local/bin/uninstall.sh && cd ~ && rm -drf BirdNET-Pi
+~/songbook/station/bin/songbook-uninstall
 ```
+
+This removes the services, settings and website, and keeps your recordings, clips and detections
+(`~/songbook-data`) and the code (`~/songbook`). Add `--purge-data` to delete those too; it asks
+before deleting.
 
 ### Making a station public
 
@@ -191,10 +208,13 @@ The station serves port 80 on your network. To put it on the internet, run a tun
 proxy on the Pi itself, such as `cloudflared`, then let the web UI trust it:
 
 ```bash
-sudo systemctl edit birdnet_web_ui.service
+sudo systemctl edit songbook-web.service
 ```
 
 ```ini
 [Service]
 Environment=WEB_UI_TRUSTED_PROXY=1
 ```
+
+Then restart it with `sudo systemctl restart songbook-web.service`. Install and updates leave
+this setting alone.

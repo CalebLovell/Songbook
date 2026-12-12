@@ -91,9 +91,10 @@ card reader is about $10. A Pi 3B+ works too.
 3. Put the card in the Pi, power it on, log in with `ssh <username>@raspberrypi.local` and run:
 
    ```bash
-   curl -s https://raw.githubusercontent.com/CalebLovell/Songbook/main/newinstaller.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/CalebLovell/Songbook/main/install.sh | bash
    ```
 
+   It asks for a password for the website, then restarts the Pi.
 4. After about 10 minutes, open `http://songbook.local` on the same Wi-Fi and sign in.
 5. On **Station Health**, check the location, give the station a name, and make sure the
    microphone hears sound.
@@ -111,8 +112,11 @@ Found a bug or have an idea? [Open an issue](https://github.com/CalebLovell/Song
 
 - **License:** [CC BY-NC-SA 4.0](LICENSE), inherited from the projects Songbook builds on. Share
   and adapt it freely, but not for commercial use.
-- **BirdNET**, the model that identifies the birds, is by [@kahst](https://github.com/kahst) and
-  the K. Lisa Yang Center for Conservation Bioacoustics at the Cornell Lab of Ornithology.
+- **BirdNET+ V3.0**, the model that identifies the birds, and its location model are by the
+  BirdNET team at the K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of
+  Ornithology) and Chemnitz University of Technology, released under the Apache License 2.0
+  ([model licence](station/model/V3_MODEL_LICENSE.txt)). Use them responsibly, as the BirdNET
+  team's acceptable-use guidance asks. Songbook isn't affiliated with or endorsed by them.
 - **Songbook began** as a fork of [BirdNET-Pi](https://github.com/mcguirepr89/BirdNET-Pi) by
   [@mcguirepr89](https://github.com/mcguirepr89), continued by
   [@Nachtzuster](https://github.com/Nachtzuster/BirdNET-Pi), and takes inspiration from

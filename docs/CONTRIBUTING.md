@@ -9,10 +9,9 @@ change before you build it.
 | Folder | What's in it |
 | --- | --- |
 | [`web-ui/`](../web-ui/README.md) | The website, built with React and TanStack Start. Its design rules are in [`DESIGN.md`](../web-ui/DESIGN.md). |
-| `station/` | Everything that runs on the Pi: recording, analysis, the installer, the updater and the systemd services. |
+| `station/` | Everything that runs on the Pi. `station/songbook/` is the Python package (`python -m songbook run` records and analyses, `check` prints the station's status), `station/bin/` the updater (`songbook-update`), unit installer, model download, password and uninstall scripts, `station/system/` the systemd unit and sudoers templates, `station/tests/` the tests. |
 | `docs/` | The setup guides and this file. |
-| `newinstaller.sh` | The one-line installer people run on a fresh Pi. |
-| `scripts/update_birdnet_snippets.sh` | A stand-in kept at its old path, because updaters from older releases run it there. Don't move it. |
+| `install.sh` | The one-line installer people run on a fresh Pi. |
 
 ## Running the web UI on your computer
 
@@ -30,8 +29,9 @@ database with a year of sample detections, ending today, and sample recordings t
 `npm run db:reset:empty` gives a brand-new station instead, and `npm run db:reset:5y` five years
 of history.
 
-The dev server makes its own password, **`birdnet-dev-password`**, and its own config at a
-sample location, so every page works with no setup. The Account page has a **Dev sign-in**
+The dev server makes its own password, **`songbook-dev-password`**, and its own config at a
+sample location, so every page works with no setup. Its data (database and clips) lives in
+`station/dev/data`. The Account page has a **Dev sign-in**
 button. [`web-ui/README.md`](../web-ui/README.md) has the details and the environment variables.
 
 ## Checks
@@ -52,31 +52,37 @@ npm test
 
 The browser tests (`npm run smoke`) run Playwright against a dev server on port 5199, starting one if none is running. Run `npx playwright install chromium` once first.
 
-The station's Python code has its own tests and lint, from the repository root:
+The station's Python code has its own tests and lint. Run them in `station/`, so its
+`.flake8` and `pyproject.toml` apply:
 
 ```bash
-pip install -r station/requirements.txt pytest flake8
+pip install -r requirements.txt pytest flake8 pillow
+bin/songbook-models
 ```
 
 ```bash
-pytest station/tests && flake8 --config station/.flake8
+python -m pytest && flake8 .
 ```
+
+`bin/songbook-models` downloads the BirdNET+ V3.0 model files the model tests need; without them
+(or without ffmpeg) those tests skip themselves.
 
 ## Changing station code
 
 Stations run unattended in other people's homes, and update themselves overnight. A change to
-paths, the updater (`station/scripts/update_birdnet.sh`, `update_birdnet_snippets.sh`,
-`pre_update.sh`), systemd units, cron, or where data lives must:
+paths, the installer (`install.sh`), the updater (`station/bin/songbook-update`,
+`songbook-lib.sh`, `songbook-system`), the systemd units, or where data lives must:
 
-- keep updating from an older release working, and keep rollback working;
-- never move or risk `birds.db` or other recorded data.
+- keep updating from the current release working, and keep rollback working;
+- never move or risk `~/songbook-data` (`songbook.db`, clips, species lists) or the settings in
+  `/etc/songbook/songbook.conf`.
 
 Try the update from the current release to your change on a Pi or a test machine before opening a
 pull request. Before every release, the **Station** workflow (`.github/workflows/station.yml`)
-installs a station on a clean ARM machine three ways: fresh, from v1.73.1 (before `station/`) and
-from the previous release, each updated by that release's own updater. It checks systemd runs the
-unit files the release wrote, a recording becomes detections, and every page loads signed in and
-out. Run it by hand from the Actions tab, with any commit, to try a change first.
+installs a station fresh with `install.sh` on a clean ARM machine. It checks the unit files and
+sudoers grant the installer wrote (`systemd-analyze verify`, `visudo`, all enabled and loaded from
+`/etc/systemd/system`), that a test recording becomes a detection and a clip, and that every page
+loads signed in and out. Run it by hand from the Actions tab to try a change first.
 
 ## Generated images
 
@@ -110,7 +116,7 @@ the commits since the last release:
 | `test:`, `docs:`, `chore:`, `refactor:`, `style:`, `ci:` | none |
 
 The highest one among the new commits wins. A release builds the web UI bundle
-(`station/scripts/package_release.sh`), tags the commit `vX.Y.Z`, and publishes a GitHub release
+(`station/bin/songbook-package`), tags the commit `vX.Y.Z`, and publishes a GitHub release
 with notes grouped from the commit messages. Stations pick it up on their next update. If a check
 fails, there is no release.
 

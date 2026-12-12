@@ -4,8 +4,9 @@ You are helping a person turn a Raspberry Pi into a Songbook station from scratc
 their Linux computer, with a shell and a terminal they can see and type into. Instructions for
 people doing this themselves are in [SETUP_MANUAL.md](SETUP_MANUAL.md).
 
-This sequence was last run end to end in November 2026 with Raspberry Pi OS Lite (64-bit, Trixie),
+Steps 1–4 were last run end to end in November 2026 with Raspberry Pi OS Lite (64-bit, Trixie),
 on a Raspberry Pi 3B+ and on Pi 4s with 1 GB and 2 GB, using KTMicro and Nuvoton USB microphones.
+The installer in step 5 (`install.sh`) needs a 64-bit OS with Python 3.11 or newer.
 
 ## Rules
 
@@ -25,8 +26,9 @@ on a Raspberry Pi 3B+ and on Pi 4s with 1 GB and 2 GB, using KTMicro and Nuvoton
 1. **Which Pi?** 4B or 3B+ (a 5 should work but is untested). A 3B+ can only use 2.4 GHz Wi-Fi.
 2. **Wi-Fi or Ethernet?** For Wi-Fi, the network name and country code. You can read the name
    their computer is on with `nmcli -t -f active,ssid dev wifi | grep '^yes'`.
-3. **A hostname** for the station: lowercase letters, digits and hyphens, unique on their network.
-   It becomes `http://<hostname>.local`.
+3. **A hostname** for the first boot: lowercase letters, digits and hyphens, unique on their
+   network. The installer later renames the Pi `songbook` (or `songbook-2` and so on), so the
+   station ends up at `http://songbook.local`.
 4. **Is the microSD card in this computer's reader?**
 
 Read the rest from the computer: user (`$USER`), time zone
@@ -95,37 +97,54 @@ ssh <user>@<hostname>.local 'uname -m; grep VERSION_CODENAME /etc/os-release; su
 Run this **in a terminal the person can type into**, because it asks them for the web UI password:
 
 ```bash
-ssh -t <user>@<hostname>.local 'curl -s https://raw.githubusercontent.com/CalebLovell/Songbook/main/newinstaller.sh | bash'
+ssh -t <user>@<hostname>.local 'curl -fsSL https://raw.githubusercontent.com/CalebLovell/Songbook/main/install.sh | bash'
 ```
 
 Tell the person that near the end it asks for a password for the web UI's Station, Settings,
-Review and Species Filter pages, that the prompt shows nothing as they type, and to check Caps Lock.
+Review and Species Filter pages, twice, that the prompt shows nothing as they type, and to check
+Caps Lock.
 
-**Success:** "Installation completed successfully", then "Connection … closed" as the Pi
-reboots. This took about 10 minutes on a 3B+.
+The installer puts the code in `~/songbook` (with its Python environment in `~/songbook/.venv`),
+downloads the BirdNET+ V3.0 model into `~/songbook/station/model`, writes the settings to
+`/etc/songbook/songbook.conf`, keeps recordings, clips and the database (`songbook.db`) in
+`~/songbook-data`, installs Node 22 into `/opt/songbook-node` and the web UI into
+`~/songbook-web`. It renames the Pi `songbook`, or `songbook-2` and so on if that name is taken
+on the network. Re-running it is safe: it keeps the settings and data.
+
+**Success:** "Songbook is installed. After the restart, open:" with the station's
+`http://songbook….local` address and IP address, then "Connection … closed" as the Pi reboots.
+Use the new name from here on. If it stops, it prints "Songbook install stopped (<step>): …"
+saying what to fix; fix that and run the same command again.
 
 ## 6. Verify
 
-Wait for SSH again (step 3), then give the services a minute:
+Wait for SSH again (step 3, with the new name), then give the services a minute:
 
 ```bash
-ssh <user>@<hostname>.local 'systemctl is-active birdnet_recording birdnet_analysis birdnet_web_ui; systemctl --failed --no-legend; sudo test -f /etc/birdnet/web-ui/auth.conf && echo password-set; grep -E "^(LATITUDE|LONGITUDE|SITE_NAME)=" /etc/birdnet/birdnet.conf; hostname -I'
+ssh <user>@<hostname>.local 'systemctl is-active songbook songbook-web; systemctl is-enabled songbook-update.timer; systemctl --failed --no-legend; test -f /etc/songbook/web-ui/auth.conf && echo password-set; grep -E "^(LATITUDE|LONGITUDE|SITE_NAME)=" /etc/songbook/songbook.conf; hostname -I'
 ```
 
 **Success:**
-- Three `active` lines and no failed units.
+- Two `active` lines, `enabled`, and no failed units.
 - `password-set`. If it's missing, see [The password was never asked
   for](#the-password-was-never-asked-for).
 - A latitude and longitude that are not both 0.
 - The Pi's IP address, which you give the person along with the `.local` address.
 
-Then check that the microphone is heard:
+Then check that recordings are being analysed:
 
 ```bash
-ssh <user>@<hostname>.local 'journalctl -u birdnet_analysis --since "-2 min" --no-pager | grep -c "DONE"'
+ssh <user>@<hostname>.local 'journalctl -u songbook --since "-2 min" --no-pager | grep -c " windows, "'
 ```
 
-A count above 0 means recordings are being analysed. Then check the pages:
+A count above 0 means recordings are being analysed (one line per recording). For a summary of
+settings, model files, database and recordings, run:
+
+```bash
+ssh <user>@<hostname>.local 'cd ~/songbook/station && ~/songbook/.venv/bin/python -m songbook check'
+```
+
+Then check the pages:
 
 ```bash
 ssh <user>@<hostname>.local 'for page in today timeline birds learn; do curl -s -o /dev/null -w "%{http_code} " http://localhost/$page; done'
@@ -142,14 +161,14 @@ Tell the person:
 - On Android, use the IP address: Android often can't open `.local` names. On any phone, **Add to
   Home Screen** opens the station like an app.
 - Sign in and open **Station**. Every card should be plain, or yellow only for the default name
-  "Backyard Station", which they can change. **Audio input** should name the microphone and say
+  "Songbook Station", which they can change. **Audio input** should name the microphone and say
   it is hearing sound.
 - Check **Location** is right, since it decides which birds are expected.
 - To test detection, play a recording of a bird that lives nearby from a phone, about 30 cm from
   the mic, for 30 seconds in a quiet room. You can watch for it:
 
 ```bash
-ssh <user>@<hostname>.local 'sqlite3 ~/BirdNET-Pi/station/scripts/birds.db "select Com_Name, round(Confidence,2), Time from detections order by rowid desc limit 5"'
+ssh <user>@<hostname>.local 'sqlite3 ~/songbook-data/songbook.db "select Com_Name, round(Confidence,2), Time from detections order by rowid desc limit 5"'
 ```
 
 ## When something is wrong
@@ -195,16 +214,16 @@ strips.
 
 ### The password was never asked for
 
-The installer log (`~/installation-<date>.txt` on the Pi) says "The web UI has no password yet".
-Have the person set it in a terminal they can type into:
+The installer said "No terminal attached" or "No password set" at the "Web UI password" step
+(usually because `ssh` ran without `-t`). Have the person set it in a terminal they can type into:
 
 ```bash
-ssh -t <user>@<hostname>.local 'sudo ~/BirdNET-Pi/station/scripts/set_web_ui_password.sh'
+ssh -t <user>@<hostname>.local '~/songbook/station/bin/songbook-password'
 ```
 
 ### The person can't sign in
 
-The web UI logs each wrong password: `journalctl -u birdnet_web_ui | grep "failed unlock"`. It
+The web UI logs each wrong password: `journalctl -u songbook-web | grep "failed unlock"`. It
 reads the password file on every attempt, so a restart never helps. Have them set it again as
 above. After 20 wrong tries, sign-in makes them wait 30 seconds, doubling each time.
 
@@ -216,9 +235,15 @@ above. After 20 wrong tries, sign-in makes them wait 30 seconds, doubling each t
 
 ### Station says no microphone, or silence
 
-With no capture device, PulseAudio falls back to a silent monitor and recording carries on, so
-recordings exist but are digital silence. Check `arecord -l` and
-`ssh <user>@<hostname>.local 'pactl get-default-source'`, which names the USB mic when it's
-working. Unplugging and replugging recovers by itself. Fan vibration or knocks reaching the mic
-show up as low-confidence guesses of species like Australian Brushturkey; these are filtered out
-by location, but move the mic away from the case.
+Check that the Pi sees a capture device with `ssh <user>@<hostname>.local 'arecord -l'`. The
+station records from the ALSA device in `REC_CARD` (`default` unless changed) in
+`/etc/songbook/songbook.conf`. When recording fails, `journalctl -u songbook` shows the recorder
+retrying ("could not start recording", or arecord exiting with its last output), and "no new
+recording" warnings from the analyser. Have the person reseat the mic; recording resumes by
+itself. Fan vibration or knocks reaching the mic show up as low-confidence guesses of unlikely
+species; these are mostly filtered out by location, but move the mic away from the case.
+
+### Removing Songbook
+
+`~/songbook/station/bin/songbook-uninstall` removes the services, settings, Node and web UI and
+keeps `~/songbook-data` and `~/songbook`; `--purge-data` deletes those too, after asking.
