@@ -462,8 +462,8 @@ def model_runs(station) -> int:
 RESTART_SONGBOOK = "skipped (SONGBOOK_SKIP_SYSTEMCTL=1): systemctl restart songbook.service"
 
 
-@pytest.mark.parametrize("args,latest", [(("--check",), OLD), (("--auto",), OLD), (("--check",), NEW)])
-def test_check_repairs_models_and_restarts_when_a_file_changed(station, args, latest):
+@pytest.mark.parametrize("args,latest", [(("--auto",), OLD), ((), OLD)])
+def test_nightly_or_manual_run_repairs_models_and_restarts_when_a_file_changed(station, args, latest):
     stub = models_stub(station, "songbook-models: model files updated")
     result = station.run(*args, SONGBOOK_MODELS=stub, SONGBOOK_LATEST_TAG=latest)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -481,9 +481,30 @@ def test_check_with_models_up_to_date_does_not_restart(station):
     assert "model files up to date" in result.stdout
 
 
-def test_model_check_failure_does_not_fail_the_check(station):
+def test_dev_install_nightly_run_repairs_models(station):
+    station.write_dev_installed()
+    stub = models_stub(station, "songbook-models: model files updated")
+    result = station.run("--auto", SONGBOOK_MODELS=stub)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert model_runs(station) == 1
+    assert station.status()["message"] == f"Version {NEW} is available."
+
+
+@pytest.mark.parametrize("latest", [OLD, NEW])
+def test_check_never_runs_the_model_check(station, latest):
+    # The web UI waits on --check; a model download there would hold its request for up to 30 min.
+    stub = models_stub(station, "songbook-models: model files updated")
+    result = station.run("--check", SONGBOOK_MODELS=stub, SONGBOOK_LATEST_TAG=latest)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert model_runs(station) == 0
+    assert RESTART_SONGBOOK not in result.stdout
+    assert station.status()["state"] == "idle"
+
+
+def test_model_check_failure_does_not_fail_the_run(station):
+    station.write_dev_installed()
     stub = models_stub(station, "songbook-models: could not download", code=1)
-    result = station.run("--check", SONGBOOK_MODELS=stub)
+    result = station.run("--auto", SONGBOOK_MODELS=stub)
     assert result.returncode == 0, result.stdout + result.stderr
     assert model_runs(station) == 1
     assert station.status()["state"] == "idle"

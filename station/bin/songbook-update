@@ -20,8 +20,9 @@
 # SONGBOOK_SKIP_SYSTEMCTL=1 (skip sudo, systemctl, songbook-system, pip and songbook-models,
 # logging each skipped step), SONGBOOK_MODELS (a songbook-models to run even then).
 #
-# A run that installs nothing still re-checks the model files (songbook-models only downloads on
-# an md5 mismatch), so a missing or corrupt model repairs itself.
+# A nightly (--auto) or manual run that installs nothing still re-checks the model files
+# (songbook-models only downloads on an md5 mismatch), so a missing or corrupt model repairs
+# itself. --check never does: the web UI waits on it.
 set -Eeuo pipefail
 
 SELF=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")
@@ -178,9 +179,11 @@ find_latest() {
 
 # --- model check -------------------------------------------------------------------------------
 # Re-run songbook-models as the station user and restart songbook.service if it replaced a file.
-# Only logs on failure (no network, say): the status of the update check is left alone.
+# Only logs on failure (no network, say): the status of the update check is left alone. Skipped
+# under --check, which the web UI waits on: a re-download would hold its request for many minutes.
 refresh_models() {
     local models=${SONGBOOK_MODELS:-$SRC/station/bin/songbook-models} out rc=0
+    [[ $MODE != check ]] || return 0
     if [[ $SKIP == 1 && -z ${SONGBOOK_MODELS:-} ]]; then
         skipped "songbook-models"
         return 0
