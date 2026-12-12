@@ -22,7 +22,7 @@ const SECTION_ORDER: { kind: SpeciesHighlightKind; label: string }[] = [
 	{ kind: "returned", label: "Returned" },
 	{ kind: "vocal", label: "Vocal" },
 	{ kind: "after-dark", label: "After dark" },
-	{ kind: "consistent", label: "Regular" },
+	{ kind: "consistent", label: "Regulars" },
 	{ kind: "routine", label: "Gone quiet" },
 ];
 

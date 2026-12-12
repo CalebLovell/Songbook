@@ -91,7 +91,7 @@ test("the highlights image has a section per highlight, most notable first", () 
 		[
 			["New", 1, ["House Finch"]],
 			["After dark", 1, ["Blue Jay"]],
-			["Regular", 2, ["Blue Jay", "Carolina Wren"]],
+			["Regulars", 2, ["Blue Jay", "Carolina Wren"]],
 			["Gone quiet", 1, ["Hermit Thrush"]],
 		],
 	);
@@ -181,7 +181,7 @@ test("the alt text says what the image shows", () => {
 	);
 	assert.equal(
 		build()?.highlights?.alt,
-		"Daily — Nov 18. New: House Finch. After dark: Blue Jay. Regular: Blue Jay, Carolina Wren. Gone quiet: Hermit Thrush",
+		"Daily — Nov 18. New: House Finch. After dark: Blue Jay. Regulars: Blue Jay, Carolina Wren. Gone quiet: Hermit Thrush",
 	);
 });
 
