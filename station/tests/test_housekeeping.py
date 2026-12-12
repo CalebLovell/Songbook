@@ -5,6 +5,7 @@ import os
 import sqlite3
 import sys
 from collections import namedtuple
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -109,6 +110,15 @@ def test_purge_candidates_skip_protected_and_unparseable(tmp_path):
     junk = tmp_path / "By_Date" / "2026-12-01" / "Aaa" / "odd-name.mp3"
     junk.write_bytes(b"x")
     assert purge_candidates(tmp_path, 1, {low}, parse=parse_clip) == [mid]
+
+
+def test_purge_candidates_skip_clips_being_written(tmp_path):
+    done = clip(tmp_path, "Aaa", 10)
+    partial = done.with_name(f".tmp-4242-{done.name}")  # store.py's in-progress name
+    partial.write_bytes(b"x")
+    hidden = done.with_name(f".{done.name}")
+    hidden.write_bytes(b"x")
+    assert purge_candidates(tmp_path, 0, set(), parse=parse_clip) == [done]
 
 
 def test_purge_candidates_keep_zero_and_missing_root(tmp_path):
@@ -233,12 +243,34 @@ def test_keep_mode_pauses_then_resumes_recorder(tmp_path, caplog):
     assert one.exists()
     assert any(r.levelno == logging.WARNING and "pausing" in r.getMessage() for r in caplog.records)
     hk.run_once()  # still full: no second pause
-    disk.base = 93.5  # under threshold but not by 2 points: stay paused
+    disk.base = 95.0  # at the threshold: stay paused
     hk.run_once()
     assert recorder.calls == ["pause"]
-    disk.base = 92.0
+    disk.base = 94.5
     hk.run_once()
     assert recorder.calls == ["pause", "resume"]
+    hk.run_once()
+    assert recorder.calls == ["pause", "resume"]
+
+
+def test_paused_recording_resumes_when_switched_to_purge_with_a_higher_threshold(tmp_path):
+    # Usage sits between the new threshold - 2 and the new threshold, so purge never runs.
+    disk = Disk(None, base=96.0, per_clip=0.0)
+    recorder = FakeRecorder()
+    hk, data = make(tmp_path, disk, recorder, full_disk="keep", purge_threshold=95)
+    hk.run_once()
+    assert recorder.calls == ["pause"]
+    hk._settings.settings = replace(hk._settings.settings, full_disk="purge", purge_threshold=97)
+    hk.run_once()
+    assert recorder.calls == ["pause", "resume"]
+
+
+def test_paused_recording_resumes_when_the_keep_threshold_is_raised(tmp_path):
+    disk = Disk(None, base=96.0, per_clip=0.0)
+    recorder = FakeRecorder()
+    hk, data = make(tmp_path, disk, recorder, full_disk="keep", purge_threshold=95)
+    hk.run_once()
+    hk._settings.settings = replace(hk._settings.settings, purge_threshold=97)
     hk.run_once()
     assert recorder.calls == ["pause", "resume"]
 
@@ -354,6 +386,56 @@ def test_run_once_survives_missing_folders_and_disk_errors(tmp_path):
     hk = Housekeeper(FakeSource(Settings(data_dir=data)), data, FakeRecorder(), disk_usage=broken, now=lambda: NOW)
     hk.run_once()
     assert state(data)["dropped_recordings"] == 0
+
+
+class FakeClock:
+    def __init__(self):
+        self.t = 0.0
+
+    def __call__(self):
+        return self.t
+
+
+class FakeStop:
+    """Stop event whose wait() moves the fake clock on; set once the clock passes `until`."""
+
+    def __init__(self, clock, until):
+        self.clock = clock
+        self.until = until
+
+    def is_set(self):
+        return self.clock.t >= self.until
+
+    def wait(self, timeout):
+        self.clock.t += timeout
+        return self.is_set()
+
+
+def test_incoming_is_checked_every_20_s_between_full_passes(tmp_path):
+    disk = Disk(None, base=0.0)
+    data = tmp_path / "data"
+    clock = FakeClock()
+    hk = Housekeeper(FakeSource(Settings(data_dir=data)), data, FakeRecorder(), disk_usage=disk, now=lambda: NOW,
+                     clock=clock)
+    full, incoming = [], []
+    hk.run_once = lambda: full.append(clock.t)
+    hk.check_incoming = lambda: incoming.append(clock.t)
+    hk.run(FakeStop(clock, until=610))
+    assert full == [0, 300, 600]
+    assert incoming == [float(t) for t in range(20, 600, 20) if t != 300]
+
+
+def test_check_incoming_drops_and_counts_without_a_disk_pass(tmp_path):
+    disk = Disk(None, base=99.0)
+    recorder = FakeRecorder()
+    hk, data = make(tmp_path, disk, recorder, full_disk="keep")
+    inc = data / "incoming"
+    a = rec(inc, "06:00:00", age_s=100, size=450)
+    b = rec(inc, "06:00:15", age_s=100, size=450)
+    hk.check_incoming()
+    assert not a.exists() and b.exists()
+    assert state(data)["dropped_recordings"] == 1
+    assert disk.measured == [] and recorder.calls == []
 
 
 def test_run_loops_until_stopped(tmp_path):

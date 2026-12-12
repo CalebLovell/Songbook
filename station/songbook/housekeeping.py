@@ -21,6 +21,7 @@ log = logging.getLogger("songbook.housekeeping")
 
 STATE_FILE = ".songbook-state.json"
 INTERVAL_S = 300.0
+INCOMING_INTERVAL_S = 20.0  # 64 MB holds ~22 recordings: a stalled analyzer fills it in ~5.5 min
 PURGE_BATCH = 25
 PURGE_MARGIN = 2.0
 INCOMING_CAPACITY = 64 * 1024 * 1024  # the incoming tmpfs (size=64M)
@@ -67,6 +68,8 @@ def _clips(clips_root: Path, parse: ClipParser) -> list[tuple[Path, ClipInfo]]:
         except OSError:
             continue
         for f in files:
+            if f.name.startswith("."):
+                continue  # a clip still being written (store.py's .tmp-*)
             info = parse(f)
             if info is None or not f.is_file():
                 continue
@@ -110,14 +113,15 @@ class _State(NamedTuple):
 
 
 class Housekeeper:
-    """Runs the disk checks once at start and then every five minutes."""
+    """Runs the disk checks once at start and then every five minutes; the incoming folder every 20 s."""
 
     def __init__(self, settings_source: _Settings, data_dir: Path, recorder: _Recorder, *,
                  disk_usage: Callable[[Path], DiskUsage] = shutil.disk_usage, now: Callable[[], float] = time.time,
                  parse_clip: ClipParser = parse_clip_name,
                  parse_recording: Callable[[Path], RecordingInfo] = parse_recording_name,
-                 interval_s: float = INTERVAL_S, incoming_capacity: int = INCOMING_CAPACITY,
-                 busy: Callable[[], set[Path]] = set) -> None:
+                 interval_s: float = INTERVAL_S, incoming_interval_s: float = INCOMING_INTERVAL_S,
+                 incoming_capacity: int = INCOMING_CAPACITY, busy: Callable[[], set[Path]] = set,
+                 clock: Callable[[], float] = time.monotonic) -> None:
         self._settings = settings_source
         self._data = Path(data_dir)
         self._recorder = recorder
@@ -126,6 +130,8 @@ class Housekeeper:
         self._parse_clip = parse_clip
         self._parse_rec = parse_recording
         self._interval = interval_s
+        self._incoming_interval = incoming_interval_s
+        self._clock = clock
         self._capacity = incoming_capacity
         self._busy = busy
         self._paused = False
@@ -139,10 +145,28 @@ class Housekeeper:
         return self._data / "incoming"
 
     def run(self, stop: threading.Event) -> None:
-        """Run once now, then every interval until `stop` is set."""
+        """Full pass now and every interval; the incoming overflow check in between, until `stop` is set."""
+        next_full = self._clock()
         while not stop.is_set():
-            self.run_once()
-            stop.wait(self._interval)
+            if self._clock() >= next_full:
+                self.run_once()
+                next_full = self._clock() + self._interval
+            else:
+                self.check_incoming()
+            stop.wait(max(0.0, min(self._incoming_interval, next_full - self._clock())))
+
+    def check_incoming(self) -> None:
+        """Only the incoming overflow check (the full pass does it too); saves the counter if it dropped any."""
+        try:
+            dropped = self._overflow()
+        except Exception:
+            log.exception("incoming check failed")
+            return
+        if dropped:
+            try:
+                self._save_state(dropped)
+            except OSError as exc:
+                log.error("could not write %s: %s", self._data / STATE_FILE, exc)
 
     def run_once(self) -> None:
         """One pass: full-disk handling, incoming overflow, stale files, then save the state file."""
@@ -189,7 +213,8 @@ class Housekeeper:
                     self._paused = True
                 return
             usage = self._purge(settings, usage, low)
-        if self._paused and usage < low:
+        # Purge mode, or under the limit (it may have been raised): nothing should hold recording back.
+        if self._paused and (settings.full_disk != "keep" or usage < threshold):
             log.info("disk is %.1f %% full; resuming recording", usage)
             self._recorder.resume()
             self._paused = False
