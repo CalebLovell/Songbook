@@ -23,6 +23,43 @@ sb_conf_get() {
     printf '%s' "$value"
 }
 
+# --- versions ----------------------------------------------------------------------------------
+
+# sb_version_gt A B: true when release tag A (vX.Y.Z[-pre][+build]) is semver-greater than B.
+# False when either isn't a release tag (a dev-<sha7> install, say).
+sb_version_gt() {
+    local re='^v([0-9]+)\.([0-9]+)\.([0-9]+)(-([0-9A-Za-z.-]+))?(\+[0-9A-Za-z.-]+)?$'
+    local -a a b pa pb
+    local i x y
+    [[ $1 =~ $re ]] || return 1
+    a=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[5]}")
+    [[ $2 =~ $re ]] || return 1
+    b=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[5]}")
+    for i in 0 1 2; do
+        ((10#${a[i]} > 10#${b[i]})) && return 0
+        ((10#${a[i]} < 10#${b[i]})) && return 1
+    done
+    # Same X.Y.Z: a release outranks any pre-release of it.
+    [[ -z ${a[3]} ]] && { [[ -n ${b[3]} ]]; return; }
+    [[ -z ${b[3]} ]] && return 1
+    # Two pre-releases: compare dot-separated identifiers; numbers numerically and below words.
+    IFS=. read -ra pa <<<"${a[3]}"
+    IFS=. read -ra pb <<<"${b[3]}"
+    for ((i = 0; i < ${#pa[@]} && i < ${#pb[@]}; i++)); do
+        x=${pa[i]} y=${pb[i]}
+        [[ $x == "$y" ]] && continue
+        if [[ $x =~ ^[0-9]+$ && $y =~ ^[0-9]+$ ]]; then
+            ((10#$x > 10#$y))
+            return
+        fi
+        [[ $x =~ ^[0-9]+$ ]] && return 1
+        [[ $y =~ ^[0-9]+$ ]] && return 0
+        [[ $x > $y ]]
+        return
+    done
+    ((${#pa[@]} > ${#pb[@]}))
+}
+
 # sb_tidy_path PATH: collapse repeated slashes and drop a trailing one.
 sb_tidy_path() {
     local p=$1

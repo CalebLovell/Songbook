@@ -5,6 +5,10 @@
 #   songbook-update --check   only check; report whether a newer release exists
 #   songbook-update --auto    like no option when AUTOMATIC_UPDATE=1 in the config, else --check
 #
+# Only a release newer than the installed vX.Y.Z is applied. A branch install (dev-<sha7>) is told
+# about the latest release but only moves to it on a manual run. A release without
+# station/bin/songbook-system (from before the station rewrite) is always refused.
+#
 # Runs as root (re-runs itself with sudo otherwise). Progress goes to
 # ~/songbook-web/update-status.json, which the web UI's Updates card polls. A release whose
 # health check fails is rolled back to the code and web UI that were running before.
@@ -39,7 +43,7 @@ STATE="" CHANGED=0 DONE=0 LOCKED=0 STEP_PREFIX="" APPLY_BEST="" APPLY_ERROR="" R
 
 log() { printf '%s\n' "$*"; }
 usage() {
-    sed -n '2,17p' "$SELF" | sed 's/^# \{0,1\}//' >&2
+    sed -n '2,21p' "$SELF" | sed 's/^# \{0,1\}//' >&2
     exit "${1:-2}"
 }
 skipped() { log "skipped (SONGBOOK_SKIP_SYSTEMCTL=1): $*"; }
@@ -401,13 +405,20 @@ main() {
     status checking "Checking for updates…"
     find_latest
     installed=$(sb_json_get version <"$WEB/installed.json" 2>/dev/null || true)
-    if [[ $TAG == "$installed" ]]; then
+    # A release install only ever moves forward. Anything else (a dev-<sha7> branch install, or no
+    # readable version) can't be compared: report the release, and apply it only on a manual run.
+    if [[ $TAG == "$installed" ]] || { [[ $installed =~ $TAG_RE ]] && ! sb_version_gt "$TAG" "$installed"; }; then
         status idle "Up to date." latest.version "$TAG" checkedAt "$(sb_now)"
         DONE=1
         return 0
     fi
     automatic=$(sb_conf_get "$CONF" AUTOMATIC_UPDATE)
-    if [[ $MODE == check || ($MODE == auto && ${automatic:-1} != 1) ]]; then
+    if [[ $installed =~ $TAG_RE ]]; then
+        [[ ${automatic:-1} == 1 ]] || automatic=0
+    else
+        automatic=0
+    fi
+    if [[ $MODE == check || ($MODE == auto && $automatic != 1) ]]; then
         status idle "Version $TAG is available." latest.version "$TAG" checkedAt "$(sb_now)"
         DONE=1
         return 0
@@ -423,6 +434,10 @@ main() {
     tag_commit=$(as_user git -C "$SRC" rev-parse "refs/tags/$TAG^{commit}" 2>/dev/null || true)
     [[ $tag_commit == "$COMMIT" ]] ||
         roll_back "$TAG's commit ($tag_commit) doesn't match its release.json ($COMMIT)."
+    # Releases from before the station rewrite have another layout; applying one would break the
+    # station, so refuse it before anything is reset.
+    as_user git -C "$SRC" cat-file -e "$COMMIT:station/bin/songbook-system" 2>/dev/null ||
+        roll_back "$TAG predates the Songbook station rewrite (it has no station/bin/songbook-system); not updating to it."
 
     local err
     if ! err=$(as_user_fn sb_install_bundle "$WEB" "$TAG" "$BUNDLE_URL" "$SHA" 2>&1); then

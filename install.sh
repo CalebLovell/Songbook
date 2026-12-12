@@ -183,7 +183,12 @@ write_config() {
         return
     fi
 
-    local lat=0 lon=0 place="" tz="" current_tz tmp
+    local lat=0 lon=0 place="" tz="" current_tz tmp auto=0
+    # Only a release install updates itself: a branch or commit install has no release line to
+    # follow, and the latest release could be older than what it runs.
+    if release_matches "$(git -C "$SRC" rev-parse HEAD)"; then
+        auto=1
+    fi
     if locate; then
         lat=$(LC_ALL=C printf '%.4f' "$(jq -r '.lat' <<<"$LOCATION_JSON")")
         lon=$(LC_ALL=C printf '%.4f' "$(jq -r '.lon' <<<"$LOCATION_JSON")")
@@ -220,11 +225,12 @@ FULL_DISK=purge
 PURGE_THRESHOLD=95
 PURGE_KEEP_PER_SPECIES=10
 DATA_DIR=$DATA
-AUTOMATIC_UPDATE=1
+AUTOMATIC_UPDATE=$auto
 UPDATE_REPO=$REPO
 EOF
     chmod 664 "$tmp"
     mv -f -- "$tmp" "$CONF"
+    ((auto)) || info "$REF isn't a release: automatic updates are off (AUTOMATIC_UPDATE=0)"
     if [[ -n $place ]]; then
         info "Location from this network: $place ($lat, $lon)"
     else

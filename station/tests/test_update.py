@@ -102,7 +102,9 @@ class Station:
         git(self.origin, "config", "user.email", "test@example.invalid")
         git(self.origin, "config", "user.name", "Test")
         git(self.origin, "config", "core.autocrlf", "false")
-        (self.origin / "station").mkdir()
+        (self.origin / "station" / "bin").mkdir(parents=True)
+        # Releases from the station rewrite on carry songbook-system; the updater checks for it.
+        (self.origin / "station" / "bin" / "songbook-system").write_text("#!/usr/bin/env bash\n", newline="\n")
         for tag in (OLD, NEW):
             (self.origin / "station" / "VERSION").write_text(tag + "\n")
             git(self.origin, "add", "-A")
@@ -212,6 +214,23 @@ class Station:
         server.mkdir(parents=True)
         (server / "index.mjs").write_text(f"// server {tag}\n")
         self.bash('ln -sfn "releases/$1" "$2/current"', tag, posix(self.web))
+
+    def tag_release(self, tag: str, without_system: bool = False) -> None:
+        """Add a commit tagged TAG to origin (optionally removing songbook-system) and publish it."""
+        if without_system:
+            (self.origin / "station" / "bin" / "songbook-system").unlink()
+        (self.origin / "station" / "VERSION").write_text(tag + "\n")
+        git(self.origin, "add", "-A")
+        git(self.origin, "commit", "-q", "-m", tag)
+        git(self.origin, "tag", tag)
+        self.commits[tag] = git(self.origin, "rev-parse", "HEAD")
+        self.publish(tag)
+
+    def write_dev_installed(self) -> None:
+        """installed.json as a branch install leaves it: dev-<sha7> of the checked-out commit."""
+        commit = self.commits[OLD]
+        data = {"version": f"dev-{commit[:7]}", "commit": commit, "installedAt": "2026-01-01T00:00:00Z"}
+        (self.web / "installed.json").write_text(json.dumps(data))
 
     def release_dirs(self) -> set[str]:
         return {p.name for p in (self.web / "releases").iterdir()}
@@ -361,6 +380,69 @@ def test_auto_with_automatic_updates_off_only_reports(station):
     assert result.returncode == 0, result.stdout + result.stderr
     assert station.status()["message"] == f"Version {NEW} is available."
     assert station.current() == f"releases/{OLD}"
+
+
+@pytest.mark.parametrize("a,b,greater", [
+    ("v1.1.0", "v1.0.0", True), ("v1.0.0", "v1.1.0", False), ("v1.0.0", "v1.0.0", False),
+    ("v1.10.0", "v1.9.0", True), ("v2.0.0", "v1.99.99", True), ("v1.0.10", "v1.0.9", True),
+    ("v1.0.0", "v1.0.0-rc.1", True), ("v1.0.0-rc.1", "v1.0.0", False), ("v1.0.0-rc.2", "v1.0.0-rc.1", True),
+    ("v1.0.0-rc.10", "v1.0.0-rc.9", True), ("v1.0.0-beta", "v1.0.0-alpha", True),
+    ("v1.0.0-alpha.1", "v1.0.0-alpha", True), ("v1.0.0-1", "v1.0.0-alpha", False),
+    ("v1.1.0", "dev-abcdef0", False), ("dev-abcdef0", "v1.0.0", False), ("v1.1.0", "", False),
+])
+def test_version_gt(a, b, greater):
+    result = sh('sb_version_gt "$1" "$2" && echo yes || echo no', a, b)
+    assert result.stdout.strip() == ("yes" if greater else "no"), result.stderr
+
+
+def test_older_release_is_not_applied(station):
+    station.publish("v0.9.0", commit=station.commits[OLD])
+    result = station.run(SONGBOOK_LATEST_TAG="v0.9.0")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert station.status()["state"] == "idle"
+    assert station.status()["message"] == "Up to date."
+    assert station.head() == station.commits[OLD]
+    assert station.current() == f"releases/{OLD}"
+
+
+def test_dev_install_auto_only_reports(station, server):
+    station.write_dev_installed()
+    before = (station.head(), station.current(), station.installed(), station.release_dirs())
+    result = station.run("--auto")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert station.status()["state"] == "idle"
+    assert station.status()["message"] == f"Version {NEW} is available."
+    assert (station.head(), station.current(), station.installed(), station.release_dirs()) == before
+
+
+def test_dev_install_check_only_reports(station):
+    station.write_dev_installed()
+    result = station.run("--check")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert station.status()["message"] == f"Version {NEW} is available."
+    assert station.head() == station.commits[OLD]
+
+
+def test_dev_install_manual_run_updates(station, server):
+    station.write_dev_installed()
+    result = station.run()
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert station.status()["state"] == "updated"
+    assert station.installed()["version"] == NEW
+
+
+@pytest.mark.parametrize("dev", [False, True])
+def test_release_without_songbook_system_is_refused(station, server, dev):
+    station.tag_release("v1.2.0", without_system=True)
+    if dev:
+        station.write_dev_installed()
+    before = (station.head(), station.current(), station.installed(), station.release_dirs())
+    result = station.run(SONGBOOK_LATEST_TAG="v1.2.0")
+    assert result.returncode == 1
+    status = station.status()
+    assert status["state"] == "failed"
+    assert "station/bin/songbook-system" in status["message"]
+    assert (station.head(), station.current(), station.installed(), station.release_dirs()) == before
 
 
 def test_full_update(station, server):
