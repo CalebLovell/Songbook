@@ -220,7 +220,7 @@ class SettingsSource:
         self._path = Path(path)
         self._lock = threading.Lock()
         self._settings: Optional[Settings] = None
-        self._signature: Optional[tuple[int, int]] = None
+        self._signature: Optional[tuple[int, ...]] = None
 
     def current(self) -> Settings:
         """Return the latest settings; keep the previous ones if a re-read fails."""
@@ -228,10 +228,11 @@ class SettingsSource:
             try:
                 st = self._path.stat()
             except OSError:
+                self._signature = None  # whatever appears next must be re-read
                 if self._settings is None:
                     self._settings = load_settings(self._path)
                 return self._settings
-            signature = (st.st_mtime_ns, st.st_size)
+            signature = (st.st_mtime_ns, st.st_size, st.st_ino, st.st_ctime_ns)
             if self._settings is not None and signature == self._signature:
                 return self._settings
             try:
@@ -242,6 +243,7 @@ class SettingsSource:
                     return Settings()  # not cached: the next call retries
                 return self._settings
             if st.st_size == 0 and self._settings is not None:
+                self._signature = None  # forget it so the next real file is re-read
                 return self._settings  # likely caught mid-write: retry next call
             self._settings = settings_from_text(text)
             self._signature = signature

@@ -115,6 +115,18 @@ def test_source_keeps_previous_when_file_empty_or_gone(tmp_path):
     assert src.current().confidence == 0.9
 
 
+def test_source_rereads_replacement_with_identical_stat(tmp_path):
+    p = write(tmp_path / "c.conf", "CONFIDENCE=0.5\n")
+    mtime_ns = p.stat().st_mtime_ns
+    src = SettingsSource(p)
+    assert src.current().confidence == 0.5
+    p.unlink()
+    assert src.current().confidence == 0.5
+    write(p, "CONFIDENCE=0.9\n")
+    os.utime(p, ns=(mtime_ns, mtime_ns))  # same size and mtime as the original
+    assert src.current().confidence == 0.9
+
+
 def test_source_missing_file_at_start_then_appears(tmp_path, caplog):
     p = tmp_path / "c.conf"
     src = SettingsSource(p)
