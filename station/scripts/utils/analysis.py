@@ -2,7 +2,6 @@ import logging
 import os
 import time
 
-import librosa
 import numpy as np
 
 from .classes import Detection, ParseFileName
@@ -47,8 +46,16 @@ def splitSignal(sig, rate, overlap, seconds=3.0, minlen=1.5):
 def readAudioData(path, overlap, sample_rate, chunk_duration):
     log.info('READING AUDIO DATA...')
 
-    # Open file with librosa (uses ffmpeg or libav)
-    sig, rate = librosa.load(path, sr=sample_rate, mono=True, res_type='kaiser_fast')
+    if sample_rate == 32000:
+        # BirdNET+ V3: soundfile + soxr, lighter than librosa
+        import soundfile
+        import soxr
+        sig, rate = soundfile.read(path, dtype='float32', always_2d=True)
+        sig = soxr.resample(sig.mean(axis=1), rate, sample_rate, 'HQ')
+        rate = sample_rate
+    else:
+        import librosa  # V2.4 keeps its resampler (uses ffmpeg or libav)
+        sig, rate = librosa.load(path, sr=sample_rate, mono=True, res_type='kaiser_fast')
 
     # Split audio into chunks
     chunks = splitSignal(sig, rate, overlap, seconds=chunk_duration)
@@ -155,7 +162,7 @@ def run_analysis(file):
 
     # Process audio data and get detections
     raw_detections, predicted_species_list = analyzeAudioData(audio_data, conf.getfloat('OVERLAP'), conf.getfloat('LATITUDE'),
-                                                              conf.getfloat('LONGITUDE'), file.week)
+                                                              conf.getfloat('LONGITUDE'), model.week(file.file_date))
     confident_detections = []
     for time_slot, entries in raw_detections.items():
         sci_name, confidence = entries[0]

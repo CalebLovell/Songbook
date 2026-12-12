@@ -16,7 +16,13 @@ log = logging.getLogger(__name__)
 
 
 def get_model():
-    return BirdNetV2_4(get_settings().getfloat('SENSITIVITY'))
+    from .v3_labels import is_v3
+    sens = get_settings().getfloat('SENSITIVITY')
+    return BirdNetV3(sens) if is_v3() else BirdNetV2_4(sens)
+
+
+def _sensitivity_factor(sens):
+    return max(0.5, min(1.0 - (sens - 1.0), 1.5))
 
 
 class BirdNetV2_4:
@@ -32,7 +38,12 @@ class BirdNetV2_4:
 
         self.labels = get_model_labels()
         self._mdata_model = MDataModel(get_settings().getfloat('SF_THRESH'))
-        self._sensitivity = max(0.5, min(1.0 - (sens - 1.0), 1.5))
+        self._sensitivity = _sensitivity_factor(sens)
+        self.human_labels = frozenset(label for label in self.labels if 'Human' in label)
+
+    @staticmethod
+    def week(d):
+        return d.isocalendar()[1]
 
     def scale(self, logits):
         return 1 / (1.0 + np.exp(-self._sensitivity * logits))
@@ -151,3 +162,45 @@ class V3GeoModel:
                     species.append(label)
             self._species = species
         return self._species
+
+
+class BirdNetV3:
+    """BirdNET+ V3.0 (pruned FP16): 3 s of 32 kHz audio in, 11,725 scores out."""
+    chunk_duration = 3
+    sample_rate = 32000
+    num_threads = 3
+
+    def __init__(self, sens):
+        from .v3_labels import V3_MODEL_NAME
+        self.interpreter = tflite.Interpreter(os.path.join(MODEL_PATH, f'{V3_MODEL_NAME}.tflite'),
+                                              num_threads=self.num_threads)
+        input_details = self.interpreter.get_input_details()[0]
+        self._input_layer_idx = input_details['index']
+        self.interpreter.resize_tensor_input(self._input_layer_idx, [1, self.chunk_duration * self.sample_rate])
+        self.interpreter.allocate_tensors()
+        self.labels = get_model_labels()
+        self._output_layer_idx = next(d['index'] for d in self.interpreter.get_output_details()
+                                      if d['shape'][-1] == len(self.labels))
+        self.human_labels = frozenset({'Homo sapiens'})
+        self._geo_model = V3GeoModel(get_settings().getfloat('SF_THRESH'))
+        self._sensitivity = _sensitivity_factor(sens)
+
+    @staticmethod
+    def week(d):
+        return week48(d)
+
+    def raw_scores(self, chunk):
+        self.interpreter.set_tensor(self._input_layer_idx, np.asarray(chunk, dtype='float32')[np.newaxis, :])
+        self.interpreter.invoke()
+        return self.interpreter.get_tensor(self._output_layer_idx)[0]
+
+    def predict(self, chunk):
+        p = np.clip(self.raw_scores(chunk).astype('float64'), 1e-7, 1 - 1e-7)
+        scaled = 1 / (1.0 + np.exp(-self._sensitivity * np.log(p / (1 - p))))
+        return sorted(zip(self.labels, scaled.tolist()), key=operator.itemgetter(1), reverse=True)
+
+    def set_meta_data(self, lat, lon, week):
+        self._geo_model.set_meta_data(lat, lon, week)
+
+    def get_species_list(self):
+        return self._geo_model.get_species_list(self.labels)
