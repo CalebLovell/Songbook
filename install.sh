@@ -122,32 +122,25 @@ get_code() {
         die "couldn't fetch '$REF' from $REPO (a commit needs its full 40-character SHA)"
     git -C "$SRC" checkout -q --detach FETCH_HEAD ||
         die "couldn't check out '$REF' in $SRC; local changes there? (git -C $SRC status)"
-    if [[ ! -x $SRC/station/bin/songbook-system ]]; then
+    if [[ ! -x $SRC/station/bin/songbook-system || ! -f $SRC/station/bin/songbook-lib.sh ]]; then
         die "'$REF' predates the Songbook station rewrite (no station/bin/songbook-system). Set SONGBOOK_REF to a newer branch, tag or commit."
     fi
+    # Helpers shared with the updater. Only now: under curl | bash there is nothing to source
+    # until the checkout exists.
+    # shellcheck source=station/bin/songbook-lib.sh
+    source "$SRC/station/bin/songbook-lib.sh"
     info "Checked out $(git -C "$SRC" rev-parse --short=7 HEAD)"
 }
 
 # 4 ---------------------------------------------------------------------------------------------
 python_env() {
     step "Setting up Python"
-    local tmp_kb fstype scratch=""
     if [[ ! -x $SRC/.venv/bin/python ]]; then
         python3 -m venv "$SRC/.venv"
     fi
-    # Wheels unpack into TMPDIR; a small /tmp in RAM can't hold them.
-    fstype=$(findmnt -n -o FSTYPE /tmp 2>/dev/null || true)
-    tmp_kb=$(df -Pk /tmp 2>/dev/null | awk 'NR == 2 {print $4}')
-    if [[ $fstype == tmpfs && ${tmp_kb:-0} -lt 1048576 ]]; then
-        scratch=$HOME/.cache/songbook-pip-tmp
-        mkdir -p "$scratch"
-        CLEANUP_PATHS+=("$scratch")
-    fi
-    TMPDIR=${scratch:-${TMPDIR:-/tmp}} "$SRC/.venv/bin/python" -m pip install -q --upgrade pip
-    TMPDIR=${scratch:-${TMPDIR:-/tmp}} "$SRC/.venv/bin/python" -m pip install -q -r "$SRC/station/requirements.txt"
-    if [[ -n $scratch ]]; then
-        rm -rf -- "$scratch"
-    fi
+    sb_pip "$SRC/.venv/bin/python" install -q --upgrade pip || die "couldn't upgrade pip"
+    sb_pip "$SRC/.venv/bin/python" install -q -r "$SRC/station/requirements.txt" ||
+        die "couldn't install the Python packages"
 }
 
 # 5 ---------------------------------------------------------------------------------------------
@@ -170,20 +163,9 @@ locate() {
 
 # DATA_DIR from an existing config (quotes, CR and repeated slashes removed), or nothing.
 config_data_dir() {
-    local line value=""
-    while IFS= read -r line || [[ -n $line ]]; do
-        if [[ $line =~ ^[[:space:]]*DATA_DIR[[:space:]]*=(.*)$ ]]; then
-            value=${BASH_REMATCH[1]}
-        fi
-    done <"$CONF"
-    value=${value%$'\r'}
-    value=${value#\"}
-    value=${value%\"}
-    while [[ $value == *//* ]]; do
-        value=${value//\/\//\/}
-    done
-    [[ $value == / ]] || value=${value%/}
-    printf '%s' "$value"
+    local value
+    value=$(sb_conf_get "$CONF" DATA_DIR)
+    [[ -z $value ]] || sb_tidy_path "$value"
 }
 
 write_config() {
@@ -365,12 +347,9 @@ node_runtime() {
 # 12 --------------------------------------------------------------------------------------------
 # Point ~/songbook-web/current at releases/VERSION and record it in installed.json.
 activate_web_ui() {
-    local version=$1 commit=$2 tmp
-    ln -sfn "releases/$version" "$WEB/current"
-    tmp=$(mktemp "$WEB/.installed.json.XXXXXX")
-    jq -n --arg v "$version" --arg c "$commit" --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-        '{version: $v, commit: $c, installedAt: $t}' >"$tmp"
-    mv -f -- "$tmp" "$WEB/installed.json"
+    local version=$1 commit=$2
+    sb_switch_current "$WEB" "$version" || die "couldn't point $WEB/current at $version"
+    sb_write_installed "$WEB" "$version" "$commit" || die "couldn't write $WEB/installed.json"
     info "Web UI $version is installed"
 }
 
@@ -382,38 +361,22 @@ release_matches() {
     [[ $REF =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
     json=$(curl -fsSL --retry 3 --max-time 60 "https://github.com/$REPO/releases/download/$REF/release.json" \
         2>/dev/null) || return 1
-    [[ $(jq -r '.commit // empty' <<<"$json") == "$commit" ]] || return 1
-    [[ $(jq -r '.version // empty' <<<"$json") == "$REF" ]] || return 1
-    [[ $(jq -r '.bundle // empty' <<<"$json") =~ ^[A-Za-z0-9._-]+$ ]] || return 1
-    [[ -n $(jq -r '.sha256 // empty' <<<"$json") ]] || return 1
+    [[ $(sb_json_get commit <<<"$json") == "$commit" ]] || return 1
+    [[ $(sb_json_get version <<<"$json") == "$REF" ]] || return 1
+    [[ $(sb_json_get bundle <<<"$json") =~ ^[A-Za-z0-9._-]+$ ]] || return 1
+    [[ $(sb_json_get sha256 <<<"$json") =~ ^[0-9a-fA-F]{64}$ ]] || return 1
     RELEASE_JSON=$json
 }
 
-# Install the bundle release_matches found. Runs with errexit on: any failure stops the install.
+# Install the bundle release_matches found (download, SHA-256 check, unpack; shared with the updater).
 web_ui_from_release() {
-    local commit=$1 tmp bundle sha version unpacked root
-    version=$(jq -r '.version' <<<"$RELEASE_JSON")
-    bundle=$(jq -r '.bundle' <<<"$RELEASE_JSON")
-    sha=$(jq -r '.sha256' <<<"$RELEASE_JSON")
-    tmp=$(mktemp -d)
-    CLEANUP_PATHS+=("$tmp")
+    local commit=$1 bundle sha version
+    version=$(sb_json_get version <<<"$RELEASE_JSON")
+    bundle=$(sb_json_get bundle <<<"$RELEASE_JSON")
+    sha=$(sb_json_get sha256 <<<"$RELEASE_JSON")
     info "Downloading the $version web UI bundle"
-    curl -fL --retry 3 --connect-timeout 20 --max-time 1800 -sS -o "$tmp/$bundle" \
-        "https://github.com/$REPO/releases/download/$REF/$bundle" || die "couldn't download $bundle"
-    [[ $(sha256sum "$tmp/$bundle" | cut -d' ' -f1) == "$sha" ]] || die "$bundle failed its SHA-256 check"
-    unpacked=$tmp/unpacked
-    mkdir -p "$unpacked"
-    tar -xzf "$tmp/$bundle" -C "$unpacked"
-    if [[ -f $unpacked/server/index.mjs ]]; then
-        root=$unpacked
-    else
-        root=$(find "$unpacked" -mindepth 2 -maxdepth 3 -path '*/server/index.mjs' -printf '%h\n' | head -n 1 || true)
-        root=${root%/server}
-    fi
-    [[ -n $root && -f $root/server/index.mjs ]] || die "$bundle has no server/index.mjs"
-    mkdir -p "$WEB/releases"
-    rm -rf -- "$WEB/releases/$version"
-    mv -- "$root" "$WEB/releases/$version"
+    sb_install_bundle "$WEB" "$version" "https://github.com/$REPO/releases/download/$REF/$bundle" "$sha" ||
+        die "couldn't install the $version web UI bundle"
     activate_web_ui "$version" "$commit"
 }
 

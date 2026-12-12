@@ -1,0 +1,508 @@
+"""Tests for station/bin/songbook-update, songbook-package and the shared songbook-lib.sh.
+
+The updater runs against a fake home: a local git repo whose tags are the "releases", release
+assets served from file:// or a local HTTP server, and SONGBOOK_SKIP_SYSTEMCTL=1 so nothing
+touches the real system.
+"""
+from __future__ import annotations
+
+import hashlib
+import http.server
+import io
+import json
+import os
+import shutil
+import socket
+import subprocess
+import tarfile
+import threading
+from functools import partial
+from pathlib import Path
+
+import pytest
+
+from tests.shell_helpers import BIN, bash_env, find_bash, posix
+
+BASH = find_bash()
+GIT = shutil.which("git")
+pytestmark = pytest.mark.skipif(BASH is None, reason="bash not available")
+
+UPDATE = BIN / "songbook-update"
+PACKAGE = BIN / "songbook-package"
+LIB = BIN / "songbook-lib.sh"
+OLD, NEW = "v1.0.0", "v1.1.0"
+
+
+def have(tool: str) -> bool:
+    """True if bash can run TOOL (looked up on bash's own PATH)."""
+    if BASH is None:
+        return False
+    found = subprocess.run([BASH, "-c", f"command -v {tool}"], capture_output=True, env=bash_env())
+    return found.returncode == 0
+
+
+def json_tools() -> list:
+    """The JSON back ends to test: python always, jq where it is installed."""
+    return ["python", pytest.param("jq", marks=pytest.mark.skipif(not have("jq"), reason="jq not installed"))]
+
+
+def sh(script: str, *args: str, env: dict | None = None, cwd: Path | None = None,
+       timeout: int = 60) -> subprocess.CompletedProcess:
+    """Run a bash snippet with songbook-lib.sh sourced; ARGS are $1…"""
+    full = f'source "{posix(LIB)}"\n{script}'
+    return subprocess.run([BASH, "-c", full, "bash", *args], capture_output=True, text=True,
+                          encoding="utf-8", env=bash_env(env), cwd=cwd, timeout=timeout)
+
+
+def git(repo: Path, *args: str) -> str:
+    out = subprocess.run([GIT, "-C", str(repo), *args], capture_output=True, text=True, check=True)
+    return out.stdout.strip()
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def make_bundle(path: Path, tag: str, with_server: bool = True) -> str:
+    """Write a release tarball (one top folder, as songbook-package makes) and return its sha256."""
+    files = {"cli/set-password.mjs": "// cli\n", "voice-check/voice_check.py": "# vc\n", "VERSION": f"{tag}\n"}
+    if with_server:
+        files["server/index.mjs"] = f"// server {tag}\n"
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        for name, text in files.items():
+            data = text.encode()
+            info = tarfile.TarInfo(f"songbook-web-{tag}/{name}")
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    path.write_bytes(buf.getvalue())
+    return hashlib.sha256(buf.getvalue()).hexdigest()
+
+
+class Station:
+    """A fake station: home with ~/songbook (clone), ~/songbook-web, config, and a releases folder."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.origin = root / "origin"
+        self.home = root / "home"
+        self.src = self.home / "songbook"
+        self.web = self.home / "songbook-web"
+        self.conf = root / "songbook.conf"
+        self.releases = root / "releases"
+        self.lock = root / "songbook-update.lock"
+        self.commits: dict[str, str] = {}
+        self.health_url = ""
+        self.releases_url = self.releases.as_uri()
+
+        # Origin repo: one commit per tag.
+        self.origin.mkdir()
+        git(self.origin, "init", "-q")
+        git(self.origin, "config", "user.email", "test@example.invalid")
+        git(self.origin, "config", "user.name", "Test")
+        git(self.origin, "config", "core.autocrlf", "false")
+        (self.origin / "station").mkdir()
+        for tag in (OLD, NEW):
+            (self.origin / "station" / "VERSION").write_text(tag + "\n")
+            git(self.origin, "add", "-A")
+            git(self.origin, "commit", "-q", "-m", tag)
+            git(self.origin, "tag", tag)
+            self.commits[tag] = git(self.origin, "rev-parse", "HEAD")
+
+        # The station's checkout at OLD, with a stand-in venv python that logs what it is asked to do.
+        self.home.mkdir()
+        subprocess.run([GIT, "clone", "-q", str(self.origin), str(self.src)], check=True, capture_output=True)
+        git(self.src, "checkout", "-q", "--detach", OLD)
+        venv_bin = self.src / ".venv" / "bin"
+        venv_bin.mkdir(parents=True)
+        self.python_log = self.root / "python.log"
+        (venv_bin / "python").write_text(
+            f'#!/usr/bin/env bash\necho "$PWD $*" >>"{posix(self.python_log)}"\n', newline="\n")
+        (venv_bin / "python").chmod(0o755)
+
+        # The installed web UI: releases/OLD (+ an older leftover), current -> OLD, installed.json.
+        for tag in ("v0.9.0", OLD):
+            server = self.web / "releases" / tag / "server"
+            server.mkdir(parents=True)
+            (server / "index.mjs").write_text(f"// server {tag}\n")
+        self.bash('ln -s "releases/$1" "$2/current"', OLD, posix(self.web))
+        self.write_installed(OLD)
+
+        self.conf.write_text(
+            'SITE_NAME="Test"\nUPDATE_REPO=example/songbook\nAUTOMATIC_UPDATE=1\n'
+            f'DATA_DIR={posix(self.root / "data")}\n', newline="\n")
+
+        self.releases.mkdir()
+        self.publish(OLD)
+        self.publish(NEW)
+
+    # -- helpers ---------------------------------------------------------------------------------
+    def bash(self, script: str, *args: str) -> subprocess.CompletedProcess:
+        result = subprocess.run([BASH, "-c", script, "bash", *args], capture_output=True, text=True,
+                                env=bash_env({"MSYS": "winsymlinks:sys"}))
+        assert result.returncode == 0, result.stderr
+        return result
+
+    def write_installed(self, tag: str) -> None:
+        data = {"version": tag, "commit": self.commits[tag], "installedAt": "2026-01-01T00:00:00Z"}
+        (self.web / "installed.json").write_text(json.dumps(data))
+
+    def publish(self, tag: str, commit: str | None = None, sha: str | None = None,
+                with_server: bool = True) -> None:
+        folder = self.releases / tag
+        folder.mkdir(exist_ok=True)
+        bundle = f"songbook-web-{tag}.tar.gz"
+        real_sha = make_bundle(folder / bundle, tag, with_server)
+        manifest = {"version": tag, "commit": commit or self.commits[tag], "bundle": bundle,
+                    "sha256": sha or real_sha}
+        (folder / "release.json").write_text(json.dumps(manifest))
+
+    def env(self, **extra: str) -> dict:
+        env = {
+            "SONGBOOK_HOME": posix(self.home),
+            "SONGBOOK_CONF": posix(self.conf),
+            "SONGBOOK_RELEASES_URL": self.releases_url,
+            "SONGBOOK_LATEST_TAG": NEW,
+            "SONGBOOK_HEALTH_URL": self.health_url or f"http://127.0.0.1:{free_port()}/",
+            "SONGBOOK_HEALTH_TRIES": "2",
+            "SONGBOOK_HEALTH_INTERVAL": "0",
+            "SONGBOOK_SKIP_SYSTEMCTL": "1",
+            "SONGBOOK_LOCK": posix(self.lock),
+            "MSYS": "winsymlinks:sys",
+        }
+        env.update(extra)
+        return env
+
+    def run(self, *args: str, **extra: str) -> subprocess.CompletedProcess:
+        return subprocess.run([BASH, posix(UPDATE), *args], capture_output=True, text=True, encoding="utf-8",
+                              env=bash_env(self.env(**extra)), timeout=180)
+
+    def status(self) -> dict:
+        return json.loads((self.web / "update-status.json").read_text(encoding="utf-8"))
+
+    def installed(self) -> dict:
+        return json.loads((self.web / "installed.json").read_text(encoding="utf-8"))
+
+    def current(self) -> str:
+        return self.bash('readlink "$1/current"', posix(self.web)).stdout.strip()
+
+    def head(self) -> str:
+        return git(self.src, "rev-parse", "HEAD")
+
+    def release_dirs(self) -> set[str]:
+        return {p.name for p in (self.web / "releases").iterdir()}
+
+
+def states(result: subprocess.CompletedProcess) -> list[str]:
+    """The status states the updater logged, in order."""
+    return [line.split()[1] for line in result.stdout.splitlines() if line.startswith("status: ")]
+
+
+class Server:
+    """A local HTTP server serving a folder (and answering the health check)."""
+
+    def __init__(self, folder: Path) -> None:
+        handler = partial(http.server.SimpleHTTPRequestHandler, directory=str(folder))
+        handler.log_message = lambda *a, **k: None  # type: ignore[assignment]
+        self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.thread.start()
+
+    def close(self) -> None:
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
+@pytest.fixture
+def station(tmp_path) -> Station:
+    if GIT is None:
+        pytest.skip("git not available")
+    for tool in ("curl", "tar", "sha256sum"):
+        if not have(tool):
+            pytest.skip(f"{tool} not available to bash")
+    return Station(tmp_path)
+
+
+@pytest.fixture
+def server(station):
+    srv = Server(station.root)
+    station.health_url = srv.url + "/"
+    yield srv
+    srv.close()
+
+
+# -- songbook-lib.sh -----------------------------------------------------------------------------
+@pytest.mark.parametrize("tool", json_tools())
+def test_json_merge_keeps_other_fields_and_nests_dotted_keys(tmp_path, tool):
+    target = tmp_path / "status.json"
+    target.write_text(json.dumps({"state": "idle", "keep": "me", "latest": {"version": "v1"}}))
+    result = sh('sb_json_merge "$1" state checking message "Checking for updates…" latest.version v2',
+                posix(target), env={"SONGBOOK_JSON_TOOL": tool})
+    assert result.returncode == 0, result.stderr
+    assert json.loads(target.read_text(encoding="utf-8")) == {
+        "state": "checking", "keep": "me", "message": "Checking for updates…", "latest": {"version": "v2"},
+    }
+    assert [p.name for p in tmp_path.iterdir()] == ["status.json"], "temp file left behind"
+
+
+@pytest.mark.parametrize("tool", json_tools())
+def test_json_merge_replaces_a_broken_file(tmp_path, tool):
+    target = tmp_path / "status.json"
+    target.write_text("{not json")
+    result = sh('sb_json_merge "$1" state idle', posix(target), env={"SONGBOOK_JSON_TOOL": tool})
+    assert result.returncode == 0, result.stderr
+    assert json.loads(target.read_text(encoding="utf-8")) == {"state": "idle"}
+
+
+@pytest.mark.parametrize("tool", json_tools())
+def test_json_write_and_get(tmp_path, tool):
+    target = tmp_path / "installed.json"
+    target.write_text(json.dumps({"old": "gone"}))
+    env = {"SONGBOOK_JSON_TOOL": tool}
+    assert sh('sb_json_write "$1" version v1.2.3 commit abc', posix(target), env=env).returncode == 0
+    assert json.loads(target.read_text(encoding="utf-8")) == {"version": "v1.2.3", "commit": "abc"}
+    got = sh('echo "[$(sb_json_get version <"$1")][$(sb_json_get missing <"$1")][$(echo nope | sb_json_get a)]"',
+             posix(target), env=env)
+    assert got.stdout.strip() == "[v1.2.3][][]"
+
+
+def test_conf_get_reads_last_value_without_quotes_or_cr(tmp_path):
+    conf = tmp_path / "songbook.conf"
+    conf.write_bytes(b'# c\nUPDATE_REPO=a/b\nDATA_DIR="/srv/x"\r\nUPDATE_REPO="c/d"\n')
+    result = sh('echo "[$(sb_conf_get "$1" UPDATE_REPO)][$(sb_conf_get "$1" DATA_DIR)][$(sb_conf_get "$1" NOPE)]"',
+                posix(conf))
+    assert result.stdout.strip() == "[c/d][/srv/x][]"
+    missing = sh('echo "[$(sb_conf_get "$1" X)]"', posix(tmp_path / "absent.conf"))
+    assert missing.stdout.strip() == "[]"
+
+
+def test_lock_is_exclusive(tmp_path):
+    lock = posix(tmp_path / "x.lock")
+    # A second locker (in a subshell) while the first still holds it.
+    first = sh('sb_lock "$1" && echo got-1 && { (sb_lock "$1" && echo again) || echo held; }', lock)
+    assert first.returncode == 0, first.stderr
+    assert first.stdout.split() == ["got-1", "held"]
+    again = sh('sb_lock "$1" && echo got-2', lock)
+    assert again.stdout.split() == ["got-2"], "lock not released when its holder exited"
+
+
+# -- songbook-update -------------------------------------------------------------------------------
+def test_check_when_up_to_date(station):
+    result = station.run("--check", SONGBOOK_LATEST_TAG=OLD)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert states(result) == ["checking", "idle"]
+    status = station.status()
+    assert status["state"] == "idle"
+    assert status["message"] == "Up to date."
+    assert status["latest"] == {"version": OLD}
+    assert status["checkedAt"].endswith("Z") and status["updatedAt"].endswith("Z")
+
+
+def test_check_when_newer_changes_nothing(station):
+    before = (station.head(), station.current(), station.installed(), station.release_dirs())
+    result = station.run("--check")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert states(result) == ["checking", "idle"]
+    assert station.status()["message"] == f"Version {NEW} is available."
+    assert station.status()["latest"] == {"version": NEW}
+    assert (station.head(), station.current(), station.installed(), station.release_dirs()) == before
+
+
+def test_auto_with_automatic_updates_off_only_reports(station):
+    station.conf.write_text(station.conf.read_text().replace("AUTOMATIC_UPDATE=1", 'AUTOMATIC_UPDATE="0"'))
+    result = station.run("--auto")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert station.status()["message"] == f"Version {NEW} is available."
+    assert station.current() == f"releases/{OLD}"
+
+
+def test_full_update(station, server):
+    result = station.run(SONGBOOK_RELEASES_URL=server.url + "/releases")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert states(result) == ["checking", "updating", "updated"]
+    status = station.status()
+    assert status["state"] == "updated"
+    assert status["message"] == f"Updated to {NEW}."
+    assert status["target"] == NEW
+    installed = station.installed()
+    assert installed["version"] == NEW
+    assert installed["commit"] == station.commits[NEW]
+    assert installed["installedAt"].endswith("Z")
+    assert station.current() == f"releases/{NEW}"
+    assert station.head() == station.commits[NEW]
+    assert (station.web / "releases" / NEW / "server" / "index.mjs").read_text() == f"// server {NEW}\n"
+    assert (station.web / "releases" / NEW / "VERSION").is_file()
+    assert station.release_dirs() == {OLD, NEW}, "only the current and previous release are kept"
+    # Labels were rebuilt with the new code; the skipped system steps were logged.
+    assert "station -m songbook labels" in station.python_log.read_text()
+    assert "skipped" in result.stdout and "systemctl" in result.stdout
+
+
+def test_auto_with_automatic_updates_on_installs(station, server):
+    result = station.run("--auto")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert station.status()["state"] == "updated"
+    assert station.current() == f"releases/{NEW}"
+
+
+def test_failed_health_check_rolls_back(station):
+    before_installed = station.installed()
+    result = station.run()
+    assert result.returncode == 1
+    assert states(result)[:2] == ["checking", "updating"]
+    assert states(result)[-1] == "failed"
+    status = station.status()
+    assert status["state"] == "failed"
+    assert "health" in status["message"].lower() or "didn't respond" in status["message"]
+    assert station.current() == f"releases/{OLD}"
+    assert station.head() == station.commits[OLD]
+    assert station.installed() == before_installed
+
+
+def test_commit_mismatch_fails_without_changes(station):
+    station.publish(NEW, commit=station.commits[OLD])
+    result = station.run()
+    assert result.returncode == 1
+    assert station.status()["state"] == "failed"
+    assert "commit" in station.status()["message"]
+    assert station.current() == f"releases/{OLD}"
+    assert station.head() == station.commits[OLD]
+
+
+def test_bad_checksum_fails_and_leaves_no_partial_release(station):
+    station.publish(NEW, sha="0" * 64)
+    result = station.run()
+    assert result.returncode == 1
+    assert station.status()["state"] == "failed"
+    assert "SHA-256" in station.status()["message"]
+    assert station.current() == f"releases/{OLD}"
+    assert station.release_dirs() == {"v0.9.0", OLD}
+
+
+def test_bundle_without_server_fails(station):
+    station.publish(NEW, with_server=False)
+    result = station.run()
+    assert result.returncode == 1
+    assert "server/index.mjs" in station.status()["message"]
+    assert station.release_dirs() == {"v0.9.0", OLD}
+
+
+def test_missing_manifest_fails(station):
+    result = station.run("--check", SONGBOOK_LATEST_TAG="v9.9.9")
+    assert result.returncode == 1
+    assert station.status()["state"] == "failed"
+    assert "v9.9.9" in station.status()["message"]
+
+
+def test_second_run_while_locked_exits_quietly(station):
+    station.run("--check", SONGBOOK_LATEST_TAG=OLD)
+    before = (station.web / "update-status.json").read_bytes()
+    holder = subprocess.Popen(
+        [BASH, "-c", f'source "{posix(LIB)}"; sb_lock "$1" || exit 3; echo locked; exec sleep 30', "bash",
+         posix(station.lock)],
+        stdout=subprocess.PIPE, text=True, env=bash_env())
+    try:
+        assert holder.stdout.readline().strip() == "locked"
+        result = station.run()
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "already running" in (result.stdout + result.stderr)
+        assert (station.web / "update-status.json").read_bytes() == before
+        assert station.current() == f"releases/{OLD}"
+    finally:
+        holder.kill()
+        holder.wait()
+
+
+def test_stale_mkdir_lock_is_taken_over(station):
+    if have("flock"):
+        pytest.skip("flock present: the mkdir lock isn't used")
+    lockdir = Path(str(station.lock) + ".d")
+    lockdir.mkdir()
+    (lockdir / "pid").write_text("999999\n")
+    result = station.run("--check", SONGBOOK_LATEST_TAG=OLD)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert station.status()["state"] == "idle"
+    assert not lockdir.exists()
+
+
+def test_rejects_unknown_option(station):
+    result = station.run("--bogus")
+    assert result.returncode == 2
+
+
+# -- songbook-package ------------------------------------------------------------------------------
+def test_package_builds_bundle_and_manifest(tmp_path):
+    repo = tmp_path / "repo"
+    build = repo / "web-ui" / ".output"
+    (build / "server").mkdir(parents=True)
+    (build / "server" / "index.mjs").write_text("// server\n")
+    (build / "cli").mkdir()
+    (build / "cli" / "set-password.mjs").write_text("// cli\n")
+    (build / "public").mkdir()
+    (build / "public" / "a.txt").write_text("a\n")
+    vc = repo / "web-ui" / "voice-check"
+    (vc / "__pycache__").mkdir(parents=True)
+    (vc / "voice_check.py").write_text("# vc\n")
+    (vc / "__pycache__" / "x.pyc").write_bytes(b"\0")
+    (repo / "dist").mkdir()
+    (repo / "dist" / "stale.txt").write_text("old\n")
+
+    result = subprocess.run(
+        [BASH, posix(PACKAGE), "v2.3.4"], capture_output=True, text=True, cwd=repo,
+        env=bash_env({"SONGBOOK_PACKAGE_SKIP_BUILD": "1", "GITHUB_SHA": "f" * 40}), timeout=120)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    dist = repo / "dist"
+    assert sorted(p.name for p in dist.iterdir()) == ["release.json", "songbook-web-v2.3.4.tar.gz"]
+    tarball = dist / "songbook-web-v2.3.4.tar.gz"
+    manifest = json.loads((dist / "release.json").read_text(encoding="utf-8"))
+    assert manifest == {
+        "version": "v2.3.4",
+        "commit": "f" * 40,
+        "bundle": "songbook-web-v2.3.4.tar.gz",
+        "sha256": hashlib.sha256(tarball.read_bytes()).hexdigest(),
+    }
+    with tarfile.open(tarball) as tar:
+        names = {n.rstrip("/") for n in tar.getnames()}
+        version = tar.extractfile("songbook-web-v2.3.4/VERSION").read().decode()
+    top = "songbook-web-v2.3.4"
+    assert {f"{top}/server/index.mjs", f"{top}/cli/set-password.mjs", f"{top}/public/a.txt",
+            f"{top}/voice-check/voice_check.py", f"{top}/VERSION"} <= names
+    assert not any("__pycache__" in n for n in names)
+    assert version == "v2.3.4\n"
+
+
+def test_package_refuses_incomplete_build(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "web-ui" / ".output" / "server").mkdir(parents=True)
+    (repo / "web-ui" / ".output" / "server" / "index.mjs").write_text("// server\n")
+    (repo / "web-ui" / "voice-check").mkdir()
+    result = subprocess.run(
+        [BASH, posix(PACKAGE), "v2.3.4"], capture_output=True, text=True, cwd=repo,
+        env=bash_env({"SONGBOOK_PACKAGE_SKIP_BUILD": "1", "GITHUB_SHA": "f" * 40}), timeout=60)
+    assert result.returncode != 0
+    assert "cli/set-password.mjs" in result.stderr
+    assert not (repo / "dist" / "release.json").exists()
+
+
+@pytest.mark.parametrize("tag", ["", "1.2.3", "v1.2", "v1.2.3/../x"])
+def test_package_rejects_bad_tags(tmp_path, tag):
+    result = subprocess.run([BASH, posix(PACKAGE), tag], capture_output=True, text=True, cwd=tmp_path,
+                            env=bash_env({"SONGBOOK_PACKAGE_SKIP_BUILD": "1"}), timeout=30)
+    assert result.returncode == 2
+
+
+def test_releaserc_calls_the_packager():
+    releaserc = json.loads((BIN.parent.parent / ".releaserc.json").read_text(encoding="utf-8"))
+    execs = [p[1] for p in releaserc["plugins"] if isinstance(p, list) and p[0] == "@semantic-release/exec"]
+    assert execs and execs[0]["prepareCmd"] == "bash station/bin/songbook-package v${nextRelease.version}"
+
+
+def test_scripts_pass_bash_syntax_check():
+    for script in (UPDATE, PACKAGE, LIB):
+        result = subprocess.run([BASH, "-n", posix(script)], capture_output=True, text=True)
+        assert result.returncode == 0, f"{script.name}: {result.stderr}"
+    assert os.access(UPDATE, os.F_OK) and os.access(PACKAGE, os.F_OK)

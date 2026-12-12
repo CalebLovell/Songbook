@@ -16,6 +16,8 @@
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source-path=SCRIPTDIR source=songbook-lib.sh
+source "$SCRIPT_DIR/songbook-lib.sh"
 SYSTEM_DIR=${SONGBOOK_SYSTEM_TEMPLATES:-$SCRIPT_DIR/../system}
 CONF=${SONGBOOK_CONF:-/etc/songbook/songbook.conf}
 # Overridable only so tests can install into a scratch folder.
@@ -78,16 +80,6 @@ mount_unit_name() {
     fi
 }
 
-# Collapse repeated slashes and drop a trailing one.
-tidy_path() {
-    local p=$1
-    while [[ $p == *//* ]]; do
-        p=${p//\/\//\/}
-    done
-    [[ $p == / ]] || p=${p%/}
-    printf '%s' "$p"
-}
-
 check_user() {
     [[ $1 =~ ^[a-z_][a-z0-9_-]*$ ]] || die "user '$1' isn't a plain user name"
     [[ $1 != root ]] || die "the station user can't be root; pass --user <name>"
@@ -98,20 +90,6 @@ check_path() {
     local what=$1 p=$2
     [[ $p =~ ^/[A-Za-z0-9._/+-]*$ ]] || die "$what '$p' must be an absolute path of letters, digits and . _ + - /"
     [[ /$p/ != */../* ]] || die "$what '$p' must not contain '..'"
-}
-
-config_data_dir() {
-    [[ -r $CONF ]] || return 0
-    local line value=""
-    while IFS= read -r line || [[ -n $line ]]; do
-        if [[ $line =~ ^[[:space:]]*DATA_DIR[[:space:]]*=(.*)$ ]]; then
-            value=${BASH_REMATCH[1]}
-        fi
-    done <"$CONF"
-    value=${value%$'\r'}
-    value=${value#\"}
-    value=${value%\"}
-    printf '%s' "$value"
 }
 
 render_file() {
@@ -215,13 +193,13 @@ main() {
         HOME_DIR=$(getent passwd "$USER_NAME" | cut -d: -f6) || true
         [[ -n $HOME_DIR ]] || die "can't find the home of $USER_NAME; pass --home"
     fi
-    HOME_DIR=$(tidy_path "$HOME_DIR")
+    HOME_DIR=$(sb_tidy_path "$HOME_DIR")
     check_path home "$HOME_DIR"
     if [[ -z $DATA_DIR ]]; then
-        DATA_DIR=$(config_data_dir)
+        DATA_DIR=$(sb_conf_get "$CONF" DATA_DIR)
         DATA_DIR=${DATA_DIR:-$HOME_DIR/songbook-data}
     fi
-    DATA_DIR=$(tidy_path "$DATA_DIR")
+    DATA_DIR=$(sb_tidy_path "$DATA_DIR")
     check_path "data dir" "$DATA_DIR"
     MOUNT_UNIT=$(mount_unit_name "$DATA_DIR/incoming")
 

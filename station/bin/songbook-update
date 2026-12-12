@@ -1,0 +1,320 @@
+#!/usr/bin/env bash
+# Update Songbook (station code and web UI) to the latest GitHub release.
+#
+#   songbook-update           check, and install a newer release if there is one
+#   songbook-update --check   only check; report whether a newer release exists
+#   songbook-update --auto    like no option when AUTOMATIC_UPDATE=1 in the config, else --check
+#
+# Runs as root (re-runs itself with sudo otherwise). Progress goes to
+# ~/songbook-web/update-status.json, which the web UI's Updates card polls. A release whose
+# health check fails is rolled back to the code and web UI that were running before.
+#
+# Environment overrides (tests): SONGBOOK_HOME (the station user's home), SONGBOOK_CONF,
+# SONGBOOK_RELEASES_URL (base URL holding <tag>/release.json and <tag>/<bundle>),
+# SONGBOOK_LATEST_TAG (skip the GitHub API), SONGBOOK_HEALTH_URL, SONGBOOK_HEALTH_TRIES,
+# SONGBOOK_HEALTH_INTERVAL, SONGBOOK_LOCK, SONGBOOK_SKIP_SYSTEMCTL=1 (skip sudo, systemctl,
+# songbook-system, pip and songbook-models, logging each skipped step).
+set -Eeuo pipefail
+
+SELF=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")
+LIB=$(dirname "$SELF")/songbook-lib.sh
+# shellcheck source-path=SCRIPTDIR source=songbook-lib.sh
+source "$LIB"
+
+SKIP=${SONGBOOK_SKIP_SYSTEMCTL:-0}
+CONF=${SONGBOOK_CONF:-/etc/songbook/songbook.conf}
+LOCK=${SONGBOOK_LOCK:-/run/lock/songbook-update.lock}
+HEALTH_URL=${SONGBOOK_HEALTH_URL:-http://127.0.0.1/}
+HEALTH_TRIES=${SONGBOOK_HEALTH_TRIES:-30}
+HEALTH_INTERVAL=${SONGBOOK_HEALTH_INTERVAL:-3}
+TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'
+
+MODE=now
+STATION_USER="" HOME_DIR="" SRC="" WEB="" DATA_DIR="" STATUS=""
+TAG="" COMMIT="" BUNDLE="" SHA="" PREV_COMMIT="" PREV_RELEASE=""
+STATE="" CHANGED=0 DONE=0 LOCKED=0
+
+log() { printf '%s\n' "$*"; }
+usage() {
+    sed -n '2,17p' "$SELF" | sed 's/^# \{0,1\}//' >&2
+    exit "${1:-2}"
+}
+skipped() { log "skipped (SONGBOOK_SKIP_SYSTEMCTL=1): $*"; }
+is_root() { [[ $(id -u) -eq 0 ]]; }
+
+# Run a command as the station user (directly when not root, e.g. in tests). Git refuses to work
+# in another user's checkout, so every git command goes through this too.
+as_user() {
+    if ! is_root || [[ $STATION_USER == root ]]; then
+        "$@"
+    elif command -v runuser >/dev/null 2>&1; then
+        runuser -u "$STATION_USER" -- "$@"
+    else
+        sudo -u "$STATION_USER" -- "$@"
+    fi
+}
+
+# Run a songbook-lib.sh function as the station user, so the files it writes are theirs.
+as_user_fn() {
+    if ! is_root || [[ $STATION_USER == root ]]; then
+        "$@"
+    else
+        # shellcheck disable=SC2016  # expanded by the inner bash
+        as_user bash -c 'source "$0"; "$@"' "$LIB" "$@"
+    fi
+}
+
+# status STATE MESSAGE [KEY VALUE]...: merge into update-status.json (always stamping updatedAt).
+status() {
+    STATE=$1
+    log "status: $1 - $2"
+    as_user_fn sb_json_merge "$STATUS" state "$1" message "$2" "${@:3}" updatedAt "$(sb_now)" ||
+        log "warning: couldn't write $STATUS"
+}
+
+# Fail before anything was changed.
+fail() {
+    status failed "$1"
+    DONE=1
+    exit 1
+}
+
+# --- setup ---------------------------------------------------------------------------------------
+parse_args() {
+    while (($#)); do
+        case $1 in
+            --check) MODE=check ;;
+            --auto) MODE=auto ;;
+            -h | --help) usage 0 ;;
+            *) log "songbook-update: unknown option $1" >&2; usage ;;
+        esac
+        shift
+    done
+}
+
+become_root() {
+    if [[ $SKIP == 1 ]] || is_root; then
+        return
+    fi
+    exec sudo -E "$SELF" "$@"
+}
+
+locate() {
+    if [[ -n ${SONGBOOK_HOME:-} ]]; then
+        HOME_DIR=$SONGBOOK_HOME
+        SRC=$HOME_DIR/songbook
+        STATION_USER=$(stat -c %U -- "$SRC")
+    else
+        SRC=$(cd "$(dirname "$SELF")/../.." && pwd)
+        STATION_USER=$(stat -c %U -- "$SRC")
+        HOME_DIR=$(getent passwd "$STATION_USER" | cut -d: -f6)
+        [[ -n $HOME_DIR ]] || { log "songbook-update: can't find the home of $STATION_USER" >&2; exit 1; }
+        SRC=$HOME_DIR/songbook
+    fi
+    [[ -d $SRC/.git ]] || { log "songbook-update: $SRC isn't a Songbook checkout" >&2; exit 1; }
+    WEB=$HOME_DIR/songbook-web
+    STATUS=$WEB/update-status.json
+    DATA_DIR=$(sb_tidy_path "$(sb_conf_get "$CONF" DATA_DIR)")
+    DATA_DIR=${DATA_DIR:-$HOME_DIR/songbook-data}
+    as_user mkdir -p -- "$WEB"
+}
+
+take_lock() {
+    if ! sb_lock "$LOCK"; then
+        log "Another Songbook update is already running; leaving it to finish."
+        exit 0
+    fi
+    LOCKED=1
+}
+
+# --- release lookup ------------------------------------------------------------------------------
+releases_url() {
+    local repo=$1
+    printf '%s' "${SONGBOOK_RELEASES_URL:-https://github.com/$repo/releases/download}"
+}
+
+find_latest() {
+    local repo json manifest base
+    repo=$(sb_conf_get "$CONF" UPDATE_REPO)
+    repo=${repo:-CalebLovell/Songbook}
+    [[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || fail "UPDATE_REPO '$repo' in $CONF isn't owner/name."
+
+    TAG=${SONGBOOK_LATEST_TAG:-}
+    if [[ -z $TAG ]]; then
+        json=$(curl -fsSL --retry 2 --max-time 30 -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null) ||
+            fail "Couldn't reach GitHub to check for updates ($repo)."
+        TAG=$(sb_json_get tag_name <<<"$json")
+    fi
+    [[ $TAG =~ $TAG_RE ]] || fail "The latest release of $repo has an unexpected tag ('$TAG')."
+
+    base=$(releases_url "$repo")
+    manifest=$(curl -fsSL --retry 2 --max-time 60 -- "$base/$TAG/release.json" 2>/dev/null) ||
+        fail "Couldn't download the release notes file for $TAG (release.json)."
+    COMMIT=$(sb_json_get commit <<<"$manifest")
+    BUNDLE=$(sb_json_get bundle <<<"$manifest")
+    SHA=$(sb_json_get sha256 <<<"$manifest")
+    [[ $(sb_json_get version <<<"$manifest") == "$TAG" ]] || fail "release.json for $TAG names another version."
+    [[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || fail "release.json for $TAG has no valid commit."
+    [[ $BUNDLE =~ ^[A-Za-z0-9._-]+$ && $BUNDLE != .* ]] || fail "release.json for $TAG has no valid bundle name."
+    [[ ${SHA,,} =~ ^[0-9a-f]{64}$ ]] || fail "release.json for $TAG has no valid sha256."
+    BUNDLE_URL=$base/$TAG/$BUNDLE
+}
+
+# --- applying a version --------------------------------------------------------------------------
+systemctl_do() {
+    if [[ $SKIP == 1 ]]; then
+        skipped "systemctl $*"
+    else
+        systemctl "$@"
+    fi
+}
+
+# apply COMMIT RELEASE: check out COMMIT, refresh Python packages, models, units and labels, point
+# current at RELEASE (if given) and restart. Sets APPLY_ERROR and returns 1 on the first failure.
+apply() {
+    local commit=$1 release=$2
+    APPLY_ERROR=""
+    log "Applying $commit${release:+ with web UI $release}"
+    as_user git -C "$SRC" reset -q --hard ||
+        { APPLY_ERROR="git reset failed"; return 1; }
+    as_user git -C "$SRC" checkout -q --detach "$commit" ||
+        { APPLY_ERROR="couldn't check out $commit"; return 1; }
+    if [[ $SKIP == 1 ]]; then
+        skipped "pip install -r station/requirements.txt"
+        skipped "songbook-models"
+        skipped "songbook-system --user $STATION_USER --home $HOME_DIR --data-dir $DATA_DIR"
+    else
+        as_user_fn sb_pip "$SRC/.venv/bin/python" install -q -r "$SRC/station/requirements.txt" ||
+            { APPLY_ERROR="installing Python packages failed"; return 1; }
+        as_user "$SRC/station/bin/songbook-models" ||
+            { APPLY_ERROR="downloading the model failed"; return 1; }
+        "$SRC/station/bin/songbook-system" --user "$STATION_USER" --home "$HOME_DIR" --data-dir "$DATA_DIR" ||
+            { APPLY_ERROR="installing the services failed"; return 1; }
+    fi
+    # shellcheck disable=SC2016  # expanded by the inner bash
+    as_user env SONGBOOK_CONF="$CONF" bash -c 'cd "$1/station" && "$1/.venv/bin/python" -m songbook labels' \
+        _ "$SRC" || { APPLY_ERROR="writing labels.txt failed"; return 1; }
+    if [[ -n $release ]]; then
+        as_user_fn sb_switch_current "$WEB" "$release" ||
+            { APPLY_ERROR="couldn't switch the web UI to $release"; return 1; }
+    fi
+    systemctl_do daemon-reload || { APPLY_ERROR="systemctl daemon-reload failed"; return 1; }
+    systemctl_do restart songbook.service songbook-web.service ||
+        { APPLY_ERROR="restarting the services failed"; return 1; }
+}
+
+healthy() {
+    local i code
+    for ((i = 1; i <= HEALTH_TRIES; i++)); do
+        code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -- "$HEALTH_URL" 2>/dev/null || true)
+        if [[ $code =~ ^[1-4][0-9][0-9]$ ]]; then
+            if [[ $SKIP == 1 ]]; then
+                skipped "systemctl is-active songbook.service"
+                return 0
+            fi
+            if systemctl is-active --quiet songbook.service; then
+                return 0
+            fi
+        fi
+        ((i == HEALTH_TRIES)) || sleep "$HEALTH_INTERVAL"
+    done
+    return 1
+}
+
+# Put back the commit and web UI that ran before, then report REASON as the failure.
+roll_back() {
+    local reason=$1
+    if ((CHANGED)); then
+        log "Rolling back to $PREV_COMMIT${PREV_RELEASE:+ (web UI $PREV_RELEASE)}"
+        if ! apply "$PREV_COMMIT" "$PREV_RELEASE"; then
+            reason="$reason Rolling back also failed ($APPLY_ERROR); the station may need attention."
+        fi
+    fi
+    status failed "$reason"
+    DONE=1
+    exit 1
+}
+
+# Keep only the current and previous release folders.
+prune_releases() {
+    local dir name
+    for dir in "$WEB"/releases/*; do
+        [[ -e $dir ]] || continue
+        name=${dir##*/}
+        [[ $name == "$TAG" || ( -n $PREV_RELEASE && $name == "$PREV_RELEASE" ) ]] && continue
+        log "Removing old web UI $name"
+        rm -rf -- "$dir"
+    done
+}
+
+# shellcheck disable=SC2329  # run by the EXIT trap
+on_exit() {
+    local rc=$?
+    if ((!DONE)) && [[ $STATE == checking || $STATE == updating ]]; then
+        # Stopped by something unexpected: never leave the web UI waiting on "updating".
+        DONE=1
+        if [[ $STATE == updating ]] && ((CHANGED)); then
+            apply "$PREV_COMMIT" "$PREV_RELEASE" || true
+        fi
+        status failed "The updater stopped unexpectedly (exit $rc)."
+    fi
+    ((LOCKED)) && sb_unlock "$LOCK"
+    return 0
+}
+
+# --- main ------------------------------------------------------------------------------------------
+main() {
+    local installed automatic
+    parse_args "$@"
+    become_root "$@"
+    locate
+    take_lock
+    trap on_exit EXIT
+
+    status checking "Checking for updates…"
+    find_latest
+    installed=$(sb_json_get version <"$WEB/installed.json" 2>/dev/null || true)
+    if [[ $TAG == "$installed" ]]; then
+        status idle "Up to date." latest.version "$TAG" checkedAt "$(sb_now)"
+        DONE=1
+        return 0
+    fi
+    automatic=$(sb_conf_get "$CONF" AUTOMATIC_UPDATE)
+    if [[ $MODE == check || ($MODE == auto && ${automatic:-1} != 1) ]]; then
+        status idle "Version $TAG is available." latest.version "$TAG" checkedAt "$(sb_now)"
+        DONE=1
+        return 0
+    fi
+
+    status updating "Updating to $TAG…" target "$TAG" latest.version "$TAG" checkedAt "$(sb_now)"
+    PREV_COMMIT=$(as_user git -C "$SRC" rev-parse HEAD)
+    PREV_RELEASE=$(sb_current_release "$WEB")
+
+    as_user git -C "$SRC" fetch -q -f --depth 1 origin tag "$TAG" ||
+        roll_back "Couldn't fetch $TAG from the code repository."
+    local tag_commit
+    tag_commit=$(as_user git -C "$SRC" rev-parse "refs/tags/$TAG^{commit}" 2>/dev/null || true)
+    [[ $tag_commit == "$COMMIT" ]] ||
+        roll_back "$TAG's commit ($tag_commit) doesn't match its release.json ($COMMIT)."
+
+    local err
+    if ! err=$(as_user_fn sb_install_bundle "$WEB" "$TAG" "$BUNDLE_URL" "$SHA" 2>&1); then
+        log "$err"
+        roll_back "Couldn't install the $TAG web UI: ${err##*songbook: }."
+    fi
+    log "$err"
+
+    CHANGED=1
+    apply "$COMMIT" "$TAG" || roll_back "Couldn't apply $TAG: $APPLY_ERROR."
+    log "Waiting for Songbook to answer at $HEALTH_URL"
+    healthy || roll_back "$TAG didn't pass its health check (the web UI didn't respond or songbook.service isn't running); rolled back."
+
+    as_user_fn sb_write_installed "$WEB" "$TAG" "$COMMIT" || log "warning: couldn't write installed.json"
+    prune_releases
+    status updated "Updated to $TAG."
+    DONE=1
+}
+
+# On one line: the checkout replaces this file mid-run, and bash reads scripts as it goes.
+main "$@"; exit $?
