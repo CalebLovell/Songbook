@@ -100,8 +100,17 @@ class ReplayTests(unittest.TestCase):
         """Catches rows that still carry the recording's original dates."""
         for row in self.rows[:50] + self.rows[-50:]:
             day = date.fromisoformat(row[0])
-            self.assertEqual(row[8], day.isocalendar()[1])
+            self.assertEqual(row[8], (day.month - 1) * 4 + min((day.day - 1) // 7 + 1, 4))
             self.assertIn(f"-{row[0]}-songbook-{row[1]}.mp3", row[11])
+
+    def test_week_is_birdnets_48_week_year(self):
+        """Catches the ISO week (1-53) creeping back into the Week column."""
+        self.assertEqual(seeder.week48(date(2026, 1, 1)), 1)
+        self.assertEqual(seeder.week48(date(2026, 1, 8)), 2)
+        self.assertEqual(seeder.week48(date(2026, 1, 22)), 4)
+        self.assertEqual(seeder.week48(date(2026, 1, 31)), 4)
+        self.assertEqual(seeder.week48(date(2026, 7, 6)), 25)
+        self.assertEqual(seeder.week48(date(2026, 12, 31)), 48)
 
     def test_dev_data_lives_in_the_repo_local_data_folder(self):
         """The web UI's dev server reads station/dev/data (vite.config.ts)."""

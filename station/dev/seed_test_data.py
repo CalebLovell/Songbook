@@ -527,6 +527,11 @@ def extrapolate(recorded: list[dict], first: date, last: date, seed: int = DEFAU
     return detections
 
 
+def week48(day: date) -> int:
+    """BirdNET's 48-week year (the Week column): four weeks per month, the fourth running to the month's end."""
+    return (day.month - 1) * 4 + min((day.day - 1) // 7 + 1, 4)
+
+
 def generate_rows(days: int | None = DEFAULT_DAYS, now: datetime | None = None, seed: int = DEFAULT_SEED):
     """The year ending on `now`'s date: the real recording at the end, the
     extrapolated months before it, all shifted so the last real day is today.
@@ -550,7 +555,7 @@ def generate_rows(days: int | None = DEFAULT_DAYS, now: datetime | None = None, 
         time_str = detected_at.strftime('%H:%M:%S')
         return (
             date_str, time_str, sci, com, confidence, lat, lon, cutoff,
-            detected_at.isocalendar()[1], sens, overlap,
+            week48(detected_at), sens, overlap,
             file_name_for(com, confidence, date_str, time_str),
         )
 
