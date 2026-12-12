@@ -1,0 +1,347 @@
+"""Keeps the disk healthy: purges old clips when it fills up and stops the incoming folder overflowing."""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import re
+import shutil
+import sqlite3
+import threading
+import time
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable, NamedTuple, Optional, Protocol
+
+from songbook.analyzer import RecordingInfo, parse_recording_name
+from songbook.pipeline import finished_recordings
+
+log = logging.getLogger("songbook.housekeeping")
+
+STATE_FILE = ".songbook-state.json"
+INTERVAL_S = 300.0
+PURGE_BATCH = 25
+PURGE_MARGIN = 2.0
+INCOMING_HIGH = 80.0
+INCOMING_LOW = 60.0
+STALE_OTHER_S = 3600.0
+STALE_WAV_S = 6 * 3600.0
+
+_CLIP = re.compile(r"^(?P<species>.+)-(?P<pct>\d{1,3})-(?P<date>\d{4}-\d{2}-\d{2})-songbook-(?:RTSP_\d+-)?"
+                   r"(?P<time>\d{2}:\d{2}:\d{2})\.mp3$")
+
+
+@dataclass(frozen=True)
+class ClipInfo:
+    """What a clip's file name says: species folder name, confidence percent, date and time."""
+
+    species: str
+    pct: int
+    date: str
+    time: str
+
+
+ClipParser = Callable[[Path], Optional[ClipInfo]]
+
+
+def parse_clip_name(name: str | Path) -> ClipInfo | None:
+    """Parse a clip file name (from the right, as species names may contain '-'); None if it isn't one."""
+    m = _CLIP.match(Path(name).name)
+    if not m:
+        return None
+    return ClipInfo(m["species"], int(m["pct"]), m["date"], m["time"])
+
+
+def _clips(clips_root: Path, parse: ClipParser) -> list[tuple[Path, ClipInfo]]:
+    """Every parseable clip under clips/By_Date/<date>/<species>/; its date taken from the folder."""
+    out = []
+    try:
+        days = [d for d in (Path(clips_root) / "By_Date").iterdir() if d.is_dir()]
+    except OSError:
+        return []
+    for day in days:
+        try:
+            files = [f for species in day.iterdir() if species.is_dir() for f in species.iterdir()]
+        except OSError:
+            continue
+        for f in files:
+            info = parse(f)
+            if info is None or not f.is_file():
+                continue
+            out.append((f, ClipInfo(f.parent.name, info.pct, day.name, info.time)))
+    return out
+
+
+def purge_candidates(clips_root: Path, keep_per_species: int, protected: set[Path], *,
+                     parse: ClipParser = parse_clip_name) -> list[Path]:
+    """Clips that may be deleted, lowest confidence first then oldest; the best N per species and
+    protected clips are never included, nor are files whose names don't parse."""
+    by_species: dict[str, list[tuple[Path, ClipInfo]]] = {}
+    for path, info in _clips(clips_root, parse):
+        by_species.setdefault(info.species, []).append((path, info))
+    candidates = []
+    for items in by_species.values():
+        items.sort(key=lambda item: (item[1].pct, item[1].date, item[1].time, item[0].name), reverse=True)
+        candidates.extend(items[max(keep_per_species, 0):])
+    candidates.sort(key=lambda item: (item[1].pct, item[1].date, item[1].time, item[0].name))
+    return [path for path, _ in candidates if path not in protected]
+
+
+class DiskUsage(Protocol):
+    total: int | float
+    used: int | float
+
+
+class _Settings(Protocol):
+    def current(self) -> Any: ...
+
+
+class _Recorder(Protocol):
+    def pause(self) -> None: ...
+
+    def resume(self) -> None: ...
+
+
+class _State(NamedTuple):
+    dropped_recordings: int
+    last_run: str | None
+
+
+class Housekeeper:
+    """Runs the disk checks once at start and then every five minutes."""
+
+    def __init__(self, settings_source: _Settings, data_dir: Path, recorder: _Recorder, *,
+                 disk_usage: Callable[[Path], DiskUsage] = shutil.disk_usage, now: Callable[[], float] = time.time,
+                 parse_clip: ClipParser = parse_clip_name,
+                 parse_recording: Callable[[Path], RecordingInfo] = parse_recording_name,
+                 interval_s: float = INTERVAL_S) -> None:
+        self._settings = settings_source
+        self._data = Path(data_dir)
+        self._recorder = recorder
+        self._disk_usage = disk_usage
+        self._now = now
+        self._parse_clip = parse_clip
+        self._parse_rec = parse_recording
+        self._interval = interval_s
+        self._paused = False
+
+    @property
+    def clips_dir(self) -> Path:
+        return self._data / "clips"
+
+    @property
+    def incoming(self) -> Path:
+        return self._data / "incoming"
+
+    def run(self, stop: threading.Event) -> None:
+        """Run once now, then every interval until `stop` is set."""
+        while not stop.is_set():
+            self.run_once()
+            stop.wait(self._interval)
+
+    def run_once(self) -> None:
+        """One pass: full-disk handling, incoming overflow, stale files, then save the state file."""
+        settings = self._settings.current()
+        dropped = 0
+        for step in (lambda: self._full_disk(settings), self._clean_stale, self._overflow):
+            try:
+                result = step()
+            except Exception:
+                log.exception("housekeeping step failed")
+                continue
+            if isinstance(result, int):
+                dropped += result
+        try:
+            self._save_state(dropped)
+        except OSError as exc:
+            log.error("could not write %s: %s", self._data / STATE_FILE, exc)
+
+    # ---- disk usage
+
+    def _percent(self, path: Path) -> float | None:
+        try:
+            usage = self._disk_usage(path)
+        except OSError as exc:
+            log.warning("could not measure disk usage of %s: %s", path, exc)
+            return None
+        if not usage.total:
+            return None
+        return 100.0 * usage.used / usage.total
+
+    def _full_disk(self, settings: Any) -> None:
+        where = self.clips_dir if self.clips_dir.is_dir() else self._data
+        usage = self._percent(where)
+        if usage is None:
+            return
+        threshold = float(settings.purge_threshold)
+        low = threshold - PURGE_MARGIN
+        if usage >= threshold:
+            if settings.full_disk == "keep":
+                if not self._paused:
+                    log.warning("disk is %.1f %% full (limit %.0f %%) and FULL_DISK=keep; pausing recording",
+                                usage, threshold)
+                    self._recorder.pause()
+                    self._paused = True
+                return
+            usage = self._purge(settings, usage, low)
+        if self._paused and usage < low:
+            log.info("disk is %.1f %% full; resuming recording", usage)
+            self._recorder.resume()
+            self._paused = False
+
+    def _purge(self, settings: Any, usage: float, low: float) -> float:
+        candidates = purge_candidates(self.clips_dir, int(settings.purge_keep_per_species), self._protected(),
+                                      parse=self._parse_clip)
+        log.warning("disk is %.1f %% full; purging up to %d clips until under %.0f %%", usage, len(candidates), low)
+        deleted, freed = 0, 0
+        folders: set[Path] = set()
+        while candidates and usage >= low:
+            batch, candidates = candidates[:PURGE_BATCH], candidates[PURGE_BATCH:]
+            for path in batch:
+                try:
+                    size = path.stat().st_size
+                    path.unlink()
+                except FileNotFoundError:
+                    continue
+                except OSError as exc:
+                    log.error("could not delete clip %s: %s", path, exc)
+                    continue
+                deleted += 1
+                freed += size
+                folders.add(path.parent)
+            measured = self._percent(self.clips_dir)
+            if measured is None:
+                break
+            usage = measured
+        self._remove_empty(folders)
+        log.info("deleted %d clip%s, %.1f MB freed; disk now %.1f %% full",
+                 deleted, "" if deleted == 1 else "s", freed / 1_000_000, usage)
+        return usage
+
+    @staticmethod
+    def _remove_empty(folders: set[Path]) -> None:
+        for species in folders:
+            for folder in (species, species.parent):
+                try:
+                    folder.rmdir()
+                except OSError:
+                    pass  # not empty, or gone already
+
+    def _protected(self) -> set[Path]:
+        """Clips the web UI's reviews table marks confirmed (empty when there is no such table)."""
+        db = self._data / "songbook.db"
+        if not db.is_file():
+            return set()
+        try:
+            con = sqlite3.connect(f"{db.resolve().as_uri()}?mode=ro", uri=True, timeout=5)
+            try:
+                rows = con.execute("SELECT Date, File_Name FROM reviews WHERE action = 'confirmed'").fetchall()
+            finally:
+                con.close()
+        except sqlite3.Error:
+            return set()
+        out = set()
+        for day, name in rows:
+            info = self._parse_clip(Path(str(name)))
+            if info is not None:
+                out.add(self.clips_dir / "By_Date" / str(day) / info.species / str(name))
+        return out
+
+    # ---- incoming
+
+    def _overflow(self) -> int:
+        """Drop the oldest ready recordings while incoming is over-full; how many were dropped."""
+        if not self.incoming.is_dir():
+            return 0
+        usage = self._percent(self.incoming)
+        if usage is None or usage <= INCOMING_HIGH:
+            return 0
+        length = self._settings.current().recording_length
+        ready = finished_recordings(self.incoming, length, now=self._now, parse=self._parse_rec)
+        newest = self._newest_per_source()
+        dropped = 0
+        for path in ready:
+            if usage < INCOMING_LOW:
+                break
+            if path in newest:
+                continue
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                continue
+            except OSError as exc:
+                log.error("could not drop %s: %s", path.name, exc)
+                continue
+            dropped += 1
+            log.warning("incoming is %.0f %% full: analysis has fallen behind; dropped %s", usage, path.name)
+            measured = self._percent(self.incoming)
+            if measured is None:
+                break
+            usage = measured
+        return dropped
+
+    def _newest_per_source(self) -> set[Path]:
+        newest: dict[int | None, RecordingInfo] = {}
+        for path in self.incoming.glob("*"):
+            if path.suffix.lower() != ".wav":
+                continue
+            try:
+                info = self._parse_rec(path)
+            except ValueError:
+                continue
+            best = newest.get(info.stream)
+            if best is None or (info.start, path.name) > (best.start, best.path.name):
+                newest[info.stream] = info
+        return {info.path for info in newest.values()}
+
+    def _clean_stale(self) -> None:
+        """Delete non-WAV files older than an hour and WAVs older than six hours (stuck)."""
+        try:
+            entries = list(self.incoming.iterdir())
+        except OSError:
+            return
+        t = self._now()
+        for path in entries:
+            try:
+                st = path.stat()
+                if not path.is_file():
+                    continue
+                age = t - st.st_mtime
+                wav = path.suffix.lower() == ".wav"
+                if age > (STALE_WAV_S if wav else STALE_OTHER_S):
+                    path.unlink()
+                    log.warning("deleted stale %s from incoming (%.1f h old)", path.name, age / 3600)
+            except FileNotFoundError:
+                continue
+            except OSError as exc:
+                log.error("could not delete stale %s: %s", path.name, exc)
+
+    # ---- state file
+
+    def _save_state(self, dropped: int) -> None:
+        state = read_state(self._data)
+        total = state.dropped_recordings + dropped
+        when = datetime.fromtimestamp(self._now()).isoformat(timespec="seconds")
+        self._data.mkdir(parents=True, exist_ok=True)
+        path = self._data / STATE_FILE
+        tmp = path.with_name(f"{STATE_FILE}.{os.getpid()}.tmp")
+        try:
+            tmp.write_text(json.dumps({"dropped_recordings": total, "last_run": when}) + "\n", encoding="utf-8")
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
+def read_state(data_dir: Path) -> _State:
+    """Dropped-recordings counter and last housekeeping run from the state file (zero/None if unreadable)."""
+    try:
+        raw = json.loads((Path(data_dir) / STATE_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return _State(0, None)
+    if not isinstance(raw, dict):
+        return _State(0, None)
+    dropped = raw.get("dropped_recordings")
+    last = raw.get("last_run")
+    return _State(dropped if isinstance(dropped, int) and dropped >= 0 else 0,
+                  last if isinstance(last, str) else None)

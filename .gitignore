@@ -36,6 +36,7 @@
 *.flac
 .vscode
 station/model/labels.txt
+station/model/labels.lang
 # BirdNET+ V3.0, downloaded by station/scripts/install_v3_model.sh
 station/model/BirdNET+_V3.0_Global_12K_FP16_pruned.tflite
 station/model/BirdNET+_V3.0_Global_12K_Labels.csv

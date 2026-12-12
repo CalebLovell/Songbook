@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import functools
 import logging
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -55,3 +56,43 @@ def load_labels(model_dir: Path) -> list[LabelRow]:
 def localized_names(model_dir: Path, lang: str) -> dict[str, str]:
     """Scientific name -> common name in `lang` (English where the language has no name)."""
     return dict(_load_names(_csv_path(model_dir), lang))
+
+
+LABELS_TXT = "labels.txt"
+LABELS_LANG = "labels.lang"
+
+
+def labels_need_writing(model_dir: Path, lang: str) -> bool:
+    """True when labels.txt is missing, older than the labels CSV, or was written for another language."""
+    model_dir = Path(model_dir)
+    try:
+        written = (model_dir / LABELS_TXT).stat().st_mtime
+        recorded = (model_dir / LABELS_LANG).read_text(encoding="utf-8").strip()
+    except OSError:
+        return True
+    try:
+        source = (model_dir / LABELS_CSV).stat().st_mtime
+    except OSError:
+        source = 0.0
+    return recorded != lang or source > written
+
+
+def _write_atomic(path: Path, text: str) -> None:
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def write_labels(model_dir: Path, lang: str) -> Path:
+    """Write <model_dir>/labels.txt (`Sci_Common`, common name in `lang`, model order) and record `lang`."""
+    model_dir = Path(model_dir)
+    rows = load_labels(model_dir)
+    names = localized_names(model_dir, lang)
+    path = model_dir / LABELS_TXT
+    _write_atomic(path, "".join(f"{r.sci}_{names.get(r.sci) or r.common}\n" for r in rows))
+    _write_atomic(model_dir / LABELS_LANG, lang + "\n")
+    return path

@@ -1,0 +1,336 @@
+"""Tests for songbook.housekeeping: clip purge, full-disk keep mode and the incoming folder."""
+import json
+import logging
+import os
+import sqlite3
+import sys
+from collections import namedtuple
+from pathlib import Path
+
+import pytest
+
+from songbook.analyzer import RecordingInfo, parse_recording_name
+from songbook.config import Settings
+from songbook.housekeeping import ClipInfo, Housekeeper, parse_clip_name, purge_candidates
+
+WINDOWS = sys.platform == "win32"
+# Windows can't create names containing ':'; stand in a look-alike and map it back when parsing.
+COLON = "꞉" if WINDOWS else ":"
+NOW = 1_000_000.0
+Usage = namedtuple("Usage", "total used free")
+
+
+def parse_clip(path):
+    return parse_clip_name(Path(path).name.replace(COLON, ":"))
+
+
+def parse_rec(path):
+    info = parse_recording_name(Path(Path(path).name.replace(COLON, ":")))
+    return RecordingInfo(Path(path), info.start, info.stream)
+
+
+def clip(root, species, pct, day="2026-12-01", clock="06:00:00", stream=None):
+    rtsp = f"RTSP_{stream}-" if stream else ""
+    folder = root / "By_Date" / day / species
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{species}-{pct}-{day}-songbook-{rtsp}{clock.replace(':', COLON)}.mp3"
+    path.write_bytes(b"\0" * 1000)
+    return path
+
+
+def rec(folder, clock, stream=None, age_s=0.0, size=100):
+    rtsp = f"RTSP_{stream}-" if stream else ""
+    path = folder / f"2026-12-12-songbook-{rtsp}{clock.replace(':', COLON)}.wav"
+    path.write_bytes(b"\0" * size)
+    os.utime(path, (NOW - age_s, NOW - age_s))
+    return path
+
+
+class FakeSource:
+    def __init__(self, settings):
+        self.settings = settings
+
+    def current(self):
+        return self.settings
+
+
+class FakeRecorder:
+    def __init__(self):
+        self.calls = []
+
+    def pause(self):
+        self.calls.append("pause")
+
+    def resume(self):
+        self.calls.append("resume")
+
+
+# ---- clip names
+
+def test_parse_clip_name_from_the_right():
+    info = parse_clip_name("Black-capped_Chickadee-83-2026-12-12-songbook-RTSP_1-06:31:18.mp3")
+    assert info == ClipInfo("Black-capped_Chickadee", 83, "2026-12-12", "06:31:18")
+    assert parse_clip_name("Blue_Jay-7-2026-12-12-songbook-06:31:18.mp3") == ClipInfo(
+        "Blue_Jay", 7, "2026-12-12", "06:31:18")
+
+
+@pytest.mark.parametrize("bad", ["notes.txt", "Blue_Jay-2026-12-12-songbook-06:31:18.mp3",
+                                 "Blue_Jay-x-2026-12-12-songbook-06:31:18.mp3", "-50-2026-12-12-songbook-06:31:18.mp3",
+                                 "Blue_Jay-50-2026-12-12-songbook-06:31:18.wav"])
+def test_parse_clip_name_rejects(bad):
+    assert parse_clip_name(bad) is None
+
+
+# ---- purge order
+
+def test_purge_candidates_keep_best_per_species_in_order(tmp_path):
+    a = [clip(tmp_path, "Aaa", 50 + i, day=f"2026-12-{1 + i % 3:02d}", clock=f"06:00:{i:02d}") for i in range(15)]
+    b = [clip(tmp_path, "Bbb", 60 + i) for i in range(5)]
+    c = [clip(tmp_path, "Ccc", 70 + i, clock=f"07:00:{i:02d}") for i in range(12)]
+    got = purge_candidates(tmp_path, 10, set(), parse=parse_clip)
+    # lowest five of Aaa (50..54) and lowest two of Ccc (70, 71): lowest confidence first
+    assert got == [a[0], a[1], a[2], a[3], a[4], c[0], c[1]]
+    assert not set(got) & set(b)
+
+
+def test_purge_candidates_ties_oldest_first_and_keep_newer(tmp_path):
+    old = clip(tmp_path, "Aaa", 80, day="2026-11-01")
+    mid = clip(tmp_path, "Aaa", 80, day="2026-11-02", clock="05:00:00")
+    mid2 = clip(tmp_path, "Aaa", 80, day="2026-11-02", clock="06:00:00")
+    new = clip(tmp_path, "Aaa", 80, day="2026-11-03")
+    assert purge_candidates(tmp_path, 1, set(), parse=parse_clip) == [old, mid, mid2]
+    assert new.exists()
+
+
+def test_purge_candidates_skip_protected_and_unparseable(tmp_path):
+    low = clip(tmp_path, "Aaa", 10)
+    mid = clip(tmp_path, "Aaa", 20, clock="06:00:01")
+    clip(tmp_path, "Aaa", 90, clock="06:00:02")
+    junk = tmp_path / "By_Date" / "2026-12-01" / "Aaa" / "odd-name.mp3"
+    junk.write_bytes(b"x")
+    assert purge_candidates(tmp_path, 1, {low}, parse=parse_clip) == [mid]
+
+
+def test_purge_candidates_keep_zero_and_missing_root(tmp_path):
+    only = clip(tmp_path, "Aaa", 10)
+    assert purge_candidates(tmp_path, 0, set(), parse=parse_clip) == [only]
+    assert purge_candidates(tmp_path / "nope", 0, set()) == []
+
+
+# ---- Housekeeper helpers
+
+class Disk:
+    """Fake disk_usage: clips filesystem usage = base + 1 % per clip file; incoming = 10 % per file."""
+
+    def __init__(self, data_dir, base=90.0, per_clip=1.0, per_rec=10.0):
+        self.data_dir = data_dir
+        self.base = base
+        self.per_clip = per_clip
+        self.per_rec = per_rec
+        self.measured = []
+
+    def __call__(self, path):
+        path = Path(path)
+        self.measured.append(path.name)
+        if path.name == "incoming":
+            used = self.per_rec * sum(1 for _ in path.iterdir())
+        else:
+            clips = list((self.data_dir / "clips").rglob("*.mp3"))
+            used = self.base + self.per_clip * len(clips)
+        used = min(used, 100.0)
+        return Usage(100.0, used, 100.0 - used)
+
+
+def make(tmp_path, disk, recorder=None, **settings):
+    data_dir = tmp_path / "data"
+    (data_dir / "incoming").mkdir(parents=True, exist_ok=True)
+    (data_dir / "clips" / "By_Date").mkdir(parents=True, exist_ok=True)
+    disk.data_dir = data_dir
+    source = FakeSource(Settings(data_dir=data_dir, **settings))
+    hk = Housekeeper(source, data_dir, recorder or FakeRecorder(), disk_usage=disk, now=lambda: NOW,
+                     parse_clip=parse_clip, parse_recording=parse_rec)
+    return hk, data_dir
+
+
+def state(data_dir):
+    return json.loads((data_dir / ".songbook-state.json").read_text(encoding="utf-8"))
+
+
+# ---- full disk: purge
+
+def test_purge_stops_once_under_threshold_minus_two(tmp_path):
+    disk = Disk(None, base=40.0, per_clip=1.0)
+    hk, data = make(tmp_path, disk, purge_threshold=95, purge_keep_per_species=0)
+    root = data / "clips"
+    clips = [clip(root, "Aaa", i + 1, clock=f"06:{i // 60:02d}:{i % 60:02d}") for i in range(60)]
+    # 40 + 60 clips = 100 %; one batch of 25 brings it to 75 %, under 95 - 2
+    hk.run_once()
+    assert [p for p in clips if p.exists()] == clips[25:]
+    assert disk.measured.count("clips") >= 2
+
+
+def test_purge_keeps_going_in_batches_until_under(tmp_path):
+    disk = Disk(None, base=0.0, per_clip=1.0)
+    hk, data = make(tmp_path, disk, purge_threshold=50, purge_keep_per_species=0)
+    root = data / "clips"
+    clips = [clip(root, "Aaa", 1 + i % 99, day=f"2026-11-{1 + i // 30:02d}", clock=f"06:00:{i % 30:02d}")
+             for i in range(90)]
+    hk.run_once()  # 90 -> 65 -> 40 (< 48): two batches
+    assert sum(p.exists() for p in clips) == 40
+
+
+def test_purge_removes_empty_folders_and_keeps_rows(tmp_path, caplog):
+    disk = Disk(None, base=95.0, per_clip=0.0)
+    hk, data = make(tmp_path, disk, purge_keep_per_species=1)
+    root = data / "clips"
+    gone = clip(root, "Aaa", 10, day="2026-11-01")
+    clip(root, "Aaa", 90, day="2026-11-02")
+    caplog.set_level(logging.INFO)
+    hk.run_once()
+    assert not gone.exists()
+    assert not (root / "By_Date" / "2026-11-01").exists()
+    assert (root / "By_Date" / "2026-11-02" / "Aaa").is_dir()
+    assert (root / "By_Date").is_dir()
+    assert any("deleted 1 clip" in r.getMessage() for r in caplog.records)
+
+
+def test_purge_protects_confirmed_reviews(tmp_path):
+    disk = Disk(None, base=99.0, per_clip=0.0)
+    hk, data = make(tmp_path, disk, purge_keep_per_species=0)
+    root = data / "clips"
+    keep = clip(root, "Aaa", 10)
+    gone = clip(root, "Aaa", 20, clock="06:00:01")
+    con = sqlite3.connect(data / "songbook.db")
+    con.execute("CREATE TABLE reviews (Date TEXT, Time TEXT, Com_Name TEXT, File_Name TEXT, action TEXT, "
+                "confidence REAL, reviewed_at TEXT)")
+    con.execute("INSERT INTO reviews VALUES ('2026-12-01', '06:00:00', 'Aaa', ?, 'confirmed', 0.1, 'x')",
+                (keep.name,))
+    con.execute("INSERT INTO reviews VALUES ('2026-12-01', '06:00:01', 'Aaa', ?, 'rejected', 0.2, 'x')",
+                (gone.name,))
+    con.commit()
+    con.close()
+    hk.run_once()
+    assert keep.exists()
+    assert not gone.exists()
+
+
+def test_under_threshold_deletes_nothing(tmp_path):
+    disk = Disk(None, base=50.0)
+    hk, data = make(tmp_path, disk, purge_keep_per_species=0)
+    one = clip(data / "clips", "Aaa", 10)
+    hk.run_once()
+    assert one.exists()
+
+
+# ---- full disk: keep
+
+def test_keep_mode_pauses_then_resumes_recorder(tmp_path, caplog):
+    disk = Disk(None, base=96.0, per_clip=0.0)
+    recorder = FakeRecorder()
+    hk, data = make(tmp_path, disk, recorder, full_disk="keep", purge_keep_per_species=0)
+    one = clip(data / "clips", "Aaa", 10)
+    hk.run_once()
+    assert recorder.calls == ["pause"]
+    assert one.exists()
+    assert any(r.levelno == logging.WARNING and "pausing" in r.getMessage() for r in caplog.records)
+    hk.run_once()  # still full: no second pause
+    disk.base = 93.5  # under threshold but not by 2 points: stay paused
+    hk.run_once()
+    assert recorder.calls == ["pause"]
+    disk.base = 92.0
+    hk.run_once()
+    assert recorder.calls == ["pause", "resume"]
+    hk.run_once()
+    assert recorder.calls == ["pause", "resume"]
+
+
+# ---- incoming folder
+
+def test_overfull_incoming_drops_oldest_ready_not_newest_per_source(tmp_path, caplog):
+    disk = Disk(None, base=0.0, per_rec=10.0)
+    hk, data = make(tmp_path, disk)
+    inc = data / "incoming"
+    mic = [rec(inc, f"06:00:{s:02d}") for s in (0, 15, 30, 45)]
+    rtsp = [rec(inc, f"06:00:{s:02d}", stream=1) for s in (1, 16, 31)]
+    stream2 = rec(inc, "05:00:00", stream=2, age_s=600)  # lone and quiet, but newest of its source
+    # 8 files = 80 %: not over 80 %
+    hk.run_once()
+    assert all(p.exists() for p in mic + rtsp + [stream2])
+    extra = rec(inc, "06:01:00", age_s=0)  # 9 files = 90 % -> drop until under 60 %: 4 files
+    hk.run_once()
+    gone = [p for p in mic + rtsp + [stream2, extra] if not p.exists()]
+    assert gone == [mic[0], mic[1], rtsp[0], rtsp[1]]
+    assert stream2.exists() and rtsp[-1].exists() and extra.exists()
+    assert state(data)["dropped_recordings"] == 4
+    warnings = [r for r in caplog.records if r.levelno == logging.WARNING and "dropped" in r.getMessage()]
+    assert len(warnings) == 4
+
+
+def test_overfull_incoming_never_drops_newest_even_if_still_over(tmp_path):
+    disk = Disk(None, base=0.0, per_rec=45.0)
+    hk, data = make(tmp_path, disk)
+    inc = data / "incoming"
+    a = rec(inc, "06:00:00", age_s=100)
+    b = rec(inc, "06:00:15", age_s=100)
+    hk.run_once()
+    assert not a.exists() and b.exists()
+    assert state(data)["dropped_recordings"] == 1
+    hk.run_once()
+    assert b.exists()
+    assert state(data)["dropped_recordings"] == 1
+
+
+def test_counter_survives_a_new_housekeeper(tmp_path):
+    disk = Disk(None, base=0.0, per_rec=45.0)
+    hk, data = make(tmp_path, disk)
+    inc = data / "incoming"
+    rec(inc, "06:00:00")
+    rec(inc, "06:00:15")
+    hk.run_once()
+    hk2, _ = make(tmp_path, disk)
+    rec(inc, "06:00:30")
+    hk2.run_once()
+    st = state(data)
+    assert st["dropped_recordings"] == 2
+    assert "last_run" in st
+    assert not list(data.glob(".songbook-state.json.*"))
+
+
+def test_stale_files_in_incoming_are_deleted(tmp_path):
+    disk = Disk(None, base=0.0, per_rec=0.0)
+    hk, data = make(tmp_path, disk)
+    inc = data / "incoming"
+    old_junk = inc / "junk.tmp"
+    old_junk.write_bytes(b"x")
+    os.utime(old_junk, (NOW - 3601, NOW - 3601))
+    new_junk = inc / "fresh.tmp"
+    new_junk.write_bytes(b"x")
+    os.utime(new_junk, (NOW - 3000, NOW - 3000))
+    stuck = rec(inc, "00:00:00", age_s=6 * 3600 + 1)
+    young = rec(inc, "01:00:00", age_s=5 * 3600)
+    hk.run_once()
+    assert not old_junk.exists() and new_junk.exists()
+    assert not stuck.exists() and young.exists()
+
+
+def test_run_once_survives_missing_folders_and_disk_errors(tmp_path):
+    def broken(path):
+        raise OSError("no such filesystem")
+
+    data = tmp_path / "data"
+    hk = Housekeeper(FakeSource(Settings(data_dir=data)), data, FakeRecorder(), disk_usage=broken, now=lambda: NOW)
+    hk.run_once()
+    assert state(data)["dropped_recordings"] == 0
+
+
+def test_run_loops_until_stopped(tmp_path):
+    import threading
+
+    disk = Disk(None, base=0.0, per_rec=0.0)
+    hk, data = make(tmp_path, disk)
+    stop = threading.Event()
+    calls = []
+    hk.run_once = lambda: (calls.append(1), stop.set() if len(calls) >= 2 else None)
+    hk._interval = 0.01
+    hk.run(stop)
+    assert len(calls) == 2
