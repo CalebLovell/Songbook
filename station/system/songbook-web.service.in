@@ -1,0 +1,30 @@
+# Managed by Songbook (station/bin/songbook-system); install and update overwrite this file.
+# Local settings (for example WEB_UI_TRUSTED_PROXY=1) belong in a drop-in:
+# /etc/systemd/system/songbook-web.service.d/*.conf
+[Unit]
+Description=Songbook web UI
+After=network.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@HOME@/songbook-web/current
+ExecStart=/opt/songbook-node/bin/node @HOME@/songbook-web/current/server/index.mjs
+Environment=NODE_ENV=production
+Environment=PORT=80
+Environment=HOST=::
+Environment=SONGBOOK_CONF=/etc/songbook/songbook.conf
+Environment=SONGBOOK_AUTH_CONF=/etc/songbook/web-ui/auth.conf
+Environment=SONGBOOK_DATA_DIR=@DATA_DIR@
+Environment=SONGBOOK_DB_PATH=@DATA_DIR@/songbook.db
+Environment=SONGBOOK_MODEL_DIR=@HOME@/songbook/station/model
+Environment=SONGBOOK_LABELS_PATH=@HOME@/songbook/station/model/labels.txt
+Environment=SONGBOOK_LISTS_DIR=@DATA_DIR@/lists
+Environment=SONGBOOK_UPDATE_DIR=@HOME@/songbook-web
+Environment=SONGBOOK_PYTHON=@HOME@/songbook/.venv/bin/python
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

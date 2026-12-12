@@ -1,0 +1,222 @@
+#!/usr/bin/env bash
+# Render and install Songbook's systemd units and sudoers grant.
+#
+#   songbook-system [--user USER] [--home DIR] [--data-dir DIR]
+#       Render station/system/* for USER, install the units into /etc/systemd/system and the
+#       sudoers grant into /etc/sudoers.d/songbook (checked with visudo first), reload systemd
+#       and enable the incoming mount, songbook.service, songbook-web.service and the update timer.
+#       Uses sudo for system changes unless already root. Used by install.sh and the updater.
+#   songbook-system --render-only OUTDIR [--user USER] [--home DIR] [--data-dir DIR]
+#       Only write the rendered files to OUTDIR/systemd/ and OUTDIR/sudoers.d/songbook.
+#   songbook-system --mount-name PATH
+#       Print the mount unit name systemd uses for PATH (as systemd-escape -p --suffix=mount).
+#
+# Defaults: USER = $SUDO_USER or the current user, DIR = USER's home, data dir = DATA_DIR from
+# /etc/songbook/songbook.conf, else DIR/songbook-data.
+set -euo pipefail
+
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+SYSTEM_DIR=${SONGBOOK_SYSTEM_TEMPLATES:-$SCRIPT_DIR/../system}
+CONF=${SONGBOOK_CONF:-/etc/songbook/songbook.conf}
+# Overridable only so tests can install into a scratch folder.
+SYSTEMD_DIR=${SONGBOOK_SYSTEMD_DIR:-/etc/systemd/system}
+SUDOERS_FILE=${SONGBOOK_SUDOERS_FILE:-/etc/sudoers.d/songbook}
+MANAGED_MARK="# Managed by Songbook"
+
+die() {
+    echo "songbook-system: $*" >&2
+    exit 1
+}
+
+usage() {
+    sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+    exit "${1:-2}"
+}
+
+run_root() {
+    if [[ $EUID -eq 0 ]]; then
+        "$@"
+    else
+        sudo "$@"
+    fi
+}
+
+# Escape PATH the way `systemd-escape -p` does, without needing systemd.
+escape_path() {
+    local LC_ALL=C
+    local p=$1 out="" c i hex
+    while [[ $p == *//* ]]; do
+        p=${p//\/\//\/}
+    done
+    p=${p#/}
+    p=${p%/}
+    if [[ -z $p ]]; then
+        printf '%s' "-"
+        return
+    fi
+    for ((i = 0; i < ${#p}; i++)); do
+        c=${p:i:1}
+        if [[ $c == / ]]; then
+            out+=-
+        elif [[ $c == [A-Za-z0-9:_.] ]] && ! [[ $c == . && $i -eq 0 ]]; then
+            # systemd escapes a leading dot only (it would hide the unit file).
+            out+=$c
+        else
+            printf -v hex '%02x' "'$c"
+            hex=${hex: -2}
+            out+="\\x$hex"
+        fi
+    done
+    printf '%s' "$out"
+}
+
+mount_unit_name() {
+    if [[ -z ${SONGBOOK_NO_SYSTEMD_ESCAPE:-} ]] && command -v systemd-escape >/dev/null 2>&1; then
+        systemd-escape -p --suffix=mount "$1"
+    else
+        printf '%s.mount\n' "$(escape_path "$1")"
+    fi
+}
+
+check_user() {
+    [[ $1 =~ ^[a-z_][a-z0-9_-]*$ ]] || die "user '$1' isn't a plain user name"
+    [[ $1 != root ]] || die "the station user can't be root; pass --user <name>"
+}
+
+# Only plain absolute paths: anything else could break the unit files, sudoers or sed.
+check_path() {
+    local what=$1 p=$2
+    [[ $p =~ ^/[A-Za-z0-9._/+-]*$ ]] || die "$what '$p' must be an absolute path of letters, digits and . _ + - /"
+    [[ /$p/ != */../* ]] || die "$what '$p' must not contain '..'"
+}
+
+config_data_dir() {
+    [[ -r $CONF ]] || return 0
+    local line value=""
+    while IFS= read -r line || [[ -n $line ]]; do
+        if [[ $line =~ ^[[:space:]]*DATA_DIR[[:space:]]*=(.*)$ ]]; then
+            value=${BASH_REMATCH[1]}
+        fi
+    done <"$CONF"
+    value=${value%$'\r'}
+    value=${value#\"}
+    value=${value%\"}
+    printf '%s' "$value"
+}
+
+render_file() {
+    sed -e "s|@USER@|$USER_NAME|g" -e "s|@HOME@|$HOME_DIR|g" -e "s|@DATA_DIR@|$DATA_DIR|g" "$1" >"$2"
+    if grep -q '@[A-Z_]*@' "$2"; then
+        die "unknown placeholder left in $(basename "$1")"
+    fi
+}
+
+# Where a rendered file is stored: its own name, except on Windows (tests only), where a
+# backslash can't be part of a file name and is stored as %5c.
+stored_path() {
+    case ${OSTYPE:-} in
+        msys* | cygwin* | win32*) printf '%s' "${1//\\/%5c}" ;;
+        *) printf '%s' "$1" ;;
+    esac
+}
+
+# Write every rendered file into $1/systemd/<unit> and $1/sudoers.d/songbook, and list the
+# installed names (relative to /etc) in $1/MANIFEST.
+render_all() {
+    local out=$1 src name target
+    mkdir -p "$out/systemd" "$out/sudoers.d"
+    : >"$out/MANIFEST"
+    for src in "$SYSTEM_DIR"/*; do
+        name=$(basename "$src")
+        case $name in
+            sudoers.in) target=sudoers.d/songbook ;;
+            incoming.mount.in) target=systemd/$MOUNT_UNIT ;;
+            *.in) target=systemd/${name%.in} ;;
+            *) target=systemd/$name ;;
+        esac
+        render_file "$src" "$out/$(stored_path "$target")"
+        printf '%s\n' "$target" >>"$out/MANIFEST"
+    done
+}
+
+# Songbook mount units for another data dir (DATA_DIR changed): stop and remove them.
+remove_stale_mounts() {
+    local f name
+    for f in "$SYSTEMD_DIR"/*.mount; do
+        [[ -f $f ]] || continue
+        name=$(basename "$f")
+        [[ $name == "$MOUNT_UNIT" ]] && continue
+        [[ $name == *-incoming.mount ]] || continue
+        head -n 1 "$f" | grep -q "^$MANAGED_MARK" || continue
+        echo "Removing old Songbook mount $name"
+        run_root systemctl disable --now "$name" || true
+        run_root rm -f "$f"
+    done
+}
+
+install_all() {
+    local work f
+    work=$(mktemp -d)
+    # shellcheck disable=SC2064
+    trap "rm -rf '$work'" EXIT
+    render_all "$work"
+
+    chmod 0440 "$work/sudoers.d/songbook"
+    if ! run_root visudo -cf "$work/sudoers.d/songbook" >/dev/null; then
+        die "the rendered sudoers file failed visudo's check; nothing was installed"
+    fi
+
+    remove_stale_mounts
+    for f in "$work"/systemd/*; do
+        run_root install -m 0644 "$f" "$SYSTEMD_DIR/$(basename "$f")"
+    done
+    run_root install -m 0440 "$work/sudoers.d/songbook" "$SUDOERS_FILE"
+    run_root systemctl daemon-reload
+    run_root systemctl enable "$MOUNT_UNIT" songbook.service songbook-web.service songbook-update.timer
+    echo "Installed Songbook units for $USER_NAME (data in $DATA_DIR)"
+}
+
+main() {
+    local render_only="" mount_path="" mode=install
+    USER_NAME="" HOME_DIR="" DATA_DIR=""
+    while (($#)); do
+        case $1 in
+            --render-only) render_only=${2:?--render-only needs a folder}; mode=render; shift 2 ;;
+            --mount-name) mount_path=${2:?--mount-name needs a path}; mode=mount-name; shift 2 ;;
+            --user) USER_NAME=${2:?--user needs a name}; shift 2 ;;
+            --home) HOME_DIR=${2:?--home needs a folder}; shift 2 ;;
+            --data-dir) DATA_DIR=${2:?--data-dir needs a folder}; shift 2 ;;
+            -h | --help) usage 0 ;;
+            *) echo "songbook-system: unknown option $1" >&2; usage ;;
+        esac
+    done
+
+    if [[ $mode == mount-name ]]; then
+        mount_unit_name "$mount_path"
+        return
+    fi
+
+    USER_NAME=${USER_NAME:-${SUDO_USER:-$(id -un)}}
+    check_user "$USER_NAME"
+    if [[ -z $HOME_DIR ]]; then
+        HOME_DIR=$(getent passwd "$USER_NAME" | cut -d: -f6) || true
+        [[ -n $HOME_DIR ]] || die "can't find the home of $USER_NAME; pass --home"
+    fi
+    HOME_DIR=${HOME_DIR%/}
+    check_path home "$HOME_DIR"
+    if [[ -z $DATA_DIR ]]; then
+        DATA_DIR=$(config_data_dir)
+        DATA_DIR=${DATA_DIR:-$HOME_DIR/songbook-data}
+    fi
+    DATA_DIR=${DATA_DIR%/}
+    check_path "data dir" "$DATA_DIR"
+    MOUNT_UNIT=$(mount_unit_name "$DATA_DIR/incoming")
+
+    if [[ $mode == render ]]; then
+        render_all "$render_only"
+    else
+        install_all
+    fi
+}
+
+main "$@"

@@ -1,0 +1,14 @@
+# Managed by Songbook (station/bin/songbook-system); install and update overwrite this file.
+# Live recordings sit in RAM so the SD card isn't written every few seconds.
+[Unit]
+Description=Songbook live recordings (RAM)
+Before=songbook.service
+
+[Mount]
+What=tmpfs
+Where=@DATA_DIR@/incoming
+Type=tmpfs
+Options=mode=1777,size=64M,nosuid,nodev
+
+[Install]
+WantedBy=local-fs.target

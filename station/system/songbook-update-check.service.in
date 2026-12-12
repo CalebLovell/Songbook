@@ -1,0 +1,10 @@
+# Managed by Songbook (station/bin/songbook-system); install and update overwrite this file.
+[Unit]
+Description=Songbook update check
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=@HOME@/songbook/station/bin/songbook-update --check

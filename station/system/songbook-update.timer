@@ -1,0 +1,12 @@
+# Managed by Songbook (station/bin/songbook-system); install and update overwrite this file.
+[Unit]
+Description=Daily Songbook update
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=2h
+Persistent=true
+Unit=songbook-update.service
+
+[Install]
+WantedBy=timers.target

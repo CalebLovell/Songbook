@@ -37,7 +37,7 @@
 .vscode
 station/model/labels.txt
 station/model/labels.lang
-# BirdNET+ V3.0, downloaded by station/scripts/install_v3_model.sh
+# BirdNET+ V3.0, downloaded by station/bin/songbook-models
 station/model/BirdNET+_V3.0_Global_12K_FP16_pruned.tflite
 station/model/BirdNET+_V3.0_Global_12K_Labels.csv
 datasets/
@@ -46,10 +46,6 @@ IdentifiedSoFar.txt
 IdentifiedSoFar.txt.bak
 Birders_Guide_Installer_Configuration.txt
 birdnet/
-station/templates/*.service
-station/scripts/*.txt
-station/scripts/*.db
-station/scripts/*.db.bak
 analyzing_now.txt
 BirdDB.txt
 exclude_species_list.txt
@@ -62,14 +58,14 @@ whitelist_species_list.txt
 # Visual brainstorming companion sessions
 .superpowers/
 
-# Release bundles built by station/scripts/package_release.sh
+# Web UI release bundles
 /dist/
 
 # Per-machine preview launch configs
 /.claude/launch.json
 
-# What stations installed before station/ keep in the old folders
-/model/
-/templates/
-/scripts/*
-!/scripts/update_birdnet_snippets.sh
+# The web UI's dev database (web-ui reads ../scripts/birds.db in dev)
+/scripts/*.db
+
+# Station Python venv (install.sh creates ~/songbook/.venv)
+/.venv/

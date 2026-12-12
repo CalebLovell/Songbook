@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# Remove Songbook from this machine.
+#
+#   songbook-uninstall [--yes] [--purge-data]
+#
+# Stops and disables every Songbook unit, removes the unit files, the sudoers grant, Node
+# (/opt/songbook-node), the web UI (~/songbook-web) and the settings (/etc/songbook).
+# Recordings, clips and the database (~/songbook-data) and the code (~/songbook) are kept
+# unless --purge-data is given, which asks again before deleting them.
+set -euo pipefail
+
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+CONF=/etc/songbook/songbook.conf
+SYSTEMD_DIR=/etc/systemd/system
+UNITS=(
+    songbook-update.timer
+    songbook-update.service
+    songbook-update-now.service
+    songbook-update-check.service
+    songbook-web.service
+    songbook.service
+)
+
+die() {
+    echo "songbook-uninstall: $*" >&2
+    exit 1
+}
+
+run_root() {
+    if [[ $EUID -eq 0 ]]; then
+        "$@"
+    else
+        sudo "$@"
+    fi
+}
+
+confirm() {
+    local answer
+    if ! { : </dev/tty; } 2>/dev/null; then
+        die "no terminal to confirm on; pass --yes"
+    fi
+    read -r -p "$1 [y/N] " answer </dev/tty
+    [[ $answer == [yY] || $answer == [yY][eE][sS] ]]
+}
+
+data_dir() {
+    local line value=""
+    if [[ -r $CONF ]]; then
+        while IFS= read -r line || [[ -n $line ]]; do
+            [[ $line =~ ^[[:space:]]*DATA_DIR[[:space:]]*=(.*)$ ]] && value=${BASH_REMATCH[1]}
+        done <"$CONF"
+    fi
+    value=${value#\"}
+    value=${value%\"}
+    printf '%s' "${value:-$HOME/songbook-data}"
+}
+
+main() {
+    local yes=0 purge=0 data mount f
+    local kept=()
+    while (($#)); do
+        case $1 in
+            --yes | -y) yes=1 ;;
+            --purge-data) purge=1 ;;
+            -h | --help) sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+            *) die "unknown option $1 (see --help)" ;;
+        esac
+        shift
+    done
+
+    data=$(data_dir)
+    mount=$("$SCRIPT_DIR/songbook-system" --mount-name "$data/incoming")
+
+    if ((!yes)); then
+        confirm "Remove Songbook's services, web UI, Node and settings from this machine?" ||
+            die "cancelled; nothing changed"
+    fi
+    if ((purge)); then
+        case ${data%/} in
+            "" | / | "$HOME" | /home | /root | /etc | /usr | /var | /opt) die "refusing to delete '$data'" ;;
+            /*) ;;
+            *) die "DATA_DIR '$data' isn't an absolute path; refusing to delete it" ;;
+        esac
+        confirm "Also DELETE all recordings, clips and the database in $data, and the code in $HOME/songbook?" ||
+            purge=0
+    fi
+
+    echo "Stopping Songbook…"
+    for f in "${UNITS[@]}" "$mount"; do
+        run_root systemctl disable --now "$f" >/dev/null 2>&1 || true
+    done
+    for f in "${UNITS[@]}" "$mount"; do
+        run_root rm -f -- "$SYSTEMD_DIR/$f"
+    done
+    run_root rm -rf -- "$SYSTEMD_DIR/songbook-web.service.d"
+    run_root systemctl daemon-reload
+
+    echo "Removing Node, the web UI and settings…"
+    run_root rm -rf -- /opt/songbook-node /etc/songbook
+    rm -rf -- "$HOME/songbook-web"
+    run_root rm -f -- /etc/NetworkManager/conf.d/songbook-wifi-powersave.conf
+
+    if ((purge)); then
+        echo "Deleting $data and $HOME/songbook…"
+        rm -rf -- "$data" "$HOME/songbook"
+    else
+        if [[ -e $data ]]; then
+            kept+=("$data (recordings, clips, database)")
+        fi
+        if [[ -e $HOME/songbook ]]; then
+            kept+=("$HOME/songbook (code; remove it by hand when you like)")
+        fi
+    fi
+
+    # Last: the grant the web UI used. Removing it doesn't affect this script's own sudo.
+    run_root rm -f -- /etc/sudoers.d/songbook
+
+    echo "Songbook is uninstalled."
+    if ((${#kept[@]})); then
+        echo "Kept:"
+        printf '  %s\n' "${kept[@]}"
+    fi
+}
+
+main "$@"

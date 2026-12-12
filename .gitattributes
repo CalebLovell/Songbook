@@ -1,0 +1,4 @@
+# Shell scripts run on Linux stations: always LF, whatever the checkout platform.
+*.sh text eol=lf
+station/bin/* text eol=lf
+station/system/* text eol=lf
