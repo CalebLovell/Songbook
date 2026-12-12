@@ -16,7 +16,7 @@ seeded by its name.
 Used by seed_test_data.py; run directly to write every species' variants to
 a folder for listening:
 
-    python3 station/scripts/seed_calls.py OUT_DIR
+    python3 station/dev/seed_calls.py OUT_DIR
 """
 
 import math
@@ -688,7 +688,7 @@ def write_wav(path: str, samples: np.ndarray):
 
 
 def safe_name(com_name: str) -> str:
-    """BirdNET-Pi's folder name for a species."""
+    """A station's folder name for a species (Com_Name_safe)."""
     return com_name.replace("'", '').replace(' ', '_')
 
 

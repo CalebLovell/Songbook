@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Seed station/scripts/birds.db with detections for local dev: none, a year, or
-several years.
+"""Seed the dev station's database (station/dev/data/songbook.db) with
+detections for local dev: none, a year, or several years.
 
-The most recent twelve weeks are real: scripts/test_data/
+The most recent twelve weeks are real: station/dev/test_data/
 backyard_detections.csv.gz is one backyard station's actual detections
-(July-September), exported from its birds.db. They are replayed exactly as
+(July-September), exported from its database. They are replayed exactly as
 recorded -- the true dawn chorus, the species BirdNET actually confuses,
 the odd mammal that slips past the bird filter, a handful of one-off
 rarities, a recorder outage, and mid-record changes to the station's own
@@ -44,28 +44,28 @@ The synthetic rows are seeded, so a reseed produces the same history again.
 Everything is shifted by whole days so the last real day lands on today.
 Times of day are never moved; detections later today than right now are
 dropped, the way a real station has only heard the morning so far. Week and
-File_Name are rebuilt from the shifted date, matching what BirdNET-Pi would
-have written.
+File_Name are rebuilt from the shifted date, matching what a Songbook station
+would have written.
 
 The station's location is blanked to 0, 0 in the fixture, since this
 repository is public.
 
-Every detection also gets an audio clip at BirdNET-Pi's real extraction
-path (the same BIRDNET_EXTRACTED_DIR default web-ui itself uses), so any
-play button or spectrogram in the UI has something to play. The clips are
-synthesized calls modelled on each species' real one (seed_calls.py), a few
-variants per species, rendered once into Extracted/.seed-calls/ and hard-
-linked into place -- tens of thousands of clips for the disk cost of a few
-hundred. A reseed removes the links the last seed made (listed in the pool's
-manifest) and never touches any other file.
+Every detection also gets an audio clip where a station keeps it,
+<data>/clips/By_Date/<date>/<species>/ (the dev data folder the web UI's dev
+server uses), so any play button or spectrogram in the UI has something to
+play. The clips are synthesized calls modelled on each species' real one
+(seed_calls.py), a few variants per species, rendered once into
+clips/.seed-calls/ and hard-linked into place -- tens of thousands of clips
+for the disk cost of a few hundred. A reseed removes the links the last
+seed made (listed in the pool's manifest) and never touches any other file.
 
 Usage:
-    python3 scripts/seed_test_data.py               # wipes and reseeds a full year
-    python3 scripts/seed_test_data.py --years 5     # wipes and reseeds five years
-    python3 scripts/seed_test_data.py --empty       # wipes, leaving no detections
-    python3 scripts/seed_test_data.py --append      # adds on top of existing rows
-    python3 scripts/seed_test_data.py --days 14     # only the most recent 14 days
-    python3 scripts/seed_test_data.py --no-audio    # skip the audio clips
+    python3 station/dev/seed_test_data.py               # wipes and reseeds a full year
+    python3 station/dev/seed_test_data.py --years 5     # wipes and reseeds five years
+    python3 station/dev/seed_test_data.py --empty       # wipes, leaving no detections
+    python3 station/dev/seed_test_data.py --append      # adds on top of existing rows
+    python3 station/dev/seed_test_data.py --days 14     # only the most recent 14 days
+    python3 station/dev/seed_test_data.py --no-audio    # skip the audio clips
 """
 import argparse
 import csv
@@ -83,15 +83,15 @@ import zlib
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
-DB_PATH = os.path.join(os.path.dirname(__file__), 'birds.db')
+# The dev station's data folder, which the web UI's dev server reads
+# (SONGBOOK_DATA_DIR in web-ui/vite.config.ts). Gitignored.
+DEV_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
+
+DB_PATH = os.path.join(DEV_DATA_DIR, 'songbook.db')
 
 FIXTURE_PATH = os.path.join(os.path.dirname(__file__), 'test_data', 'backyard_detections.csv.gz')
 
-# Mirrors web-ui's default BIRDNET_EXTRACTED_DIR: BirdSongs lives as a
-# sibling of the BirdNET-Pi checkout, never inside the repo itself.
-DEFAULT_EXTRACTED_DIR = os.path.normpath(
-    os.path.join(os.path.dirname(__file__), '..', '..', '..', 'BirdSongs', 'Extracted')
-)
+DEFAULT_CLIPS_DIR = os.path.join(DEV_DATA_DIR, 'clips')
 
 DEFAULT_DAYS = 365
 DEFAULT_SEED = 1
@@ -116,9 +116,9 @@ def load_fixture(path: str = FIXTURE_PATH) -> list[dict]:
 
 
 def file_name_for(com_name: str, confidence: float, date_str: str, time_str: str) -> str:
-    """BirdNET-Pi's extraction name: <Species>-<pct>-<date>-birdnet-<time>.<fmt>."""
+    """A station's clip name: <Species>-<pct>-<date>-songbook-<time>.<fmt>."""
     com_name_safe = com_name.replace("'", '').replace(' ', '_')
-    return f'{com_name_safe}-{round(confidence * 100)}-{date_str}-birdnet-{time_str}.{AUDIOFMT}'
+    return f'{com_name_safe}-{round(confidence * 100)}-{date_str}-songbook-{time_str}.{AUDIOFMT}'
 
 
 # --------------------------------------------------------------------------
@@ -651,7 +651,7 @@ def clip_file_name(file_name: str) -> str:
     return os.path.splitext(file_name)[0].replace(':', '-') + '.wav'
 
 
-def _remove_last_seed(seed_root: str, extracted_dir: str):
+def _remove_last_seed(seed_root: str, clips_dir: str):
     """Deletes the clips the previous seed linked in, and any folders that
     leaves empty. Only paths in the manifest are touched."""
     manifest = os.path.join(seed_root, 'manifest.txt')
@@ -661,7 +661,7 @@ def _remove_last_seed(seed_root: str, extracted_dir: str):
         paths = [line.rstrip('\n') for line in listing if line.strip()]
     folders = set()
     for relative in paths:
-        full = os.path.join(extracted_dir, relative)
+        full = os.path.join(clips_dir, relative)
         try:
             os.remove(full)
         except FileNotFoundError:
@@ -703,7 +703,7 @@ def ensure_numpy():
     import numpy  # noqa: F401,F811
 
 
-def seed_audio(rows: list[tuple], extracted_dir: str, fresh: bool):
+def seed_audio(rows: list[tuple], clips_dir: str, fresh: bool):
     """Links a synthesized call into place for every row, at By_Date/<date>/
     <species>/<File_Name>. Rows already carry their clip_file_name()."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -711,11 +711,11 @@ def seed_audio(rows: list[tuple], extracted_dir: str, fresh: bool):
 
     # The manifest sits above the versioned pools, so a recipe change (a new
     # VERSION) still finds and removes the previous seed's links.
-    seed_root = os.path.join(extracted_dir, '.seed-calls')
+    seed_root = os.path.join(clips_dir, '.seed-calls')
     pool_dir = os.path.join(seed_root, f'v{seed_calls.VERSION}')
     os.makedirs(pool_dir, exist_ok=True)
     if fresh:
-        _remove_last_seed(seed_root, extracted_dir)
+        _remove_last_seed(seed_root, clips_dir)
         for name in os.listdir(seed_root):
             stale = os.path.join(seed_root, name)
             if name.startswith('v') and os.path.isdir(stale) and stale != pool_dir:
@@ -732,7 +732,7 @@ def seed_audio(rows: list[tuple], extracted_dir: str, fresh: bool):
     with open(os.path.join(seed_root, 'manifest.txt'), 'a', encoding='utf-8') as manifest:
         for row in rows:
             date_str, com_name, file_name = row[0], row[3], row[11]
-            folder = os.path.join(extracted_dir, 'By_Date', date_str, seed_calls.safe_name(com_name))
+            folder = os.path.join(clips_dir, 'By_Date', date_str, seed_calls.safe_name(com_name))
             target = os.path.join(folder, file_name)
             if os.path.exists(target):
                 continue  # a real recording, or an earlier --append's clip
@@ -751,10 +751,10 @@ def seed_audio(rows: list[tuple], extracted_dir: str, fresh: bool):
                     shutil.copyfile(variant, source)
                 overflow[variant] = (source, copies)
                 os.link(source, target)
-            manifest.write(os.path.relpath(target, extracted_dir) + '\n')
+            manifest.write(os.path.relpath(target, clips_dir) + '\n')
             linked += 1
 
-    print(f'Linked {linked} synthesized clips under {extracted_dir}')
+    print(f'Linked {linked} synthesized clips under {clips_dir}')
 
 
 def days_for_years(years: int, today: date | None = None) -> int:
@@ -770,7 +770,7 @@ def days_for_years(years: int, today: date | None = None) -> int:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--db', default=DB_PATH, help='Path to birds.db')
+    parser.add_argument('--db', default=DB_PATH, help='Path to songbook.db')
     span = parser.add_mutually_exclusive_group()
     span.add_argument(
         '--days',
@@ -789,8 +789,8 @@ def main():
     )
     parser.add_argument('--append', action='store_true', help="Don't clear existing rows first")
     parser.add_argument(
-        '--extracted-dir',
-        default=os.environ.get('BIRDNET_EXTRACTED_DIR', DEFAULT_EXTRACTED_DIR),
+        '--clips-dir',
+        default=DEFAULT_CLIPS_DIR,
         help='Directory to write the audio clips into',
     )
     parser.add_argument(
@@ -806,6 +806,7 @@ def main():
     if not args.no_audio:
         ensure_numpy()
 
+    os.makedirs(os.path.dirname(os.path.abspath(args.db)), exist_ok=True)
     con = sqlite3.connect(args.db)
     cur = con.cursor()
     cur.execute("""
@@ -842,7 +843,7 @@ def main():
     con.commit()
 
     if not args.no_audio:
-        seed_audio(rows, args.extracted_dir, fresh=not args.append)
+        seed_audio(rows, args.clips_dir, fresh=not args.append)
 
     total = cur.execute('SELECT COUNT(*) FROM detections').fetchone()[0]
     species = cur.execute('SELECT COUNT(DISTINCT Com_Name) FROM detections').fetchone()[0]
@@ -850,7 +851,7 @@ def main():
     con.close()
 
     print(f'Inserted {len(rows)} detections across {days} days.')
-    print(f'birds.db now has {total} total rows across {species} species.')
+    print(f'{args.db} now has {total} total rows across {species} species.')
 
 
 if __name__ == '__main__':

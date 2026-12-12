@@ -101,7 +101,13 @@ class ReplayTests(unittest.TestCase):
         for row in self.rows[:50] + self.rows[-50:]:
             day = date.fromisoformat(row[0])
             self.assertEqual(row[8], day.isocalendar()[1])
-            self.assertIn(f"-{row[0]}-birdnet-{row[1]}.mp3", row[11])
+            self.assertIn(f"-{row[0]}-songbook-{row[1]}.mp3", row[11])
+
+    def test_dev_data_lives_in_the_repo_local_data_folder(self):
+        """The web UI's dev server reads station/dev/data (vite.config.ts)."""
+        data = REPO_ROOT / "dev" / "data"
+        self.assertEqual(Path(seeder.DB_PATH).resolve(), data / "songbook.db")
+        self.assertEqual(Path(seeder.DEFAULT_CLIPS_DIR).resolve(), data / "clips")
 
     def test_days_keeps_only_the_most_recent_days(self):
         rows = seeder.generate_rows(days=7, now=self.NOW)

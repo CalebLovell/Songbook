@@ -64,7 +64,11 @@ whitelist_species_list.txt
 # Per-machine preview launch configs
 /.claude/launch.json
 
-# The web UI's dev database (web-ui reads ../scripts/birds.db in dev)
+# The dev station's data folder (database, clips, lists), seeded by
+# station/dev/seed_test_data.py and read by the web UI's dev server
+/station/dev/data/
+
+# Left by older web UI test runs
 /scripts/*.db
 
 # Station Python venv (install.sh creates ~/songbook/.venv)
