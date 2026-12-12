@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Download the BirdNET+ V3.0 classifier and its labels into station/model/, checking each md5.
-# Files already there with the right md5 are kept. Exits 1 if a download or check fails.
+# Files already there with the right md5 are kept. Exits 1 if a download or check fails. On
+# success the last line says whether anything changed: "songbook-models: model files updated" or
+# "songbook-models: model files up to date" (the updater restarts songbook.service on the first).
 # Overrides (for tests): MODEL_DIR, BASE_URL.
 set -euo pipefail
 
@@ -15,6 +17,7 @@ FILES=(
 )
 
 TEMP_FILES=()
+CHANGED=0
 cleanup() {
     local f
     for f in "${TEMP_FILES[@]}"; do
@@ -54,6 +57,7 @@ fetch() {
     fi
     chmod 0644 "$tmp"
     mv -f -- "$tmp" "$target"
+    CHANGED=1
     echo "$name: installed"
 }
 
@@ -67,6 +71,11 @@ main() {
     if ((failed)); then
         echo "songbook-models: the BirdNET+ V3.0 model files are incomplete; run this again to retry" >&2
         exit 1
+    fi
+    if ((CHANGED)); then
+        echo "songbook-models: model files updated"
+    else
+        echo "songbook-models: model files up to date"
     fi
 }
 

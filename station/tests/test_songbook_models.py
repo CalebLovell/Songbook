@@ -85,6 +85,7 @@ def test_downloads_both_files_and_checks_them(tmp_path, serve):
     assert names(model_dir) == set(FILES)
     for name, expected in FILES.items():
         assert md5(model_dir / name) == expected
+    assert result.stdout.splitlines()[-1] == "songbook-models: model files updated"
 
 
 def test_wrong_md5_is_rejected_and_nothing_left(tmp_path, serve):
@@ -128,6 +129,7 @@ def test_files_already_present_are_not_downloaded_again(tmp_path):
     result = run_models(model_dir, closed_port_url())
     assert result.returncode == 0, result.stderr
     assert names(model_dir) == set(FILES)
+    assert result.stdout.splitlines()[-1] == "songbook-models: model files up to date"
 
 
 @needs_real_files
@@ -140,3 +142,4 @@ def test_corrupt_existing_file_is_replaced(tmp_path, serve):
     assert result.returncode == 0, result.stderr
     assert md5(model_dir / name) == FILES[name]
     assert names(model_dir) == set(FILES)
+    assert result.stdout.splitlines()[-1] == "songbook-models: model files updated"

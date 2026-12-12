@@ -445,6 +445,52 @@ def test_release_without_songbook_system_is_refused(station, server, dev):
     assert (station.head(), station.current(), station.installed(), station.release_dirs()) == before
 
 
+def models_stub(station, output: str, code: int = 0) -> str:
+    """A stand-in songbook-models that logs each run and prints OUTPUT."""
+    stub = station.root / "songbook-models"
+    log = posix(station.root / "models.log")
+    stub.write_text(f'#!/usr/bin/env bash\necho run >>"{log}"\necho "{output}"\nexit {code}\n', newline="\n")
+    stub.chmod(0o755)
+    return posix(stub)
+
+
+def model_runs(station) -> int:
+    log = station.root / "models.log"
+    return len(log.read_text().splitlines()) if log.exists() else 0
+
+
+RESTART_SONGBOOK = "skipped (SONGBOOK_SKIP_SYSTEMCTL=1): systemctl restart songbook.service"
+
+
+@pytest.mark.parametrize("args,latest", [(("--check",), OLD), (("--auto",), OLD), (("--check",), NEW)])
+def test_check_repairs_models_and_restarts_when_a_file_changed(station, args, latest):
+    stub = models_stub(station, "songbook-models: model files updated")
+    result = station.run(*args, SONGBOOK_MODELS=stub, SONGBOOK_LATEST_TAG=latest)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert model_runs(station) == 1
+    assert RESTART_SONGBOOK in result.stdout
+    assert station.status()["state"] == "idle"
+
+
+def test_check_with_models_up_to_date_does_not_restart(station):
+    stub = models_stub(station, "songbook-models: model files up to date")
+    result = station.run("--auto", SONGBOOK_MODELS=stub, SONGBOOK_LATEST_TAG=OLD)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert model_runs(station) == 1
+    assert RESTART_SONGBOOK not in result.stdout
+    assert "model files up to date" in result.stdout
+
+
+def test_model_check_failure_does_not_fail_the_check(station):
+    stub = models_stub(station, "songbook-models: could not download", code=1)
+    result = station.run("--check", SONGBOOK_MODELS=stub)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert model_runs(station) == 1
+    assert station.status()["state"] == "idle"
+    assert station.status()["message"] == f"Version {NEW} is available."
+    assert "could not download" in result.stdout
+
+
 def test_full_update(station, server):
     result = station.run(SONGBOOK_RELEASES_URL=server.url + "/releases")
     assert result.returncode == 0, result.stdout + result.stderr

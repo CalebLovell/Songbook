@@ -18,7 +18,10 @@
 # SONGBOOK_LATEST_TAG (skip the GitHub API), SONGBOOK_HEALTH_URL, SONGBOOK_HEALTH_TRIES (at
 # least 2: health needs two passes in a row), SONGBOOK_HEALTH_INTERVAL, SONGBOOK_LOCK,
 # SONGBOOK_SKIP_SYSTEMCTL=1 (skip sudo, systemctl, songbook-system, pip and songbook-models,
-# logging each skipped step).
+# logging each skipped step), SONGBOOK_MODELS (a songbook-models to run even then).
+#
+# A run that installs nothing still re-checks the model files (songbook-models only downloads on
+# an md5 mismatch), so a missing or corrupt model repairs itself.
 set -Eeuo pipefail
 
 SELF=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")
@@ -43,7 +46,7 @@ STATE="" CHANGED=0 DONE=0 LOCKED=0 STEP_PREFIX="" APPLY_BEST="" APPLY_ERROR="" R
 
 log() { printf '%s\n' "$*"; }
 usage() {
-    sed -n '2,21p' "$SELF" | sed 's/^# \{0,1\}//' >&2
+    sed -n '2,25p' "$SELF" | sed 's/^# \{0,1\}//' >&2
     exit "${1:-2}"
 }
 skipped() { log "skipped (SONGBOOK_SKIP_SYSTEMCTL=1): $*"; }
@@ -171,6 +174,27 @@ find_latest() {
     [[ $BUNDLE =~ ^[A-Za-z0-9._-]+$ && $BUNDLE != .* ]] || fail "release.json for $TAG has no valid bundle name."
     [[ ${SHA,,} =~ ^[0-9a-f]{64}$ ]] || fail "release.json for $TAG has no valid sha256."
     BUNDLE_URL=$base/$TAG/$BUNDLE
+}
+
+# --- model check -------------------------------------------------------------------------------
+# Re-run songbook-models as the station user and restart songbook.service if it replaced a file.
+# Only logs on failure (no network, say): the status of the update check is left alone.
+refresh_models() {
+    local models=${SONGBOOK_MODELS:-$SRC/station/bin/songbook-models} out rc=0
+    if [[ $SKIP == 1 && -z ${SONGBOOK_MODELS:-} ]]; then
+        skipped "songbook-models"
+        return 0
+    fi
+    log "Checking the model files"
+    out=$(as_user "$models" 2>&1) || rc=$?
+    [[ -z $out ]] || log "$out"
+    if ((rc)); then
+        log "warning: checking the model files failed (exit $rc); the next check retries"
+    elif [[ $out == *"songbook-models: model files updated"* ]]; then
+        log "Model files were replaced; restarting songbook.service"
+        systemctl_do restart songbook.service || log "warning: couldn't restart songbook.service"
+    fi
+    return 0
 }
 
 # --- applying a version --------------------------------------------------------------------------
@@ -409,6 +433,7 @@ main() {
     # A release install only ever moves forward. Anything else (a dev-<sha7> branch install, or no
     # readable version) can't be compared: report the release, and apply it only on a manual run.
     if [[ $TAG == "$installed" ]] || { [[ $installed =~ $TAG_RE ]] && ! sb_version_gt "$TAG" "$installed"; }; then
+        refresh_models
         status idle "Up to date." latest.version "$TAG" checkedAt "$(sb_now)"
         DONE=1
         return 0
@@ -420,6 +445,7 @@ main() {
         automatic=0
     fi
     if [[ $MODE == check || ($MODE == auto && $automatic != 1) ]]; then
+        refresh_models
         status idle "Version $TAG is available." latest.version "$TAG" checkedAt "$(sb_now)"
         DONE=1
         return 0
