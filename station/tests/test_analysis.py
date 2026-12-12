@@ -195,5 +195,42 @@ class TestFilterHumans(unittest.TestCase):
         self.assertEqual(result, expected)
 
 
+class TestFilterHumansV3(unittest.TestCase):
+    """BirdNET+ V3 names people 'Homo sapiens'; the filter must still catch them."""
+    human_labels = frozenset({'Homo sapiens'})
+
+    @staticmethod
+    def prediction(human_rank=None):
+        p = [(f'Bird_{i}', 0.9 - i * 0.01) for i in range(20)]
+        if human_rank is not None:
+            p.insert(human_rank, ('Homo sapiens', 0.4))
+        return p
+
+    @patch('scripts.utils.helpers._load_settings')
+    def test_v3_human_masks_chunk_and_neighbours(self, mock_load_settings):
+        mock_load_settings.return_value = Settings.with_defaults()
+        detections = [self.prediction(), self.prediction(), self.prediction(3), self.prediction(), self.prediction()]
+        result = filter_humans(detections, self.human_labels, 11725)
+        masked = [('Human_Human', 0.0)]
+        self.assertEqual(result[1:4], [masked, masked, masked])
+        self.assertEqual(result[0], self.prediction()[:10])
+        self.assertEqual(result[4], self.prediction()[:10])
+
+    @patch('scripts.utils.helpers._load_settings')
+    def test_v3_human_outside_cutoff_ignored(self, mock_load_settings):
+        mock_load_settings.return_value = Settings.with_defaults()
+        detections = [self.prediction(10)]
+        result = filter_humans(detections, self.human_labels, 11725)
+        self.assertEqual(result, [self.prediction(10)[:10]])
+
+    @patch('scripts.utils.helpers._load_settings')
+    def test_v3_privacy_threshold_scales_with_label_count(self, mock_load_settings):
+        settings = Settings.with_defaults()
+        settings['PRIVACY_THRESHOLD'] = 0.1  # 0.1 % of 11,725 labels = top 11
+        mock_load_settings.return_value = settings
+        result = filter_humans([self.prediction(10)], self.human_labels, 11725)
+        self.assertEqual(result, [[('Human_Human', 0.0)]])
+
+
 if __name__ == '__main__':
     unittest.main()

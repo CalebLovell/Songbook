@@ -83,7 +83,7 @@ def analyzeAudioData(chunks, overlap, lat, lon, week):
 
     labeled = {}
     pred_start = 0.0
-    for p in filter_humans(detections):
+    for p in filter_humans(detections, model.human_labels, model.privacy_label_count):
         # Save timestamp and result
         pred_end = pred_start + model.chunk_duration
         labeled[str(pred_start) + ';' + str(pred_end)] = p
@@ -94,10 +94,11 @@ def analyzeAudioData(chunks, overlap, lat, lon, week):
     return labeled, predicted_species_list
 
 
-def filter_humans(predictions):
+def filter_humans(predictions, human_labels=None, n_labels=6000):
+    """human_labels: the model's names for people; None matches any label containing 'Human' (V2.4)."""
     conf = get_settings()
     priv_thresh = conf.getfloat('PRIVACY_THRESHOLD')
-    human_cutoff = max(10, int(6000 * priv_thresh / 100.0))
+    human_cutoff = max(10, int(n_labels * priv_thresh / 100.0))
     log.debug("HUMAN-CUTOFF AT: %d", human_cutoff)
     try:
         if conf.getint('EXTRACTION_LENGTH') > 9:
@@ -110,7 +111,7 @@ def filter_humans(predictions):
     human_mask = [False] * len(predictions)
     for i, prediction in enumerate(predictions):
         for p in prediction[:human_cutoff]:
-            if 'Human' in p[0]:
+            if (p[0] in human_labels) if human_labels is not None else ('Human' in p[0]):
                 human_mask[i] = True
                 break
 

@@ -40,6 +40,7 @@ class BirdNetV2_4:
         self._mdata_model = MDataModel(get_settings().getfloat('SF_THRESH'))
         self._sensitivity = _sensitivity_factor(sens)
         self.human_labels = frozenset(label for label in self.labels if 'Human' in label)
+        self.privacy_label_count = 6000  # PRIVACY_THRESHOLD's base, unchanged from upstream
 
     @staticmethod
     def week(d):
@@ -182,6 +183,7 @@ class BirdNetV3:
         self._output_layer_idx = next(d['index'] for d in self.interpreter.get_output_details()
                                       if d['shape'][-1] == len(self.labels))
         self.human_labels = frozenset({'Homo sapiens'})
+        self.privacy_label_count = len(self.labels)
         self._geo_model = V3GeoModel(get_settings().getfloat('SF_THRESH'))
         self._sensitivity = _sensitivity_factor(sens)
 
