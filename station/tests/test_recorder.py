@@ -337,3 +337,41 @@ def test_failing_step_backoff_caps_at_60(tmp_path):
     t.join(15)
     assert not t.is_alive()
     assert delays == [2, 4, 8, 16, 32, 60, 60]
+
+
+# ---- credentials stay out of the journal
+
+def test_redact_hides_url_credentials():
+    from songbook.recorder import redact
+    text = "ffmpeg -i rtsp://admin:s3cret@cam.local:554/live https://u:p%40ss@radio.example/x.mp3 /data/x.wav"
+    out = redact(text)
+    assert "s3cret" not in out and "admin" not in out and "p%40ss" not in out
+    assert "rtsp://***@cam.local:554/live" in out
+    assert "https://***@radio.example/x.mp3" in out
+    assert redact("rtsp://cam.local/live and plain text") == "rtsp://cam.local/live and plain text"
+
+
+def test_start_and_exit_logs_hide_stream_credentials(tmp_path, caplog):
+    url = "rtsp://admin:s3cret@cam.local/live"
+    script = f"import sys; sys.stderr.write('{url}: 401 Unauthorized\\n'); sys.exit(1)"
+
+    def factory(settings, incoming):
+        return [[sys.executable, "-c", script, "-i", url]]
+
+    caplog.set_level("INFO", logger="songbook.recorder")
+    stop = threading.Event()
+    delays = []
+
+    def sleep(event, seconds):
+        delays.append(seconds)
+        stop.set()
+
+    rec = Recorder(FakeSource(Settings()), tmp_path, command_factory=factory, sleep=sleep, poll_s=0.01)
+    t = threading.Thread(target=rec.run, args=(stop,), daemon=True)
+    t.start()
+    assert wait_for(lambda: delays)
+    stop.set()
+    t.join(10)
+    text = "\n".join(r.getMessage() for r in caplog.records)
+    assert "starting" in text and "401 Unauthorized" in text
+    assert "s3cret" not in text and "admin:" not in text

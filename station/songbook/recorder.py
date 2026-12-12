@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import collections
 import logging
+import re
 import subprocess
 import threading
 import time
@@ -20,6 +21,8 @@ RESET_AFTER_S = 60.0
 STOP_GRACE_S = 5.0
 STALL_TIMEOUT_US = 10_000_000
 _STDERR_LINES = 20
+
+_URL_USERINFO = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)[^/\s@]+@")
 
 CommandFactory = Callable[[Settings, Path], "list[list[str]]"]
 
@@ -45,6 +48,11 @@ def recording_commands(settings: Settings, incoming: Path) -> list[list[str]]:
                      "-strftime", "1", "-reset_timestamps", "1",
                      str(incoming / f"%Y-%m-%d-songbook-RTSP_{n}-%H:%M:%S.wav")])
     return cmds
+
+
+def redact(text: str) -> str:
+    """TEXT with the `user:pass@` of every URL replaced by `***@`, for logging."""
+    return _URL_USERINFO.sub(r"\1***@", text)
 
 
 def _recording_key(s: Settings) -> tuple[Any, ...]:
@@ -81,7 +89,7 @@ class _Child:
                 break
             delay = FIRST_DELAY_S if delay == 0 or ran >= RESET_AFTER_S else min(delay * 2, MAX_DELAY_S)
             log.warning("%s exited with code %s after %.0f s; restarting in %.0f s. Last output: %s",
-                        self._cmd[0], code, ran, delay, tail or "(none)")
+                        self._cmd[0], code, ran, delay, redact(tail) or "(none)")
             self._sleep(self._stop, delay)
 
     def _run_once(self) -> tuple[int | None, str]:
@@ -93,7 +101,7 @@ class _Child:
                 proc = self._popen(self._cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.PIPE)
             except OSError as exc:
-                return None, str(exc)
+                return None, redact(str(exc))
             self._proc = proc
         reader = threading.Thread(target=self._drain, args=(proc, lines), daemon=True)
         reader.start()
@@ -161,9 +169,9 @@ class Recorder:
                 except Exception as exc:
                     delay = FIRST_DELAY_S if delay == 0 else min(delay * 2, MAX_DELAY_S)
                     if delay == FIRST_DELAY_S:
-                        log.exception("could not start recording: %s; retrying in %.0f s", exc, delay)
+                        log.exception("could not start recording: %s; retrying in %.0f s", redact(str(exc)), delay)
                     else:
-                        log.warning("could not start recording again: %s; retrying in %.0f s", exc, delay)
+                        log.warning("could not start recording again: %s; retrying in %.0f s", redact(str(exc)), delay)
                     self._sleep(stop, delay)
                     continue
                 delay = 0.0
@@ -198,7 +206,7 @@ class Recorder:
                 self._key = key
                 self._incoming.mkdir(parents=True, exist_ok=True)
                 for cmd in self._factory(settings, self._incoming):
-                    log.info("starting %s", " ".join(cmd))
+                    log.info("starting %s", redact(" ".join(cmd)))
                     self._children.append(_Child(cmd, self._popen, self._clock, self._sleep, self._grace))
 
     def _stop_children(self) -> None:
