@@ -22,7 +22,7 @@ def test_empty_file_gives_defaults(tmp_path):
     assert s.sf_thresh == 0.03 and s.confidence == 0.7 and s.sensitivity == 1.25
     assert s.overlap == 0.0 and s.privacy_threshold == 0
     assert s.recording_length == 15 and s.extraction_length == 6.0 and s.channels == 2
-    assert s.rec_card == "default" and s.rtsp_stream == [] and s.database_lang == "en"
+    assert s.rec_card == "default" and s.rtsp_stream == () and s.database_lang == "en"
     assert s.full_disk == "purge" and s.purge_threshold == 95 and s.purge_keep_per_species == 10
     assert s.data_dir == Path("~/songbook-data").expanduser()
     assert s.data_dir.is_absolute()
@@ -71,7 +71,7 @@ def test_clamping(tmp_path, caplog):
 
 def test_rtsp_and_extraction(tmp_path):
     s = load_settings(write(tmp_path / "c.conf", "RTSP_STREAM=rtsp://a, ,rtsp://b\nEXTRACTION_LENGTH=\n"))
-    assert s.rtsp_stream == ["rtsp://a", "rtsp://b"]
+    assert s.rtsp_stream == ("rtsp://a", "rtsp://b")
     assert s.extraction_length == 6.0
 
 
@@ -131,3 +131,37 @@ def test_default_config_path(monkeypatch):
     assert default_config_path() == Path("/etc/songbook/songbook.conf")
     monkeypatch.setenv("SONGBOOK_CONF", "/tmp/x.conf")
     assert default_config_path() == Path("/tmp/x.conf")
+
+
+def _raise_permission(self, *a, **k):
+    raise PermissionError("denied")
+
+
+def test_source_keeps_previous_when_read_fails(tmp_path, monkeypatch, caplog):
+    p = write(tmp_path / "c.conf", "CONFIDENCE=0.5\n")
+    src = SettingsSource(p)
+    assert src.current().confidence == 0.5
+    write(p, "CONFIDENCE=0.6\n# padding\n")
+    monkeypatch.setattr(Path, "read_text", _raise_permission)
+    with caplog.at_level(logging.WARNING):
+        assert src.current().confidence == 0.5
+    assert caplog.records
+    monkeypatch.undo()
+    assert src.current().confidence == 0.6  # retried, signature not cached
+
+
+def test_source_first_read_failure_gives_defaults_then_retries(tmp_path, monkeypatch):
+    p = write(tmp_path / "c.conf", "CONFIDENCE=0.5\n")
+    src = SettingsSource(p)
+    monkeypatch.setattr(Path, "read_text", _raise_permission)
+    assert src.current().confidence == 0.7
+    monkeypatch.undo()
+    assert src.current().confidence == 0.5
+
+
+def test_expanduser_failure_is_a_bad_value(tmp_path, monkeypatch):
+    def boom(self):
+        raise RuntimeError("no home")
+    monkeypatch.setattr(Path, "expanduser", boom)
+    s = load_settings(write(tmp_path / "c.conf", "DATA_DIR=~/x\n"))
+    assert s.site_name == "Songbook Station"

@@ -5,7 +5,7 @@ import logging
 import math
 import os
 import threading
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Callable, Mapping, Optional
@@ -14,6 +14,13 @@ log = logging.getLogger("songbook.config")
 
 DEFAULT_CONFIG_PATH = Path("/etc/songbook/songbook.conf")
 _ESCAPABLE = {"\\", '"', "$", "`"}
+
+
+def _default_data_dir() -> Path:
+    try:
+        return Path("~/songbook-data").expanduser().absolute()
+    except RuntimeError:  # no home directory known
+        return Path("/var/lib/songbook-data")
 
 
 def _empty_extra() -> Mapping[str, str]:
@@ -39,12 +46,12 @@ class Settings:
     extraction_length: float = 6.0
     channels: int = 2
     rec_card: str = "default"
-    rtsp_stream: list = field(default_factory=list)
+    rtsp_stream: tuple[str, ...] = ()
     database_lang: str = "en"
     full_disk: str = "purge"
     purge_threshold: float = 95.0
     purge_keep_per_species: int = 10
-    data_dir: Path = field(default_factory=lambda: Path("~/songbook-data").expanduser().absolute())
+    data_dir: Path = field(default_factory=_default_data_dir)
     automatic_update: bool = True
     update_repo: str = "CalebLovell/Songbook"
     extra: Mapping[str, str] = field(default_factory=_empty_extra)
@@ -131,11 +138,14 @@ def _bool(key: str, raw: str, default: Any) -> bool:
 
 
 def _path(key: str, raw: str, default: Any) -> Path:
-    return Path(raw).expanduser().absolute()
+    try:
+        return Path(raw).expanduser().absolute()
+    except RuntimeError:
+        raise _Bad() from None
 
 
-def _urls(key: str, raw: str, default: Any) -> list:
-    return [u.strip() for u in raw.split(",") if u.strip()]
+def _urls(key: str, raw: str, default: Any) -> tuple[str, ...]:
+    return tuple(u.strip() for u in raw.split(",") if u.strip())
 
 
 def _extraction(key: str, raw: str, default: Any) -> float:
@@ -190,7 +200,6 @@ def settings_from_text(text: str) -> Settings:
         except _Bad:
             log.warning("%s=%r is not valid; using default %r", key, raw, default)
     extra = {k: v for k, v in pairs.items() if k not in _SPEC}
-    assert set(values) <= {f.name for f in fields(Settings)}
     return Settings(**values, extra=MappingProxyType(extra))
 
 
@@ -227,9 +236,12 @@ class SettingsSource:
                 return self._settings
             try:
                 text = self._path.read_text(encoding="utf-8", errors="replace")
-            except OSError:
-                text = ""
-            if not text.strip() and self._settings is not None and st.st_size == 0:
+            except (OSError, RuntimeError) as exc:
+                log.warning("could not read %s (%s); keeping previous settings", self._path, exc)
+                if self._settings is None:
+                    return Settings()  # not cached: the next call retries
+                return self._settings
+            if st.st_size == 0 and self._settings is not None:
                 return self._settings  # likely caught mid-write: retry next call
             self._settings = settings_from_text(text)
             self._signature = signature
