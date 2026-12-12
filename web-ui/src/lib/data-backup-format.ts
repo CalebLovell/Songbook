@@ -12,6 +12,7 @@ export const BACKUP_FORMAT_VERSION = 1;
 
 export const MANIFEST_PATH = "manifest.json";
 export const SETTINGS_PATH = "settings.json";
+// Stays data/birds.db inside the archive (not songbook.db) so older backups still restore.
 export const DATABASE_PATH = "data/birds.db";
 export const CHECKSUMS_PATH = "checksums.json";
 export const SPECIES_LISTS_DIR = "species-lists";
