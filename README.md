@@ -103,6 +103,7 @@ card reader is about $10. A Pi 3B+ works too.
 
 - [Setup guide](docs/SETUP_MANUAL.md): step by step from a blank card, for first-timers.
 - [Running a station](docs/SETUP_MANUAL.md#running-the-station): updates, backups and sharing.
+- [Displays](docs/DISPLAYS.md): today's birds on a tablet, a monitor or a small Wi-Fi screen.
 - [Setup with an AI assistant](docs/SETUP_AGENT.md): the setup written for a coding assistant.
 - [Contributing](docs/CONTRIBUTING.md): running it locally, tests and releases.
 
