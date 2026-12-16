@@ -10,7 +10,7 @@ import { DEV_PASSWORD } from "../src/lib/dev-password.ts";
  * against an installed station instead of the dev server.
  */
 
-const PUBLIC_PAGES = ["/today", "/timeline", "/detections", "/birds", "/learn"];
+const PUBLIC_PAGES = ["/today", "/display", "/timeline", "/detections", "/birds", "/learn"];
 const GATED_PAGES = ["/review", "/settings", "/species-filter", "/station"];
 // The dev server's own password; set SMOKE_PASSWORD to test any other station.
 const PASSWORD = process.env.SMOKE_PASSWORD ?? DEV_PASSWORD;

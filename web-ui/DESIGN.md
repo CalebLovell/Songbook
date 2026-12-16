@@ -566,6 +566,13 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   Until today's first detection everything shows yesterday, so the page isn't
   blank overnight. Live carries no Highlights and no audio stream: Highlights
   belong to Timeline with its Share, and Listen is a Station card.
+- **Display** (`/display`, the Display button on Today) is for a screen on a wall: the
+  day's species count, its detections and the perched collage on bare `--paper`, with no
+  sidebar, cards, names or links. Type and margins scale with the screen, not the root
+  font. Close fades in on a touch or a mouse move and the cursor hides with it. Screens
+  without a browser get the same layout as a picture from `/api/display`, drawn at
+  the size they ask for (`lib/display-image.ts`); in black and white the paintings are
+  dithered and outlined. Change both together. `docs/DISPLAYS.md` is the owner's guide.
 - **Highlights**: the rules are pure and belong to Timeline
   (`lib/highlights-data.ts`), with thresholds and their guide together in
   `lib/highlight-thresholds.ts`. A day with no recordings means the station was
