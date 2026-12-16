@@ -37,26 +37,18 @@ jobs:
       - name: System packages
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
 
-      # pillow is for the illustration tools' tests (web-ui/tools/illustrate).
+      # pillow and scipy are for the illustration tools' tests (web-ui/tools/illustrate).
       - name: Python packages
-        run: pip install -r requirements.txt pytest flake8 pillow
+        run: pip install -r requirements.txt pytest pytest-timeout flake8 pillow scipy
 
-      # The BirdNET+ V3.0 classifier and labels aren't in git. The key is their md5s
-      # (station/bin/songbook-models), so new model files mean a new cache.
-      - name: Cache the model files
-        uses: actions/cache@v4
-        with:
-          path: |
-            station/model/BirdNET+_V3.0_Global_12K_FP16_pruned.tflite
-            station/model/BirdNET+_V3.0_Global_12K_Labels.csv
-          key: birdnet-v3-a3575f46173acbe089cabe076b85998b-bb25847af8a581e1382081382f01e762
-
-      # Checks the md5 of cached files and downloads whatever is missing.
+      # The BirdNET+ V3.0 model files are in git; this checks their md5s.
       - name: Model files
         run: bin/songbook-models
 
       - name: flake8
         run: flake8 .
 
+      # A test that hangs fails after 120 s with every thread's stack, instead of the job
+      # sitting until its 30-minute limit.
       - name: pytest
-        run: python -m pytest -q
+        run: python -m pytest -q --timeout 120 --timeout-method thread

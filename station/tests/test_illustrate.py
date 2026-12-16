@@ -200,9 +200,10 @@ class PaperTest(unittest.TestCase):
         """Catches the beige halo cut out around a bird painted on tinted paper
         inside a white sheet margin."""
         try:
+            import scipy  # noqa: F401
             from PIL import Image
         except ImportError:
-            self.skipTest("Pillow not installed")
+            self.skipTest("Pillow/scipy not installed")
         painted = Image.new("RGB", (400, 400), (255, 255, 255))
         painted.paste((236, 220, 180), (10, 10, 390, 390))
         painted.paste((60, 50, 40), (150, 150, 250, 250))
