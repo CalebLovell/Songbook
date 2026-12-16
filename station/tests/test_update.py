@@ -503,13 +503,13 @@ def test_check_never_runs_the_model_check(station, latest):
 
 def test_model_check_failure_does_not_fail_the_run(station):
     station.write_dev_installed()
-    stub = models_stub(station, "songbook-models: could not download", code=1)
+    stub = models_stub(station, "songbook-models: the BirdNET+ V3.0 model files are incomplete", code=1)
     result = station.run("--auto", SONGBOOK_MODELS=stub)
     assert result.returncode == 0, result.stdout + result.stderr
     assert model_runs(station) == 1
     assert station.status()["state"] == "idle"
     assert station.status()["message"] == f"Version {NEW} is available."
-    assert "could not download" in result.stdout
+    assert "model files are incomplete" in result.stdout
 
 
 def test_full_update(station, server):
@@ -645,7 +645,7 @@ def test_status_is_refreshed_at_each_step(station, server):
     result = station.run()
     assert result.returncode == 0, result.stdout + result.stderr
     steps = [line for line in result.stdout.splitlines() if line.startswith(f"status: updating - Updating to {NEW}:")]
-    for step in ("installing Python packages", "downloading the model", "installing the services",
+    for step in ("installing Python packages", "checking the model", "installing the services",
                  "writing labels", "switching the web UI", "restarting", "checking"):
         assert any(step in line for line in steps), step
 

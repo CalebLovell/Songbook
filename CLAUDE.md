@@ -25,7 +25,7 @@ On a station:
 | What | Where |
 | --- | --- |
 | Code checkout and venv | `~/songbook`, `~/songbook/.venv` |
-| Models | `~/songbook/station/model/` (V3 classifier downloaded by `station/bin/songbook-models`) |
+| Models | `~/songbook/station/model/` (V3 classifier in git, checked by `station/bin/songbook-models`) |
 | Settings | `/etc/songbook/songbook.conf` (a real file owned by the station user) |
 | Web UI password | `/etc/songbook/web-ui/auth.conf` |
 | Data | `~/songbook-data`: `songbook.db`, `clips/By_Date/`, `lists/`, `backups/`, `incoming/` (tmpfs) |

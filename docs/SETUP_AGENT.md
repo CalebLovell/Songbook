@@ -105,7 +105,7 @@ Review and Species Filter pages, twice, that the prompt shows nothing as they ty
 Caps Lock.
 
 The installer puts the code in `~/songbook` (with its Python environment in `~/songbook/.venv`),
-downloads the BirdNET+ V3.0 model into `~/songbook/station/model`, writes the settings to
+with the BirdNET+ V3.0 model in `~/songbook/station/model`, writes the settings to
 `/etc/songbook/songbook.conf`, keeps recordings, clips and the database (`songbook.db`) in
 `~/songbook-data`, installs Node 22 into `/opt/songbook-node` and the web UI into
 `~/songbook-web`. It renames the Pi `songbook`, or `songbook-2` and so on if that name is taken

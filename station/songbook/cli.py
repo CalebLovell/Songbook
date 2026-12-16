@@ -15,7 +15,7 @@ from songbook.config import Settings, SettingsSource, default_config_path
 MODEL_DIR = Path(__file__).resolve().parent.parent / "model"
 CLASSIFIER_FILE = "BirdNET+_V3.0_Global_12K_FP16_pruned.tflite"
 LABELS_CSV_FILE = "BirdNET+_V3.0_Global_12K_Labels.csv"
-DOWNLOADED_MD5 = {
+CHECKED_MD5 = {
     CLASSIFIER_FILE: "a3575f46173acbe089cabe076b85998b",
     LABELS_CSV_FILE: "bb25847af8a581e1382081382f01e762",
 }
@@ -23,6 +23,7 @@ COMMITTED_FILES = (
     "BirdNET+_Geomodel_V3.0.5_Global_14K_FP16.tflite",
     "BirdNET+_Geomodel_V3.0.5_Global_14K_Labels.txt",
     "V3_MODEL_LICENSE.txt",
+    "V3_ACCEPTABLE_USE.txt",
 )
 
 
@@ -69,7 +70,7 @@ def _size(n: float) -> str:
 
 def _check_models(out: list[str]) -> None:
     out.append(f"Models ({MODEL_DIR}):")
-    for name, expected in DOWNLOADED_MD5.items():
+    for name, expected in CHECKED_MD5.items():
         path = MODEL_DIR / name
         if not path.is_file():
             out.append(f"  {name}: missing")
@@ -79,7 +80,7 @@ def _check_models(out: list[str]) -> None:
         except OSError as exc:
             out.append(f"  {name}: unreadable ({exc})")
             continue
-        out.append(f"  {name}: {'md5 ok' if ok else 'MD5 MISMATCH (re-download it)'}")
+        out.append(f"  {name}: {'md5 ok' if ok else 'MD5 MISMATCH (run bin/songbook-models)'}")
     for name in COMMITTED_FILES + ("labels.txt",):
         out.append(f"  {name}: {'present' if (MODEL_DIR / name).is_file() else 'missing'}")
 

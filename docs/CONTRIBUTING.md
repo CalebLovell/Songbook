@@ -9,7 +9,7 @@ change before you build it.
 | Folder | What's in it |
 | --- | --- |
 | [`web-ui/`](../web-ui/README.md) | The website, built with React and TanStack Start. Its design rules are in [`DESIGN.md`](../web-ui/DESIGN.md). |
-| `station/` | Everything that runs on the Pi. `station/songbook/` is the Python package (`python -m songbook run` records and analyses, `check` prints the station's status), `station/bin/` the updater (`songbook-update`), unit installer, model download, password and uninstall scripts, `station/system/` the systemd unit and sudoers templates, `station/tests/` the tests. |
+| `station/` | Everything that runs on the Pi. `station/songbook/` is the Python package (`python -m songbook run` records and analyses, `check` prints the station's status), `station/bin/` the updater (`songbook-update`), unit installer, model check, password and uninstall scripts, `station/system/` the systemd unit and sudoers templates, `station/tests/` the tests. |
 | `docs/` | The setup guides and this file. |
 | `install.sh` | The one-line installer people run on a fresh Pi. |
 
@@ -56,16 +56,15 @@ The station's Python code has its own tests and lint. Run them in `station/`, so
 `.flake8` and `pyproject.toml` apply:
 
 ```bash
-pip install -r requirements.txt pytest flake8 pillow
-bin/songbook-models
+pip install -r requirements.txt pytest pytest-timeout flake8 pillow scipy
 ```
 
 ```bash
 python -m pytest && flake8 .
 ```
 
-`bin/songbook-models` downloads the BirdNET+ V3.0 model files the model tests need; without them
-(or without ffmpeg) those tests skip themselves.
+The BirdNET+ V3.0 model files are in git, in `model/`. Without ffmpeg the clip tests skip
+themselves.
 
 ## Changing station code
 

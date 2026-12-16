@@ -145,7 +145,7 @@ python_env() {
 
 # 5 ---------------------------------------------------------------------------------------------
 models() {
-    step "Downloading the BirdNET+ V3.0 model"
+    step "Checking the BirdNET+ V3.0 model"
     "$SRC/station/bin/songbook-models"
 }
 

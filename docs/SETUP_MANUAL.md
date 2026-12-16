@@ -69,8 +69,8 @@ Paste this into that terminal:
 curl -fsSL https://raw.githubusercontent.com/CalebLovell/Songbook/main/install.sh | bash
 ```
 
-1. Wait about 10 minutes. It installs Songbook into `~/songbook`, downloads the BirdNET+ V3.0
-   model, and keeps your recordings and detections in `~/songbook-data`.
+1. Wait about 10 minutes. It installs Songbook and the BirdNET+ V3.0 model into `~/songbook`,
+   and keeps your recordings and detections in `~/songbook-data`.
 2. When asked, choose a password for the Songbook website. Nothing shows as you type. Type it
    twice.
 3. It prints the station's address and restarts the Pi. Note the address.

@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Download the BirdNET+ V3.0 classifier and its labels into station/model/, checking each md5.
-# Files already there with the right md5 are kept. Exits 1 if a download or check fails. On
-# success the last line says whether anything changed: "songbook-models: model files updated" or
-# "songbook-models: model files up to date" (the updater restarts songbook.service on the first).
-# Overrides (for tests): MODEL_DIR, BASE_URL.
+# Check the BirdNET+ V3.0 classifier and its labels in station/model/ against their md5s. Both files
+# are in git, so a missing or damaged one is restored from the checked-out commit: nothing is
+# downloaded. Exits 1 if a file can't be restored. On success the last line says whether anything
+# changed: "songbook-models: model files updated" or "songbook-models: model files up to date"
+# (the updater restarts songbook.service on the first).
+# Overrides (for tests): REPO (the git checkout holding station/model), MODEL_DIR.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-MODEL_DIR=${MODEL_DIR:-$SCRIPT_DIR/../model}
-BASE_URL=${BASE_URL:-https://zenodo.org/records/24362980/files}
+REPO=${REPO:-$(cd "$SCRIPT_DIR/../.." && pwd)}
+MODEL_DIR=${MODEL_DIR:-$REPO/station/model}
 
 # name md5
 FILES=(
@@ -36,29 +37,29 @@ md5_of() {
     fi
 }
 
-fetch() {
+check() {
     local name=$1 expected=$2 target tmp actual
     target=$MODEL_DIR/$name
     if [[ -f $target ]] && [[ $(md5_of "$target") == "$expected" ]]; then
-        echo "$name: already present"
+        echo "$name: present"
         return 0
     fi
     tmp=$(mktemp "$MODEL_DIR/.$name.XXXXXX")
     TEMP_FILES+=("$tmp")
-    echo "$name: downloading"
-    if ! curl -fL --retry 3 --connect-timeout 20 --max-time 1800 -sS -o "$tmp" "$BASE_URL/$name?download=1"; then
-        echo "songbook-models: could not download $name from $BASE_URL" >&2
+    echo "$name: missing or damaged; restoring it from git"
+    if ! git -C "$REPO" show "HEAD:station/model/$name" >"$tmp" 2>/dev/null; then
+        echo "songbook-models: $name is not in the git checkout at $REPO" >&2
         return 1
     fi
     actual=$(md5_of "$tmp")
     if [[ $actual != "$expected" ]]; then
-        echo "songbook-models: $name has md5 $actual, expected $expected; not installed" >&2
+        echo "songbook-models: $name in git has md5 $actual, expected $expected; not installed" >&2
         return 1
     fi
     chmod 0644 "$tmp"
     mv -f -- "$tmp" "$target"
     CHANGED=1
-    echo "$name: installed"
+    echo "$name: restored"
 }
 
 main() {
@@ -66,10 +67,10 @@ main() {
     mkdir -p "$MODEL_DIR"
     for entry in "${FILES[@]}"; do
         # shellcheck disable=SC2086
-        fetch $entry || failed=1
+        check $entry || failed=1
     done
     if ((failed)); then
-        echo "songbook-models: the BirdNET+ V3.0 model files are incomplete; run this again to retry" >&2
+        echo "songbook-models: the BirdNET+ V3.0 model files are incomplete" >&2
         exit 1
     fi
     if ((CHANGED)); then

@@ -15,7 +15,7 @@ from songbook.labels import labels_need_writing, write_labels
 STATION = Path(__file__).resolve().parent.parent
 MODEL_DIR = STATION / "model"
 CSV_NAME = "BirdNET+_V3.0_Global_12K_Labels.csv"
-needs_csv = pytest.mark.skipif(not (MODEL_DIR / CSV_NAME).is_file(), reason="classifier labels CSV not downloaded")
+needs_csv = pytest.mark.skipif(not (MODEL_DIR / CSV_NAME).is_file(), reason="classifier labels CSV missing")
 
 SMALL_CSV = (
     "ix,birdnet_id,scientific_name,common_name,taxon_group,common_name_de,common_name_zh,common_name_zh-CN\n"
@@ -130,18 +130,18 @@ def test_check_reports_data(tmp_path, small_dir, monkeypatch, capsys):
     assert "2026-12-12 06:31:18 Blue Jay" in out
     assert "a.wav" in out
     assert "dropped recordings: 3" in out.lower()
-    for name in cli.DOWNLOADED_MD5:
+    for name in cli.CHECKED_MD5:
         line = next(line for line in out.splitlines() if name in line)
         assert "mismatch" in line.lower(), line
 
 
-def test_check_reports_missing_downloads(tmp_path, small_dir, monkeypatch, capsys):
+def test_check_reports_missing_model_files(tmp_path, small_dir, monkeypatch, capsys):
     (small_dir / CSV_NAME).unlink()
     monkeypatch.setenv("SONGBOOK_CONF", str(write_conf(tmp_path, tmp_path / "data")))
     monkeypatch.setattr(cli, "MODEL_DIR", small_dir)
     assert cli.main(["check"]) == 0
     out = capsys.readouterr().out
-    for name in cli.DOWNLOADED_MD5:
+    for name in cli.CHECKED_MD5:
         line = next(line for line in out.splitlines() if name in line)
         assert "missing" in line.lower(), line
 

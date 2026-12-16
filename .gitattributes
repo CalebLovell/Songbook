@@ -2,3 +2,5 @@
 *.sh text eol=lf
 station/bin/* text eol=lf
 station/system/* text eol=lf
+# The model files are checked by md5 (station/bin/songbook-models): never convert them.
+station/model/BirdNET+_* -text

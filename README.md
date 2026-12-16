@@ -116,7 +116,7 @@ Found a bug or have an idea? [Open an issue](https://github.com/CalebLovell/Song
   BirdNET team at the K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of
   Ornithology) and Chemnitz University of Technology, released under the Apache License 2.0
   ([model licence](station/model/V3_MODEL_LICENSE.txt)). Use them responsibly, as the BirdNET
-  team's acceptable-use guidance asks. Songbook isn't affiliated with or endorsed by them.
+  team's [acceptable-use policy](station/model/V3_ACCEPTABLE_USE.txt) asks. Songbook isn't affiliated with or endorsed by them.
 - **Songbook began** as a fork of [BirdNET-Pi](https://github.com/mcguirepr89/BirdNET-Pi) by
   [@mcguirepr89](https://github.com/mcguirepr89), continued by
   [@Nachtzuster](https://github.com/Nachtzuster/BirdNET-Pi), and takes inspiration from

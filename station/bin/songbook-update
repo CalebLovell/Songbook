@@ -21,8 +21,8 @@
 # logging each skipped step), SONGBOOK_MODELS (a songbook-models to run even then).
 #
 # A nightly (--auto) or manual run that installs nothing still re-checks the model files
-# (songbook-models only downloads on an md5 mismatch), so a missing or corrupt model repairs
-# itself. --check never does: the web UI waits on it.
+# (songbook-models restores a file from git on an md5 mismatch), so a missing or corrupt model
+# repairs itself. --check never does: the web UI waits on it.
 set -Eeuo pipefail
 
 SELF=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")
@@ -179,8 +179,8 @@ find_latest() {
 
 # --- model check -------------------------------------------------------------------------------
 # Re-run songbook-models as the station user and restart songbook.service if it replaced a file.
-# Only logs on failure (no network, say): the status of the update check is left alone. Skipped
-# under --check, which the web UI waits on: a re-download would hold its request for many minutes.
+# Only logs on failure: the status of the update check is left alone. Skipped under --check, which
+# the web UI waits on.
 refresh_models() {
     local models=${SONGBOOK_MODELS:-$SRC/station/bin/songbook-models} out rc=0
     [[ $MODE != check ]] || return 0
@@ -251,11 +251,11 @@ apply() {
         try "installing Python packages failed" \
             as_user_fn sb_pip "$SRC/.venv/bin/python" install -q -r "$SRC/station/requirements.txt" || return 1
     fi
-    step "downloading the model"
+    step "checking the model"
     if [[ $SKIP == 1 ]]; then
         skipped "songbook-models"
     else
-        try "downloading the model failed" as_user "$SRC/station/bin/songbook-models" || return 1
+        try "checking the model failed" as_user "$SRC/station/bin/songbook-models" || return 1
     fi
     step "installing the services"
     if [[ $SKIP == 1 ]]; then
