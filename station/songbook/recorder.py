@@ -83,7 +83,10 @@ def redact(text: str) -> str:
 
 
 def _recording_key(s: Settings) -> tuple[Any, ...]:
-    return (s.rtsp_stream, s.rec_card, s.channels, s.recording_length)
+    """What recording depends on: the settings, and the microphone "default" resolves to, so one
+    plugged in after the station started is picked up."""
+    device = None if s.rtsp_stream else capture_device(s.rec_card)
+    return (s.rtsp_stream, s.rec_card, device, s.channels, s.recording_length)
 
 
 def _wait(event: threading.Event, seconds: float) -> None:
@@ -227,7 +230,7 @@ class Recorder:
             if self._paused:
                 return
             if self._children and key != self._key:
-                log.info("recording settings changed; restarting recording")
+                log.info("recording settings or microphone changed; restarting recording")
                 self._stop_children()
             if not self._children:
                 self._key = key

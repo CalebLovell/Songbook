@@ -267,6 +267,15 @@ name_is_ours_or_free() {
     [[ -n $ip ]] && [[ " $(hostname -I 2>/dev/null) " == *" $ip "* ]]
 }
 
+# set_hosts_name NAMES: the 127.0.1.1 line of /etc/hosts lists NAMES.
+set_hosts_name() {
+    if grep -q '^127\.0\.1\.1[[:space:]]' /etc/hosts; then
+        sudo sed -i --follow-symlinks "s/^127\.0\.1\.1[[:space:]].*/127.0.1.1\t$1/" /etc/hosts
+    else
+        printf '127.0.1.1\t%s\n' "$1" | sudo tee -a /etc/hosts >/dev/null
+    fi
+}
+
 set_hostname() {
     step "Naming this station"
     local name="" n
@@ -278,19 +287,16 @@ set_hostname() {
         fi
     done
     [[ -n $name ]] || die "songbook, songbook-2 … songbook-20 are all taken on this network"
-    # Hosts and user-data first, so the new name resolves the moment it is set
+    # Until the rename, /etc/hosts lists the old name beside the new one, so both resolve
     # (otherwise sudo warns "unable to resolve host" and waits on DNS).
-    if grep -q '^127\.0\.1\.1[[:space:]]' /etc/hosts; then
-        sudo sed -i --follow-symlinks "s/^127\.0\.1\.1[[:space:]].*/127.0.1.1\t$name/" /etc/hosts
-    else
-        printf '127.0.1.1\t%s\n' "$name" | sudo tee -a /etc/hosts >/dev/null
-    fi
+    set_hosts_name "$name $(hostname)"
     if [[ -f /boot/firmware/user-data ]] && grep -q '^hostname:' /boot/firmware/user-data; then
         sudo sed -i --follow-symlinks "s/^hostname:.*/hostname: $name/" /boot/firmware/user-data
     fi
     if [[ $(hostname) != "$name" ]]; then
         sudo hostnamectl set-hostname "$name"
     fi
+    set_hosts_name "$name"
     sudo systemctl enable avahi-daemon >/dev/null
     sudo systemctl restart avahi-daemon
     info "This station is $name.local"

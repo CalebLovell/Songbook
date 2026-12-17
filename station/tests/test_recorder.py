@@ -197,6 +197,31 @@ def test_delay_resets_after_a_long_run(tmp_path):
     assert delays[:4] == [2, 4, 2, 4]
 
 
+def test_a_microphone_plugged_in_later_restarts_children(tmp_path, monkeypatch):
+    import songbook.recorder as recorder_mod
+    device = ["default"]
+    monkeypatch.setattr(recorder_mod, "capture_device", lambda rec_card: device[0])
+    procs = []
+
+    def popen(*args, **kw):
+        proc = subprocess.Popen(*args, **kw)
+        procs.append(proc)
+        return proc
+
+    rec = Recorder(FakeSource(Settings(rec_card="default")), tmp_path, command_factory=sleeping, popen=popen,
+                   poll_s=0.01)
+    stop, t = run_in_thread(rec)
+    try:
+        assert wait_for(lambda: len(procs) == 1)
+        device[0] = "default:CARD=Microphone"
+        assert wait_for(lambda: len(procs) == 2)
+        assert procs[0].wait(10) is not None
+        assert procs[1].poll() is None
+    finally:
+        stop.set()
+        t.join(15)
+
+
 def test_settings_change_restarts_children(tmp_path):
     source = FakeSource(Settings(rec_card="default"))
     seen = []
