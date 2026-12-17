@@ -566,13 +566,23 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   Until today's first detection everything shows yesterday, so the page isn't
   blank overnight. Live carries no Highlights and no audio stream: Highlights
   belong to Timeline with its Share, and Listen is a Station card.
-- **Display** (`/display`, the Display button on Today) is for a screen on a wall: the
-  day's species count, its detections and the perched collage on bare `--paper`, with no
-  sidebar, cards, names or links. Type and margins scale with the screen, not the root
-  font. Close fades in on a touch or a mouse move and the cursor hides with it. Screens
-  without a browser get the same layout as a picture from `/api/display`, drawn at
-  the size they ask for (`lib/display-image.ts`); in black and white the paintings are
-  dithered and outlined. Change both together. `docs/DISPLAYS.md` is the owner's guide.
+- **Display** (`/display`, the Display button on Today) is for a screen on a wall, on
+  bare `--paper` with no sidebar or cards, and it never links into the rest of the site.
+  One header line: the wordmark on the left, three dots in the middle (Birds, List,
+  Activity) and the counts on the right ("Yesterday", when it is, then detections and
+  species, as the Timeline summary sets them). A sideways swipe, the dots or the arrow
+  keys move between the views: the perched collage, a list of every bird busiest first
+  (two columns where they fit, zebra rows, "Last heard" under the name) and the day by
+  hour on the house heat ramp, square cells and names that truncate. Tapping a bird in
+  any of them opens its page in place: painting, moss name over the bark binomial,
+  Detections, First heard and Last heard as kicker and figure, and its hours as bars;
+  Back returns to the view. A minute untouched goes back to the collage. Type and
+  margins scale with the screen (one font size set on the page, everything else in
+  `em`), not the root font. Close fades in on a touch or a mouse move and the cursor
+  hides with it. Screens without a browser get the collage and header as a picture from
+  `/api/display`, drawn at the size they ask for (`lib/display-image.ts`, wordmark from
+  `scripts/render-display-wordmark.ts`); in black and white the paintings are dithered
+  and outlined. Change both together. `docs/DISPLAYS.md` is the owner's guide.
 - **Highlights**: the rules are pure and belong to Timeline
   (`lib/highlights-data.ts`), with thresholds and their guide together in
   `lib/highlight-thresholds.ts`. A day with no recordings means the station was

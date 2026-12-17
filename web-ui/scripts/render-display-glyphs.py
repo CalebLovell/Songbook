@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 SIZE = 80
 TEXTS = (
-    "0123456789, species today yesterday detection detections No birds yet "
+    "0123456789, species today Yesterday yesterday · detection detections No birds yet "
     "Station offline Check the station’s power and Wi-Fi. "
     "Set up this display On your phone, join the Wi-Fi network Songbook Display. "
     "Open any web page to choose your Wi-Fi"

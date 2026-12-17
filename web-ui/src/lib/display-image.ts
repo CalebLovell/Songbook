@@ -1,3 +1,5 @@
+import { inflateSync } from "node:zlib";
+
 import {
 	type CollageBird,
 	type CollagePainting,
@@ -21,6 +23,7 @@ import {
 	textWidth,
 } from "~/lib/display-raster.ts";
 import { displayText } from "~/lib/display-text.ts";
+import { DISPLAY_WORDMARK } from "~/lib/display-wordmark.ts";
 
 export type DisplayScreen = {
 	width: number;
@@ -124,6 +127,84 @@ function maskOf(source: Pixels, { bounds }: CollagePainting): CollageMask {
 	return { width, height, filled };
 }
 
+let wordmark: Pixels | null = null;
+
+function wordmarkPixels(): Pixels {
+	wordmark ??= {
+		width: DISPLAY_WORDMARK.width,
+		height: DISPLAY_WORDMARK.height,
+		data: new Uint8ClampedArray(
+			inflateSync(Buffer.from(DISPLAY_WORDMARK.rgba, "base64")),
+		),
+	};
+	return wordmark;
+}
+
+/** The wordmark on the left, the day's counts on the right, as in the browser. */
+function drawHeader(
+	picture: Picture,
+	day: DisplayDay,
+	screen: DisplayScreen,
+	palette: Palette,
+	box: Area,
+) {
+	const unit = unitOf(screen);
+	const size = Math.max(11, 15 * unit);
+	const middle = box.y + box.height / 2;
+	const text = displayText(day);
+	const bold = (words: string): Line => ({
+		font: DISPLAY_FONTS.bold,
+		size,
+		text: words,
+		color: palette.text,
+	});
+	const plain = (words: string): Line => ({
+		font: DISPLAY_FONTS.regular,
+		size,
+		text: words,
+		color: palette.note,
+	});
+	const counts = [
+		bold(text.detections),
+		plain(` ${text.detectionsWord}  \u00b7  `),
+		bold(text.species),
+		plain(` ${text.speciesWord}`),
+	];
+	const widthOf = (lines: Line[]) =>
+		lines.reduce((sum, l) => sum + textWidth(l.font, l.size, l.text), 0);
+	const source = wordmarkPixels();
+	const markHeight = Math.round(23 * unit);
+	const markWidth = Math.round((markHeight * source.width) / source.height);
+	const gap = 16 * unit;
+	if (
+		text.day &&
+		widthOf(counts) + markWidth + gap <
+			box.width - widthOf([plain(`${text.day}  \u00b7  `)])
+	)
+		counts.unshift(plain(`${text.day}  \u00b7  `));
+	// A narrow screen keeps the counts and drops the wordmark.
+	if (widthOf(counts) + gap + markWidth <= box.width) {
+		const mark = scalePainting(
+			source,
+			[0, 0, 480, (480 * source.height) / source.width],
+			markWidth,
+			markHeight,
+		);
+		drawBird(
+			picture,
+			mark,
+			box.x,
+			Math.round(middle - markHeight * 0.62),
+			screen.colors,
+		);
+	}
+	let left = box.x + box.width - widthOf(counts);
+	for (const line of counts) {
+		write(picture, line, left, middle - size * 0.62, screen.colors);
+		left += textWidth(line.font, line.size, line.text);
+	}
+}
+
 /** The day's birds, sized by how often each was heard, on a screen of any size. */
 export async function drawDay(
 	screen: DisplayScreen,
@@ -134,37 +215,21 @@ export async function drawDay(
 	const palette = PALETTES[colors];
 	const picture = blankPicture(width, height, palette.ground);
 	const unit = unitOf(screen);
-	const margin = Math.round(18 * unit);
+	const margin = Math.round(16 * unit);
 	const room = width - margin * 2;
-	const words = displayText(day);
-	const title = fitLine(
-		{
-			font: DISPLAY_FONTS.bold,
-			size: Math.max(15, 34 * unit),
-			text: words.title,
-			color: palette.text,
-		},
-		room,
-	);
-	const note: Line = {
-		font: DISPLAY_FONTS.regular,
-		size: title.size * 0.76,
-		text: words.note,
-		color: palette.note,
-	};
-	write(picture, title, margin, margin, colors);
-	const noteWidth = textWidth(note.font, note.size, note.text);
-	// A narrow screen keeps only the species count.
-	if (textWidth(title.font, title.size, title.text) + noteWidth < room * 0.94) {
-		const top = margin + (title.size - note.size) * 0.92;
-		write(picture, note, width - margin - noteWidth, top, colors);
-	}
-	const top = Math.round(margin + title.size * LINE_HEIGHT);
+	const headerHeight = Math.round(36 * unit);
+	drawHeader(picture, day, screen, palette, {
+		x: margin,
+		y: Math.round(margin / 2),
+		width: room,
+		height: headerHeight,
+	});
+	const top = Math.round(margin / 2 + headerHeight);
 	const area = {
 		x: margin,
 		y: top,
 		width: room,
-		height: height - top - Math.round(margin * 0.7),
+		height: height - top - Math.round(margin * 0.75),
 	};
 	const birds = collageBirdsFrom(day.species)
 		.sort((a, b) => b.count - a.count)
