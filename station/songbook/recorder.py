@@ -26,14 +26,41 @@ _URL_USERINFO = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)[^/\s@]+@")
 
 CommandFactory = Callable[[Settings, Path], "list[list[str]]"]
 
+ASOUND = Path("/proc/asound")
+ALSA_CONFIGS = (Path("/etc/asound.conf"), Path.home() / ".asoundrc")
 
-def recording_commands(settings: Settings, incoming: Path) -> list[list[str]]:
+
+def _can_record(card: Path) -> bool:
+    return any(card.glob("pcm*c"))
+
+
+def capture_device(rec_card: str, asound: Path = ASOUND, alsa_configs: tuple[Path, ...] = ALSA_CONFIGS) -> str:
+    """The device arecord should open for REC_CARD. ALSA's "default" is the first sound card, which
+    on a Pi is the headphone jack and can't record, so "default" becomes the first card that can,
+    unless an ALSA config file says what default means."""
+    if rec_card != "default" or any(c.exists() for c in alsa_configs):
+        return rec_card
+    cards = sorted(asound.glob("card[0-9]*"), key=lambda p: int(p.name[4:]))
+    if not cards or _can_record(cards[0]):
+        return rec_card
+    for card in cards:
+        if _can_record(card):
+            try:
+                return f"default:CARD={(card / 'id').read_text().strip()}"
+            except OSError:
+                return f"default:CARD={card.name[4:]}"
+    return rec_card
+
+
+def recording_commands(settings: Settings, incoming: Path, asound: Path = ASOUND,
+                       alsa_configs: tuple[Path, ...] = ALSA_CONFIGS) -> list[list[str]]:
     """One arecord command for the microphone, or one ffmpeg command per stream URL."""
     incoming = Path(incoming)
     length = str(settings.recording_length)
     channels = str(settings.channels)
     if not settings.rtsp_stream:
-        return [["arecord", "-q", "-D", settings.rec_card, "-f", "S16_LE", "-c", channels, "-r", str(SAMPLE_RATE),
+        device = capture_device(settings.rec_card, asound, alsa_configs)
+        return [["arecord", "-q", "-D", device, "-f", "S16_LE", "-c", channels, "-r", str(SAMPLE_RATE),
                  "-t", "wav", "--max-file-time", length, "--use-strftime",
                  str(incoming / "%Y-%m-%d-songbook-%H:%M:%S.wav")]]
     cmds = []

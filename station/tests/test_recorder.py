@@ -20,9 +20,9 @@ def flag(cmd, name):
 
 # ---- recording_commands
 
-def test_microphone_command():
+def test_microphone_command(tmp_path):
     s = Settings(channels=2, recording_length=15, rec_card="default")
-    cmds = recording_commands(s, INCOMING)
+    cmds = recording_commands(s, INCOMING, asound=tmp_path, alsa_configs=())
     assert len(cmds) == 1
     cmd = cmds[0]
     assert cmd[0] == "arecord"
@@ -40,6 +40,47 @@ def test_microphone_command():
 def test_microphone_command_follows_settings():
     cmd = recording_commands(Settings(channels=1, recording_length=30, rec_card="hw:1,0"), INCOMING)[0]
     assert (flag(cmd, "-D"), flag(cmd, "-c"), flag(cmd, "--max-file-time")) == ("hw:1,0", "1", "30")
+
+
+def sound_cards(root, *cards):
+    """A fake /proc/asound: each card is (id, can_record)."""
+    for n, (ident, records) in enumerate(cards):
+        card = root / f"card{n}"
+        card.mkdir(parents=True)
+        (card / "id").write_text(ident + "\n")
+        (card / ("pcm0c" if records else "pcm0p")).mkdir()
+    return root
+
+
+def test_default_skips_a_first_card_that_cannot_record(tmp_path):
+    asound = sound_cards(tmp_path, ("Headphones", False), ("Microphone", True), ("vc4hdmi0", False))
+    cmd = recording_commands(Settings(rec_card="default"), INCOMING, asound=asound, alsa_configs=())[0]
+    assert flag(cmd, "-D") == "default:CARD=Microphone"
+
+
+def test_default_stays_when_the_first_card_records(tmp_path):
+    asound = sound_cards(tmp_path, ("Microphone", True), ("Headphones", False))
+    cmd = recording_commands(Settings(rec_card="default"), INCOMING, asound=asound, alsa_configs=())[0]
+    assert flag(cmd, "-D") == "default"
+
+
+def test_default_stays_without_any_card_that_records(tmp_path):
+    asound = sound_cards(tmp_path, ("Headphones", False))
+    assert recording_commands(Settings(rec_card="default"), INCOMING, asound=asound, alsa_configs=())[0][3] == "default"
+
+
+def test_an_alsa_config_file_decides_what_default_means(tmp_path):
+    asound = sound_cards(tmp_path / "asound", ("Headphones", False), ("Microphone", True))
+    conf = tmp_path / "asound.conf"
+    conf.write_text("defaults.pcm.card 1\n")
+    cmd = recording_commands(Settings(rec_card="default"), INCOMING, asound=asound, alsa_configs=(conf,))[0]
+    assert flag(cmd, "-D") == "default"
+
+
+def test_a_named_device_is_used_as_given(tmp_path):
+    asound = sound_cards(tmp_path, ("Headphones", False), ("Microphone", True))
+    cmd = recording_commands(Settings(rec_card="hw:2,0"), INCOMING, asound=asound, alsa_configs=())[0]
+    assert flag(cmd, "-D") == "hw:2,0"
 
 
 def test_stream_commands():
