@@ -45,6 +45,8 @@ export function DisplayMode({
 	const { active, touches, wake } = useRecentlyTouched();
 	const bird = open ? day?.species.find((b) => b.comName === open) : undefined;
 	const empty = day?.species.length === 0;
+	// The views' dots sit along the bottom, except on a bird or an empty day.
+	const dots = Boolean(day) && !empty && !bird;
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: each touch starts the wait again
 	useEffect(() => {
@@ -73,19 +75,20 @@ export function DisplayMode({
 	return (
 		<div
 			className={cn(
-				"relative flex h-dvh flex-col overflow-hidden bg-paper px-[1em] pt-[0.5em] pb-[1em]",
+				"relative flex h-dvh flex-col overflow-hidden bg-paper px-[1em] pt-[0.5em]",
+				dots ? "pb-0" : "pb-[1em]",
 				!active && "cursor-none",
 			)}
 			style={{ fontSize: "clamp(14px, min(2.1vw, 3.6vh), 32px)" }}
 			onPointerMove={wake}
 			onPointerDown={wake}
 		>
-			<header className="grid h-[2.2em] shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-[1em]">
+			<header className="flex h-[2.2em] shrink-0 items-center justify-between gap-[1em]">
 				{bird ? (
 					<Button
 						variant="ghost"
 						icon={ChevronLeft}
-						className="-ms-[0.5em] h-[2em] justify-self-start px-[0.5em] text-[1em] text-moss"
+						className="-ms-[0.5em] h-[2em] shrink-0 px-[0.5em] text-[1em] text-moss"
 						onClick={() => setOpen(null)}
 					>
 						Back
@@ -94,13 +97,12 @@ export function DisplayMode({
 					<button
 						type="button"
 						aria-label="Birds"
-						className="justify-self-start rounded-sm"
+						className="shrink-0 rounded-sm"
 						onClick={() => setView(0)}
 					>
 						<SongbookWordmark className="text-[1.15em] text-moss" />
 					</button>
 				)}
-				{bird || empty ? <span /> : <ViewDots view={view} onChange={setView} />}
 				<p className="flex min-w-0 items-center justify-end gap-[0.5em] truncate text-[0.9em] text-muted-foreground">
 					{offline ? (
 						"Station offline"
@@ -140,6 +142,11 @@ export function DisplayMode({
 					</>
 				) : null}
 			</main>
+			{dots ? (
+				<footer className="flex h-[1.9em] shrink-0 items-center justify-center">
+					<ViewDots view={view} onChange={setView} />
+				</footer>
+			) : null}
 			<ButtonLink
 				to="/today"
 				variant="outline"

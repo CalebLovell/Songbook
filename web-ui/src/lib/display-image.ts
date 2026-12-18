@@ -337,30 +337,10 @@ function drawHeader(
 			height: box.y + box.height,
 			place: { view: "birds", page: 0, bird: null },
 		});
-		const pitch = 27 * unit;
-		const first = box.x + box.width / 2 - pitch;
-		DISPLAY_VIEWS.forEach((view, index) => {
-			const x = first + index * pitch;
-			const on = view === place.view;
-			fillDot(
-				picture,
-				x,
-				middle,
-				4.2 * unit,
-				on ? palette.moss : palette.track,
-				screen.colors === "ink",
-			);
-			hits.push({
-				x: x - pitch / 2,
-				y: 0,
-				width: pitch,
-				height: box.y + box.height,
-				place: { view, page: 0, bird: null },
-			});
-		});
 	}
-	// The counts give way to the dots: first the day, then the detections.
-	const room = box.width / 2 - 27 * unit * 1.6;
+	// The counts give way when the screen is narrow: first the day, then the
+	// detections.
+	const room = box.width - leftWidth - 24 * unit;
 	if (text.day && total(counts) + total([plain(`${text.day}  ·  `)]) <= room)
 		counts.unshift(plain(`${text.day}  ·  `));
 	if (total(counts) > room) counts.splice(0, counts.length - 2);
@@ -422,6 +402,13 @@ function frameFor(
 		height: headerHeight,
 	});
 	const top = Math.round(margin / 2 + headerHeight);
+	// The views' dots sit centred in a band along the bottom; a bird page has
+	// none, and keeps the same margin below as at the sides.
+	const footer = place.bird ? margin : Math.round(30 * unit);
+	if (!place.bird)
+		hits.push(
+			...drawDots(picture, place, screen, palette, height - footer / 2),
+		);
 	return {
 		picture,
 		palette,
@@ -431,12 +418,44 @@ function frameFor(
 			x: margin,
 			y: top,
 			width: room,
-			// The same margin below as at the sides; a view sits its rows on it
-			// and leaves what's spare between them and the header.
-			height: height - top - margin,
+			// A view sits its rows on the bottom and leaves what's spare between
+			// them and the header.
+			height: height - top - footer,
 		},
 		hits,
 	};
+}
+
+/** The three views as dots, the one shown filled; each dot opens its view. */
+function drawDots(
+	picture: Picture,
+	place: DisplayPlace,
+	screen: DisplayScreen,
+	palette: Palette,
+	middle: number,
+): Hit[] {
+	const unit = unitOf(screen);
+	const pitch = 27 * unit;
+	const first = screen.width / 2 - pitch;
+	return DISPLAY_VIEWS.map((view, index) => {
+		const x = first + index * pitch;
+		fillDot(
+			picture,
+			x,
+			middle,
+			4.2 * unit,
+			view === place.view ? palette.moss : palette.track,
+			screen.colors === "ink",
+		);
+		return {
+			x: x - pitch / 2,
+			// The band, no higher: a row above may be tapped near its foot.
+			y: 2 * middle - screen.height,
+			width: pitch,
+			height: 2 * (screen.height - middle),
+			place: { view, page: 0, bird: null },
+		};
+	});
 }
 
 function hitsAt(hits: Hit[]) {

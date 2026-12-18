@@ -16,7 +16,7 @@ Open **Today** on your station and choose **Display**, or go straight to
 `http://songbook.local/display`. It updates by itself. Touch the screen or move the mouse to bring
 up **Close**.
 
-Swipe sideways (or use the dots at the top) for a list of the day's birds and their day by hour.
+Swipe sideways (or use the dots along the bottom) for a list of the day's birds and their day by hour.
 Tap any bird to see its page. Left alone for a minute, it goes back to the birds.
 
 - **Keep the screen on:** set the device never to sleep. The page can only ask for that itself when
