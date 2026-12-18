@@ -27,6 +27,7 @@ GROUPS_FILE = "species_groups.txt"
 
 _NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})-songbook-(?:RTSP_(\d+)-)?(\d{2}:\d{2}:\d{2})\.wav$")
 _MIN_VOICE_DEPTH = 10
+TOUCH_S = 0.1  # windows this close (or overlapping) belong to one run
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,15 @@ class Detection:
     start_s: float
     end_s: float
     recording: RecordingInfo
+
+
+@dataclass(frozen=True)
+class Run:
+    """One species' touching or overlapping windows: the best window's detection and the run's extent."""
+
+    detection: Detection
+    start_s: float
+    end_s: float
 
 
 @dataclass(frozen=True)
@@ -228,3 +238,21 @@ def pick_detections(recording: RecordingInfo, preds: list[Prediction | None], se
                 cutoff=settings.confidence, week=week, sensitivity=settings.sensitivity,
                 overlap=settings.overlap, start_s=start_s, end_s=end_s, recording=recording))
     return out
+
+
+def merge_runs(detections: list[Detection]) -> list[Run]:
+    """One Run per species per bout: windows of the same species that touch or overlap merge, keeping the
+    highest-scoring window (the first on a tie). Ordered by run start."""
+    out: list[Run] = []
+    open_runs: dict[str, Run] = {}
+    for d in sorted(detections, key=lambda d: d.start_s):
+        run = open_runs.get(d.sci)
+        if run is not None and d.start_s <= run.end_s + TOUCH_S:
+            best = d if d.confidence > run.detection.confidence else run.detection
+            open_runs[d.sci] = Run(best, run.start_s, max(run.end_s, d.end_s))
+        else:
+            if run is not None:
+                out.append(run)
+            open_runs[d.sci] = Run(d, d.start_s, d.end_s)
+    out.extend(open_runs.values())
+    return sorted(out, key=lambda r: r.start_s)

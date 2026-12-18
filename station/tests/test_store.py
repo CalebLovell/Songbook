@@ -207,6 +207,79 @@ def test_retry_succeeds_when_lock_released(env):
     assert len(rows(env[1])) == 1
 
 
+# ---- one ffmpeg run per recording
+
+def ffmpeg_spy(monkeypatch, fail_batches=False):
+    """Record every clip-cutting ffmpeg run's output count; optionally fail the multi-clip runs."""
+    runs = []
+    real_run = subprocess.run
+
+    def spy(cmd, **kw):
+        outputs = cmd.count("libmp3lame")
+        if outputs:
+            runs.append(outputs)
+            if fail_batches and outputs > 1:
+                return subprocess.CompletedProcess(cmd, 1, b"", b"simulated failure")
+        return real_run(cmd, **kw)
+
+    monkeypatch.setattr(store_mod.subprocess, "run", spy)
+    return runs
+
+
+def three():
+    return [det(start_s=0.0, common="Blue Jay"), det(start_s=6.0), det(start_s=12.0, common="Song Sparrow")]
+
+
+@needs_ffmpeg
+def test_one_ffmpeg_run_cuts_every_clip_of_a_recording(env, monkeypatch):
+    runs = ffmpeg_spy(monkeypatch)
+    assert make(env).save(three()) == 3
+    assert runs == [3]
+    clips = {p.name.split("-")[0]: p for p in env[2].rglob("*.mp3")}
+    assert {k: round(clip_seconds(v), 1) for k, v in clips.items()} == pytest.approx(
+        {"Blue_Jay": 4.5, "Eurasian_Wrens_Song": 6.0, "Song_Sparrow": 4.5}, abs=0.15)
+    assert not list(env[2].rglob(".tmp*"))
+
+
+@needs_ffmpeg
+def test_failed_batch_falls_back_to_one_clip_at_a_time(env, monkeypatch):
+    runs = ffmpeg_spy(monkeypatch, fail_batches=True)
+    assert make(env).save(three()) == 3
+    assert runs == [3, 1, 1, 1]
+    assert len(list(env[2].rglob("*.mp3"))) == 3
+    assert not list(env[2].rglob(".tmp*"))
+
+
+@needs_ffmpeg
+def test_one_bad_clip_in_a_failed_batch_loses_only_itself(env, monkeypatch):
+    ffmpeg_spy(monkeypatch, fail_batches=True)
+    s = make(env)
+    real_cut = s._cut
+    s._cut = lambda d, path, length: d.common != "Blue Jay" and real_cut(d, path, length)
+    assert s.save(three()) == 2
+    assert sorted(r[3] for r in rows(env[1])) == ["Eurasian Wren's Song", "Song Sparrow"]
+    assert len(list(env[2].rglob("*.mp3"))) == 2
+
+
+def test_batch_cuts_each_new_clip_once_and_reuses_existing(env):
+    s = make(env)
+    batches = []
+    created = []
+    s._cut = fake_cut(created)
+
+    def batch(items, length):
+        batches.append([path.name for _, path in items])
+        return set()  # nothing cut: every clip falls back to _cut
+
+    s._cut_batch = batch
+    s.save([det(start_s=0.0)])
+    assert batches == []  # a lone clip goes straight to _cut
+    jay = det(common="Blue Jay")
+    assert s.save([det(start_s=0.0), jay, jay, det(common="Song Sparrow")]) == 4
+    assert batches == [[store_mod.clip_name(jay), store_mod.clip_name(det(common="Song Sparrow"))]]
+    assert len(created) == 3
+
+
 # ---- caller contract: row count, any sqlite error -> StoreError
 
 def fake_cut(created):

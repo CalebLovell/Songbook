@@ -20,6 +20,7 @@ RETRY_DELAYS = (1, 2, 4, 8, 16)
 BUSY_TIMEOUT_MS = 10_000
 FFMPEG_TIMEOUT_S = 60
 _WINDOW_S = 3.0
+_MP3 = ("-vn", "-c:a", "libmp3lame", "-b:a", "128k", "-f", "mp3")
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS detections (
@@ -78,6 +79,16 @@ def clip_name(d: Detection) -> str:
     return f"{safe_name(d.common)}-{pct}-{d.date}-songbook-{stream}{d.time}.mp3"
 
 
+def _span(d: Detection, total: float, length: float) -> tuple[float, float]:
+    """Clip start and end (seconds into the recording): the window padded to `length`, inside the recording."""
+    pad = max(0.0, (length - _WINDOW_S) / 2)
+    return max(0.0, d.start_s - pad), min(total, d.end_s + pad)
+
+
+def _tmp_path(path: Path) -> Path:
+    return path.with_name(f".tmp-{os.getpid()}-{path.name}")
+
+
 def _is_busy(exc: sqlite3.OperationalError) -> bool:
     msg = str(exc).lower()
     return "locked" in msg or "busy" in msg
@@ -102,16 +113,19 @@ class Store:
         """Cut clips and insert one recording's rows in one transaction; rows saved, StoreError if it can't."""
         length = self._settings.current().extraction_length
         created: list[Path] = []
-        keep: list[tuple[Detection, str]] = []
         try:
-            for d in detections:
-                name = clip_name(d)
-                path = self._clip_path(d, name)
-                if path.exists():
-                    keep.append((d, name))
-                elif self._cut(d, path, length):
-                    created.append(path)
-                    keep.append((d, name))
+            planned = [(d, clip_name(d)) for d in detections]
+            paths = [self._clip_path(d, name) for d, name in planned]
+            new: dict[Path, Detection] = {}
+            for (d, _), path in zip(planned, paths):
+                if path not in new and not path.exists():
+                    new[path] = d
+            by_recording: dict[Path, list[tuple[Detection, Path]]] = {}
+            for path, d in new.items():
+                by_recording.setdefault(d.recording.path, []).append((d, path))
+            for items in by_recording.values():
+                self._cut_recording(items, length, created)
+            keep = [(d, name) for (d, name), path in zip(planned, paths) if path not in new or path in created]
             if keep:
                 self._insert(keep)
             return len(keep)
@@ -123,6 +137,53 @@ class Store:
     def _clip_path(self, d: Detection, name: str) -> Path:
         return self._clips / "By_Date" / d.date / safe_name(d.common) / name
 
+    def _cut_recording(self, items: list[tuple[Detection, Path]], length: float, created: list[Path]) -> None:
+        """Cut one recording's new clips, adding each made to `created`: one ffmpeg run for them all, then
+        one clip at a time for any that run didn't make."""
+        done = self._cut_batch(items, length) if len(items) > 1 else set()
+        for d, path in items:
+            if path in done:
+                created.append(path)
+            elif self._cut(d, path, length):
+                created.append(path)
+
+    def _cut_batch(self, items: list[tuple[Detection, Path]], length: float) -> set[Path]:
+        """Cut several clips from one recording with a single ffmpeg run; the paths made (none if it fails)."""
+        source = items[0][0].recording.path
+        try:
+            total = sf.info(str(source)).duration
+        except Exception as exc:
+            log.error("cannot read %s for %d clips: %s", source, len(items), exc)
+            return set()
+        cmd = [self._ffmpeg, "-nostdin", "-y", "-loglevel", "error", "-i", str(source)]
+        tmps = []
+        for d, path in items:
+            start, end = _span(d, total, length)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = _tmp_path(path)
+            tmps.append(tmp)
+            cmd += ["-ss", f"{start:.3f}", "-to", f"{end:.3f}", *_MP3, str(tmp)]
+        done: set[Path] = set()
+        try:
+            proc = subprocess.run(cmd, capture_output=True, timeout=FFMPEG_TIMEOUT_S)
+            if proc.returncode != 0:
+                tail = proc.stderr.decode("utf-8", "replace")[-500:]
+                log.warning("ffmpeg failed for %d clips of %s (exit %s); cutting them one at a time: %s",
+                            len(items), source.name, proc.returncode, tail)
+                return done
+            for (_, path), tmp in zip(items, tmps):
+                if tmp.is_file():
+                    os.replace(tmp, path)
+                    done.add(path)
+            return done
+        except (OSError, subprocess.SubprocessError) as exc:
+            log.warning("ffmpeg could not run for %d clips of %s; cutting them one at a time: %s",
+                        len(items), source.name, exc)
+            return done
+        finally:
+            for tmp in tmps:
+                tmp.unlink(missing_ok=True)
+
     def _cut(self, d: Detection, path: Path, length: float) -> bool:
         """Cut a clip centred on the detection window; False (logged) if ffmpeg fails."""
         try:
@@ -130,13 +191,11 @@ class Store:
         except Exception as exc:
             log.error("cannot read %s for clip %s: %s", d.recording.path, path.name, exc)
             return False
-        pad = max(0.0, (length - _WINDOW_S) / 2)
-        start = max(0.0, d.start_s - pad)
-        end = min(total, d.end_s + pad)
+        start, end = _span(d, total, length)
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(f".tmp-{os.getpid()}-{path.name}")
+        tmp = _tmp_path(path)
         cmd = [self._ffmpeg, "-nostdin", "-y", "-loglevel", "error", "-ss", f"{start:.3f}", "-to", f"{end:.3f}",
-               "-i", str(d.recording.path), "-vn", "-c:a", "libmp3lame", "-b:a", "128k", "-f", "mp3", str(tmp)]
+               "-i", str(d.recording.path), *_MP3, str(tmp)]
         try:
             proc = subprocess.run(cmd, capture_output=True, timeout=FFMPEG_TIMEOUT_S)
             if proc.returncode != 0 or not tmp.is_file():
