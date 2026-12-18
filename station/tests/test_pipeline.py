@@ -190,11 +190,11 @@ def test_process_saves_and_deletes(tmp_path, labels_dir):
     src = FakeSource(Settings(latitude=42.5, longitude=-71.25, sf_thresh=0.05, database_lang="de"))
     a = analyzer(tmp_path, labels_dir, source=src, store=store, geo=geo)
     path = wav(a.incoming, name("06:31:15"))
-    assert a.process(path) == 1  # both windows are one bout
+    assert a.process(path) == 2
     assert not path.exists()
     dets = store.calls[0]
-    assert [(d.time, d.common) for d in dets] == [("06:31:15", "Rotkardinal")]
-    assert (dets[0].start_s, dets[0].end_s) == (0.0, 3.0)
+    assert [(d.time, d.common) for d in dets] == [("06:31:15", "Rotkardinal"), ("06:31:18", "Rotkardinal")]
+    assert dets[-1].end_s == 6.0
     assert geo.calls == [(42.5, -71.25, 46, 0.05)]  # 12 December: (12-1)*4 + 2
 
 
@@ -219,7 +219,7 @@ def test_process_with_explicit_info(tmp_path, labels_dir):
     store = FakeStore()
     a = analyzer(tmp_path, labels_dir, store=store)
     path = wav(a.incoming, "anything.wav")
-    assert a.process(path, RecordingInfo(path, WREN_START, 3)) == 1
+    assert a.process(path, RecordingInfo(path, WREN_START, 3)) == 2
     assert store.calls[0][0].recording.stream == 3 and store.calls[0][0].time == "09:59:40"
     assert not path.exists()
 
@@ -268,7 +268,7 @@ def test_process_reads_lists_fresh(tmp_path, labels_dir):
     a.process(wav(a.incoming, name("06:31:15")))
     (tmp_path / "lists" / "exclude_species_list.txt").write_text("Cardinalis cardinalis\n")
     a.process(wav(a.incoming, name("06:31:30")))
-    assert [len(c) for c in store.calls] == [1, 0]
+    assert [len(c) for c in store.calls] == [2, 0]
 
 
 def test_process_reads_species_groups_fresh(tmp_path, labels_dir):
@@ -283,7 +283,7 @@ def test_process_reads_species_groups_fresh(tmp_path, labels_dir):
     a.process(wav(a.incoming, name("06:31:30")))
     (tmp_path / "lists" / "species_groups.txt").write_text("red\n")
     a.process(wav(a.incoming, name("06:31:45")))
-    assert [len(c) for c in store.calls] == [1, 0, 1]
+    assert [len(c) for c in store.calls] == [2, 0, 2]
 
 
 DEPTH_CASES = [(0, 9, True), (0, 10, False), (2, 19, True), (2, 20, False)]
@@ -295,7 +295,7 @@ def test_process_uses_privacy_depth(tmp_path, labels_dir, privacy, human_rank, m
     a = analyzer(tmp_path, labels_dir, store=store, source=FakeSource(Settings(privacy_threshold=privacy)),
                  clf=FakeClassifier(human_rank=human_rank))
     a.process(wav(a.incoming, name("06:31:15")))
-    assert len(store.calls[0]) == (0 if masked else 1)
+    assert len(store.calls[0]) == (0 if masked else 2)
 
 
 class Ticker:
@@ -488,14 +488,11 @@ def test_process_real_store_error_keeps_copy(real_parts):
 
 def test_process_logs_detections_and_saved(tmp_path, labels_dir, caplog):
     caplog.set_level("INFO", logger="songbook.pipeline")
-    a = analyzer(tmp_path, labels_dir, store=FakeStore(saved=1), clf=Scripted([0.9, 0.0, 0.9, 0.9]))
-    path = wav(a.incoming, name("06:31:15"), seconds=9)
+    a = analyzer(tmp_path, labels_dir, store=FakeStore(saved=1))
+    path = wav(a.incoming, name("06:31:15"))
     assert a.process(path) == 1
     line = [r.getMessage() for r in caplog.records if r.getMessage().startswith(path.name)][0]
-    assert "3 windows, 2 detections, 0 continued, 1 saved, 0 voice windows masked" in line
-    a.process(wav(a.incoming, name("06:31:24"), seconds=9))
-    line = [r.getMessage() for r in caplog.records if r.getMessage().startswith(name("06:31:24"))][0]
-    assert "3 windows, 0 detections, 1 continued, 1 saved" in line
+    assert "2 windows, 2 detections, 1 saved, 0 voice windows masked" in line
 
 
 @pytest.mark.parametrize("privacy,depth", [(0, 10), (3, 30)])
@@ -515,7 +512,7 @@ def test_each_window_keeps_only_what_the_analysis_needs(tmp_path, labels_dir, mo
     a.process(wav(a.incoming, name("06:31:15"), seconds=15))
     assert len(kept_sizes) == 10  # 15 s at overlap 1.5: starts 0, 1.5, … 13.5
     assert max(kept_sizes) == depth
-    assert len(store.calls[0]) == 1  # one bout
+    assert len(store.calls[0]) == 10
 
 
 # ---- catch-up: overlap 0 while recordings queue
@@ -526,31 +523,15 @@ def queue(a, clocks, seconds=15):
         os.utime(p, (NOW - 100, NOW - 100))
 
 
-def chunk_spy(monkeypatch):
-    """(overlap, window starts) of every chunk_audio call."""
-    calls = []
-    real_chunk = pipeline_mod.chunk_audio
-
-    def spy(signal, rate, seconds, overlap):
-        out = real_chunk(signal, rate, seconds, overlap)
-        calls.append((overlap, [start for start, _ in out]))
-        return out
-
-    monkeypatch.setattr(pipeline_mod, "chunk_audio", spy)
-    return calls
-
-
-def test_queue_of_three_is_analysed_at_overlap_zero_until_one_is_left(tmp_path, labels_dir, monkeypatch):
-    calls = chunk_spy(monkeypatch)
+def test_queue_of_three_is_analysed_at_overlap_zero_until_one_is_left(tmp_path, labels_dir):
     store = FakeStore()
     a = analyzer(tmp_path, labels_dir, source=FakeSource(Settings(overlap=1.5)), store=store, now=Ticker())
     queue(a, ["06:31:15", "06:31:30", "06:31:45"])
     a.poll_once()
-    assert [overlap for overlap, _ in calls] == [0.0, 0.0, 1.5]
-    assert [len(starts) for _, starts in calls] == [5, 5, 10]
-    assert calls[0][1] == [0.0, 3.0, 6.0, 9.0, 12.0]
-    assert calls[2][1][:3] == [0.0, 1.5, 3.0]
-    assert [{d.overlap for d in c} for c in store.calls] == [{0.0}, set(), set()]  # one bout over all three
+    assert [{d.overlap for d in c} for c in store.calls] == [{0.0}, {0.0}, {1.5}]
+    assert [len(c) for c in store.calls] == [5, 5, 10]
+    assert [d.start_s for d in store.calls[0]] == [0.0, 3.0, 6.0, 9.0, 12.0]
+    assert [d.start_s for d in store.calls[2]][:3] == [0.0, 1.5, 3.0]
 
 
 def test_queue_of_one_uses_the_configured_overlap(tmp_path, labels_dir):
@@ -558,7 +539,7 @@ def test_queue_of_one_uses_the_configured_overlap(tmp_path, labels_dir):
     a = analyzer(tmp_path, labels_dir, source=FakeSource(Settings(overlap=1.5)), store=store, now=Ticker())
     queue(a, ["06:31:15"])
     a.poll_once()
-    assert [len(c) for c in store.calls] == [1]
+    assert [len(c) for c in store.calls] == [10]
     assert {d.overlap for d in store.calls[0]} == {1.5}
 
 
@@ -578,79 +559,3 @@ def test_catch_up_logs_start_end_and_overlap_per_recording(tmp_path, labels_dir,
                                                                           "10 windows"]
     assert ", overlap 0, " in per_recording[0] and ", overlap 1.5, " in per_recording[2]
     assert all(re.search(r", \d+\.\d s$", m) for m in per_recording)
-
-
-# ---- one bout = one detection, across recordings too
-
-class Scripted(FakeClassifier):
-    """Scores the cardinal from a list, one score per window in order, then 0."""
-
-    def __init__(self, scores):
-        super().__init__()
-        self.scores = list(scores)
-
-    def predict(self, chunk, sensitivity):
-        self.score = self.scores.pop(0) if self.scores else 0.0
-        return super().predict(chunk, sensitivity)
-
-
-def run_files(tmp_path, labels_dir, clocks, overlap=0.0, clf=None, streams=None):
-    store = FakeStore()
-    a = analyzer(tmp_path, labels_dir, store=store, clf=clf, source=FakeSource(Settings(overlap=overlap)))
-    for i, clock in enumerate(clocks):
-        a.process(wav(a.incoming, name(clock, stream=streams[i] if streams else None), seconds=15))
-    return [[(d.time, d.confidence) for d in c] for c in store.calls]
-
-
-def test_continuous_singer_is_one_detection_per_recording(tmp_path, labels_dir):
-    clf = Scripted([0.8, 0.85, 0.8, 0.9, 0.95, 0.9, 0.8, 0.8, 0.75, 0.8])
-    assert run_files(tmp_path, labels_dir, ["06:31:15"], overlap=1.5, clf=clf) == [[("06:31:21", 0.95)]]
-
-
-def test_bout_running_into_the_next_recording_counts_once(tmp_path, labels_dir):
-    assert run_files(tmp_path, labels_dir, ["06:31:15", "06:31:30"]) == [[("06:31:15", 0.9)], []]
-
-
-def test_bout_over_three_recordings_counts_once(tmp_path, labels_dir):
-    got = run_files(tmp_path, labels_dir, ["06:31:15", "06:31:30", "06:31:45"], overlap=1.5)
-    assert got == [[("06:31:15", 0.9)], [], []]
-
-
-def test_gap_between_recordings_keeps_both(tmp_path, labels_dir):
-    assert run_files(tmp_path, labels_dir, ["06:31:15", "06:31:45"]) == [[("06:31:15", 0.9)], [("06:31:45", 0.9)]]
-
-
-def test_recording_start_within_a_second_still_continues(tmp_path, labels_dir):
-    assert run_files(tmp_path, labels_dir, ["06:31:15", "06:31:31"]) == [[("06:31:15", 0.9)], []]
-
-
-def test_out_of_order_recordings_do_not_continue(tmp_path, labels_dir):
-    assert run_files(tmp_path, labels_dir, ["06:31:30", "06:31:15"]) == [[("06:31:30", 0.9)], [("06:31:15", 0.9)]]
-
-
-def test_other_stream_does_not_continue(tmp_path, labels_dir):
-    got = run_files(tmp_path, labels_dir, ["06:31:15", "06:31:30"], streams=[None, 2])
-    assert got == [[("06:31:15", 0.9)], [("06:31:30", 0.9)]]
-
-
-def test_bout_ending_before_the_recording_end_does_not_continue(tmp_path, labels_dir):
-    clf = Scripted([0.9, 0.9, 0.9, 0.9, 0.0, 0.8, 0.8])
-    got = run_files(tmp_path, labels_dir, ["06:31:15", "06:31:30"], clf=clf)
-    assert got == [[("06:31:15", 0.9)], [("06:31:30", 0.8)]]
-
-
-def test_later_run_in_the_next_recording_is_kept(tmp_path, labels_dir):
-    clf = Scripted([0, 0, 0, 0, 0.9, 0.8, 0, 0.7, 0, 0])
-    got = run_files(tmp_path, labels_dir, ["06:31:15", "06:31:30"], clf=clf)
-    assert got == [[("06:31:27", 0.9)], [("06:31:36", 0.7)]]
-
-
-def test_failed_save_does_not_count_as_the_previous_recording(tmp_path, labels_dir):
-    store = FakeStore(fail=True)
-    a = analyzer(tmp_path, labels_dir, store=store)
-    first = wav(a.incoming, name("06:31:15"), seconds=15)
-    with pytest.raises(StoreError):
-        a.process(first)
-    store.fail = False
-    a.process(wav(a.incoming, name("06:31:30"), seconds=15))
-    assert len(store.calls[-1]) == 1

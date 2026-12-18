@@ -6,20 +6,17 @@ import logging
 import stat
 import threading
 import time
-from datetime import date, datetime, timedelta
+from datetime import date
 from pathlib import Path
 from typing import Callable, Protocol, Sequence
 
 from songbook.analyzer import (
-    TOUCH_S,
     Detection,
     RecordingInfo,
-    Run,
     chunk_audio,
     keep_needed,
     load_species_lists,
     mask_voices,
-    merge_runs,
     parse_recording_name,
     pick_detections,
     read_audio,
@@ -36,7 +33,6 @@ MODEL_DIR = Path(__file__).resolve().parent.parent / "model"
 QUIET_EXTRA_S = 5
 MAX_ATTEMPTS = 5
 CATCH_UP_QUEUE = 2  # this many waiting recordings (the next one included) means falling behind
-CONTINUE_S = 1.0  # a recording starting this close to the last one's end continues it
 
 Parser = Callable[[Path], RecordingInfo]
 
@@ -139,8 +135,6 @@ class Analyzer:
         self._last_arrival: float | None = None
         self._warned_stuck = False
         self._catching_up = False
-        # per stream: the last processed recording's end time and the species still singing at its end
-        self._tails: dict[int | None, tuple[datetime, set[str]]] = {}
         self.current: Path | None = None
 
     def run(self, stop: threading.Event) -> None:
@@ -212,32 +206,18 @@ class Analyzer:
         preds = [keep_needed(clf.predict(chunk, settings.sensitivity), depth, settings.confidence)
                  for _, chunk in chunks]
         kept = mask_voices(preds, clf.human_label, depth)
-        duration = len(audio) / clf.sample_rate
-        runs = merge_runs(pick_detections(info, kept, settings, self._allowed(settings, info.start.date()),
-                                          load_species_lists(self._lists_dir, self._model_dir),
-                                          self._names_for(settings.database_lang), duration_s=duration))
-        carried = self._carried(info)
-        detections = [r.detection for r in runs if not (r.start_s <= TOUCH_S and r.detection.sci in carried)]
+        detections = pick_detections(info, kept, settings, self._allowed(settings, info.start.date()),
+                                     load_species_lists(self._lists_dir, self._model_dir),
+                                     self._names_for(settings.database_lang),
+                                     duration_s=len(audio) / clf.sample_rate)
         saved = self._store.save(detections)
         if detections and not saved:
             raise StoreError(f"none of the {len(detections)} detections in {path.name} could be saved")
-        self._remember_tail(info, duration, runs)
         self._delete(path)
-        log.info("%s: %d windows, %d detections, %d continued, %d saved, %d voice windows masked, overlap %g, "
-                 "%.1f s", path.name, len(chunks), len(detections), len(runs) - len(detections), saved,
-                 sum(w is None for w in kept), settings.overlap, time.monotonic() - began)
+        log.info("%s: %d windows, %d detections, %d saved, %d voice windows masked, overlap %g, %.1f s",
+                 path.name, len(chunks), len(detections), saved, sum(w is None for w in kept), settings.overlap,
+                 time.monotonic() - began)
         return saved
-
-    def _carried(self, info: RecordingInfo) -> set[str]:
-        """Species singing at the end of this stream's last recording, if that one ended where this starts."""
-        tail = self._tails.get(info.stream)
-        if tail is None or abs((info.start - tail[0]).total_seconds()) > CONTINUE_S:
-            return set()
-        return tail[1]
-
-    def _remember_tail(self, info: RecordingInfo, duration: float, runs: list[Run]) -> None:
-        singing = {r.detection.sci for r in runs if r.end_s >= duration - TOUCH_S}
-        self._tails[info.stream] = (info.start + timedelta(seconds=duration), singing)
 
     def _overlap_for(self, waiting: int, configured: float) -> float | None:
         """0 while `waiting` (the next recording included) shows a queue, else None (use OVERLAP)."""

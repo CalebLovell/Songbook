@@ -17,7 +17,6 @@ from songbook.analyzer import (
     keep_needed,
     load_species_groups,
     load_species_lists,
-    merge_runs,
     mask_voices,
     parse_recording_name,
     pick_detections,
@@ -405,51 +404,3 @@ def test_keep_needed_gives_the_same_masks_and_detections():
     lists = SpeciesLists(set(), set(), set())
     full = pick_detections(rec(), full_masked, s, None, lists, {})
     assert full and full == pick_detections(rec(), trim_masked, s, None, lists, {})
-
-
-# ---- merging a run of windows into one detection
-
-CARDINAL = "Cardinalis cardinalis"
-JAY = "Cyanocitta cristata"
-
-
-def runs(preds, **kw):
-    return merge_runs(pick(preds, **kw))
-
-
-def test_merge_continuous_singer_at_overlap_is_one_detection():
-    scores = [0.8, 0.85, 0.8, 0.9, 0.95, 0.9, 0.8, 0.8, 0.75, 0.8]
-    got = runs([[(CARDINAL, s)] for s in scores], overlap=1.5)
-    assert len(got) == 1
-    r = got[0]
-    assert (r.start_s, r.end_s) == (0.0, 15.0)
-    best = r.detection
-    assert best.confidence == 0.95
-    assert (best.start_s, best.end_s) == (6.0, 9.0)
-    assert best.time == "09:59:46"
-
-
-def test_merge_call_straddling_a_boundary_is_one_detection():
-    got = runs([[], [(CARDINAL, 0.8)], [(CARDINAL, 0.9)], [], []])
-    assert len(got) == 1
-    assert (got[0].start_s, got[0].end_s) == (3.0, 9.0)
-    assert (got[0].detection.start_s, got[0].detection.confidence) == (6.0, 0.9)
-
-
-def test_merge_keeps_runs_separated_by_a_gap():
-    got = runs([[(CARDINAL, 0.8)], [], [(CARDINAL, 0.9)], [], []])
-    assert [(r.start_s, r.detection.confidence) for r in got] == [(0.0, 0.8), (6.0, 0.9)]
-
-
-def test_merge_never_joins_two_species():
-    got = runs([[(CARDINAL, 0.8), (JAY, 0.9)], [(CARDINAL, 0.85), (JAY, 0.75)]])
-    assert sorted((r.detection.sci, r.detection.confidence) for r in got) == [(CARDINAL, 0.85), (JAY, 0.9)]
-
-
-def test_merge_ties_keep_the_first_window_and_masked_windows_split_runs():
-    got = runs([[(CARDINAL, 0.8)], [(CARDINAL, 0.8)], None, [(CARDINAL, 0.8)]])
-    assert [r.detection.start_s for r in got] == [0.0, 9.0]
-
-
-def test_merge_empty():
-    assert merge_runs([]) == []
