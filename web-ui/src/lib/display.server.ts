@@ -7,7 +7,7 @@ import path from "node:path";
 import { deflateRawSync } from "node:zlib";
 import wasmDataUrl from "@jsquash/webp/codec/dec/webp_dec.wasm?inline";
 
-import { type CollagePainting, collageBirdsFrom } from "~/lib/collage-birds.ts";
+import type { CollagePainting } from "~/lib/collage-birds.ts";
 import { readDisplayDay } from "~/lib/display-day.server.ts";
 import {
 	type DisplayScreen,
@@ -23,7 +23,11 @@ import {
 	HOME,
 	placeName,
 } from "~/lib/display-screens.ts";
-import { NO_BIRDS_YET } from "~/lib/display-text.ts";
+import {
+	EMPTY_NEST,
+	NO_BIRDS_YET,
+	NO_BIRDS_YET_NOTE,
+} from "~/lib/display-text.ts";
 import { paintingStem } from "~/lib/illustrations.ts";
 import { webpReader } from "~/lib/webp.ts";
 
@@ -65,22 +69,20 @@ const pictures = new DisplayPictures<Asked, DisplayImage>(
 		const key = JSON.stringify(day);
 		if (drawn?.key === key) return drawn;
 		const { place, ...screen } = asked;
-		const [cardinal] = collageBirdsFrom([
-			{ comName: "", sciName: "Cardinalis cardinalis", count: 1 },
-		]);
 		const shown =
-			day.species.length === 0 && cardinal
+			day.species.length === 0
 				? {
 						picture: await drawMessage(
 							screen,
-							cardinal.perched,
+							EMPTY_NEST,
 							NO_BIRDS_YET,
-							[],
+							[NO_BIRDS_YET_NOTE],
 							loadPainting,
 						),
 						place: HOME,
 						pages: 1,
 						placeAt: () => null,
+						alone: true,
 					}
 				: await drawPlace(screen, place, day, loadPainting);
 		const pixels = packPixels(shown.picture, screen.colors);
@@ -91,6 +93,7 @@ const pictures = new DisplayPictures<Asked, DisplayImage>(
 			place: shown.place,
 			pages: shown.pages,
 			placeAt: shown.placeAt,
+			alone: shown.alone,
 			etag: `"${hash.slice(0, 16)}"`,
 			pixels,
 			deflated: () => {

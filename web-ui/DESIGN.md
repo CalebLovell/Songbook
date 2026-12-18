@@ -586,7 +586,12 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   hour on the house heat ramp, square cells and names that truncate. Tapping a bird in
   any of them opens its page in place: its flying painting (perched where it has none), moss name over the bark binomial,
   Detections, First heard and Last heard as kicker and figure, and its hours as bars;
-  Back returns to the view. A minute untouched goes back to the collage. Type and
+  Back returns to the view. A minute untouched goes back to the collage. It shows
+  today, or yesterday while today is empty, exactly as Today does; only a station that
+  heard nothing either day gets the empty nest over "No birds yet" and a note, with
+  nowhere to swipe. A board carries its own Connecting, Set up and Station offline
+  pictures (`scripts/render-display-messages.ts`), each one bird over a bold line and
+  muted notes, since it shows them without a station. Type and
   margins scale with the screen (one font size set on the page, everything else in
   `em`), not the root font. Close fades in on a touch or a mouse move and the cursor
   hides with it. Screens without a browser get every view and bird page as a picture from

@@ -23,7 +23,16 @@ const MESSAGES = {
 	setup: {
 		bird: "Cardinalis cardinalis",
 		title: "Set up this display",
-		notes: ["On your phone, join the Wi-Fi network", "Songbook Display"],
+		notes: [
+			"On your phone, join the Wi-Fi network",
+			"Songbook Display",
+			"No page opens? Go to 192.168.4.1",
+		],
+	},
+	connecting: {
+		bird: "Poecile atricapillus",
+		title: "Connecting",
+		notes: ["Finding your station on the Wi-Fi"],
 	},
 };
 

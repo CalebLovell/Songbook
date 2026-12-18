@@ -10,9 +10,14 @@ import {
 import { SongbookWordmark } from "~/components/sidebar/songbook-wordmark.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import { ButtonLink } from "~/components/ui/button-link.tsx";
-import { collageBirdsFrom } from "~/lib/collage-birds.ts";
 import type { DisplayDayDetail } from "~/lib/display-day.ts";
-import { displayText, NO_BIRDS_YET, VIEW_TITLES } from "~/lib/display-text.ts";
+import {
+	displayText,
+	EMPTY_NEST,
+	NO_BIRDS_YET,
+	NO_BIRDS_YET_NOTE,
+	VIEW_TITLES,
+} from "~/lib/display-text.ts";
 import { useKeepAwake } from "~/lib/use-keep-awake.ts";
 import { cn } from "~/lib/utils.ts";
 
@@ -22,9 +27,6 @@ const IDLE_MS = 60_000;
 /** How far a finger has to travel sideways to change views. */
 const SWIPE_PX = 50;
 const VIEWS = ["Birds", "List", "Activity"] as const;
-const CARDINAL = collageBirdsFrom([
-	{ comName: "", sciName: "Cardinalis cardinalis", count: 1 },
-]);
 
 /**
  * Today's birds and nothing else, for a tablet or a small computer with a
@@ -297,19 +299,21 @@ function Swiper({
 }
 
 function NoBirdsYet() {
-	const [cardinal] = CARDINAL;
 	return (
-		<div className="flex size-full flex-col items-center justify-center gap-[1em]">
-			{cardinal && (
-				<svg
-					viewBox={cardinal.perched.bounds.join(" ")}
-					aria-hidden="true"
-					className="h-[50vh] max-w-full"
-				>
-					<image href={cardinal.perched.imageUrl} width={480} height={480} />
-				</svg>
-			)}
-			<h1 className="font-bold text-[2.2em] leading-tight">{NO_BIRDS_YET}</h1>
+		<div className="flex size-full flex-col items-center justify-center gap-[1em] text-center">
+			<svg
+				viewBox={EMPTY_NEST.bounds.join(" ")}
+				aria-hidden="true"
+				className="h-[40vh] max-w-full"
+			>
+				<image href={EMPTY_NEST.imageUrl} width={480} height={409} />
+			</svg>
+			<div>
+				<h1 className="font-bold text-[2.2em] leading-tight">{NO_BIRDS_YET}</h1>
+				<p className="text-[1.2em] text-muted-foreground">
+					{NO_BIRDS_YET_NOTE}
+				</p>
+			</div>
 		</div>
 	);
 }

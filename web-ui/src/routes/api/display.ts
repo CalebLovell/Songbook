@@ -51,7 +51,9 @@ export const Route = createFileRoute("/api/display")({
 				if (touch) {
 					const shown = await readDisplayImage(screen, place);
 					if (!shown) return busy();
-					place = touched(shown.place, touch, shown);
+					place = shown.alone
+						? shown.place
+						: touched(shown.place, touch, shown);
 				}
 				const image = await readDisplayImage(screen, place);
 				if (!image) return busy();
@@ -59,8 +61,13 @@ export const Route = createFileRoute("/api/display")({
 					ETag: image.etag,
 					"Cache-Control": "no-cache",
 					"X-Display-Place": placeName(image.place),
-					"X-Display-Left": placeName(swipedTo(image.place, "left")),
-					"X-Display-Right": placeName(swipedTo(image.place, "right")),
+					// A message names itself either side, so a swipe stays put.
+					"X-Display-Left": placeName(
+						image.alone ? image.place : swipedTo(image.place, "left"),
+					),
+					"X-Display-Right": placeName(
+						image.alone ? image.place : swipedTo(image.place, "right"),
+					),
 				};
 				if (kept(request).includes(image.etag))
 					return new Response(null, { status: 304, headers });

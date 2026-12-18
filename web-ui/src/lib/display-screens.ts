@@ -63,6 +63,8 @@ export type DrawnPlace = {
 	place: DisplayPlace;
 	pages: number;
 	placeAt: (x: number, y: number) => DisplayPlace | null;
+	/** A message in place of every view, such as No birds yet: nowhere to go from it. */
+	alone?: boolean;
 };
 
 function stepView(place: DisplayPlace, by: number): DisplayPlace {
