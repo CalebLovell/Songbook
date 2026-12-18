@@ -105,7 +105,7 @@ const COLUMN_VISIBILITY: Record<string, string> = {
 };
 const GRID_ROW = "col-span-full grid grid-cols-subgrid items-center";
 const BODY_ROW_HEIGHT = "min-h-[calc(1.75rem+1rem+1px)]";
-const STATUS_CHIP =
+export const STATUS_CHIP =
 	"border-0 px-2.5 py-1.5 font-semibold leading-none ring-1 ring-current/20 ring-inset";
 const COLUMN_GRID = {
 	"--cols-sm": "max-content max-content minmax(0, 1fr) max-content",
@@ -146,7 +146,7 @@ export function SpeciesFilterSortMenu({
 	);
 }
 
-const STATUS_PRESENTATION: Record<
+export const STATUS_PRESENTATION: Record<
 	SpeciesStatus,
 	{ label: string; className: string }
 > = {

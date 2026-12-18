@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const SPECIES_LIST_LIMIT = 7_000;
 const UNRESOLVED_REMOVAL_LIMIT = 1_000;
+const SPECIES_GROUP_LIMIT = 64;
 
 export type SpeciesStatus = "automatic" | "custom" | "always" | "never";
 export type SpeciesListName = "custom" | "excluded" | "whitelisted";
@@ -22,6 +23,21 @@ export type SpeciesFilterRow = {
 	history: SpeciesHistorySummary;
 };
 
+// A group switches a whole class of non-bird sounds on or off at once
+// (<model dir>/species_groups.json, enabled keys in <lists dir>/species_groups.txt).
+export type SpeciesGroupState = {
+	key: string;
+	label: string;
+	description: string;
+	recommended: boolean;
+	default: boolean;
+	enabled: boolean;
+	/** Species in the group. */
+	species: number;
+	/** Of those, how many the station has ever detected. */
+	heard: number;
+};
+
 type UnresolvedSpeciesLists = Record<SpeciesListName, string[]>;
 
 export type SpeciesFilterPageData = {
@@ -30,6 +46,8 @@ export type SpeciesFilterPageData = {
 	unresolved: UnresolvedSpeciesLists;
 	customMode: boolean;
 	listFiles: Record<SpeciesListName, boolean>;
+	/** Recommended first, then the definition's order; empty without a definition. */
+	groups: SpeciesGroupState[];
 };
 
 const scientificNamePattern = /^[\p{L}][\p{L}.'-]*(?: [\p{L}][\p{L}.'-]*)*$/u;
@@ -57,6 +75,12 @@ const unresolvedRemovalSchema = z
 	})
 	.strict();
 
+export const speciesGroupKeySchema = z
+	.string()
+	.min(1)
+	.max(64)
+	.regex(/^[a-z][a-z0-9_]*$/, "Must be a group key");
+
 export const speciesFilterSaveSchema = z
 	.object({
 		revision: revisionSchema,
@@ -66,6 +90,13 @@ export const speciesFilterSaveSchema = z
 		removeUnresolved: z
 			.array(unresolvedRemovalSchema)
 			.max(UNRESOLVED_REMOVAL_LIMIT),
+		// Left out: species_groups.txt stays as it is. null: back to each
+		// group's default (the file is removed). A list: exactly these are on.
+		groups: z
+			.array(speciesGroupKeySchema)
+			.max(SPECIES_GROUP_LIMIT)
+			.nullable()
+			.optional(),
 	})
 	.strict();
 
@@ -97,6 +128,7 @@ export function speciesFilterResetInput(
 		excluded: [],
 		whitelisted: [],
 		removeUnresolved: [],
+		groups: null,
 	});
 }
 
@@ -205,5 +237,19 @@ export function normalizeSpeciesFilterSave(
 		excluded: stableUnique(input.excluded),
 		whitelisted: stableUnique(input.whitelisted),
 		removeUnresolved: uniqueRemovals,
+		...(input.groups === undefined
+			? {}
+			: { groups: input.groups === null ? null : stableUnique(input.groups) }),
 	});
+}
+
+/** The enabled group keys once `key` is switched to `on`, in the groups' order. */
+export function enabledGroupsWith(
+	groups: readonly Pick<SpeciesGroupState, "key" | "enabled">[],
+	key: string,
+	on: boolean,
+): string[] {
+	return groups
+		.filter((group) => (group.key === key ? on : group.enabled))
+		.map((group) => group.key);
 }

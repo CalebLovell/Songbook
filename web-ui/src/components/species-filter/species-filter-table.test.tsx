@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { SpeciesSelectionBar } from "~/components/species-filter/species-filter-page.tsx";
 import { SpeciesFilterTable } from "~/components/species-filter/species-filter-table.tsx";
+import { SpeciesGroupsCard } from "~/components/species-filter/species-groups-card.tsx";
+import type { SpeciesGroupState } from "~/lib/species-filter-data.ts";
 
 const html = renderToStaticMarkup(
 	<SpeciesFilterTable
@@ -89,4 +91,54 @@ test("rows carry no links", () => {
 	assert.ok(body);
 	assert.match(body, /Hairy Woodpecker/);
 	assert.doesNotMatch(body, /<a\s/);
+});
+
+const GROUPS: SpeciesGroupState[] = [
+	{
+		key: "backyard",
+		label: "Backyard animals",
+		description: "Squirrels, chipmunks, coyotes, wolves and deer.",
+		recommended: true,
+		default: true,
+		enabled: true,
+		species: 82,
+		heard: 3,
+	},
+	{
+		key: "insects",
+		label: "Insects",
+		description: "Crickets, katydids, cicadas and bees.",
+		recommended: false,
+		default: true,
+		enabled: false,
+		species: 803,
+		heard: 0,
+	},
+];
+
+test("the groups section lists Backyard animals first, marked Recommended", () => {
+	const section = renderToStaticMarkup(
+		<SpeciesGroupsCard groups={GROUPS} onToggle={() => {}} />,
+	);
+	const rows = section.match(/<li[\s\S]*?<\/li>/g) ?? [];
+	assert.equal(rows.length, 2);
+	assert.match(rows[0] ?? "", /Backyard animals/);
+	assert.match(rows[0] ?? "", />Recommended</);
+	assert.doesNotMatch(rows[1] ?? "", /Recommended/);
+	assert.match(section, /own status/);
+	assert.match(rows[0] ?? "", /aria-checked="true"[^>]*>On</);
+	assert.match(rows[1] ?? "", /aria-checked="true"[^>]*>Off</);
+	assert.match(rows[1] ?? "", /803<\/span> species/);
+});
+
+test("the groups section is left out without groups and keeps its rows while loading", () => {
+	assert.equal(
+		renderToStaticMarkup(<SpeciesGroupsCard groups={[]} onToggle={() => {}} />),
+		"",
+	);
+	const loading = renderToStaticMarkup(
+		<SpeciesGroupsCard groups={null} onToggle={() => {}} />,
+	);
+	assert.match(loading, /aria-busy="true"/);
+	assert.equal(loading.match(/<li/g)?.length, 6);
 });

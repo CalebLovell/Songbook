@@ -11,15 +11,16 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
-
 import {
 	loadInstalledSpeciesCatalog,
 	loadSpeciesFilterPage,
+	loadSpeciesGroupDefinitions,
 	parseSpeciesList,
 	resolveSpeciesLabelsPath,
 	resolveSpeciesListDirectory,
 	saveSpeciesFilterLists,
 } from "./species-filter.server.ts";
+import { speciesFilterResetInput } from "./species-filter-data.ts";
 
 async function fixture() {
 	const root = await mkdtemp(path.join(tmpdir(), "songbook-species-filter-"));
@@ -336,4 +337,276 @@ test("without labels.txt there is no catalog to fall back on", async () => {
 	} finally {
 		item.database.close();
 	}
+});
+
+async function groupsFixture() {
+	const item = await fixture();
+	const groupsPath = path.join(item.root, "species_groups.json");
+	await writeFile(
+		groupsPath,
+		JSON.stringify({
+			groups: [
+				{
+					key: "mammals",
+					label: "Other mammals",
+					description: "Every other mammal.",
+					recommended: false,
+					default: true,
+					species: ["Felis catus"],
+				},
+				{
+					key: "backyard",
+					label: "Backyard animals",
+					description: "Squirrels and coyotes.",
+					recommended: true,
+					default: true,
+					species: ["Sciurus carolinensis", "Canis latrans", "Tamias striatus"],
+				},
+				{
+					key: "insects",
+					label: "Insects",
+					description: "Crickets.",
+					recommended: false,
+					default: false,
+					species: ["Gryllus pennsylvanicus"],
+				},
+			],
+		}),
+		"utf8",
+	);
+	const dependencies = {
+		listDirectory: item.lists,
+		labelsPath: item.labels,
+		groupsPath,
+		database: item.database,
+	};
+	const groupsFile = path.join(item.lists, "species_groups.txt");
+	return { ...item, groupsPath, groupsFile, dependencies };
+}
+
+const enabledKeys = (page: Awaited<ReturnType<typeof loadSpeciesFilterPage>>) =>
+	page.groups.filter((group) => group.enabled).map((group) => group.key);
+
+test("without species_groups.txt every group uses its default, Recommended first", async () => {
+	const item = await groupsFixture();
+	try {
+		const page = await loadSpeciesFilterPage(item.dependencies);
+		assert.deepEqual(
+			page.groups.map((group) => group.key),
+			["backyard", "mammals", "insects"],
+		);
+		assert.deepEqual(enabledKeys(page), ["backyard", "mammals"]);
+		assert.deepEqual(
+			page.groups.map(({ species, heard }) => [species, heard]),
+			[
+				[3, 2],
+				[1, 0],
+				[1, 0],
+			],
+		);
+	} finally {
+		item.database.close();
+	}
+});
+
+test("an empty species_groups.txt turns every group off; unknown keys are ignored", async () => {
+	const item = await groupsFixture();
+	try {
+		await writeFile(item.groupsFile, "", "utf8");
+		assert.deepEqual(
+			enabledKeys(await loadSpeciesFilterPage(item.dependencies)),
+			[],
+		);
+		await writeFile(item.groupsFile, "insects\nretired_group\n", "utf8");
+		assert.deepEqual(
+			enabledKeys(await loadSpeciesFilterPage(item.dependencies)),
+			["insects"],
+		);
+	} finally {
+		item.database.close();
+	}
+});
+
+test("a missing or broken groups definition leaves the page without groups", async () => {
+	const item = await groupsFixture();
+	try {
+		await writeFile(item.groupsPath, "{not json", "utf8");
+		assert.deepEqual(
+			(await loadSpeciesFilterPage(item.dependencies)).groups,
+			[],
+		);
+		const page = await loadSpeciesFilterPage({
+			...item.dependencies,
+			groupsPath: path.join(item.root, "missing.json"),
+		});
+		assert.deepEqual(page.groups, []);
+		assert.equal(page.rows.length, 2);
+	} finally {
+		item.database.close();
+	}
+});
+
+test("groups save with the lists in definition order and round-trip", async () => {
+	const item = await groupsFixture();
+	try {
+		const page = await loadSpeciesFilterPage(item.dependencies);
+		const result = await saveSpeciesFilterLists(
+			{
+				revision: page.revision,
+				custom: ["Canis latrans"],
+				excluded: [],
+				whitelisted: [],
+				removeUnresolved: [],
+				groups: ["insects", "backyard"],
+			},
+			item.dependencies,
+		);
+		assert.equal(
+			await readFile(item.groupsFile, "utf8"),
+			"backyard\ninsects\n",
+		);
+		const after = await loadSpeciesFilterPage(item.dependencies);
+		assert.equal(after.revision, result.revision);
+		assert.deepEqual(enabledKeys(after), ["backyard", "insects"]);
+		assert.equal(
+			after.rows.find((row) => row.custom)?.sciName,
+			"Canis latrans",
+		);
+
+		await saveSpeciesFilterLists(
+			{
+				revision: after.revision,
+				custom: [],
+				excluded: [],
+				whitelisted: [],
+				removeUnresolved: [],
+				groups: [],
+			},
+			item.dependencies,
+		);
+		assert.equal(await readFile(item.groupsFile, "utf8"), "");
+		assert.deepEqual(
+			enabledKeys(await loadSpeciesFilterPage(item.dependencies)),
+			[],
+		);
+	} finally {
+		item.database.close();
+	}
+});
+
+test("a list-only save leaves species_groups.txt alone", async () => {
+	const item = await groupsFixture();
+	try {
+		const page = await loadSpeciesFilterPage(item.dependencies);
+		await saveSpeciesFilterLists(
+			{
+				revision: page.revision,
+				custom: [],
+				excluded: [],
+				whitelisted: [],
+				removeUnresolved: [],
+			},
+			item.dependencies,
+		);
+		assert.equal(
+			(await readdir(item.lists)).includes("species_groups.txt"),
+			false,
+		);
+	} finally {
+		item.database.close();
+	}
+});
+
+test("the revision covers species_groups.txt", async () => {
+	const item = await groupsFixture();
+	try {
+		const before = await loadSpeciesFilterPage(item.dependencies);
+		await writeFile(item.groupsFile, "backyard\n", "utf8");
+		const after = await loadSpeciesFilterPage(item.dependencies);
+		assert.notEqual(after.revision, before.revision);
+		await assert.rejects(
+			saveSpeciesFilterLists(
+				{
+					revision: before.revision,
+					custom: [],
+					excluded: [],
+					whitelisted: [],
+					removeUnresolved: [],
+					groups: [],
+				},
+				item.dependencies,
+			),
+			/changed since this page was loaded/i,
+		);
+		assert.equal(await readFile(item.groupsFile, "utf8"), "backyard\n");
+	} finally {
+		item.database.close();
+	}
+});
+
+test("unknown group keys are refused and nothing is written", async () => {
+	const item = await groupsFixture();
+	try {
+		const page = await loadSpeciesFilterPage(item.dependencies);
+		await assert.rejects(
+			saveSpeciesFilterLists(
+				{
+					revision: page.revision,
+					custom: [],
+					excluded: [],
+					whitelisted: [],
+					removeUnresolved: [],
+					groups: ["backyard", "dragons"],
+				},
+				item.dependencies,
+			),
+			/Unknown species group: dragons/,
+		);
+		assert.equal(
+			await readFile(path.join(item.lists, "include_species_list.txt"), "utf8"),
+			"Canis latrans_Coyote\n",
+		);
+		assert.equal(
+			(await readdir(item.lists)).includes("species_groups.txt"),
+			false,
+		);
+	} finally {
+		item.database.close();
+	}
+});
+
+test("reset removes species_groups.txt so every group returns to its default", async () => {
+	const item = await groupsFixture();
+	try {
+		await writeFile(item.groupsFile, "insects\n", "utf8");
+		const page = await loadSpeciesFilterPage(item.dependencies);
+		assert.deepEqual(enabledKeys(page), ["insects"]);
+		await saveSpeciesFilterLists(
+			speciesFilterResetInput(page.revision),
+			item.dependencies,
+		);
+		assert.deepEqual((await readdir(item.lists)).sort(), [
+			"exclude_species_list.txt",
+			"include_species_list.txt",
+			"whitelist_species_list.txt",
+		]);
+		assert.deepEqual(
+			enabledKeys(await loadSpeciesFilterPage(item.dependencies)),
+			["backyard", "mammals"],
+		);
+	} finally {
+		item.database.close();
+	}
+});
+
+test("the shipped species_groups.json loads with Backyard animals recommended first", async () => {
+	const groups = await loadSpeciesGroupDefinitions({
+		groupsPath: path.resolve("../station/model/species_groups.json"),
+	});
+	assert.deepEqual(
+		groups.map((group) => group.key),
+		["backyard", "mammals", "amphibians", "insects", "other_animals", "sounds"],
+	);
+	assert.equal(groups[0]?.recommended, true);
+	assert.ok(groups.every((group) => group.default));
 });

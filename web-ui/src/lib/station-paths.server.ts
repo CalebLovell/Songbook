@@ -47,6 +47,11 @@ export function labelsPath(): string {
 	);
 }
 
+/** Which non-bird classes form each species group (V3 models only). */
+export function speciesGroupsPath(): string {
+	return path.join(modelDir(), "species_groups.json");
+}
+
 export function pythonPath(): string {
 	return (
 		process.env.SONGBOOK_PYTHON ??

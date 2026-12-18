@@ -12,18 +12,24 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
+import { z } from "zod";
 import { openDetectionsDatabase } from "~/db/open.server.ts";
 import type {
 	SpeciesFilterPageData,
 	SpeciesFilterRow,
 	SpeciesFilterSaveInput,
+	SpeciesGroupState,
 	SpeciesHistorySummary,
 	SpeciesListName,
 } from "./species-filter-data.ts";
-import { normalizeSpeciesFilterSave } from "./species-filter-data.ts";
+import {
+	normalizeSpeciesFilterSave,
+	speciesGroupKeySchema,
+} from "./species-filter-data.ts";
 import {
 	labelsPath,
 	listsDir,
+	speciesGroupsPath,
 	stationDatabasePath,
 } from "./station-paths.server.ts";
 
@@ -32,6 +38,7 @@ export type InstalledSpecies = { sciName: string; comName: string };
 type SpeciesFilterDependencies = {
 	listDirectory?: string;
 	labelsPath?: string;
+	groupsPath?: string;
 	database?: DatabaseSync;
 	databasePath?: string;
 };
@@ -41,6 +48,33 @@ const LIST_FILES: Record<SpeciesListName, string> = {
 	excluded: "exclude_species_list.txt",
 	whitelisted: "whitelist_species_list.txt",
 };
+
+// Enabled species groups, one key per line, beside the lists. Missing: each
+// group's default. Present but empty: none.
+export const SPECIES_GROUPS_FILE = "species_groups.txt";
+
+const speciesGroupsDefinitionSchema = z.object({
+	groups: z
+		.array(
+			z.object({
+				key: speciesGroupKeySchema,
+				label: z.string().trim().min(1),
+				description: z.string().trim(),
+				recommended: z.boolean().default(false),
+				default: z.boolean(),
+				species: z.array(z.string()),
+			}),
+		)
+		.refine(
+			(groups) =>
+				new Set(groups.map((group) => group.key)).size === groups.length,
+			"Group keys must be unique",
+		),
+});
+
+export type SpeciesGroupDefinition = z.infer<
+	typeof speciesGroupsDefinitionSchema
+>["groups"][number];
 
 export function resolveSpeciesListDirectory(): string {
 	return listsDir();
@@ -83,6 +117,43 @@ export async function loadInstalledSpeciesCatalog(
 	return sortCatalog(result);
 }
 
+// The groups the model ships; none when the file is missing or unreadable, so
+// the page simply has no group section.
+export async function loadSpeciesGroupDefinitions(
+	dependencies: SpeciesFilterDependencies = {},
+): Promise<SpeciesGroupDefinition[]> {
+	try {
+		const text = await readFile(
+			dependencies.groupsPath ?? speciesGroupsPath(),
+			"utf8",
+		);
+		return speciesGroupsDefinitionSchema.parse(JSON.parse(text)).groups;
+	} catch {
+		return [];
+	}
+}
+
+/** The enabled group keys, in the definition's order. */
+export function enabledSpeciesGroups(
+	definitions: readonly SpeciesGroupDefinition[],
+	file: { exists: boolean; text: string },
+): string[] {
+	if (!file.exists) {
+		return definitions
+			.filter((group) => group.default)
+			.map((group) => group.key);
+	}
+	const listed = new Set(
+		file.text
+			.split(/\r?\n/)
+			.map((line) => line.trim())
+			.filter(Boolean),
+	);
+	return definitions
+		.filter((group) => listed.has(group.key))
+		.map((group) => group.key);
+}
+
 function sortCatalog(result: InstalledSpecies[]): InstalledSpecies[] {
 	return result.sort(
 		(a, b) =>
@@ -119,9 +190,12 @@ export function parseSpeciesList(
 	return { known, unresolved };
 }
 
+type FileText = { exists: boolean; text: string };
+
 type LoadedLists = {
 	parsed: Record<SpeciesListName, ReturnType<typeof parseSpeciesList>>;
-	files: Record<SpeciesListName, { exists: boolean; text: string }>;
+	files: Record<SpeciesListName, FileText>;
+	groupsFile: FileText;
 	revision: string;
 };
 
@@ -139,17 +213,27 @@ async function loadLists(
 		),
 	);
 	const files = Object.fromEntries(entries) as LoadedLists["files"];
+	const groupsFile = await readTextIfPresent(
+		path.join(listDirectory, SPECIES_GROUPS_FILE),
+	);
 	const hash = createHash("sha256");
-	for (const name of Object.keys(LIST_FILES) as SpeciesListName[]) {
+	const hashed: [string, FileText][] = [
+		...(Object.keys(LIST_FILES) as SpeciesListName[]).map(
+			(name) => [name, files[name]] as [string, FileText],
+		),
+		["groups", groupsFile],
+	];
+	for (const [name, file] of hashed) {
 		hash.update(name);
 		hash.update("\0");
-		hash.update(files[name].exists ? "1" : "0");
+		hash.update(file.exists ? "1" : "0");
 		hash.update("\0");
-		hash.update(files[name].text);
+		hash.update(file.text);
 		hash.update("\0");
 	}
 	return {
 		files,
+		groupsFile,
 		revision: hash.digest("hex"),
 		parsed: Object.fromEntries(
 			(Object.keys(LIST_FILES) as SpeciesListName[]).map((name) => [
@@ -213,6 +297,7 @@ export async function loadSpeciesFilterPage(
 		dependencies.listDirectory ?? resolveSpeciesListDirectory();
 	const catalog = await loadInstalledSpeciesCatalog(dependencies);
 	const lists = await loadLists(listDirectory, catalog);
+	const groupDefinitions = await loadSpeciesGroupDefinitions(dependencies);
 	let history = new Map<string, SpeciesHistorySummary>();
 	let opened: ReturnType<typeof openHistoryDatabase> | null = null;
 	try {
@@ -241,6 +326,23 @@ export async function loadSpeciesFilterPage(
 		whitelisted: memberships.whitelisted.has(species.sciName),
 		history: history.get(species.sciName) ?? emptyHistory,
 	}));
+	const enabledGroups = new Set(
+		enabledSpeciesGroups(groupDefinitions, lists.groupsFile),
+	);
+	const groups: SpeciesGroupState[] = groupDefinitions
+		.map((group) => ({
+			key: group.key,
+			label: group.label,
+			description: group.description,
+			recommended: group.recommended,
+			default: group.default,
+			enabled: enabledGroups.has(group.key),
+			species: group.species.length,
+			heard: group.species.filter(
+				(sciName) => (history.get(sciName)?.detections ?? 0) > 0,
+			).length,
+		}))
+		.sort((a, b) => Number(b.recommended) - Number(a.recommended));
 	return {
 		revision: lists.revision,
 		rows,
@@ -255,6 +357,7 @@ export async function loadSpeciesFilterPage(
 			excluded: lists.files.excluded.exists,
 			whitelisted: lists.files.whitelisted.exists,
 		},
+		groups,
 	};
 }
 
@@ -280,39 +383,41 @@ function serializeKnown(names: string[], catalog: InstalledSpecies[]) {
 		.sort((a, b) => a.localeCompare(b));
 }
 
+// Writes (or, for null, removes) every named file as one change: if any step
+// fails, the files already swapped are put back.
 async function replaceAllLists(
 	listDirectory: string,
-	contents: Record<SpeciesListName, string>,
+	contents: Record<string, string | null>,
 ) {
 	await mkdir(listDirectory, { recursive: true });
 	const token = `${process.pid}-${randomUUID()}`;
 	const records = await Promise.all(
-		(Object.entries(LIST_FILES) as [SpeciesListName, string][]).map(
-			async ([name, fileName]) => {
-				const target = path.join(listDirectory, fileName);
-				const temporary = `${target}.tmp-${token}`;
-				const backup = `${target}.bak-${token}`;
-				let mode = 0o644;
-				let existed = true;
-				try {
-					mode = (await stat(target)).mode;
-				} catch (error) {
-					if ((error as NodeJS.ErrnoException).code === "ENOENT")
-						existed = false;
-					else throw error;
-				}
-				await writeFile(temporary, contents[name], { encoding: "utf8", mode });
+		Object.entries(contents).map(async ([fileName, content]) => {
+			const target = path.join(listDirectory, fileName);
+			const temporary = `${target}.tmp-${token}`;
+			const backup = `${target}.bak-${token}`;
+			let mode = 0o644;
+			let existed = true;
+			try {
+				mode = (await stat(target)).mode;
+			} catch (error) {
+				if ((error as NodeJS.ErrnoException).code === "ENOENT") existed = false;
+				else throw error;
+			}
+			if (content !== null) {
+				await writeFile(temporary, content, { encoding: "utf8", mode });
 				await chmod(temporary, mode);
-				return {
-					target,
-					temporary,
-					backup,
-					existed,
-					backedUp: false,
-					installed: false,
-				};
-			},
-		),
+			}
+			return {
+				target,
+				remove: content === null,
+				temporary,
+				backup,
+				existed,
+				backedUp: false,
+				installed: false,
+			};
+		}),
 	);
 	try {
 		for (const record of records) {
@@ -320,6 +425,7 @@ async function replaceAllLists(
 				await rename(record.target, record.backup);
 				record.backedUp = true;
 			}
+			if (record.remove) continue;
 			await rename(record.temporary, record.target);
 			record.installed = true;
 		}
@@ -348,6 +454,25 @@ async function replaceAllLists(
 			]),
 		);
 	}
+}
+
+// null removes the file, so every group goes back to its default.
+async function groupsFileContent(
+	groups: string[] | null,
+	dependencies: SpeciesFilterDependencies,
+): Promise<string | null> {
+	if (groups === null) return null;
+	const definitions = await loadSpeciesGroupDefinitions(dependencies);
+	const known = new Set(definitions.map((group) => group.key));
+	const unknown = groups.find((key) => !known.has(key));
+	if (unknown !== undefined) {
+		throw new Error(`Unknown species group: ${unknown}`);
+	}
+	const enabled = new Set(groups);
+	const lines = definitions
+		.filter((group) => enabled.has(group.key))
+		.map((group) => group.key);
+	return lines.length ? `${lines.join("\n")}\n` : "";
 }
 
 export async function saveSpeciesFilterLists(
@@ -389,16 +514,22 @@ export async function saveSpeciesFilterLists(
 				effectiveLists.custom.add(sciName);
 			}
 		}
-		const contents = Object.fromEntries(
+		const contents: Record<string, string | null> = Object.fromEntries(
 			(Object.keys(LIST_FILES) as SpeciesListName[]).map((name) => {
 				const known = serializeKnown([...effectiveLists[name]], catalog);
 				const unresolved = current.parsed[name].unresolved.filter(
 					(raw) => !removals.get(name)?.has(raw),
 				);
 				const lines = [...known, ...unresolved];
-				return [name, lines.length ? `${lines.join("\n")}\n` : ""];
+				return [LIST_FILES[name], lines.length ? `${lines.join("\n")}\n` : ""];
 			}),
-		) as Record<SpeciesListName, string>;
+		);
+		if (parsedInput.groups !== undefined) {
+			contents[SPECIES_GROUPS_FILE] = await groupsFileContent(
+				parsedInput.groups,
+				dependencies,
+			);
+		}
 		await replaceAllLists(listDirectory, contents);
 		return { revision: (await loadLists(listDirectory, catalog)).revision };
 	});

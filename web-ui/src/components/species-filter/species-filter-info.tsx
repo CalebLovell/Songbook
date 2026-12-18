@@ -43,7 +43,8 @@ export function SpeciesFilterInfo() {
 				<strong>Export</strong> saves the Custom, Always detect and Never detect
 				lists as one file. <strong>Import</strong> replaces all three lists with
 				the ones in a file. <strong>Reset</strong> empties all three, so every
-				species goes back to Automatic.
+				species goes back to Automatic, and returns the species groups to their
+				defaults.
 			</p>
 		</InfoTip>
 	);

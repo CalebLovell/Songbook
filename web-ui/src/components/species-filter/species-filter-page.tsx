@@ -4,6 +4,8 @@ import {
 	ChevronDown,
 	CircleAlert,
 	type LucideIcon,
+	Power,
+	PowerOff,
 	RotateCcw,
 	SlidersHorizontal,
 	Trash2,
@@ -24,8 +26,10 @@ import { toast } from "~/components/ui/toaster.tsx";
 import { EMPTY } from "~/lib/empty-messages.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
 import {
+	enabledGroupsWith,
 	type SpeciesFilterPageData,
 	type SpeciesFilterSaveInput,
+	type SpeciesGroupState,
 	type SpeciesStatus,
 	speciesFilterInputWithStatus,
 	speciesFilterResetInput,
@@ -49,6 +53,7 @@ import {
 	sortSpeciesFilterRows,
 } from "./species-filter-table.tsx";
 import { SpeciesFilterTools } from "./species-filter-tools.tsx";
+import { SpeciesGroupsCard } from "./species-groups-card.tsx";
 
 const TOOLBAR_CLASS =
 	"flex @min-[38rem]:flex-row flex-col @min-[38rem]:flex-wrap @min-[38rem]:items-center gap-page";
@@ -72,6 +77,13 @@ type ProposedDialog =
 			input: SpeciesFilterSaveInput;
 			label: string;
 			count: number;
+	  }
+	| {
+			kind: "group";
+			input: SpeciesFilterSaveInput;
+			label: string;
+			species: number;
+			on: boolean;
 	  }
 	| { kind: "import"; input: SpeciesFilterSaveInput }
 	| {
@@ -108,6 +120,30 @@ function dialogContent(dialog: ProposedDialog): {
 					failure: "Species statuses could not be saved.",
 				},
 			};
+		case "group":
+			return dialog.on
+				? {
+						title: `Turn on ${dialog.label}?`,
+						description: `Detections of its ${dialog.species.toLocaleString()} species are kept from now on, except species with their own status.`,
+						confirmIcon: Power,
+						confirmLabel: "Turn on",
+						clearSelection: false,
+						messages: {
+							success: `Turned on ${dialog.label}.`,
+							failure: "The species group could not be changed.",
+						},
+					}
+				: {
+						title: `Turn off ${dialog.label}?`,
+						description: `Detections of its ${dialog.species.toLocaleString()} species are ignored from now on, except species with their own status.`,
+						confirmIcon: PowerOff,
+						confirmLabel: "Turn off",
+						clearSelection: false,
+						messages: {
+							success: `Turned off ${dialog.label}.`,
+							failure: "The species group could not be changed.",
+						},
+					};
 		case "import":
 			return {
 				title: "Import these species lists?",
@@ -138,7 +174,7 @@ function dialogContent(dialog: ProposedDialog): {
 			return {
 				title: "Reset all species lists?",
 				description:
-					"This immediately clears the Custom, Never detect, and Always detect lists. This action cannot be undone.",
+					"This immediately clears the Custom, Never detect, and Always detect lists and returns species groups to their defaults. This action cannot be undone.",
 				confirmIcon: RotateCcw,
 				confirmLabel: "Reset lists",
 				clearSelection: true,
@@ -248,6 +284,8 @@ function setFrom(
 
 const NO_ROWS: SpeciesFilterPageData["rows"] = [];
 
+const NO_GROUPS: SpeciesGroupState[] = [];
+
 const NO_UNRESOLVED: SpeciesFilterPageData["unresolved"] = {
 	custom: [],
 	excluded: [],
@@ -261,7 +299,27 @@ function listsFrom(data: SpeciesFilterPageData | undefined) {
 		excluded: setFrom(data, "excluded"),
 		whitelisted: setFrom(data, "whitelisted"),
 		removedUnresolved: [] as UnresolvedEntry[],
+		groups: new Set(
+			(data?.groups ?? NO_GROUPS)
+				.filter((group) => group.enabled)
+				.map((group) => group.key),
+		),
 	};
+}
+
+// A save that names its groups sets exactly those; null means each default.
+function groupsAfter(
+	current: Set<string>,
+	input: SpeciesFilterSaveInput,
+	definitions: readonly SpeciesGroupState[],
+) {
+	if (input.groups === undefined) return current;
+	if (input.groups === null) {
+		return new Set(
+			definitions.filter((group) => group.default).map((group) => group.key),
+		);
+	}
+	return new Set(input.groups);
 }
 
 export function SpeciesFilterPage({
@@ -284,6 +342,15 @@ export function SpeciesFilterPage({
 	}
 	const { custom, excluded, whitelisted, revision, removedUnresolved } = lists;
 	const installed = initialData?.rows ?? NO_ROWS;
+	const groupDefinitions = initialData?.groups ?? NO_GROUPS;
+	const groups = useMemo(
+		() =>
+			groupDefinitions.map((group) => ({
+				...group,
+				enabled: lists.groups.has(group.key),
+			})),
+		[groupDefinitions, lists.groups],
+	);
 	const commitMutation = useMutation({
 		mutationFn: ({
 			save,
@@ -304,6 +371,7 @@ export function SpeciesFilterPage({
 					...current.removedUnresolved,
 					...input.removeUnresolved,
 				],
+				groups: groupsAfter(current.groups, input, groupDefinitions),
 			}));
 			if (clearSelection) setSelected(new Set());
 			setDialog(null);
@@ -392,6 +460,19 @@ export function SpeciesFilterPage({
 				errorMessage(error, "Species statuses could not be changed."),
 			);
 		}
+	}
+
+	function proposeGroup(group: SpeciesGroupState, on: boolean) {
+		setDialog({
+			kind: "group",
+			input: {
+				...currentSaveInput(),
+				groups: enabledGroupsWith(groups, group.key, on),
+			},
+			label: group.label,
+			species: group.species,
+			on,
+		});
 	}
 
 	function importLists(text: string) {
@@ -512,6 +593,11 @@ export function SpeciesFilterPage({
 					/>
 				</div>
 			</div>
+
+			<SpeciesGroupsCard
+				groups={loading ? null : groups}
+				onToggle={proposeGroup}
+			/>
 
 			{!loading && pagedRows.length === 0 ? (
 				<Card as="section" aria-label="Installed species" className="shrink-0">

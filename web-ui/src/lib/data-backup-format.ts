@@ -23,6 +23,7 @@ export const SPECIES_LIST_FILES = [
 	"exclude_species_list.txt",
 	"whitelist_species_list.txt",
 	"confirmed_species_list.txt",
+	"species_groups.txt",
 ] as const;
 
 export const backupManifestSchema = z.object({

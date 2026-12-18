@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	applySpeciesStatus,
+	enabledGroupsWith,
 	normalizeSpeciesFilterSave,
 	speciesFilterInputWithStatus,
 	speciesFilterResetInput,
@@ -10,14 +11,62 @@ import {
 	unresolvedEntriesLeft,
 } from "./species-filter-data.ts";
 
-test("reset input clears managed lists without removing unresolved entries", () => {
+test("reset input clears managed lists and returns groups to their defaults", () => {
 	assert.deepEqual(speciesFilterResetInput("revision-42"), {
 		revision: "revision-42",
 		custom: [],
 		excluded: [],
 		whitelisted: [],
 		removeUnresolved: [],
+		groups: null,
 	});
+});
+
+test("switching one group keeps the others and the groups' order", () => {
+	const groups = [
+		{ key: "backyard", enabled: true },
+		{ key: "mammals", enabled: false },
+		{ key: "insects", enabled: true },
+	];
+	assert.deepEqual(enabledGroupsWith(groups, "mammals", true), [
+		"backyard",
+		"mammals",
+		"insects",
+	]);
+	assert.deepEqual(enabledGroupsWith(groups, "backyard", false), ["insects"]);
+});
+
+test("save schema takes group keys, null for defaults, or nothing", () => {
+	const base = {
+		revision: "revision-42",
+		custom: [],
+		excluded: [],
+		whitelisted: [],
+		removeUnresolved: [],
+	};
+	assert.equal(speciesFilterSaveSchema.parse(base).groups, undefined);
+	assert.equal(
+		speciesFilterSaveSchema.parse({ ...base, groups: null }).groups,
+		null,
+	);
+	assert.deepEqual(
+		speciesFilterSaveSchema.parse({ ...base, groups: ["other_animals"] })
+			.groups,
+		["other_animals"],
+	);
+	for (const bad of ["Backyard", "", "back yard", "x".repeat(65)]) {
+		assert.equal(
+			speciesFilterSaveSchema.safeParse({ ...base, groups: [bad] }).success,
+			false,
+		);
+	}
+	assert.deepEqual(
+		normalizeSpeciesFilterSave({
+			...base,
+			groups: [" insects", "insects", "backyard"],
+		}).groups,
+		["insects", "backyard"],
+	);
 });
 
 test("bulk status input proposes a save without mutating current lists", () => {
