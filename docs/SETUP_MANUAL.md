@@ -177,6 +177,9 @@ Settings live in `/etc/songbook/songbook.conf`; after editing it by hand, run
 **Updates** install themselves overnight, between 3 and 5 AM. To choose when instead, turn off
 **Station → Updates → Install automatically**; the Station page then shows when one is ready.
 
+**Displays:** to keep today's birds on a tablet or a small Wi-Fi screen around the house, see
+[DISPLAYS.md](DISPLAYS.md).
+
 **Backups:** **Station → Backups → Download a backup** saves your detections and settings.
 **Restore a backup** puts them on a new card or a new Pi.
 

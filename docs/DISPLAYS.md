@@ -3,6 +3,8 @@
 Display mode fills a screen with the birds your station heard today, each drawn larger the more
 often it was heard. It needs a [Songbook station](SETUP_MANUAL.md) on the same Wi-Fi.
 
+If an AI assistant is helping you, point it at [DISPLAYS_AGENT.md](DISPLAYS_AGENT.md).
+
 There are two ways to show it:
 
 | Your screen | What it does |
@@ -72,6 +74,12 @@ This part is the same for a display you made and one that came ready-made.
 The birds appear in about a minute. If the setup message comes back, the Wi-Fi name or password was
 wrong. The display can only use 2.4 GHz Wi-Fi.
 
+It remembers its settings, so you can set it up at your desk, unplug it and plug it in anywhere in
+the house with any USB phone charger. The birds come back a few seconds after it reaches the Wi-Fi.
+
+To set up a display again (a new Wi-Fi, or a different station), plug it in and unplug it within 5
+seconds, twice, then plug it in and leave it. It says **Set up this display**.
+
 ### Use it
 
 It works like display mode in a browser. Swipe sideways for the list of the day's birds and their
@@ -84,8 +92,13 @@ moment while the station draws it. Left alone for a minute, it goes back to the 
 - **It says Station offline:** the display is on but can't get a picture. Check that the station
   opens on your phone. If it does, the address may be wrong: try the station's number, like
   `http://192.168.1.20`, instead of `songbook.local`.
-- **You changed your Wi-Fi or station:** plug the display in and unplug it again within 5 seconds,
-  twice, then plug it in and leave it. Setup opens.
+- **You changed your Wi-Fi or station:** open setup again, as at the end of
+  [Connect it](#connect-it).
+- **It says Station offline right after you set it up:** check `http://songbook.local/api/display?width=800&height=480`
+  opens a picture on your phone. If it says the page wasn't found, your station's Songbook is older
+  than display support: choose **Check for updates** on its **Station** page.
+- **The screen stays blank or garbled after putting the firmware on:** unplug it, hold **BOOT**,
+  plug it in, let go of **BOOT**, and run the upload again.
 - **Your Wi-Fi is down:** it keeps trying, and opens setup for 5 minutes at a time in case the
   Wi-Fi was renamed. It reconnects by itself when the Wi-Fi is back.
 
