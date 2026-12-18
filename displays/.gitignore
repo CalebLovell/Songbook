@@ -1,1 +1,7 @@
 .pio/
+# Made by the custom core build (custom_sdkconfig in platformio.ini).
+.dummy/
+managed_components/
+sdkconfig.defaults
+dependencies.lock
+sdkconfig.*

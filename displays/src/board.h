@@ -15,6 +15,8 @@ struct Board {
   // bit a pixel, 1 for black, high bit first, each row padded to whole bytes.
   bool color;
   uint32_t askEveryMs;
+  // Boards with a touch layer pass on taps and swipes; the rest only show.
+  bool touch;
   Message offline, setup;
 
   size_t pictureSize() const {
@@ -25,4 +27,16 @@ struct Board {
 extern const Board board;
 
 void startScreen();
+// Room for pictures, each `pictureSize()` long, up to `most`; returns how many.
+// An RGB screen hands out its own frame buffers, so showing one of them is a
+// switch rather than a copy: copying a whole picture while the screen reads
+// the same memory tears it.
+int pictureBuffers(uint8_t **buffers, int most);
+// `pixels` is one of the buffers above.
 void showPicture(const uint8_t *pixels);
+// Where a finger is on the screen, while one is. Only boards with `touch`.
+bool readTouch(int &x, int &y);
+// A small mark where a tap landed, shown while the station draws what it
+// opens, and taken off again if the tap led nowhere.
+void showTapMark(int x, int y);
+void hideTapMark();

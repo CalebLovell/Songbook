@@ -72,6 +72,13 @@ This part is the same for a display you made and one that came ready-made.
 The birds appear in about a minute. If the setup message comes back, the Wi-Fi name or password was
 wrong. The display can only use 2.4 GHz Wi-Fi.
 
+### Use it
+
+It works like display mode in a browser. Swipe sideways for the list of the day's birds and their
+day by hour, swipe up or down to scroll those, and tap a bird to open it. **Back**, or a sideways
+swipe, returns. Swiping between the three views is instant; opening a bird or scrolling takes a
+moment while the station draws it. Left alone for a minute, it goes back to the birds.
+
 ### If something's wrong
 
 - **It says Station offline:** the display is on but can't get a picture. Check that the station
@@ -95,19 +102,31 @@ http://songbook.local/api/display?width=800&height=480&colors=color
 | --- | --- |
 | `width`, `height` | 120 to 2560 pixels each, up to 1920 × 1200 in all |
 | `colors` | `color`, or `ink` for pure black and white |
-| `format` | `png` (the default), or `raw` for bare pixels |
+| `format` | `png` (the default), `raw` for bare pixels, or `deflate` for `raw` compressed |
 
 `raw` in color is two bytes a pixel (RGB565, low byte first). In `ink` it is one bit a pixel, 1 for
-black, high bit first, with each row padded to whole bytes. Send the `ETag` back as
-`If-None-Match` and the answer is an empty `304` until the picture changes. A `503` means too many
+black, high bit first, with each row padded to whole bytes. `deflate` is the same pixels as raw
+deflate (no zlib header), about a tenth the size for most screens and a third for the birds. Send the
+`ETag` back as `If-None-Match` and the answer is an empty `304` until the picture changes; a board
+keeping several pictures lists all their ETags, and a `304` then carries the `ETag` of the one to
+show. A `503` means too many
 new sizes were asked for at once; try again after 10 seconds.
+
+A touch screen also passes `place`, as the last answer's `X-Display-Place` header named it, and
+`touch`: `tap.X.Y` in the screen's pixels, `left`, `right`, `up` or `down` for the way a finger swept,
+or `home`. The answer is the screen that leads to, named again in `X-Display-Place`.
+`X-Display-Left` and `X-Display-Right` name where a swipe either way would go, to fetch ahead.
+A board never needs to know what a place shows.
 
 Anything that can show a picture from an address can use the `png`. To support another ESP32 board
 in the firmware:
 
 1. Copy `displays/src/boards/waveshare-4-3.cpp` to a file for your board. Set its size, whether it
-   has color, and how often to ask, then write `startScreen` and `showPicture` with the
-   manufacturer's example as a guide. An e-ink screen should ask every 5 minutes or less often.
+   has color, whether it has touch, and how often to ask, then write `startScreen`,
+   `pictureBuffers` (plain `ps_malloc` memory, unless the screen can show its own frame buffers as
+   this board does), `showPicture` and, for touch, `readTouch`, `showTapMark` and `hideTapMark`,
+   with the manufacturer's example as a guide. An
+   e-ink screen should ask every 5 minutes or less often.
 2. Draw its built-in messages, from `web-ui` after `npm install`:
 
    ```bash
@@ -116,4 +135,4 @@ in the firmware:
 
 3. Copy the board's section in `displays/platformio.ini` and point it at the new files.
 
-Wi-Fi, setup, outages and updates of the picture are shared by every board.
+Wi-Fi, setup, outages, updates of the picture, swipes and taps are shared by every board.
