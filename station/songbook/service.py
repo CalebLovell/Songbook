@@ -114,7 +114,7 @@ def supervise(workers: Mapping[str, Worker], stop: threading.Event, *, restart_d
 def build_workers(model_dir: Path = MODEL_DIR) -> dict[str, Worker]:
     """Prepare folders, database and labels, load the models and create the three workers."""
     from songbook.config import SettingsSource, default_config_path
-    from songbook.geo import GeoFilter
+    from songbook.geo import CACHE_FILE, GeoFilter
     from songbook.housekeeping import Housekeeper
     from songbook.labels import labels_need_writing, write_labels
     from songbook.model import Classifier
@@ -133,8 +133,10 @@ def build_workers(model_dir: Path = MODEL_DIR) -> dict[str, Worker]:
     ensure_schema(db)
     if labels_need_writing(model_dir, settings.database_lang):
         log.info("writing %s", write_labels(model_dir, settings.database_lang))
+    # Location lists first, so the geomodel is loaded (if at all) and freed before the classifier loads.
+    geo = GeoFilter(model_dir, data / CACHE_FILE)
+    geo.prepare(settings.latitude, settings.longitude, settings.sf_thresh)
     classifier = Classifier(model_dir)
-    geo = GeoFilter(model_dir)
     log.info("models loaded: %d classes", len(classifier.labels))
     store = Store(source, db, data / "clips")
     recorder = Recorder(source, data / "incoming")
