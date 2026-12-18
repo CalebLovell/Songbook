@@ -53,6 +53,7 @@ No account, no subscription, no cloud.
 - **Timeline**: who came on any day, week, month or year.
 - **All Birds**: a page for every species, with its best recording.
 - **Learn**: a quiz on the calls your own station recorded.
+- **Display**: today's birds full screen, for a tablet on the wall or a small Wi-Fi screen.
 - **Verify Birds**: confirm or correct unsure detections of rare birds.
 - **All Detections**: every call heard, to play, download or delete.
 - **Station Health**: whether the microphone, storage and updates are working.
@@ -82,6 +83,9 @@ Plus Wi-Fi or an Ethernet cable, and a computer to set it up from that can read 
 cards come with an SD adapter for a full-size SD slot, and if your computer has no slot, a USB
 card reader is about $10. A Pi 3B+ works too.
 
+To keep today's birds on a screen around the house, add a tablet you already have or a
+[small Wi-Fi screen](docs/DISPLAYS.md#a-small-wi-fi-screen).
+
 ## Quick start
 
 1. Put the Pi in its case and plug in the microphone.
@@ -105,6 +109,8 @@ card reader is about $10. A Pi 3B+ works too.
 - [Running a station](docs/SETUP_MANUAL.md#running-the-station): updates, backups and sharing.
 - [Displays](docs/DISPLAYS.md): today's birds on a tablet, a monitor or a small Wi-Fi screen.
 - [Setup with an AI assistant](docs/SETUP_AGENT.md): the setup written for a coding assistant.
+- [Display setup with an AI assistant](docs/DISPLAYS_AGENT.md): putting the firmware on a Wi-Fi
+  screen and connecting it, written for a coding assistant.
 - [Contributing](docs/CONTRIBUTING.md): running it locally, tests and releases.
 
 Found a bug or have an idea? [Open an issue](https://github.com/CalebLovell/Songbook/issues).
