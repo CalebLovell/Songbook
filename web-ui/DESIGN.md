@@ -571,10 +571,12 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   One header line: the wordmark on the left (tapping it goes back to the collage) and,
   on the collage only, the counts on the right ("Yesterday", when it is, then
   detections and species, as the Timeline summary sets them). List and Activity put a
-  muted title there instead ("Busiest first", "Hour by hour"); a bird's page has Back,
-  its chevron the height of the word, and nothing on the right. Three dots (Birds,
-  List, Activity) sit centred along the bottom; List and Activity hang their rows under
-  the header and leave what's spare above the dots. Activity's hours hang from one
+  muted title there instead ("Most heard", "Hour by hour"); a bird's page has Back,
+  drawn as the site's buttons draw it (lucide's chevron in a box 8/7 of the type, 4/7
+  before the word), and nothing on the right. Three dots (Birds, List, Activity) sit
+  centred in a footer as tall as the header, which every view keeps, dots or not; each
+  view's content sits centred between the two, a full page of rows setting where a
+  short last page sits. Activity's hours hang from one
   line: a hairline through the night, a sand stretch from sunrise to sunset with the
   two times over its ends in the sunrise and sunset tokens, and the hours every three
   centred under ticks.

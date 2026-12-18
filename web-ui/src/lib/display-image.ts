@@ -304,33 +304,23 @@ function drawHeader(
 
 	let leftWidth: number;
 	if (place.bird) {
-		// A chevron drawn to the height of the word, like the site's buttons.
+		// The site's Back button: lucide's chevron-left in a box 8/7 of the type,
+		// a gap of 4/7 before the word; the chevron's point sits on the margin.
 		const back = {
 			font: DISPLAY_FONTS.regular,
 			size: size * 1.1,
 			text: "Back",
 			color: palette.moss,
 		};
-		const reach = back.size * 0.3;
-		const stroke = Math.max(1.5, 1.9 * unit);
-		const tip = box.x + stroke / 2;
-		strokeLine(
-			picture,
-			[tip + reach, middle - reach * 1.15],
-			[tip, middle],
-			stroke,
-			palette.moss,
-			ink,
-		);
-		strokeLine(
-			picture,
-			[tip, middle],
-			[tip + reach, middle + reach * 1.15],
-			stroke,
-			palette.moss,
-			ink,
-		);
-		const wordLeft = tip + reach + back.size * 0.45;
+		const icon = (back.size * 8) / 7;
+		const point = (x: number, y: number): [number, number] => [
+			box.x + ((x - 9) / 24) * icon,
+			middle + ((y - 12) / 24) * icon,
+		];
+		const stroke = (2 / 24) * icon;
+		strokeLine(picture, point(15, 6), point(9, 12), stroke, palette.moss, ink);
+		strokeLine(picture, point(9, 12), point(15, 18), stroke, palette.moss, ink);
+		const wordLeft = box.x + (15 / 24) * icon + (back.size * 4) / 7;
 		writeCentred(picture, back, wordLeft, middle, screen.colors);
 		leftWidth = wordLeft + widthOf(back) - box.x;
 		hits.push({
@@ -445,10 +435,12 @@ function frameFor(
 	const top = Math.round(margin / 2 + headerHeight);
 	// The views' dots sit centred in a band along the bottom; a bird page has
 	// none, and keeps the same margin below as at the sides.
-	const footer = place.bird ? margin : Math.round(30 * unit);
+	// The footer matches the header, dots or not, so every view's content has
+	// the same room and sits centred in it.
+	const footer = top;
 	if (!place.bird)
 		hits.push(
-			...drawDots(picture, place, screen, palette, height - footer / 2),
+			...drawDots(picture, place, screen, palette, height - FOOTER_DOTS * unit),
 		);
 	return {
 		picture,
@@ -467,6 +459,9 @@ function frameFor(
 		hits,
 	};
 }
+
+/** How far the dots sit above the bottom edge, in 800 by 480 pixels. */
+const FOOTER_DOTS = 22;
 
 /** The three views as dots, the one shown filled; each dot opens its view. */
 function drawDots(
@@ -550,11 +545,12 @@ async function drawList(
 	const columnWidth = (area.width - gap * (columns - 1)) / columns;
 	const rowHeight = 3.2 * em;
 	// Rows hang just under the header, leaving the spare room above the dots.
-	const listTop = area.y + 4 * unit;
 	const rows = Math.max(
 		1,
-		Math.floor((area.height - 4 * unit - BREATHING * unit) / rowHeight),
+		Math.floor((area.height - 2 * BREATHING * unit) / rowHeight),
 	);
+	// Centred on a full page, so a short last page keeps the same rows in place.
+	const listTop = area.y + (area.height - rows * rowHeight) / 2;
 	const perPage = rows * columns;
 	const pages = Math.max(1, Math.ceil(day.species.length / perPage));
 	const page = Math.min(place.page, pages - 1);
@@ -648,8 +644,8 @@ function drawTicks(
 	}
 }
 
-/** Room kept clear above the dots, in 800 by 480 pixels. */
-const BREATHING = 12;
+/** Room kept clear at least above and below a view's rows, in 800 by 480 pixels. */
+const BREATHING = 6;
 
 /**
  * The day as one line over the grid's 24 hours: a hairline through the night,
@@ -755,13 +751,14 @@ async function drawActivity(
 	const axisHeight = (day.sun ? 2.45 : 1.6) * em;
 	const rows = Math.max(
 		1,
-		Math.floor((area.height - axisHeight - BREATHING * unit) / pitch),
+		Math.floor((area.height - axisHeight + gap - 2 * BREATHING * unit) / pitch),
 	);
 	const pages = Math.max(1, Math.ceil(day.species.length / rows));
 	const page = Math.min(place.page, pages - 1);
 	const shown = day.species.slice(page * rows, (page + 1) * rows);
 	const cellsLeft = area.x + nameWidth + gap;
-	const gridTop = area.y + 2 * unit;
+	const gridTop =
+		area.y + (area.height - (axisHeight + rows * pitch - gap)) / 2;
 	drawDayAxis(frame, cellsLeft, gridTop, pitch, gap, day.sun ?? null, ink);
 	const heatMax = heatMaximum(day.species);
 	const hits = [...frame.hits];

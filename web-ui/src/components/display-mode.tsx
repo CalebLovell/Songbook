@@ -76,7 +76,6 @@ export function DisplayMode({
 		<div
 			className={cn(
 				"relative flex h-dvh flex-col overflow-hidden bg-paper px-[1em] pt-[0.5em]",
-				dots ? "pb-0" : "pb-[1em]",
 				!active && "cursor-none",
 			)}
 			style={{ fontSize: "clamp(14px, min(2.1vw, 3.6vh), 32px)" }}
@@ -88,7 +87,7 @@ export function DisplayMode({
 					<Button
 						variant="ghost"
 						icon={ChevronLeft}
-						className="-ms-[0.5em] h-[2em] shrink-0 px-[0.5em] text-[1em] text-moss [&_svg]:size-[1.1em]!"
+						className="-ms-[0.5em] h-[2em] shrink-0 gap-[0.571em] px-[0.5em] text-[1em] text-moss [&_svg]:size-[1.143em]!"
 						onClick={() => setOpen(null)}
 					>
 						Back
@@ -145,11 +144,10 @@ export function DisplayMode({
 					</>
 				) : null}
 			</main>
-			{dots ? (
-				<footer className="flex h-[1.9em] shrink-0 items-center justify-center">
-					<ViewDots view={view} onChange={setView} />
-				</footer>
-			) : null}
+			{/* As tall as the header, dots or not, so every view gets the same room. */}
+			<footer className="flex h-[2.7em] shrink-0 items-center justify-center">
+				{dots ? <ViewDots view={view} onChange={setView} /> : null}
+			</footer>
 			<ButtonLink
 				to="/today"
 				variant="outline"
