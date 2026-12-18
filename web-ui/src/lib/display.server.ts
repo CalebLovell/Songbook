@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { deflateRawSync } from "node:zlib";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
 import wasmDataUrl from "@jsquash/webp/codec/dec/webp_dec.wasm?inline";
 
 import type { CollagePainting } from "~/lib/collage-birds.ts";
@@ -16,7 +16,7 @@ import {
 	packPixels,
 } from "~/lib/display-image.ts";
 import { DisplayPictures } from "~/lib/display-pictures.ts";
-import { encodePng } from "~/lib/display-raster.ts";
+import { encodePng, unpackPixels } from "~/lib/display-raster.ts";
 import {
 	type DisplayPlace,
 	type DrawnPlace,
@@ -34,9 +34,13 @@ import { webpReader } from "~/lib/webp.ts";
 export type DisplayImage = DrawnPlace & {
 	place: DisplayPlace;
 	etag: string;
-	pixels: Buffer;
-	/** `pixels`, deflated: a tenth the size for most screens, a third for the collage. */
-	deflated: () => Buffer;
+	/**
+	 * The board's pixels, deflated: a tenth the size for most screens, a third for the
+	 * collage. Only this is kept, since a station keeps a dozen pictures and has
+	 * little memory to spare; the others are made from it when asked for.
+	 */
+	deflated: Buffer;
+	pixels: () => Buffer;
 	png: () => Buffer;
 };
 
@@ -85,25 +89,23 @@ const pictures = new DisplayPictures<Asked, DisplayImage>(
 						alone: true,
 					}
 				: await drawPlace(screen, place, day, loadPainting);
-		const pixels = packPixels(shown.picture, screen.colors);
-		const hash = createHash("sha256").update(pixels).digest("hex");
-		let png: Buffer | null = null;
-		let deflated: Buffer | null = null;
+		const packed = packPixels(shown.picture, screen.colors);
+		const hash = createHash("sha256").update(packed).digest("hex");
+		const deflated = deflateRawSync(packed);
+		const pixels = () => inflateRawSync(deflated);
 		const image: DisplayImage = {
 			place: shown.place,
 			pages: shown.pages,
 			placeAt: shown.placeAt,
 			alone: shown.alone,
 			etag: `"${hash.slice(0, 16)}"`,
+			deflated,
 			pixels,
-			deflated: () => {
-				deflated ??= deflateRawSync(pixels);
-				return deflated;
-			},
-			png: () => {
-				png ??= encodePng(shown.picture, screen.colors);
-				return png;
-			},
+			png: () =>
+				encodePng(
+					unpackPixels(pixels(), screen.width, screen.height, screen.colors),
+					screen.colors,
+				),
 		};
 		return { key, image };
 	},

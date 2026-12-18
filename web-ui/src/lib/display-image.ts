@@ -29,6 +29,7 @@ import {
 	fillDot,
 	fitText,
 	mixColors,
+	PAINTING_SIDE,
 	type Picture,
 	type Pixels,
 	packBits,
@@ -224,18 +225,23 @@ async function drawCollage(
 	const byName = new Map(birds.map((bird) => [bird.comName, bird]));
 	const tiles: { key: string; count: number; mask: CollageMask }[] = [];
 	for (const bird of birds) {
-		const mask = maskOf(await load(bird.painting), bird.painting);
+		const mask = await maskFor(bird.painting, load);
 		tiles.push({ key: bird.comName, count: bird.count, mask });
 	}
 	const layout = layoutCollage(tiles, area.width * scale, area.height * scale);
 	for (const place of layout.placements) {
 		const bird = byName.get(place.key);
 		if (!bird) continue;
+		const width = Math.max(1, Math.round(place.width / scale));
+		const height = Math.max(1, Math.round(place.height / scale));
+		const [, , bw, bh] = bird.painting.bounds;
+		// How large the whole painting has to be for its bird to come out this size.
+		const side = Math.ceil(Math.max((width * 480) / bw, (height * 480) / bh));
 		const art = scalePainting(
-			await load(bird.painting),
+			await spriteFor(bird.painting, side, load),
 			bird.painting.bounds,
-			Math.max(1, Math.round(place.width / scale)),
-			Math.max(1, Math.round(place.height / scale)),
+			width,
+			height,
 		);
 		const left = area.x + Math.floor(place.x / scale);
 		drawBird(picture, art, left, area.y + Math.floor(place.y / scale), colors);
@@ -245,6 +251,56 @@ async function drawCollage(
 		const owner = ownerAt(layout, (x - area.x) * scale, (y - area.y) * scale);
 		return tiles[owner]?.key ?? null;
 	};
+}
+
+// The collage redraws whenever a bird is heard, and decoding its forty
+// paintings each time takes a burst of memory a small Pi can't spare. Each is
+// kept instead near the size it's drawn, a fraction of the full painting, so a
+// redraw decodes only a bird that's new or has grown.
+const SPRITE_STEP = 32;
+const SPRITES_KEPT = 120;
+const sprites = new Map<string, Pixels>();
+
+async function spriteFor(
+	painting: CollagePainting,
+	side: number,
+	load: LoadPainting,
+): Promise<Pixels> {
+	const kept = sprites.get(painting.imageUrl);
+	if (kept && kept.width >= Math.min(2 * side, PAINTING_SIDE)) return kept;
+	const full = await load(painting);
+	// Twice the size drawn, so scaling it down again stays as sharp as from the painting.
+	const step = Math.ceil((2 * side) / SPRITE_STEP) * SPRITE_STEP;
+	const ratio = step / full.width;
+	const sprite =
+		step >= full.width
+			? full
+			: scalePainting(
+					full,
+					[0, 0, PAINTING_SIDE, (full.height / full.width) * PAINTING_SIDE],
+					step,
+					Math.round(full.height * ratio),
+				);
+	if (sprites.size >= SPRITES_KEPT) sprites.clear();
+	sprites.set(painting.imageUrl, sprite);
+	return sprite;
+}
+
+// A few KB each, and the same every redraw: kept, so each redraw of the collage
+// decodes a painting once, to draw it, rather than twice.
+const MASKS_KEPT = 400;
+const masks = new Map<string, CollageMask>();
+
+async function maskFor(
+	painting: CollagePainting,
+	load: LoadPainting,
+): Promise<CollageMask> {
+	const kept = masks.get(painting.imageUrl);
+	if (kept) return kept;
+	const mask = maskOf(await load(painting), painting);
+	if (masks.size >= MASKS_KEPT) masks.clear();
+	masks.set(painting.imageUrl, mask);
+	return mask;
 }
 
 function maskOf(source: Pixels, { bounds }: CollagePainting): CollageMask {

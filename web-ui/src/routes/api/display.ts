@@ -75,8 +75,8 @@ export const Route = createFileRoute("/api/display")({
 					format === "png"
 						? image.png()
 						: format === "deflate"
-							? image.deflated()
-							: image.pixels;
+							? image.deflated
+							: image.pixels();
 				return new Response(new Uint8Array(body), {
 					headers: {
 						...headers,

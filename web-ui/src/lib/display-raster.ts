@@ -11,7 +11,7 @@ export type Rgb = readonly [number, number, number];
 export type Pixels = { width: number; height: number; data: Uint8ClampedArray };
 export type Picture = { width: number; height: number; rgb: Uint8ClampedArray };
 
-const PAINTING_SIDE = 480;
+export const PAINTING_SIDE = 480;
 const SOLID_ALPHA = 110;
 
 export function blankPicture(
@@ -474,6 +474,32 @@ export function packRgb565({ width, height, rgb }: Picture): Buffer {
 		out.writeUInt16LE((r << 11) | (g << 5) | b, i * 2);
 	}
 	return out;
+}
+
+/** The picture back from `packRgb565` or `packBits(…, "black")`, for a PNG of a kept one. */
+export function unpackPixels(
+	pixels: Buffer,
+	width: number,
+	height: number,
+	kind: DisplayColors,
+): Picture {
+	const rgb = new Uint8ClampedArray(width * height * 3);
+	const stride = Math.ceil(width / 8);
+	for (let y = 0; y < height; y++) {
+		for (let x = 0; x < width; x++) {
+			const at = (y * width + x) * 3;
+			if (kind === "ink") {
+				const black = pixels[y * stride + (x >> 3)] & (0x80 >> (x & 7));
+				rgb.fill(black ? 0 : 255, at, at + 3);
+				continue;
+			}
+			const value = pixels.readUInt16LE((y * width + x) * 2);
+			rgb[at] = Math.round(((value >> 11) * 255) / 31);
+			rgb[at + 1] = Math.round((((value >> 5) & 63) * 255) / 63);
+			rgb[at + 2] = Math.round(((value & 31) * 255) / 31);
+		}
+	}
+	return { width, height, rgb };
 }
 
 export function encodePng(picture: Picture, kind: DisplayColors): Buffer {
