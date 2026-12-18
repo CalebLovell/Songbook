@@ -382,11 +382,16 @@ function drawHeader(
 	return hits;
 }
 
-function paintingFor(bird: { sciName: string }): CollagePainting | null {
-	return (
-		collageBirdsFrom([{ comName: "", sciName: bird.sciName, count: 1 }])[0]
-			?.perched ?? null
-	);
+/** The bird's perched painting, or for its own page, its flying one where painted. */
+function paintingFor(
+	bird: { sciName: string },
+	pose: "perched" | "flight" = "perched",
+): CollagePainting | null {
+	const paintings = collageBirdsFrom([
+		{ comName: "", sciName: bird.sciName, count: 1 },
+	])[0];
+	if (!paintings) return null;
+	return (pose === "flight" ? paintings.flight : null) ?? paintings.perched;
 }
 
 /** "7:53 PM" from a detection's HH:MM:SS. */
@@ -853,7 +858,7 @@ async function drawBirdPage(
 	const art = { ...area, width: area.width * 0.42 };
 	art.height = Math.min(area.height, 22 * em);
 	art.y = area.y + (area.height - art.height) / 2;
-	const painting = paintingFor(bird);
+	const painting = paintingFor(bird, "flight");
 	if (painting) await drawFitted(picture, painting, art, screen.colors, load);
 	const left = area.x + art.width + 1.5 * em;
 	const room = area.x + area.width - left;

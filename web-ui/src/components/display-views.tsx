@@ -18,7 +18,10 @@ import {
 	heatInk,
 	heatMaximum,
 } from "~/lib/heatmap.ts";
-import { illustrationUrlFor } from "~/lib/illustrations.ts";
+import {
+	type IllustrationPose,
+	illustrationUrlFor,
+} from "~/lib/illustrations.ts";
 import { compactCount, plural } from "~/lib/number-format.ts";
 import { useTheme } from "~/lib/theme.ts";
 import { formatClockTime, hourLabel } from "~/lib/time-ago.ts";
@@ -35,10 +38,17 @@ function clock(time: string): string {
 	return formatClockTime(`2000-01-01 ${time}`);
 }
 
-function BirdPicture({ bird }: { bird: DisplayBird }) {
+function BirdPicture({
+	bird,
+	pose = "perched",
+}: {
+	bird: DisplayBird;
+	/** A bird's own page shows it flying, where it has a painting of that. */
+	pose?: IllustrationPose;
+}) {
 	return (
 		<SpeciesImage
-			imageUrl={illustrationUrlFor(bird.sciName)}
+			imageUrl={illustrationUrlFor(bird.sciName, pose)}
 			alt=""
 			glyphClassName="size-1/2"
 			cropToPainting
@@ -373,7 +383,7 @@ export function BirdView({ bird }: { bird: DisplayBird }) {
 			className="flex size-full items-center gap-[1.5em]"
 		>
 			<div className="flex h-full max-h-[22em] w-[42%] shrink-0 items-center justify-center">
-				<BirdPicture bird={bird} />
+				<BirdPicture bird={bird} pose="flight" />
 			</div>
 			<div className="flex min-w-0 flex-1 flex-col gap-[1.2em]">
 				<div>

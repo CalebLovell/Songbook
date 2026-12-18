@@ -584,7 +584,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   keys move between the views: the perched collage, a list of every bird busiest first
   (two columns where they fit, zebra rows, "Last heard" under the name) and the day by
   hour on the house heat ramp, square cells and names that truncate. Tapping a bird in
-  any of them opens its page in place: painting, moss name over the bark binomial,
+  any of them opens its page in place: its flying painting (perched where it has none), moss name over the bark binomial,
   Detections, First heard and Last heard as kicker and figure, and its hours as bars;
   Back returns to the view. A minute untouched goes back to the collage. Type and
   margins scale with the screen (one font size set on the page, everything else in
