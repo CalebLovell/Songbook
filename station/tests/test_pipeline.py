@@ -1,5 +1,6 @@
 """Tests for songbook.pipeline: finding finished recordings and the analysis loop."""
 import os
+import re
 import shutil
 import sqlite3
 import sys
@@ -512,3 +513,49 @@ def test_each_window_keeps_only_what_the_analysis_needs(tmp_path, labels_dir, mo
     assert len(kept_sizes) == 10  # 15 s at overlap 1.5: starts 0, 1.5, … 13.5
     assert max(kept_sizes) == depth
     assert len(store.calls[0]) == 10
+
+
+# ---- catch-up: overlap 0 while recordings queue
+
+def queue(a, clocks, seconds=15):
+    for clock in clocks:
+        p = wav(a.incoming, name(clock), seconds=seconds)
+        os.utime(p, (NOW - 100, NOW - 100))
+
+
+def test_queue_of_three_is_analysed_at_overlap_zero_until_one_is_left(tmp_path, labels_dir):
+    store = FakeStore()
+    a = analyzer(tmp_path, labels_dir, source=FakeSource(Settings(overlap=1.5)), store=store, now=Ticker())
+    queue(a, ["06:31:15", "06:31:30", "06:31:45"])
+    a.poll_once()
+    assert [{d.overlap for d in c} for c in store.calls] == [{0.0}, {0.0}, {1.5}]
+    assert [len(c) for c in store.calls] == [5, 5, 10]
+    assert [d.start_s for d in store.calls[0]] == [0.0, 3.0, 6.0, 9.0, 12.0]
+    assert [d.start_s for d in store.calls[2]][:3] == [0.0, 1.5, 3.0]
+
+
+def test_queue_of_one_uses_the_configured_overlap(tmp_path, labels_dir):
+    store = FakeStore()
+    a = analyzer(tmp_path, labels_dir, source=FakeSource(Settings(overlap=1.5)), store=store, now=Ticker())
+    queue(a, ["06:31:15"])
+    a.poll_once()
+    assert [len(c) for c in store.calls] == [10]
+    assert {d.overlap for d in store.calls[0]} == {1.5}
+
+
+def test_catch_up_logs_start_end_and_overlap_per_recording(tmp_path, labels_dir, caplog):
+    caplog.set_level("INFO", logger="songbook.pipeline")
+    a = analyzer(tmp_path, labels_dir, source=FakeSource(Settings(overlap=1.5)), now=Ticker())
+    queue(a, ["06:31:15", "06:31:30", "06:31:45"])
+    a.poll_once()
+    queue(a, ["06:32:00"])
+    a.poll_once()
+    lines = [r.getMessage() for r in caplog.records]
+    assert len([m for m in lines if "catching up" in m]) == 1
+    assert "3 recordings waiting" in [m for m in lines if "catching up" in m][0]
+    assert len([m for m in lines if "caught up" in m]) == 1
+    per_recording = [m for m in lines if " windows, " in m]
+    assert [m.split(": ", 1)[1].split(",")[0] for m in per_recording] == ["5 windows", "5 windows", "10 windows",
+                                                                          "10 windows"]
+    assert ", overlap 0, " in per_recording[0] and ", overlap 1.5, " in per_recording[2]
+    assert all(re.search(r", \d+\.\d s$", m) for m in per_recording)

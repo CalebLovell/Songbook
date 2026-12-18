@@ -1,6 +1,7 @@
 """The continuous analysis loop: find finished recordings, analyse them, store detections, remove them."""
 from __future__ import annotations
 
+import dataclasses
 import logging
 import stat
 import threading
@@ -31,6 +32,7 @@ log = logging.getLogger("songbook.pipeline")
 MODEL_DIR = Path(__file__).resolve().parent.parent / "model"
 QUIET_EXTRA_S = 5
 MAX_ATTEMPTS = 5
+CATCH_UP_QUEUE = 2  # this many waiting recordings (the next one included) means falling behind
 
 Parser = Callable[[Path], RecordingInfo]
 
@@ -132,6 +134,7 @@ class Analyzer:
         self._seen: set[str] = set()
         self._last_arrival: float | None = None
         self._warned_stuck = False
+        self._catching_up = False
         self.current: Path | None = None
 
     def run(self, stop: threading.Event) -> None:
@@ -145,33 +148,36 @@ class Analyzer:
             stop.wait(self._poll)
 
     def poll_once(self, stop: threading.Event | None = None) -> None:
-        """Process every ready recording once: new ones oldest first, then due retries."""
-        length = self._settings.current().recording_length
+        """Process every ready recording once: new ones oldest first, then due retries. While recordings
+        queue, they are analysed at overlap 0 (every second still covered, about half the windows)."""
+        settings = self._settings.current()
+        length = settings.recording_length
         present = self._watch_arrivals(length)
         ready = finished_recordings(self.incoming, length, now=self._now, parse=self._parse)
         t = self._clock()
         fresh = [p for p in ready if p not in self._attempts and p not in self._undeletable]
         retry = [p for p in ready if p in self._attempts and self._retry_at[p] <= t]
-        for path in fresh + retry:
+        todo = fresh + retry
+        for i, path in enumerate(todo):
             if stop is not None and stop.is_set():
                 return
-            self._attempt(path, length)
+            self._attempt(path, length, self._overlap_for(len(todo) - i, settings.overlap))
         for book in (self._attempts, self._retry_at):
             for p in [p for p in book if p.name not in present]:
                 del book[p]
         self._undeletable &= {p for p in self._undeletable if p.name in present}
 
-    def process(self, path: Path, info: RecordingInfo | None = None) -> int:
-        """Analyse one recording, save its detections and delete it; rows saved.
-        Raises (keeping the file) when the store fails; bad names and empty files are deleted.
+    def process(self, path: Path, info: RecordingInfo | None = None, overlap: float | None = None) -> int:
+        """Analyse one recording, save its detections and delete it; rows saved. `overlap` overrides
+        OVERLAP. Raises (keeping the file) when the store fails; bad names and empty files are deleted.
         `current` holds the path while this runs."""
         self.current = Path(path)
         try:
-            return self._process(Path(path), info)
+            return self._process(Path(path), info, overlap)
         finally:
             self.current = None
 
-    def _process(self, path: Path, info: RecordingInfo | None) -> int:
+    def _process(self, path: Path, info: RecordingInfo | None, overlap: float | None = None) -> int:
         began = time.monotonic()
         if info is None:
             try:
@@ -190,6 +196,8 @@ class Analyzer:
             self._delete(path)
             return 0
         settings = self._settings.current()
+        if overlap is not None:
+            settings = dataclasses.replace(settings, overlap=overlap)
         clf = self._clf
         audio = read_audio(path, clf.sample_rate)
         chunks = chunk_audio(audio, clf.sample_rate, clf.chunk_seconds, settings.overlap)
@@ -206,13 +214,24 @@ class Analyzer:
         if detections and not saved:
             raise StoreError(f"none of the {len(detections)} detections in {path.name} could be saved")
         self._delete(path)
-        log.info("%s: %d windows, %d detections, %d saved, %d voice windows masked, %.1f s", path.name,
-                 len(chunks), len(detections), saved, sum(w is None for w in kept), time.monotonic() - began)
+        log.info("%s: %d windows, %d detections, %d saved, %d voice windows masked, overlap %g, %.1f s",
+                 path.name, len(chunks), len(detections), saved, sum(w is None for w in kept), settings.overlap,
+                 time.monotonic() - began)
         return saved
 
-    def _attempt(self, path: Path, length: float) -> None:
+    def _overlap_for(self, waiting: int, configured: float) -> float | None:
+        """0 while `waiting` (the next recording included) shows a queue, else None (use OVERLAP)."""
+        behind = waiting >= CATCH_UP_QUEUE and configured > 0
+        if behind and not self._catching_up:
+            log.info("%d recordings waiting; catching up at overlap 0", waiting)
+        elif not behind and self._catching_up:
+            log.info("caught up; back to overlap %g", configured)
+        self._catching_up = behind
+        return 0.0 if behind else None
+
+    def _attempt(self, path: Path, length: float, overlap: float | None = None) -> None:
         try:
-            self.process(path)
+            self.process(path, overlap=overlap)
         except Exception as exc:
             n = self._attempts.get(path, 0) + 1
             if isinstance(exc, StoreError):

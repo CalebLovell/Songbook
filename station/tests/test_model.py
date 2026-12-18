@@ -74,3 +74,13 @@ def test_predict_is_sliced_without_listing_every_class(clf):
     top = ranked[:10]
     assert top == list(ranked)[:10]
     assert keep_needed(ranked, 10, 0.99) == top
+
+
+def test_runs_without_xnnpack(monkeypatch):
+    from songbook import model
+    seen = []
+    real = model.Interpreter
+    monkeypatch.setattr(model, "Interpreter", lambda **kw: seen.append(kw) or real(**kw))
+    model.Classifier(MODEL_DIR)
+    assert seen[0]["num_threads"] == 3
+    assert seen[0]["experimental_op_resolver_type"] == model.OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES

@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
-from ai_edge_litert.interpreter import Interpreter
+from ai_edge_litert.interpreter import Interpreter, OpResolverType
 
 from songbook.labels import load_labels
 
@@ -43,7 +43,9 @@ class Classifier:
         model_dir = Path(model_dir)
         self.labels: list[str] = [row.sci for row in load_labels(model_dir)]
         self._samples = self.sample_rate * self.chunk_seconds
-        self._interp = Interpreter(model_path=str(model_dir / MODEL_FILE), num_threads=threads)
+        # Without the default XNNPACK delegate: about 150 MB less memory, identical scores (a little slower).
+        self._interp = Interpreter(model_path=str(model_dir / MODEL_FILE), num_threads=threads,
+                                   experimental_op_resolver_type=OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES)
         self._input = self._interp.get_input_details()[0]["index"]
         self._interp.resize_tensor_input(self._input, [1, self._samples])
         self._interp.allocate_tensors()
