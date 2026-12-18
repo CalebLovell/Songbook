@@ -270,6 +270,21 @@ def test_process_reads_lists_fresh(tmp_path, labels_dir):
     assert [len(c) for c in store.calls] == [2, 0]
 
 
+def test_process_reads_species_groups_fresh(tmp_path, labels_dir):
+    (labels_dir / "species_groups.json").write_text(
+        '{"groups": [{"key": "red", "label": "Red", "description": "", "recommended": false, "default": true,'
+        ' "species": ["Cardinalis cardinalis"]}]}', encoding="utf-8")
+    store = FakeStore()
+    a = analyzer(tmp_path, labels_dir, store=store)
+    (tmp_path / "lists").mkdir()
+    a.process(wav(a.incoming, name("06:31:15")))
+    (tmp_path / "lists" / "species_groups.txt").write_text("")
+    a.process(wav(a.incoming, name("06:31:30")))
+    (tmp_path / "lists" / "species_groups.txt").write_text("red\n")
+    a.process(wav(a.incoming, name("06:31:45")))
+    assert [len(c) for c in store.calls] == [2, 0, 2]
+
+
 DEPTH_CASES = [(0, 9, True), (0, 10, False), (2, 19, True), (2, 20, False)]
 
 

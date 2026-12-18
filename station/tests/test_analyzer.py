@@ -1,4 +1,6 @@
 """Tests for songbook.analyzer's pure analysis steps."""
+import json
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -6,12 +8,14 @@ import numpy as np
 import pytest
 import soundfile as sf
 
+from songbook import analyzer as analyzer_mod
 from songbook.analyzer import (
     Detection,
     RecordingInfo,
     SpeciesLists,
     chunk_audio,
     keep_needed,
+    load_species_groups,
     load_species_lists,
     mask_voices,
     parse_recording_name,
@@ -153,6 +157,110 @@ def test_load_species_lists(tmp_path):
 def test_load_species_lists_missing_dir(tmp_path):
     lists = load_species_lists(tmp_path / "nope")
     assert lists == SpeciesLists(set(), set(), set())
+
+
+# ---- species groups
+
+GROUPS_JSON = {"groups": [
+    {"key": "backyard", "label": "Backyard", "description": "", "recommended": True, "default": True,
+     "species": ["Sciurus carolinensis", "Canis latrans"]},
+    {"key": "insects", "label": "Insects", "description": "", "recommended": False, "default": False,
+     "species": ["Gryllus pennsylvanicus"]},
+    {"key": "sounds", "label": "Sounds", "description": "", "recommended": False, "default": True,
+     "species": ["Siren"]},
+]}
+
+
+@pytest.fixture
+def groups_dir(tmp_path):
+    d = tmp_path / "model"
+    d.mkdir()
+    (d / "species_groups.json").write_text(json.dumps(GROUPS_JSON), encoding="utf-8")
+    return d
+
+
+def test_groups_file_missing_uses_defaults(tmp_path, groups_dir):
+    lists = load_species_lists(tmp_path / "lists", groups_dir)
+    assert lists.off == {"Gryllus pennsylvanicus"}
+
+
+def test_groups_file_empty_turns_every_group_off(tmp_path, groups_dir):
+    (tmp_path / "species_groups.txt").write_text("\n  \n")
+    lists = load_species_lists(tmp_path, groups_dir)
+    assert lists.off == {"Sciurus carolinensis", "Canis latrans", "Gryllus pennsylvanicus", "Siren"}
+
+
+def test_groups_file_lists_enabled_keys(tmp_path, groups_dir):
+    (tmp_path / "species_groups.txt").write_text("  insects \n\nnot_a_group\nbackyard\n")
+    lists = load_species_lists(tmp_path, groups_dir)
+    assert lists.off == {"Siren"}
+
+
+def test_groups_without_model_dir_filter_nothing(tmp_path):
+    (tmp_path / "species_groups.txt").write_text("")
+    assert load_species_lists(tmp_path).off == set()
+
+
+@pytest.mark.parametrize("content", [None, "{not json", '{"groups": [{"key": "x"}]}', "[]"])
+def test_groups_json_missing_or_broken_filters_nothing(tmp_path, caplog, monkeypatch, content):
+    monkeypatch.setattr(analyzer_mod, "_warned_groups", set())
+    d = tmp_path / "model"
+    d.mkdir()
+    if content is not None:
+        (d / "species_groups.json").write_text(content, encoding="utf-8")
+    (tmp_path / "species_groups.txt").write_text("")
+    with caplog.at_level("WARNING", logger="songbook.analyzer"):
+        assert load_species_lists(tmp_path, d).off == set()
+        assert load_species_lists(tmp_path, d).off == set()
+    assert load_species_groups(d) is None
+    assert len([r for r in caplog.records if "species_groups.json" in r.getMessage()]) == 1
+
+
+def test_groups_json_reloaded_when_it_changes(tmp_path, groups_dir):
+    (tmp_path / "species_groups.txt").write_text("")
+    assert "Siren" in load_species_lists(tmp_path, groups_dir).off
+    path = groups_dir / "species_groups.json"
+    path.write_text(json.dumps({"groups": [GROUPS_JSON["groups"][0]]}), encoding="utf-8")
+    st = path.stat()
+    os.utime(path, ns=(st.st_atime_ns, st.st_mtime_ns + 2_000_000_000))
+    assert load_species_lists(tmp_path, groups_dir).off == {"Sciurus carolinensis", "Canis latrans"}
+
+
+GROUP_NAMES = {"Sciurus carolinensis": "Eastern Gray Squirrel", "Cardinalis cardinalis": "Northern Cardinal"}
+SQUIRREL_OFF = SpeciesLists(set(), set(), set(), {"Sciurus carolinensis"})
+
+
+def pick_grouped(lists, allowed=None):
+    preds = [[("Sciurus carolinensis", 0.9), ("Cardinalis cardinalis", 0.9)]]
+    return [d.sci for d in pick_detections(rec(), preds, settings(), allowed, lists, GROUP_NAMES, duration_s=15.0)]
+
+
+def test_pick_skips_classes_in_disabled_groups():
+    assert pick_grouped(SQUIRREL_OFF) == ["Cardinalis cardinalis"]
+    assert pick_grouped(SpeciesLists(set(), set(), set())) == ["Sciurus carolinensis", "Cardinalis cardinalis"]
+
+
+@pytest.mark.parametrize("entry", ["Sciurus carolinensis", "Sciurus carolinensis_Eastern Gray Squirrel"])
+def test_pick_include_list_overrides_disabled_group(entry):
+    lists = SpeciesLists({entry, "Cardinalis cardinalis"}, set(), set(), {"Sciurus carolinensis"})
+    assert pick_grouped(lists) == ["Sciurus carolinensis", "Cardinalis cardinalis"]
+
+
+@pytest.mark.parametrize("entry", ["Sciurus carolinensis", "Sciurus carolinensis_Eastern Gray Squirrel"])
+def test_pick_whitelist_overrides_disabled_group(entry):
+    lists = SpeciesLists(set(), set(), {entry}, {"Sciurus carolinensis"})
+    assert pick_grouped(lists) == ["Sciurus carolinensis", "Cardinalis cardinalis"]
+    assert pick_grouped(lists, allowed={"Cardinalis cardinalis"}) == ["Sciurus carolinensis", "Cardinalis cardinalis"]
+
+
+def test_pick_exclude_still_beats_enabled_group():
+    lists = SpeciesLists(set(), {"Sciurus carolinensis"}, set())
+    assert pick_grouped(lists) == ["Cardinalis cardinalis"]
+
+
+def test_pick_enabled_group_still_needs_geomodel():
+    assert pick_grouped(SpeciesLists(set(), set(), set()), allowed={"Cardinalis cardinalis"}) == \
+        ["Cardinalis cardinalis"]
 
 
 # ---- pick_detections

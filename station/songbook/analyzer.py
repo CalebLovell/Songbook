@@ -1,9 +1,12 @@
 """Analysis steps for one recording: read, chunk, mask voices, pick detections."""
 from __future__ import annotations
 
+import functools
+import json
+import logging
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Sequence
@@ -15,7 +18,12 @@ import soxr
 from songbook.config import Settings
 from songbook.geo import week48
 
+log = logging.getLogger("songbook.analyzer")
+
 Prediction = list[tuple[str, float]]
+
+GROUPS_JSON = "species_groups.json"
+GROUPS_FILE = "species_groups.txt"
 
 _NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})-songbook-(?:RTSP_(\d+)-)?(\d{2}:\d{2}:\d{2})\.wav$")
 _MIN_VOICE_DEPTH = 10
@@ -52,11 +60,22 @@ class Detection:
 
 @dataclass(frozen=True)
 class SpeciesLists:
-    """Include, exclude and whitelist entries (`Sci_Common` or bare `Sci`)."""
+    """Include, exclude and whitelist entries (`Sci_Common` or bare `Sci`), and `off`: the scientific
+    names in species groups that are switched off."""
 
     include: set[str]
     exclude: set[str]
     whitelist: set[str]
+    off: set[str] = field(default_factory=set)
+
+
+@dataclass(frozen=True)
+class SpeciesGroup:
+    """A one-click group of non-bird classes (model/species_groups.json)."""
+
+    key: str
+    default: bool
+    species: frozenset[str]
 
 
 def parse_recording_name(path: Path) -> RecordingInfo:
@@ -125,19 +144,52 @@ def mask_voices(preds: list[Prediction], human_label: str, top_n: int) -> list[P
     return out
 
 
-def _read_list(path: Path) -> set[str]:
+def _read_list(path: Path) -> set[str] | None:
+    """Non-blank stripped lines; None when the file is missing."""
     try:
         text = path.read_text(encoding="utf-8")
     except (FileNotFoundError, NotADirectoryError):
-        return set()
+        return None
     return {line.strip() for line in text.splitlines() if line.strip()}
 
 
-def load_species_lists(lists_dir: Path) -> SpeciesLists:
-    """Read the include, exclude and whitelist files; a missing file is an empty list."""
+@functools.lru_cache(maxsize=4)
+def _parse_groups(path: Path, mtime_ns: int) -> tuple[SpeciesGroup, ...]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return tuple(SpeciesGroup(str(g["key"]), bool(g["default"]), frozenset(g["species"])) for g in data["groups"])
+
+
+_warned_groups: set[Path] = set()
+
+
+def load_species_groups(model_dir: Path) -> tuple[SpeciesGroup, ...] | None:
+    """The species groups, re-read when the file changes; None (warned once) when missing or unreadable."""
+    path = Path(model_dir) / GROUPS_JSON
+    try:
+        return _parse_groups(path, path.stat().st_mtime_ns)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        if path not in _warned_groups:
+            _warned_groups.add(path)
+            log.warning("cannot read %s (%s); not filtering by species group", path, exc)
+        return None
+
+
+def _groups_off(lists_dir: Path, model_dir: Path | None) -> set[str]:
+    """Scientific names in disabled groups. A missing species_groups.txt means each group's default."""
+    groups = load_species_groups(model_dir) if model_dir is not None else None
+    if not groups:
+        return set()
+    enabled = _read_list(lists_dir / GROUPS_FILE)
+    return {sci for g in groups if not (g.default if enabled is None else g.key in enabled) for sci in g.species}
+
+
+def load_species_lists(lists_dir: Path, model_dir: Path | None = None) -> SpeciesLists:
+    """Read the include, exclude and whitelist files (a missing file is an empty list) and, given the
+    model folder, species_groups.txt."""
     d = Path(lists_dir)
-    return SpeciesLists(_read_list(d / "include_species_list.txt"), _read_list(d / "exclude_species_list.txt"),
-                        _read_list(d / "whitelist_species_list.txt"))
+    return SpeciesLists(_read_list(d / "include_species_list.txt") or set(),
+                        _read_list(d / "exclude_species_list.txt") or set(),
+                        _read_list(d / "whitelist_species_list.txt") or set(), _groups_off(d, model_dir))
 
 
 def pick_detections(recording: RecordingInfo, preds: list[Prediction | None], settings: Settings,
@@ -165,6 +217,8 @@ def pick_detections(recording: RecordingInfo, preds: list[Prediction | None], se
             if lists.include and not keys & lists.include:
                 continue
             if keys & lists.exclude:
+                continue
+            if sci in lists.off and not keys & (lists.include | lists.whitelist):
                 continue
             if allowed is not None and sci not in allowed and not keys & lists.whitelist:
                 continue

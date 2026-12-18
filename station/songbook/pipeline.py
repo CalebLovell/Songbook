@@ -199,7 +199,8 @@ class Analyzer:
                  for _, chunk in chunks]
         kept = mask_voices(preds, clf.human_label, depth)
         detections = pick_detections(info, kept, settings, self._allowed(settings, info.start.date()),
-                                     load_species_lists(self._lists_dir), self._names_for(settings.database_lang),
+                                     load_species_lists(self._lists_dir, self._model_dir),
+                                     self._names_for(settings.database_lang),
                                      duration_s=len(audio) / clf.sample_rate)
         saved = self._store.save(detections)
         if detections and not saved:
