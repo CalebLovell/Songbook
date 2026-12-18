@@ -5,8 +5,16 @@ import {
 	type CollagePainting,
 	collageBirdsFrom,
 } from "~/lib/collage-birds.ts";
-import { type CollageMask, layoutCollage } from "~/lib/collage-layout.ts";
-import type { DisplayDay } from "~/lib/display-day.ts";
+import {
+	type CollageMask,
+	layoutCollage,
+	ownerAt,
+} from "~/lib/collage-layout.ts";
+import type {
+	DisplayBird,
+	DisplayDay,
+	DisplayDayDetail,
+} from "~/lib/display-day.ts";
 import { DISPLAY_FONTS, type GlyphFont } from "~/lib/display-glyphs.ts";
 import {
 	blankPicture,
@@ -14,6 +22,10 @@ import {
 	drawInked,
 	drawPainting,
 	drawText,
+	fillBox,
+	fillDot,
+	fitText,
+	mixColors,
 	type Picture,
 	type Pixels,
 	packBits,
@@ -22,8 +34,17 @@ import {
 	scalePainting,
 	textWidth,
 } from "~/lib/display-raster.ts";
+import {
+	DISPLAY_VIEWS,
+	type DisplayPlace,
+	type DrawnPlace,
+	HOME,
+} from "~/lib/display-screens.ts";
 import { displayText } from "~/lib/display-text.ts";
 import { DISPLAY_WORDMARK } from "~/lib/display-wordmark.ts";
+import { heatMaximum, heatMix, heatMossAt } from "~/lib/heatmap.ts";
+import { compactCount } from "~/lib/number-format.ts";
+import { comNameToSlug } from "~/lib/species-slug.ts";
 
 export type DisplayScreen = {
 	width: number;
@@ -33,6 +54,9 @@ export type DisplayScreen = {
 
 export type LoadPainting = (painting: CollagePainting) => Promise<Pixels>;
 
+/** A drawn screen, and where a tap on it leads. */
+export type DrawnScreen = DrawnPlace & { picture: Picture };
+
 // Every screen is laid out as if its long side were this, then scaled, so a
 // small one isn't a crowded copy of a large one.
 const LAYOUT_LONG_SIDE = 800;
@@ -41,15 +65,55 @@ const PIXELS_PER_BIRD = 3000;
 const MASK_LONG_SIDE = 72;
 const ALPHA_FLOOR = 48;
 const LINE_HEIGHT = 1.35;
+const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+const TICK_HOURS = new Set([0, 3, 6, 9, 12, 15, 18, 21]);
 
-type Palette = { ground: Rgb; text: Rgb; note: Rgb };
-// --paper, --ink and --muted-foreground from styles.css.
+type Palette = {
+	ground: Rgb;
+	text: Rgb;
+	note: Rgb;
+	moss: Rgb;
+	bark: Rgb;
+	meadow: Rgb | null;
+	track: Rgb;
+	empty: Rgb;
+	heat: (moss: number) => Rgb;
+	paperDigit: Rgb;
+};
+// The light theme's tokens from styles.css.
+const PAPER: Rgb = [251, 253, 246];
+const PAPER_RAISED: Rgb = [255, 255, 255];
+const MOSS: Rgb = [32, 59, 20];
 const PALETTES: Record<DisplayColors, Palette> = {
-	color: { ground: [251, 253, 246], text: [10, 29, 8], note: [102, 102, 102] },
-	ink: { ground: [255, 255, 255], text: [0, 0, 0], note: [0, 0, 0] },
+	color: {
+		ground: PAPER,
+		text: [10, 29, 8],
+		note: [102, 102, 102],
+		moss: MOSS,
+		bark: [71, 47, 29],
+		meadow: [248, 250, 242],
+		track: mixColors(MOSS, 28, PAPER),
+		empty: mixColors(MOSS, 4, PAPER_RAISED),
+		heat: (moss) => mixColors(MOSS, moss, PAPER_RAISED),
+		paperDigit: PAPER,
+	},
+	ink: {
+		ground: [255, 255, 255],
+		text: [0, 0, 0],
+		note: [0, 0, 0],
+		moss: [0, 0, 0],
+		bark: [0, 0, 0],
+		meadow: null,
+		track: [170, 170, 170],
+		empty: [255, 255, 255],
+		heat: (moss) => mixColors([0, 0, 0], moss, [255, 255, 255]),
+		paperDigit: [255, 255, 255],
+	},
 };
 
 type Line = { font: GlyphFont; size: number; text: string; color: Rgb };
+type Area = { x: number; y: number; width: number; height: number };
+type Hit = Area & { place: DisplayPlace };
 
 /** Sizes are drawn for an 800 by 480 screen; this is one of its pixels here. */
 function unitOf({ width, height }: DisplayScreen): number {
@@ -71,6 +135,21 @@ function write(
 	drawText(picture, font, size, text, left, top, color, colors === "ink");
 }
 
+/** Text whose letters sit centred on `middle`. */
+function writeCentred(
+	picture: Picture,
+	line: Line,
+	left: number,
+	middle: number,
+	colors: DisplayColors,
+) {
+	write(picture, line, left, middle - line.size * 0.62, colors);
+}
+
+function widthOf(line: Line): number {
+	return textWidth(line.font, line.size, line.text);
+}
+
 function drawBird(
 	picture: Picture,
 	art: Pixels,
@@ -81,28 +160,59 @@ function drawBird(
 	(colors === "ink" ? drawInked : drawPainting)(picture, art, left, top);
 }
 
-type Area = { x: number; y: number; width: number; height: number };
+/** A painting as large as fits in `box`, centred there. */
+async function drawFitted(
+	picture: Picture,
+	painting: CollagePainting,
+	box: Area,
+	colors: DisplayColors,
+	load: LoadPainting,
+) {
+	const [, , bw, bh] = painting.bounds;
+	const ratio = Math.min(box.width / bw, box.height / bh);
+	const width = Math.max(1, Math.round(bw * ratio));
+	const height = Math.max(1, Math.round(bh * ratio));
+	const art = scalePainting(
+		await load(painting),
+		painting.bounds,
+		width,
+		height,
+	);
+	drawBird(
+		picture,
+		art,
+		Math.round(box.x + (box.width - width) / 2),
+		Math.round(box.y + (box.height - height) / 2),
+		colors,
+	);
+}
 
+function contains(area: Area, x: number, y: number): boolean {
+	return (
+		x >= area.x &&
+		y >= area.y &&
+		x < area.x + area.width &&
+		y < area.y + area.height
+	);
+}
+
+/** Lays out and draws the flock; returns the bird under a point. */
 async function drawCollage(
 	picture: Picture,
 	birds: readonly CollageBird[],
 	area: Area,
 	colors: DisplayColors,
 	load: LoadPainting,
-) {
+): Promise<(x: number, y: number) => string | null> {
 	const scale = LAYOUT_LONG_SIDE / Math.max(area.width, area.height);
 	const byName = new Map(birds.map((bird) => [bird.comName, bird]));
-	const tiles = [];
+	const tiles: { key: string; count: number; mask: CollageMask }[] = [];
 	for (const bird of birds) {
 		const mask = maskOf(await load(bird.perched), bird.perched);
 		tiles.push({ key: bird.comName, count: bird.count, mask });
 	}
-	const { placements } = layoutCollage(
-		tiles,
-		area.width * scale,
-		area.height * scale,
-	);
-	for (const place of placements) {
+	const layout = layoutCollage(tiles, area.width * scale, area.height * scale);
+	for (const place of layout.placements) {
 		const bird = byName.get(place.key);
 		if (!bird) continue;
 		const art = scalePainting(
@@ -114,6 +224,11 @@ async function drawCollage(
 		const left = area.x + Math.floor(place.x / scale);
 		drawBird(picture, art, left, area.y + Math.floor(place.y / scale), colors);
 	}
+	return (x, y) => {
+		if (!contains(area, x, y)) return null;
+		const owner = ownerAt(layout, (x - area.x) * scale, (y - area.y) * scale);
+		return tiles[owner]?.key ?? null;
+	};
 }
 
 function maskOf(source: Pixels, { bounds }: CollagePainting): CollageMask {
@@ -140,14 +255,19 @@ function wordmarkPixels(): Pixels {
 	return wordmark;
 }
 
-/** The wordmark on the left, the day's counts on the right, as in the browser. */
+/**
+ * As in the browser: the wordmark (or Back, on a bird) on the left, a dot for
+ * each view in the middle, and the day's counts on the right.
+ */
 function drawHeader(
 	picture: Picture,
 	day: DisplayDay,
+	place: DisplayPlace,
 	screen: DisplayScreen,
 	palette: Palette,
 	box: Area,
-) {
+): Hit[] {
+	const hits: Hit[] = [];
 	const unit = unitOf(screen);
 	const size = Math.max(11, 15 * unit);
 	const middle = box.y + box.height / 2;
@@ -164,30 +284,43 @@ function drawHeader(
 		text: words,
 		color: palette.note,
 	});
-	const counts = [
-		bold(text.detections),
-		plain(` ${text.detectionsWord}  \u00b7  `),
-		bold(text.species),
-		plain(` ${text.speciesWord}`),
-	];
-	const widthOf = (lines: Line[]) =>
-		lines.reduce((sum, l) => sum + textWidth(l.font, l.size, l.text), 0);
-	const source = wordmarkPixels();
-	const markHeight = Math.round(23 * unit);
-	const markWidth = Math.round((markHeight * source.width) / source.height);
-	const gap = 16 * unit;
-	if (
-		text.day &&
-		widthOf(counts) + markWidth + gap <
-			box.width - widthOf([plain(`${text.day}  \u00b7  `)])
-	)
-		counts.unshift(plain(`${text.day}  \u00b7  `));
-	// A narrow screen keeps the counts and drops the wordmark.
-	if (widthOf(counts) + gap + markWidth <= box.width) {
+	const counts =
+		day.species.length > 0
+			? [
+					bold(text.detections),
+					plain(` ${text.detectionsWord}  ·  `),
+					bold(text.species),
+					plain(` ${text.speciesWord}`),
+				]
+			: [];
+	const total = (lines: Line[]) =>
+		lines.reduce((sum, line) => sum + widthOf(line), 0);
+
+	let leftWidth: number;
+	if (place.bird) {
+		const back = {
+			font: DISPLAY_FONTS.regular,
+			size: size * 1.1,
+			text: "‹  Back",
+			color: palette.moss,
+		};
+		writeCentred(picture, back, box.x, middle, screen.colors);
+		leftWidth = widthOf(back);
+		hits.push({
+			x: 0,
+			y: 0,
+			width: box.x + leftWidth + 24 * unit,
+			height: box.y + box.height,
+			place: { ...place, bird: null },
+		});
+	} else {
+		const source = wordmarkPixels();
+		const markHeight = Math.round(23 * unit);
+		leftWidth = Math.round((markHeight * source.width) / source.height);
 		const mark = scalePainting(
 			source,
 			[0, 0, 480, (480 * source.height) / source.width],
-			markWidth,
+			leftWidth,
 			markHeight,
 		);
 		drawBird(
@@ -197,12 +330,483 @@ function drawHeader(
 			Math.round(middle - markHeight * 0.62),
 			screen.colors,
 		);
+		const pitch = 27 * unit;
+		const first = box.x + box.width / 2 - pitch;
+		DISPLAY_VIEWS.forEach((view, index) => {
+			const x = first + index * pitch;
+			const on = view === place.view;
+			fillDot(
+				picture,
+				x,
+				middle,
+				4.2 * unit,
+				on ? palette.moss : palette.track,
+				screen.colors === "ink",
+			);
+			hits.push({
+				x: x - pitch / 2,
+				y: 0,
+				width: pitch,
+				height: box.y + box.height,
+				place: { view, page: 0, bird: null },
+			});
+		});
 	}
-	let left = box.x + box.width - widthOf(counts);
+	// The counts give way to the dots: first the day, then the detections.
+	const room = box.width / 2 - 27 * unit * 1.6;
+	if (text.day && total(counts) + total([plain(`${text.day}  ·  `)]) <= room)
+		counts.unshift(plain(`${text.day}  ·  `));
+	if (total(counts) > room) counts.splice(0, counts.length - 2);
+	let left = box.x + box.width - total(counts);
 	for (const line of counts) {
-		write(picture, line, left, middle - size * 0.62, screen.colors);
-		left += textWidth(line.font, line.size, line.text);
+		writeCentred(picture, line, left, middle, screen.colors);
+		left += widthOf(line);
 	}
+	return hits;
+}
+
+function paintingFor(bird: { sciName: string }): CollagePainting | null {
+	return (
+		collageBirdsFrom([{ comName: "", sciName: bird.sciName, count: 1 }])[0]
+			?.perched ?? null
+	);
+}
+
+/** "7:53 PM" from a detection's HH:MM:SS. */
+function clock(time: string): string {
+	const [hours, minutes] = time.split(":").map(Number);
+	const hour = hours % 12 || 12;
+	return `${hour}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
+}
+
+function hourTick(hour: number): string {
+	if (hour === 0) return "12 AM";
+	if (hour < 12) return `${hour} AM`;
+	if (hour === 12) return "12 PM";
+	return `${hour - 12} PM`;
+}
+
+type Frame = {
+	picture: Picture;
+	palette: Palette;
+	unit: number;
+	/** One em of the browser display at this size. */
+	em: number;
+	area: Area;
+	hits: Hit[];
+};
+
+function frameFor(
+	screen: DisplayScreen,
+	day: DisplayDay,
+	place: DisplayPlace,
+): Frame {
+	const { width, height, colors } = screen;
+	const palette = PALETTES[colors];
+	const picture = blankPicture(width, height, palette.ground);
+	const unit = unitOf(screen);
+	const margin = Math.round(16 * unit);
+	const room = width - margin * 2;
+	const headerHeight = Math.round(36 * unit);
+	const hits = drawHeader(picture, day, place, screen, palette, {
+		x: margin,
+		y: Math.round(margin / 2),
+		width: room,
+		height: headerHeight,
+	});
+	const top = Math.round(margin / 2 + headerHeight);
+	return {
+		picture,
+		palette,
+		unit,
+		em: 16.8 * unit,
+		area: {
+			x: margin,
+			y: top,
+			width: room,
+			height: height - top - Math.round(margin * 0.75),
+		},
+		hits,
+	};
+}
+
+function hitsAt(hits: Hit[]) {
+	return (x: number, y: number) =>
+		hits.find((hit) => contains(hit, x, y))?.place ?? null;
+}
+
+async function drawBirds(
+	screen: DisplayScreen,
+	day: DisplayDay,
+	load: LoadPainting,
+): Promise<DrawnScreen> {
+	const frame = frameFor(screen, day, HOME);
+	const { area } = frame;
+	const birds = collageBirdsFrom(day.species)
+		.sort((a, b) => b.count - a.count)
+		.slice(0, Math.max(1, (area.width * area.height) / PIXELS_PER_BIRD));
+	const birdAt = await drawCollage(
+		frame.picture,
+		birds,
+		area,
+		screen.colors,
+		load,
+	);
+	const headerAt = hitsAt(frame.hits);
+	return {
+		picture: frame.picture,
+		place: HOME,
+		pages: 1,
+		placeAt: (x, y) => {
+			const name = birdAt(x, y);
+			if (name) return { ...HOME, bird: comNameToSlug(name) };
+			return headerAt(x, y);
+		},
+	};
+}
+
+/** Every bird of the day, busiest first, two columns where they fit. */
+async function drawList(
+	screen: DisplayScreen,
+	day: DisplayDayDetail,
+	place: DisplayPlace,
+	load: LoadPainting,
+): Promise<DrawnScreen> {
+	const frame = frameFor(screen, day, place);
+	const { picture, palette, em, area, unit } = frame;
+	const ink = screen.colors === "ink";
+	const columns = area.width / unit >= 600 ? 2 : 1;
+	const gap = em;
+	const columnWidth = (area.width - gap * (columns - 1)) / columns;
+	const rowHeight = 3.2 * em;
+	const rows = Math.max(1, Math.floor(area.height / rowHeight));
+	const perPage = rows * columns;
+	const pages = Math.max(1, Math.ceil(day.species.length / perPage));
+	const page = Math.min(place.page, pages - 1);
+	const shown = day.species.slice(page * perPage, (page + 1) * perPage);
+	const hits = [...frame.hits];
+	for (const [index, bird] of shown.entries()) {
+		const row = Math.floor(index / columns);
+		const x = area.x + (index % columns) * (columnWidth + gap);
+		const y = area.y + row * rowHeight;
+		const middle = y + rowHeight / 2;
+		if (palette.meadow && row % 2 === 0)
+			fillBox(
+				picture,
+				x,
+				y,
+				columnWidth,
+				rowHeight,
+				palette.meadow,
+				ink,
+				4 * unit,
+			);
+		const pad = 0.6 * em;
+		const thumb = 2.4 * em;
+		const painting = paintingFor(bird);
+		if (painting)
+			await drawFitted(
+				picture,
+				painting,
+				{ x: x + pad, y: middle - thumb / 2, width: thumb, height: thumb },
+				screen.colors,
+				load,
+			);
+		const count: Line = {
+			font: DISPLAY_FONTS.bold,
+			size: em,
+			text: bird.count.toLocaleString("en-US"),
+			color: palette.text,
+		};
+		const countLeft = x + columnWidth - pad - widthOf(count);
+		writeCentred(picture, count, countLeft, middle, screen.colors);
+		const textLeft = x + pad + thumb + 0.7 * em;
+		const textRoom = countLeft - textLeft - 0.7 * em;
+		const name: Line = {
+			font: DISPLAY_FONTS.bold,
+			size: em,
+			text: "",
+			color: palette.moss,
+		};
+		name.text = fitText(name.font, name.size, bird.comName, textRoom);
+		writeCentred(picture, name, textLeft, middle - 0.5 * em, screen.colors);
+		const heard: Line = {
+			font: DISPLAY_FONTS.regular,
+			size: 0.8 * em,
+			text: `Last heard ${clock(bird.lastHeard)}`,
+			color: palette.note,
+		};
+		heard.text = fitText(heard.font, heard.size, heard.text, textRoom);
+		writeCentred(picture, heard, textLeft, middle + 0.62 * em, screen.colors);
+		hits.push({
+			x,
+			y,
+			width: columnWidth,
+			height: rowHeight,
+			place: { ...place, page, bird: comNameToSlug(bird.comName) },
+		});
+	}
+	return { picture, place: { ...place, page }, pages, placeAt: hitsAt(hits) };
+}
+
+function drawTicks(
+	frame: Frame,
+	left: number,
+	top: number,
+	cellPitch: number,
+	colors: DisplayColors,
+) {
+	for (const hour of HOURS) {
+		if (!TICK_HOURS.has(hour)) continue;
+		write(
+			frame.picture,
+			{
+				font: DISPLAY_FONTS.regular,
+				size: 0.62 * frame.em,
+				text: hourTick(hour),
+				color: frame.palette.note,
+			},
+			left + hour * cellPitch,
+			top,
+			colors,
+		);
+	}
+}
+
+/** One line per bird, its hours shaded on the house heat ramp. */
+async function drawActivity(
+	screen: DisplayScreen,
+	day: DisplayDayDetail,
+	place: DisplayPlace,
+	load: LoadPainting,
+): Promise<DrawnScreen> {
+	const frame = frameFor(screen, day, place);
+	const { picture, palette, em, area, unit } = frame;
+	const ink = screen.colors === "ink";
+	const nameWidth = Math.min(11 * em, area.width * 0.32);
+	const gap = 2 * unit;
+	const cell = (area.width - nameWidth - gap * 24) / 24;
+	const pitch = cell + gap;
+	const ticksHeight = em;
+	const rows = Math.max(1, Math.floor((area.height - ticksHeight) / pitch));
+	const pages = Math.max(1, Math.ceil(day.species.length / rows));
+	const page = Math.min(place.page, pages - 1);
+	const shown = day.species.slice(page * rows, (page + 1) * rows);
+	const cellsLeft = area.x + nameWidth + gap;
+	drawTicks(frame, cellsLeft, area.y, pitch, screen.colors);
+	const heatMax = heatMaximum(day.species);
+	const hits = [...frame.hits];
+	for (const [index, bird] of shown.entries()) {
+		const y = area.y + ticksHeight + index * pitch;
+		const middle = y + cell / 2;
+		const thumb = 1.5 * em;
+		const painting = paintingFor(bird);
+		if (painting)
+			await drawFitted(
+				picture,
+				painting,
+				{ x: area.x, y: middle - thumb / 2, width: thumb, height: thumb },
+				screen.colors,
+				load,
+			);
+		const name: Line = {
+			font: DISPLAY_FONTS.bold,
+			size: 0.85 * em,
+			text: "",
+			color: palette.moss,
+		};
+		const nameLeft = area.x + thumb + 0.4 * em;
+		name.text = fitText(
+			name.font,
+			name.size,
+			bird.comName,
+			cellsLeft - nameLeft - 0.5 * em,
+		);
+		writeCentred(picture, name, nameLeft, middle, screen.colors);
+		for (const hour of HOURS) {
+			const count = bird.hourCounts[hour] ?? 0;
+			const x = cellsLeft + hour * pitch;
+			const mix = heatMix(count, heatMax);
+			fillBox(
+				picture,
+				x,
+				y,
+				cell,
+				cell,
+				mix ? palette.heat(mix.moss) : palette.empty,
+				ink,
+				2 * unit,
+			);
+			if (!mix) continue;
+			const digit: Line = {
+				font: DISPLAY_FONTS.regular,
+				size: 0.6 * em,
+				text: compactCount(count),
+				color: mix.paperDigit ? palette.paperDigit : palette.text,
+			};
+			if (ink)
+				fillBox(
+					picture,
+					x + (cell - widthOf(digit)) / 2 - unit,
+					middle - digit.size * 0.45,
+					widthOf(digit) + 2 * unit,
+					digit.size * 0.9,
+					mix.paperDigit ? [0, 0, 0] : [255, 255, 255],
+					true,
+				);
+			writeCentred(
+				picture,
+				digit,
+				x + (cell - widthOf(digit)) / 2,
+				middle,
+				screen.colors,
+			);
+		}
+		hits.push({
+			x: area.x,
+			y,
+			width: area.width,
+			height: pitch,
+			place: { ...place, page, bird: comNameToSlug(bird.comName) },
+		});
+	}
+	return { picture, place: { ...place, page }, pages, placeAt: hitsAt(hits) };
+}
+
+/** One bird: its painting, the day's figures and its hours. */
+async function drawBirdPage(
+	screen: DisplayScreen,
+	day: DisplayDayDetail,
+	place: DisplayPlace,
+	bird: DisplayBird,
+	load: LoadPainting,
+): Promise<DrawnScreen> {
+	const frame = frameFor(screen, day, place);
+	const { picture, palette, em, area, unit } = frame;
+	const ink = screen.colors === "ink";
+	const art = { ...area, width: area.width * 0.42 };
+	art.height = Math.min(area.height, 22 * em);
+	art.y = area.y + (area.height - art.height) / 2;
+	const painting = paintingFor(bird);
+	if (painting) await drawFitted(picture, painting, art, screen.colors, load);
+	const left = area.x + art.width + 1.5 * em;
+	const room = area.x + area.width - left;
+
+	const name = fitLine(
+		{
+			font: DISPLAY_FONTS.bold,
+			size: 1.9 * em,
+			text: bird.comName,
+			color: palette.moss,
+		},
+		room,
+	);
+	const binomial: Line = {
+		font: DISPLAY_FONTS.italic,
+		size: 0.85 * em,
+		text: fitText(DISPLAY_FONTS.italic, 0.85 * em, bird.sciName, room),
+		color: palette.bark,
+	};
+	const barsHeight = 5 * em;
+	const blockHeight =
+		name.size * 1.25 +
+		binomial.size * 1.4 +
+		1.2 * em +
+		0.6 * em * 1.6 +
+		1.2 * em * 1.3 +
+		1.2 * em +
+		barsHeight +
+		0.3 * em +
+		0.62 * em * 1.3;
+	let top = area.y + Math.max(0, (area.height - blockHeight) / 2);
+	write(picture, name, left, top, screen.colors);
+	top += name.size * 1.25;
+	write(picture, binomial, left, top, screen.colors);
+	top += binomial.size * 1.4 + 1.2 * em;
+
+	const figures = [
+		["DETECTIONS", bird.count.toLocaleString("en-US")],
+		["FIRST HEARD", clock(bird.firstHeard)],
+		["LAST HEARD", clock(bird.lastHeard)],
+	] as const;
+	let x = left;
+	for (const [label, value] of figures) {
+		const kicker: Line = {
+			font: DISPLAY_FONTS.bold,
+			size: 0.6 * em,
+			text: "",
+			color: palette.moss,
+		};
+		// Kickers are tracked out by 0.16em, a letter at a time.
+		let pen = x;
+		for (const char of label) {
+			write(picture, { ...kicker, text: char }, pen, top, screen.colors);
+			pen += textWidth(kicker.font, kicker.size, char) + 0.16 * kicker.size;
+		}
+		const figure: Line = {
+			font: DISPLAY_FONTS.bold,
+			size: 1.2 * em,
+			text: value,
+			color: palette.text,
+		};
+		write(picture, figure, x, top + 0.6 * em * 1.6, screen.colors);
+		x += Math.max(pen - x, widthOf(figure)) + 1.6 * em;
+	}
+	top += 0.6 * em * 1.6 + 1.2 * em * 1.3 + 1.2 * em;
+
+	const peak = Math.max(...bird.hourCounts, 1);
+	const barGap = 2 * unit;
+	const barWidth = (room - barGap * 23) / 24;
+	for (const hour of HOURS) {
+		const count = bird.hourCounts[hour] ?? 0;
+		if (count === 0) continue;
+		const share = count / peak;
+		const height = Math.max(share * barsHeight, barsHeight * 0.08);
+		fillBox(
+			picture,
+			left + hour * (barWidth + barGap),
+			top + barsHeight - height,
+			barWidth,
+			height,
+			// Bars compare a bird with itself, linearly, as on the bird page.
+			palette.heat(heatMossAt(share)),
+			ink,
+		);
+	}
+	fillBox(
+		picture,
+		left,
+		top + barsHeight,
+		room,
+		Math.max(1, unit),
+		palette.track,
+		ink,
+	);
+	drawTicks(
+		frame,
+		left,
+		top + barsHeight + 0.3 * em,
+		barWidth + barGap,
+		screen.colors,
+	);
+	return { picture, place, pages: 1, placeAt: hitsAt(frame.hits) };
+}
+
+/** Any place on a screen of any size. A bird no longer in the day shows the view it was opened from. */
+export async function drawPlace(
+	screen: DisplayScreen,
+	place: DisplayPlace,
+	day: DisplayDayDetail,
+	load: LoadPainting,
+): Promise<DrawnScreen> {
+	const bird = place.bird
+		? day.species.find((b) => comNameToSlug(b.comName) === place.bird)
+		: undefined;
+	if (bird) return drawBirdPage(screen, day, place, bird, load);
+	const shown = { ...place, bird: null };
+	if (shown.view === "list") return drawList(screen, day, shown, load);
+	if (shown.view === "activity") return drawActivity(screen, day, shown, load);
+	return drawBirds(screen, day, load);
 }
 
 /** The day's birds, sized by how often each was heard, on a screen of any size. */
@@ -211,31 +815,7 @@ export async function drawDay(
 	day: DisplayDay,
 	load: LoadPainting,
 ): Promise<Picture> {
-	const { width, height, colors } = screen;
-	const palette = PALETTES[colors];
-	const picture = blankPicture(width, height, palette.ground);
-	const unit = unitOf(screen);
-	const margin = Math.round(16 * unit);
-	const room = width - margin * 2;
-	const headerHeight = Math.round(36 * unit);
-	drawHeader(picture, day, screen, palette, {
-		x: margin,
-		y: Math.round(margin / 2),
-		width: room,
-		height: headerHeight,
-	});
-	const top = Math.round(margin / 2 + headerHeight);
-	const area = {
-		x: margin,
-		y: top,
-		width: room,
-		height: height - top - Math.round(margin * 0.75),
-	};
-	const birds = collageBirdsFrom(day.species)
-		.sort((a, b) => b.count - a.count)
-		.slice(0, Math.max(1, (area.width * area.height) / PIXELS_PER_BIRD));
-	await drawCollage(picture, birds, area, colors, load);
-	return picture;
+	return (await drawBirds(screen, day, load)).picture;
 }
 
 /** One bird over a short message, in the middle of the screen. */

@@ -29,6 +29,26 @@ function heatShare(count: number, maximum: number): number {
 	return Math.min(1, Math.log(count) / Math.log(maximum));
 }
 
+/**
+ * The ramp as numbers, for pictures drawn without CSS: how much moss is in a
+ * cell, and whether its digit is drawn in paper rather than ink.
+ */
+export function heatMix(
+	count: number,
+	maximum: number,
+	theme: Theme = "light",
+): { moss: number; paperDigit: boolean } | null {
+	if (count <= 0 || maximum <= 0) return null;
+	const share = heatShare(count, maximum);
+	const moss = share >= 1 ? 100 : rampMoss(share, theme);
+	return { moss, paperDigit: moss >= DIGIT_GAP[theme].paperDigitFirst };
+}
+
+/** How much moss `heatColorAt` mixes in, for pictures drawn without CSS. */
+export function heatMossAt(share: number, theme: Theme = "light"): number {
+	return share >= 1 ? 100 : rampMoss(share, theme);
+}
+
 export function heatColorAt(share: number, theme: Theme = "light"): string {
 	if (share >= 1) return "var(--moss)";
 	return `color-mix(in oklab, var(--moss) ${rampMoss(share, theme).toFixed(1)}%, var(--paper-raised))`;

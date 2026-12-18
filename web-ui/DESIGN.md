@@ -579,10 +579,12 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   Back returns to the view. A minute untouched goes back to the collage. Type and
   margins scale with the screen (one font size set on the page, everything else in
   `em`), not the root font. Close fades in on a touch or a mouse move and the cursor
-  hides with it. Screens without a browser get the collage and header as a picture from
+  hides with it. Screens without a browser get every view and bird page as a picture from
   `/api/display`, drawn at the size they ask for (`lib/display-image.ts`, wordmark from
   `scripts/render-display-wordmark.ts`); in black and white the paintings are dithered
-  and outlined. Change both together. `docs/DISPLAYS.md` is the owner's guide.
+  and outlined. A touch board passes each tap and swipe there and gets the screen it leads
+  to (`lib/display-screens.ts`); its List and Activity page by swipes rather than scroll.
+  Change the browser and the pictures together. `docs/DISPLAYS.md` is the owner's guide.
 - **Highlights**: the rules are pure and belong to Timeline
   (`lib/highlights-data.ts`), with thresholds and their guide together in
   `lib/highlight-thresholds.ts`. A day with no recordings means the station was

@@ -7,6 +7,7 @@ to fit each screen. Run on a machine that has the font:
 """
 
 import base64
+import json
 import sys
 import zlib
 from pathlib import Path
@@ -14,13 +15,14 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 SIZE = 80
+# Every printable ASCII character and the Latin-1 letters, for bird names, and
+# the few others the pictures use.
 TEXTS = (
-    "0123456789, species today Yesterday yesterday · detection detections No birds yet "
-    "Station offline Check the station’s power and Wi-Fi. "
-    "Set up this display On your phone, join the Wi-Fi network Songbook Display. "
-    "Open any web page to choose your Wi-Fi"
+    "".join(chr(c) for c in range(32, 127))
+    + "".join(chr(c) for c in range(0xC0, 0x100) if c not in (0xD7, 0xF7))
+    + "·‹…’"
 )
-FONTS = {"bold": "georgiab.ttf", "regular": "georgia.ttf"}
+FONTS = {"bold": "georgiab.ttf", "regular": "georgia.ttf", "italic": "georgiai.ttf"}
 
 
 def glyph(font, char):
@@ -59,7 +61,7 @@ def main():
             box, data = glyph(font, char)
             box.append(len(pixels))
             pixels += data
-            key = char if char.isascii() and char.isalpha() else f'"{char}"'
+            key = char if char.isascii() and char.isalpha() else json.dumps(char)
             out.append(f"\t\t\t{key}: {box},")
         packed = base64.b64encode(zlib.compress(pixels, 9)).decode()
         out.append(f'\t\t}},\n\t\topacity:\n\t\t\t"{packed}",\n\t}},')

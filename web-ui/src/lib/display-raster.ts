@@ -196,9 +196,137 @@ function opacityOf(font: GlyphFont): Buffer {
 }
 
 function boxOf(font: GlyphFont, char: string): GlyphBox {
-	const box = font.glyphs[char];
+	// A name with a letter the glyphs lack still draws, with "?" in its place.
+	const box = font.glyphs[char] ?? font.glyphs["?"];
 	if (!box) throw new Error(`No display glyph for "${char}"`);
 	return box;
+}
+
+/** `text`, cut short with an ellipsis where it would run past `room`. */
+export function fitText(
+	font: GlyphFont,
+	size: number,
+	text: string,
+	room: number,
+): string {
+	if (textWidth(font, size, text) <= room) return text;
+	const chars = [...text];
+	while (chars.length > 0) {
+		chars.pop();
+		const cut = `${chars.join("").trimEnd()}\u2026`;
+		if (textWidth(font, size, cut) <= room) return cut;
+	}
+	return "";
+}
+
+// 4 by 4 ordered dither, for tones on screens that only have black and white.
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+function toneAt([r, g, b]: Rgb): number {
+	return (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+}
+
+/**
+ * A filled box, its corners rounded by `radius`. On black and white screens a
+ * tone is dithered, so a light fill stays light.
+ */
+export function fillBox(
+	picture: Picture,
+	left: number,
+	top: number,
+	width: number,
+	height: number,
+	color: Rgb,
+	ink: boolean,
+	radius = 0,
+) {
+	const x0 = Math.round(left);
+	const y0 = Math.round(top);
+	const x1 = Math.round(left + width);
+	const y1 = Math.round(top + height);
+	const r = Math.min(radius, (x1 - x0) / 2, (y1 - y0) / 2);
+	const tone = toneAt(color);
+	for (let y = y0; y < y1; y++) {
+		for (let x = x0; x < x1; x++) {
+			const dx = Math.max(x0 + r - (x + 0.5), x + 0.5 - (x1 - r), 0);
+			const dy = Math.max(y0 + r - (y + 0.5), y + 0.5 - (y1 - r), 0);
+			const outside = r > 0 ? Math.hypot(dx, dy) - r : -1;
+			if (outside >= 0.5) continue;
+			const alpha = outside > -0.5 ? 0.5 - outside : 1;
+			if (ink) {
+				const dark = tone < (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+				if (alpha >= 0.5)
+					blend(picture, x, y, dark ? [0, 0, 0] : [255, 255, 255], 255);
+			} else blend(picture, x, y, color, Math.round(alpha * 255));
+		}
+	}
+}
+
+/** A filled circle centred on `x`, `y`. */
+export function fillDot(
+	picture: Picture,
+	x: number,
+	y: number,
+	radius: number,
+	color: Rgb,
+	ink: boolean,
+) {
+	fillBox(
+		picture,
+		x - radius,
+		y - radius,
+		radius * 2,
+		radius * 2,
+		color,
+		ink,
+		radius,
+	);
+}
+
+function linear(c: number): number {
+	const v = c / 255;
+	return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+}
+
+function gamma(v: number): number {
+	const c = v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055;
+	return Math.round(Math.min(1, Math.max(0, c)) * 255);
+}
+
+function oklab([r, g, b]: Rgb): [number, number, number] {
+	const [lr, lg, lb] = [linear(r), linear(g), linear(b)];
+	const l = Math.cbrt(
+		0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb,
+	);
+	const m = Math.cbrt(
+		0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb,
+	);
+	const s = Math.cbrt(
+		0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb,
+	);
+	return [
+		0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+		1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+		0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+	];
+}
+
+function fromOklab([L, a, b]: readonly number[]): Rgb {
+	const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+	const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+	const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+	return [
+		gamma(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+		gamma(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+		gamma(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+	];
+}
+
+/** CSS `color-mix(in oklab, a share%, b)`. */
+export function mixColors(a: Rgb, share: number, b: Rgb): Rgb {
+	const [pa, pb] = [oklab(a), oklab(b)];
+	const t = share / 100;
+	return fromOklab(pa.map((v, i) => v * t + pb[i] * (1 - t)));
 }
 
 export function textWidth(font: GlyphFont, size: number, text: string): number {
