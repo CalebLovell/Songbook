@@ -73,7 +73,7 @@ export function DisplayMode({
 	return (
 		<div
 			className={cn(
-				"relative flex h-dvh flex-col overflow-hidden bg-paper px-[1em] pt-[0.5em] pb-[0.75em]",
+				"relative flex h-dvh flex-col overflow-hidden bg-paper px-[1em] pt-[0.5em] pb-[1em]",
 				!active && "cursor-none",
 			)}
 			style={{ fontSize: "clamp(14px, min(2.1vw, 3.6vh), 32px)" }}
@@ -91,7 +91,14 @@ export function DisplayMode({
 						Back
 					</Button>
 				) : (
-					<SongbookWordmark className="text-[1.15em] text-moss" />
+					<button
+						type="button"
+						aria-label="Birds"
+						className="justify-self-start rounded-sm"
+						onClick={() => setView(0)}
+					>
+						<SongbookWordmark className="text-[1.15em] text-moss" />
+					</button>
 				)}
 				{bird || empty ? <span /> : <ViewDots view={view} onChange={setView} />}
 				<p className="flex min-w-0 items-center justify-end gap-[0.5em] truncate text-[0.9em] text-muted-foreground">

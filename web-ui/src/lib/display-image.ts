@@ -330,6 +330,13 @@ function drawHeader(
 			Math.round(middle - markHeight * 0.62),
 			screen.colors,
 		);
+		hits.push({
+			x: 0,
+			y: 0,
+			width: box.x + leftWidth + 12 * unit,
+			height: box.y + box.height,
+			place: { view: "birds", page: 0, bird: null },
+		});
 		const pitch = 27 * unit;
 		const first = box.x + box.width / 2 - pitch;
 		DISPLAY_VIEWS.forEach((view, index) => {
@@ -424,7 +431,9 @@ function frameFor(
 			x: margin,
 			y: top,
 			width: room,
-			height: height - top - Math.round(margin * 0.75),
+			// The same margin below as at the sides; a view sits its rows on it
+			// and leaves what's spare between them and the header.
+			height: height - top - margin,
 		},
 		hits,
 	};
@@ -480,6 +489,7 @@ async function drawList(
 	const columnWidth = (area.width - gap * (columns - 1)) / columns;
 	const rowHeight = 3.2 * em;
 	const rows = Math.max(1, Math.floor(area.height / rowHeight));
+	const listTop = area.y + area.height - rows * rowHeight;
 	const perPage = rows * columns;
 	const pages = Math.max(1, Math.ceil(day.species.length / perPage));
 	const page = Math.min(place.page, pages - 1);
@@ -488,7 +498,7 @@ async function drawList(
 	for (const [index, bird] of shown.entries()) {
 		const row = Math.floor(index / columns);
 		const x = area.x + (index % columns) * (columnWidth + gap);
-		const y = area.y + row * rowHeight;
+		const y = listTop + row * rowHeight;
 		const middle = y + rowHeight / 2;
 		if (palette.meadow && row % 2 === 0)
 			fillBox(
@@ -593,11 +603,12 @@ async function drawActivity(
 	const page = Math.min(place.page, pages - 1);
 	const shown = day.species.slice(page * rows, (page + 1) * rows);
 	const cellsLeft = area.x + nameWidth + gap;
-	drawTicks(frame, cellsLeft, area.y, pitch, screen.colors);
+	const gridTop = area.y + area.height - ticksHeight - rows * pitch + gap;
+	drawTicks(frame, cellsLeft, gridTop, pitch, screen.colors);
 	const heatMax = heatMaximum(day.species);
 	const hits = [...frame.hits];
 	for (const [index, bird] of shown.entries()) {
-		const y = area.y + ticksHeight + index * pitch;
+		const y = gridTop + ticksHeight + index * pitch;
 		const middle = y + cell / 2;
 		const thumb = 1.5 * em;
 		const painting = paintingFor(bird);
