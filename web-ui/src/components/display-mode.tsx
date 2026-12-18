@@ -12,7 +12,7 @@ import { Button } from "~/components/ui/button.tsx";
 import { ButtonLink } from "~/components/ui/button-link.tsx";
 import { collageBirdsFrom } from "~/lib/collage-birds.ts";
 import type { DisplayDayDetail } from "~/lib/display-day.ts";
-import { displayText, NO_BIRDS_YET } from "~/lib/display-text.ts";
+import { displayText, NO_BIRDS_YET, VIEW_TITLES } from "~/lib/display-text.ts";
 import { useKeepAwake } from "~/lib/use-keep-awake.ts";
 import { cn } from "~/lib/utils.ts";
 
@@ -88,7 +88,7 @@ export function DisplayMode({
 					<Button
 						variant="ghost"
 						icon={ChevronLeft}
-						className="-ms-[0.5em] h-[2em] shrink-0 px-[0.5em] text-[1em] text-moss"
+						className="-ms-[0.5em] h-[2em] shrink-0 px-[0.5em] text-[1em] text-moss [&_svg]:size-[1.1em]!"
 						onClick={() => setOpen(null)}
 					>
 						Back
@@ -106,9 +106,11 @@ export function DisplayMode({
 				<p className="flex min-w-0 items-center justify-end gap-[0.5em] truncate text-[0.9em] text-muted-foreground">
 					{offline ? (
 						"Station offline"
-					) : day && !empty ? (
+					) : !day || empty || bird ? null : view === 0 ? (
 						<Counts day={day} />
-					) : null}
+					) : (
+						VIEW_TITLES[view === 1 ? "list" : "activity"]
+					)}
 				</p>
 			</header>
 			<main className="relative min-h-0 flex-1">
@@ -130,6 +132,7 @@ export function DisplayMode({
 								<ActivityView
 									key="activity"
 									species={day.species}
+									sun={day.sun ?? null}
 									onOpen={setOpen}
 								/>,
 							]}

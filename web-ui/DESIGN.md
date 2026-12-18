@@ -568,11 +568,16 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   belong to Timeline with its Share, and Listen is a Station card.
 - **Display** (`/display`, the Display button on Today) is for a screen on a wall, on
   bare `--paper` with no sidebar or cards, and it never links into the rest of the site.
-  One header line: the wordmark on the left (tapping it goes back to the collage) and
-  the counts on the right ("Yesterday", when it is, then detections and species, as the
-  Timeline summary sets them). Three dots (Birds, List, Activity) sit centred along the
-  bottom; List and Activity rest their rows just above them and leave what's spare
-  under the header, and a bird's page, which has no dots, keeps the side margin below.
+  One header line: the wordmark on the left (tapping it goes back to the collage) and,
+  on the collage only, the counts on the right ("Yesterday", when it is, then
+  detections and species, as the Timeline summary sets them). List and Activity put a
+  muted title there instead ("Busiest first", "Hour by hour"); a bird's page has Back,
+  its chevron the height of the word, and nothing on the right. Three dots (Birds,
+  List, Activity) sit centred along the bottom; List and Activity hang their rows under
+  the header and leave what's spare above the dots. Activity's hours hang from one
+  line: a hairline through the night, a sand stretch from sunrise to sunset with the
+  two times over its ends in the sunrise and sunset tokens, and the hours every three
+  centred under ticks.
   A sideways swipe, the dots or the arrow
   keys move between the views: the perched collage, a list of every bird busiest first
   (two columns where they fit, zebra rows, "Last heard" under the name) and the day by

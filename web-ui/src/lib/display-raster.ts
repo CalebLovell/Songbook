@@ -262,6 +262,49 @@ export function fillBox(
 	}
 }
 
+/** A straight stroke from one point to another, `width` wide with round ends. */
+export function strokeLine(
+	picture: Picture,
+	from: [number, number],
+	to: [number, number],
+	width: number,
+	color: Rgb,
+	ink: boolean,
+) {
+	const [ax, ay] = from;
+	const [bx, by] = to;
+	const half = width / 2;
+	const dx = bx - ax;
+	const dy = by - ay;
+	const length = dx * dx + dy * dy || 1;
+	const tone = toneAt(color);
+	for (
+		let y = Math.floor(Math.min(ay, by) - half);
+		y <= Math.max(ay, by) + half;
+		y++
+	) {
+		for (
+			let x = Math.floor(Math.min(ax, bx) - half);
+			x <= Math.max(ax, bx) + half;
+			x++
+		) {
+			const t = Math.max(
+				0,
+				Math.min(1, ((x + 0.5 - ax) * dx + (y + 0.5 - ay) * dy) / length),
+			);
+			const outside =
+				Math.hypot(x + 0.5 - (ax + t * dx), y + 0.5 - (ay + t * dy)) - half;
+			if (outside >= 0.5) continue;
+			const alpha = outside > -0.5 ? 0.5 - outside : 1;
+			if (ink) {
+				const dark = tone < (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+				if (alpha >= 0.5)
+					blend(picture, x, y, dark ? [0, 0, 0] : [255, 255, 255], 255);
+			} else blend(picture, x, y, color, Math.round(alpha * 255));
+		}
+	}
+}
+
 /** A filled circle centred on `x`, `y`. */
 export function fillDot(
 	picture: Picture,

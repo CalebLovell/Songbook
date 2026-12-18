@@ -16,3 +16,9 @@ export function displayText({ day, species }: DisplayDay) {
 		speciesWord: "species",
 	};
 }
+
+/** What List and Activity say at the top, where the collage has its counts. */
+export const VIEW_TITLES = {
+	list: "Busiest first",
+	activity: "Hour by hour",
+} as const;

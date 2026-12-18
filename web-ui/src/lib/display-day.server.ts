@@ -4,8 +4,14 @@ import { count, desc, eq, max, min, sql } from "drizzle-orm";
 
 import { db } from "~/db/index.ts";
 import { detections } from "~/db/schema.ts";
-import type { DisplayBird, DisplayDayDetail } from "~/lib/display-day.ts";
+import type {
+	DisplayBird,
+	DisplayDayDetail,
+	DisplaySun,
+} from "~/lib/display-day.ts";
+import { readStationLocation } from "~/lib/station-location.server.ts";
 import { stationToday } from "~/lib/station-time.ts";
+import { windowSun } from "~/lib/sun-times.ts";
 import { addDays } from "~/lib/timeline-window.ts";
 
 async function speciesOn(date: string): Promise<DisplayBird[]> {
@@ -44,11 +50,29 @@ async function speciesOn(date: string): Promise<DisplayBird[]> {
 	}));
 }
 
+async function sunOn(date: string): Promise<DisplaySun | null> {
+	const place = await readStationLocation();
+	if (!place) return null;
+	const sun = windowSun(
+		[date],
+		place.latitude,
+		place.longitude,
+		place.timezone,
+	);
+	return sun.available
+		? { sunrise: sun.sunriseMinutes, sunset: sun.sunsetMinutes }
+		: null;
+}
+
 /** Today's birds, or yesterday's until the first one today, as on the Today page. */
 export async function readDisplayDay(): Promise<DisplayDayDetail> {
 	const today = stationToday();
 	const species = await speciesOn(today);
-	if (species.length > 0) return { day: "today", species };
-	const before = await speciesOn(addDays(today, -1));
-	return { day: before.length > 0 ? "yesterday" : "today", species: before };
+	if (species.length > 0)
+		return { day: "today", species, sun: await sunOn(today) };
+	const yesterday = addDays(today, -1);
+	const before = await speciesOn(yesterday);
+	return before.length > 0
+		? { day: "yesterday", species: before, sun: await sunOn(yesterday) }
+		: { day: "today", species: before, sun: await sunOn(today) };
 }

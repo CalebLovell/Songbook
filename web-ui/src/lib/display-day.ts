@@ -14,7 +14,15 @@ export type DisplayBird = CollageSource & {
 	lastHeard: string;
 };
 
-export type DisplayDayDetail = { day: ShownDay; species: DisplayBird[] };
+/** The shown day's sunrise and sunset, in minutes after midnight, station time. */
+export type DisplaySun = { sunrise: number; sunset: number };
+
+export type DisplayDayDetail = {
+	day: ShownDay;
+	species: DisplayBird[];
+	/** Null with no station location, or a day the sun doesn't rise and set. */
+	sun?: DisplaySun | null;
+};
 
 export const getDisplayDay = createServerFn({ method: "GET" }).handler(() =>
 	readDisplayDay(),

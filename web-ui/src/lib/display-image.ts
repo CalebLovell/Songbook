@@ -14,6 +14,7 @@ import type {
 	DisplayBird,
 	DisplayDay,
 	DisplayDayDetail,
+	DisplaySun,
 } from "~/lib/display-day.ts";
 import { DISPLAY_FONTS, type GlyphFont } from "~/lib/display-glyphs.ts";
 import {
@@ -32,6 +33,7 @@ import {
 	packRgb565,
 	type Rgb,
 	scalePainting,
+	strokeLine,
 	textWidth,
 } from "~/lib/display-raster.ts";
 import {
@@ -40,7 +42,7 @@ import {
 	type DrawnPlace,
 	HOME,
 } from "~/lib/display-screens.ts";
-import { displayText } from "~/lib/display-text.ts";
+import { displayText, VIEW_TITLES } from "~/lib/display-text.ts";
 import { DISPLAY_WORDMARK } from "~/lib/display-wordmark.ts";
 import { heatMaximum, heatMix, heatMossAt } from "~/lib/heatmap.ts";
 import { compactCount } from "~/lib/number-format.ts";
@@ -79,11 +81,17 @@ type Palette = {
 	empty: Rgb;
 	heat: (moss: number) => Rgb;
 	paperDigit: Rgb;
+	sunrise: Rgb;
+	sunset: Rgb;
+	/** The stretch of the hour line between sunrise and sunset. */
+	daylight: Rgb;
 };
 // The light theme's tokens from styles.css.
 const PAPER: Rgb = [251, 253, 246];
 const PAPER_RAISED: Rgb = [255, 255, 255];
 const MOSS: Rgb = [32, 59, 20];
+const SAND: Rgb = [198, 154, 88];
+const CLAY: Rgb = [156, 74, 52];
 const PALETTES: Record<DisplayColors, Palette> = {
 	color: {
 		ground: PAPER,
@@ -96,6 +104,9 @@ const PALETTES: Record<DisplayColors, Palette> = {
 		empty: mixColors(MOSS, 4, PAPER_RAISED),
 		heat: (moss) => mixColors(MOSS, moss, PAPER_RAISED),
 		paperDigit: PAPER,
+		sunrise: mixColors(CLAY, 60, SAND),
+		sunset: [95, 95, 158],
+		daylight: mixColors(SAND, 55, PAPER),
 	},
 	ink: {
 		ground: [255, 255, 255],
@@ -108,6 +119,9 @@ const PALETTES: Record<DisplayColors, Palette> = {
 		empty: [255, 255, 255],
 		heat: (moss) => mixColors([0, 0, 0], moss, [255, 255, 255]),
 		paperDigit: [255, 255, 255],
+		sunrise: [0, 0, 0],
+		sunset: [0, 0, 0],
+		daylight: [120, 120, 120],
 	},
 };
 
@@ -271,6 +285,7 @@ function drawHeader(
 	const unit = unitOf(screen);
 	const size = Math.max(11, 15 * unit);
 	const middle = box.y + box.height / 2;
+	const ink = screen.colors === "ink";
 	const text = displayText(day);
 	const bold = (words: string): Line => ({
 		font: DISPLAY_FONTS.bold,
@@ -284,28 +299,40 @@ function drawHeader(
 		text: words,
 		color: palette.note,
 	});
-	const counts =
-		day.species.length > 0
-			? [
-					bold(text.detections),
-					plain(` ${text.detectionsWord}  ·  `),
-					bold(text.species),
-					plain(` ${text.speciesWord}`),
-				]
-			: [];
 	const total = (lines: Line[]) =>
 		lines.reduce((sum, line) => sum + widthOf(line), 0);
 
 	let leftWidth: number;
 	if (place.bird) {
+		// A chevron drawn to the height of the word, like the site's buttons.
 		const back = {
 			font: DISPLAY_FONTS.regular,
 			size: size * 1.1,
-			text: "‹  Back",
+			text: "Back",
 			color: palette.moss,
 		};
-		writeCentred(picture, back, box.x, middle, screen.colors);
-		leftWidth = widthOf(back);
+		const reach = back.size * 0.3;
+		const stroke = Math.max(1.5, 1.9 * unit);
+		const tip = box.x + stroke / 2;
+		strokeLine(
+			picture,
+			[tip + reach, middle - reach * 1.15],
+			[tip, middle],
+			stroke,
+			palette.moss,
+			ink,
+		);
+		strokeLine(
+			picture,
+			[tip, middle],
+			[tip + reach, middle + reach * 1.15],
+			stroke,
+			palette.moss,
+			ink,
+		);
+		const wordLeft = tip + reach + back.size * 0.45;
+		writeCentred(picture, back, wordLeft, middle, screen.colors);
+		leftWidth = wordLeft + widthOf(back) - box.x;
 		hits.push({
 			x: 0,
 			y: 0,
@@ -338,14 +365,27 @@ function drawHeader(
 			place: { view: "birds", page: 0, bird: null },
 		});
 	}
-	// The counts give way when the screen is narrow: first the day, then the
-	// detections.
-	const room = box.width - leftWidth - 24 * unit;
-	if (text.day && total(counts) + total([plain(`${text.day}  ·  `)]) <= room)
-		counts.unshift(plain(`${text.day}  ·  `));
-	if (total(counts) > room) counts.splice(0, counts.length - 2);
-	let left = box.x + box.width - total(counts);
-	for (const line of counts) {
+	// The collage carries the day's counts; List and Activity their titles; a
+	// bird's page, nothing.
+	let right: Line[] = [];
+	if (!place.bird && place.view === "birds" && day.species.length > 0) {
+		right = [
+			bold(text.detections),
+			plain(` ${text.detectionsWord}  ·  `),
+			bold(text.species),
+			plain(` ${text.speciesWord}`),
+		];
+		// The counts give way when the screen is narrow: first the day, then
+		// the detections.
+		const room = box.width - leftWidth - 24 * unit;
+		if (text.day && total(right) + total([plain(`${text.day}  ·  `)]) <= room)
+			right.unshift(plain(`${text.day}  ·  `));
+		if (total(right) > room) right.splice(0, right.length - 2);
+	} else if (!place.bird && place.view !== "birds") {
+		right = [plain(VIEW_TITLES[place.view])];
+	}
+	let left = box.x + box.width - total(right);
+	for (const line of right) {
 		writeCentred(picture, line, left, middle, screen.colors);
 		left += widthOf(line);
 	}
@@ -381,6 +421,7 @@ type Frame = {
 	em: number;
 	area: Area;
 	hits: Hit[];
+	colors: DisplayColors;
 };
 
 function frameFor(
@@ -414,6 +455,7 @@ function frameFor(
 		palette,
 		unit,
 		em: 16.8 * unit,
+		colors,
 		area: {
 			x: margin,
 			y: top,
@@ -507,8 +549,12 @@ async function drawList(
 	const gap = em;
 	const columnWidth = (area.width - gap * (columns - 1)) / columns;
 	const rowHeight = 3.2 * em;
-	const rows = Math.max(1, Math.floor(area.height / rowHeight));
-	const listTop = area.y + area.height - rows * rowHeight;
+	// Rows hang just under the header, leaving the spare room above the dots.
+	const listTop = area.y + 4 * unit;
+	const rows = Math.max(
+		1,
+		Math.floor((area.height - 4 * unit - BREATHING * unit) / rowHeight),
+	);
 	const perPage = rows * columns;
 	const pages = Math.max(1, Math.ceil(day.species.length / perPage));
 	const page = Math.min(place.page, pages - 1);
@@ -602,6 +648,96 @@ function drawTicks(
 	}
 }
 
+/** Room kept clear above the dots, in 800 by 480 pixels. */
+const BREATHING = 12;
+
+/**
+ * The day as one line over the grid's 24 hours: a hairline through the night,
+ * a warm stretch from sunrise to sunset with the two times over its ends, and
+ * the hours every three, centred under their ticks.
+ */
+function drawDayAxis(
+	frame: Frame,
+	left: number,
+	top: number,
+	pitch: number,
+	gap: number,
+	sun: DisplaySun | null,
+	ink: boolean,
+) {
+	const { picture, palette, em, unit } = frame;
+	const right = left + 24 * pitch - gap;
+	const at = (minutes: number) =>
+		Math.min(
+			right,
+			left + (minutes / 60) * pitch - (minutes > 0 ? gap / 2 : 0),
+		);
+	const lineY = top + (sun ? 1.15 : 0.3) * em;
+	const label = (text: string, color: Rgb): Line => ({
+		font: DISPLAY_FONTS.regular,
+		size: 0.62 * em,
+		text,
+		color,
+	});
+	strokeLine(
+		picture,
+		[left, lineY],
+		[right, lineY],
+		1.2 * unit,
+		palette.track,
+		ink,
+	);
+	for (let hour = 0; hour <= 24; hour += 3) {
+		const x = hour === 0 ? left : hour === 24 ? right : at(hour * 60);
+		strokeLine(
+			picture,
+			[x, lineY],
+			[x, lineY + 4 * unit],
+			1.2 * unit,
+			palette.track,
+			ink,
+		);
+		if (hour === 24) continue;
+		const tick = label(hourTick(hour), palette.note);
+		writeCentred(
+			picture,
+			tick,
+			x - widthOf(tick) / 2,
+			lineY + 0.85 * em,
+			frame.colors,
+		);
+	}
+	if (!sun) return;
+	const rise = at(sun.sunrise);
+	const set = at(sun.sunset);
+	strokeLine(
+		picture,
+		[rise, lineY],
+		[set, lineY],
+		4 * unit,
+		palette.daylight,
+		ink,
+	);
+	for (const [x, minutes, word, color] of [
+		[rise, sun.sunrise, "Sunrise", palette.sunrise],
+		[set, sun.sunset, "Sunset", palette.sunset],
+	] as const) {
+		fillDot(picture, x, lineY, 3.6 * unit, color, ink);
+		const name = label(`${word} ${clock(minutesClock(minutes))}`, color);
+		const from = Math.max(
+			left - 2 * em,
+			Math.min(right - widthOf(name), x - widthOf(name) / 2),
+		);
+		writeCentred(picture, name, from, top + 0.4 * em, frame.colors);
+	}
+}
+
+/** HH:MM:SS for a count of minutes after midnight. */
+function minutesClock(minutes: number): string {
+	const hour = Math.floor(minutes / 60) % 24;
+	return `${String(hour).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}:00`;
+}
+
 /** One line per bird, its hours shaded on the house heat ramp. */
 async function drawActivity(
 	screen: DisplayScreen,
@@ -616,18 +752,21 @@ async function drawActivity(
 	const gap = 2 * unit;
 	const cell = (area.width - nameWidth - gap * 24) / 24;
 	const pitch = cell + gap;
-	const ticksHeight = em;
-	const rows = Math.max(1, Math.floor((area.height - ticksHeight) / pitch));
+	const axisHeight = (day.sun ? 2.45 : 1.6) * em;
+	const rows = Math.max(
+		1,
+		Math.floor((area.height - axisHeight - BREATHING * unit) / pitch),
+	);
 	const pages = Math.max(1, Math.ceil(day.species.length / rows));
 	const page = Math.min(place.page, pages - 1);
 	const shown = day.species.slice(page * rows, (page + 1) * rows);
 	const cellsLeft = area.x + nameWidth + gap;
-	const gridTop = area.y + area.height - ticksHeight - rows * pitch + gap;
-	drawTicks(frame, cellsLeft, gridTop, pitch, screen.colors);
+	const gridTop = area.y + 2 * unit;
+	drawDayAxis(frame, cellsLeft, gridTop, pitch, gap, day.sun ?? null, ink);
 	const heatMax = heatMaximum(day.species);
 	const hits = [...frame.hits];
 	for (const [index, bird] of shown.entries()) {
-		const y = gridTop + ticksHeight + index * pitch;
+		const y = gridTop + axisHeight + index * pitch;
 		const middle = y + cell / 2;
 		const thumb = 1.5 * em;
 		const painting = paintingFor(bird);

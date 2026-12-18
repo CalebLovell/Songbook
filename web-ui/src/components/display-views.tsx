@@ -10,7 +10,7 @@ import {
 	type ShownCollageBird,
 } from "~/lib/collage-birds.ts";
 import { layoutCollage, ownerAt } from "~/lib/collage-layout.ts";
-import type { DisplayBird } from "~/lib/display-day.ts";
+import type { DisplayBird, DisplaySun } from "~/lib/display-day.ts";
 import {
 	EMPTY_HEAT_CELL,
 	heatColor,
@@ -202,25 +202,119 @@ function HourTicks({ className }: { className?: string }) {
 	);
 }
 
+const DAY_MINUTES = 24 * 60;
+const at = (minutes: number) => `${(minutes / DAY_MINUTES) * 100}%`;
+
+/**
+ * The day as one line over the grid's 24 hours: a hairline through the night,
+ * a warm stretch from sunrise to sunset with the two times over its ends, and
+ * the hours every three, centred under their ticks.
+ */
+function DayAxis({ sun }: { sun: DisplaySun | null }) {
+	const line = sun ? "top-[2em]" : "top-[0.5em]";
+	return (
+		<div
+			aria-hidden="true"
+			className={cn(
+				"relative col-span-24 text-[0.62em] text-muted-foreground",
+				sun ? "h-[4.1em]" : "h-[2.6em]",
+			)}
+		>
+			<span className={cn("absolute inset-x-0 h-px bg-track", line)} />
+			{[0, 3, 6, 9, 12, 15, 18, 21, 24].map((hour) => (
+				<span
+					key={hour}
+					className={cn("absolute h-[0.45em] w-px bg-track", line)}
+					style={{ left: at(hour * 60) }}
+				/>
+			))}
+			{[0, 3, 6, 9, 12, 15, 18, 21].map((hour) => (
+				<span
+					key={hour}
+					className={cn(
+						"absolute -translate-x-1/2 whitespace-nowrap",
+						sun ? "top-[2.6em]" : "top-[1.1em]",
+					)}
+					style={{ left: at(hour * 60) }}
+				>
+					{hourLabel(hour)}
+				</span>
+			))}
+			{sun ? (
+				<>
+					<span
+						className={cn(
+							"absolute h-[4px] -translate-y-1/2 rounded-full",
+							line,
+						)}
+						style={{
+							left: at(sun.sunrise),
+							width: at(sun.sunset - sun.sunrise),
+							backgroundColor:
+								"color-mix(in oklab, var(--sand) 55%, var(--paper))",
+						}}
+					/>
+					{(
+						[
+							["Sunrise", sun.sunrise, "bg-sunrise", "text-sunrise"],
+							["Sunset", sun.sunset, "bg-sunset", "text-sunset"],
+						] as const
+					).map(([word, minutes, dot, ink]) => (
+						<span key={word}>
+							<span
+								className={cn(
+									"-translate-1/2 absolute size-[7px] rounded-full",
+									line,
+									dot,
+								)}
+								style={{ left: at(minutes) }}
+							/>
+							<span
+								className={cn(
+									"absolute top-0 -translate-x-1/2 whitespace-nowrap",
+									ink,
+								)}
+								style={{ left: at(minutes) }}
+							>
+								{word} {clockAt(minutes)}
+							</span>
+						</span>
+					))}
+				</>
+			) : null}
+		</div>
+	);
+}
+
+/** "7:12 AM" for a count of minutes after midnight. */
+function clockAt(minutes: number): string {
+	const hour = Math.floor(minutes / 60) % 24;
+	return clock(
+		`${String(hour).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}:00`,
+	);
+}
+
 /** One line per bird, its hours shaded on the house heat ramp. */
 export function ActivityView({
 	species,
+	sun,
 	onOpen,
 }: {
 	species: DisplayBird[];
+	sun: DisplaySun | null;
 	onOpen: OpenBird;
 }) {
 	const theme = useTheme();
 	const heatMax = heatMaximum(species);
 	const columns = "min(11em, 32%) repeat(24, minmax(0, 1fr))";
 	return (
-		<div className="h-full overflow-y-auto overscroll-contain">
+		<div className="h-full overflow-y-auto overflow-x-hidden overscroll-contain">
 			<div
-				className="sticky top-0 z-10 grid gap-x-[2px] bg-paper pb-[0.3em]"
+				className="sticky top-0 z-10 grid gap-x-[2px] bg-paper"
 				style={{ gridTemplateColumns: columns }}
 			>
 				<span />
-				<HourTicks className="col-span-24" />
+				<DayAxis sun={sun} />
 			</div>
 			<ul aria-label="Activity" className="grid gap-y-[2px]">
 				{species.map((bird) => (
