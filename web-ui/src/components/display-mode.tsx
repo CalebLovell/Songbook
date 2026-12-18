@@ -125,6 +125,7 @@ export function DisplayMode({
 								<BirdsView
 									key="birds"
 									species={day.species}
+									date={day.date}
 									onOpen={setOpen}
 								/>,
 								<ListView key="list" species={day.species} onOpen={setOpen} />,

@@ -7,7 +7,9 @@ import {
 import {
 	collageBirdsFrom,
 	collagePhotosFrom,
+	daySeed,
 	type ShownCollageBird,
+	showCollageBirds,
 } from "~/lib/collage-birds.ts";
 import { layoutCollage, ownerAt } from "~/lib/collage-layout.ts";
 import type { DisplayBird, DisplaySun } from "~/lib/display-day.ts";
@@ -59,9 +61,12 @@ function BirdPicture({
 /** The flock, sized by how often each bird was heard. A tap opens the bird. */
 export function BirdsView({
 	species,
+	date,
 	onOpen,
 }: {
 	species: DisplayBird[];
+	/** The station date shown: it picks the day's flying birds. */
+	date?: string;
 	onOpen: OpenBird;
 }) {
 	const areaRef = useRef<HTMLDivElement>(null);
@@ -73,12 +78,9 @@ export function BirdsView({
 		() =>
 			photos
 				? collagePhotosFrom(species)
-				: collageBirdsFrom(species).map(({ perched, ...bird }) => ({
-						...bird,
-						...perched,
-						kind: "painting" as const,
-					})),
-		[photos, species],
+				: // A share fly, as on the site, the same ones all day.
+					showCollageBirds(collageBirdsFrom(species), daySeed(date ?? "")),
+		[photos, species, date],
 	);
 	const masked = useMasks(birds);
 	const layout = useMemo(() => {

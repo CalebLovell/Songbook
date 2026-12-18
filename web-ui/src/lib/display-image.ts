@@ -4,6 +4,8 @@ import {
 	type CollageBird,
 	type CollagePainting,
 	collageBirdsFrom,
+	daySeed,
+	flyingNames,
 } from "~/lib/collage-birds.ts";
 import {
 	type CollageMask,
@@ -213,7 +215,7 @@ function contains(area: Area, x: number, y: number): boolean {
 /** Lays out and draws the flock; returns the bird under a point. */
 async function drawCollage(
 	picture: Picture,
-	birds: readonly CollageBird[],
+	birds: readonly (CollageBird & { painting: CollagePainting })[],
 	area: Area,
 	colors: DisplayColors,
 	load: LoadPainting,
@@ -222,7 +224,7 @@ async function drawCollage(
 	const byName = new Map(birds.map((bird) => [bird.comName, bird]));
 	const tiles: { key: string; count: number; mask: CollageMask }[] = [];
 	for (const bird of birds) {
-		const mask = maskOf(await load(bird.perched), bird.perched);
+		const mask = maskOf(await load(bird.painting), bird.painting);
 		tiles.push({ key: bird.comName, count: bird.count, mask });
 	}
 	const layout = layoutCollage(tiles, area.width * scale, area.height * scale);
@@ -230,8 +232,8 @@ async function drawCollage(
 		const bird = byName.get(place.key);
 		if (!bird) continue;
 		const art = scalePainting(
-			await load(bird.perched),
-			bird.perched.bounds,
+			await load(bird.painting),
+			bird.painting.bounds,
 			Math.max(1, Math.round(place.width / scale)),
 			Math.max(1, Math.round(place.height / scale)),
 		);
@@ -512,9 +514,19 @@ async function drawBirds(
 ): Promise<DrawnScreen> {
 	const frame = frameFor(screen, day, HOME);
 	const { area } = frame;
+	// A share of the birds fly, as on the site, the same ones all day.
+	const flying = flyingNames(
+		collageBirdsFrom(day.species),
+		daySeed(day.date ?? ""),
+	);
 	const birds = collageBirdsFrom(day.species)
 		.sort((a, b) => b.count - a.count)
-		.slice(0, Math.max(1, (area.width * area.height) / PIXELS_PER_BIRD));
+		.slice(0, Math.max(1, (area.width * area.height) / PIXELS_PER_BIRD))
+		.map((bird) => ({
+			...bird,
+			painting:
+				bird.flight && flying.has(bird.comName) ? bird.flight : bird.perched,
+		}));
 	const birdAt = await drawCollage(
 		frame.picture,
 		birds,

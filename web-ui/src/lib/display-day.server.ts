@@ -69,10 +69,15 @@ export async function readDisplayDay(): Promise<DisplayDayDetail> {
 	const today = stationToday();
 	const species = await speciesOn(today);
 	if (species.length > 0)
-		return { day: "today", species, sun: await sunOn(today) };
+		return { day: "today", date: today, species, sun: await sunOn(today) };
 	const yesterday = addDays(today, -1);
 	const before = await speciesOn(yesterday);
 	return before.length > 0
-		? { day: "yesterday", species: before, sun: await sunOn(yesterday) }
-		: { day: "today", species: before, sun: await sunOn(today) };
+		? {
+				day: "yesterday",
+				date: yesterday,
+				species: before,
+				sun: await sunOn(yesterday),
+			}
+		: { day: "today", date: today, species: before, sun: await sunOn(today) };
 }

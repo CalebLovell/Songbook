@@ -581,7 +581,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   two times over its ends in the sunrise and sunset tokens, and the hours every three
   centred under ticks.
   A sideways swipe, the dots or the arrow
-  keys move between the views: the perched collage, a list of every bird busiest first
+  keys move between the views: the collage (a quarter of the birds flying, as on the site, the same ones all day), a list of every bird busiest first
   (two columns where they fit, zebra rows, "Last heard" under the name) and the day by
   hour on the house heat ramp, square cells and names that truncate. Tapping a bird in
   any of them opens its page in place: its flying painting (perched where it has none), moss name over the bark binomial,
