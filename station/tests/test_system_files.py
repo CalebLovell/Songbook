@@ -142,7 +142,8 @@ def test_web_service(rendered):
     assert one(u, "Service", "User") == "pi"
     assert one(u, "Service", "WorkingDirectory") == "/home/pi/songbook-web/current"
     assert one(u, "Service", "ExecStart") == (
-        "/opt/songbook-node/bin/node /home/pi/songbook-web/current/server/index.mjs"
+        "/opt/songbook-node/bin/node --max-semi-space-size=2 --max-old-space-size=192 "
+        "/home/pi/songbook-web/current/server/index.mjs"
     )
     env = dict(v.split("=", 1) for v in values(u, "Service", "Environment"))
     assert env == {

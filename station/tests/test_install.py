@@ -56,3 +56,36 @@ def test_branch_or_commit_install_does_not_update_automatically(tmp_path, ref):
 
 def test_tag_whose_release_names_another_commit_does_not_update_automatically(tmp_path):
     assert write_config(tmp_path, "v1.2.3", release_commit="f" * 40)["AUTOMATIC_UPDATE"] == "0"
+
+
+GRAPHICS = r"""
+eval "$(sed '$d' "$INSTALL")"
+sudo() { "$@"; }
+graphics_memory_off
+"""
+
+
+def graphics_memory_off(tmp_path: Path, config: str) -> str:
+    cfg = tmp_path / "config.txt"
+    cfg.write_text(config, encoding="utf-8")
+    env = bash_env({"INSTALL": posix(INSTALL), "BOOT_CONFIG": posix(cfg)})
+    result = subprocess.run([BASH, "-c", GRAPHICS], capture_output=True, text=True, env=env, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr
+    return cfg.read_text(encoding="utf-8")
+
+
+def test_graphics_memory_off_turns_the_display_driver_off_and_sets_gpu_mem(tmp_path):
+    out = graphics_memory_off(tmp_path, "dtoverlay=vc4-kms-v3d\nmax_framebuffers=2\n[all]\ntotal_mem=1024\n")
+    assert "\ndtoverlay=vc4-kms-v3d" not in "\n" + out
+    assert "# Songbook: no screen. dtoverlay=vc4-kms-v3d" in out
+    assert out.rstrip().endswith("gpu_mem=16")
+    assert "total_mem=1024" in out
+
+
+def test_graphics_memory_off_twice_changes_nothing_more(tmp_path):
+    once = graphics_memory_off(tmp_path, "dtoverlay=vc4-kms-v3d\ngpu_mem=76\n")
+    cfg = tmp_path / "config.txt"
+    env = bash_env({"INSTALL": posix(INSTALL), "BOOT_CONFIG": posix(cfg)})
+    subprocess.run([BASH, "-c", GRAPHICS], capture_output=True, text=True, env=env, timeout=60, check=True)
+    assert cfg.read_text(encoding="utf-8") == once
+    assert once.count("gpu_mem=") == 1 and "gpu_mem=16" in once

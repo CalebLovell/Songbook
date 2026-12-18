@@ -9,7 +9,8 @@ After=network.target
 Type=simple
 User=@USER@
 WorkingDirectory=@HOME@/songbook-web/current
-ExecStart=/opt/songbook-node/bin/node @HOME@/songbook-web/current/server/index.mjs
+# Smaller heap areas: the web UI needs ~50 MB of heap, and on a 1 GB Pi Node's defaults let it hold far more.
+ExecStart=/opt/songbook-node/bin/node --max-semi-space-size=2 --max-old-space-size=192 @HOME@/songbook-web/current/server/index.mjs
 Environment=NODE_ENV=production
 Environment=PORT=80
 Environment=HOST=::

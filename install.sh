@@ -315,6 +315,26 @@ wifi_power_saving_off() {
     fi
 }
 
+# 9b: a station has no screen, so give the graphics chip the least memory (16 MB, from 76) and turn
+# the display driver off, which also stops it reserving a 512 MB memory pool. About 60 MB more for
+# the station on a 1 GB Pi. A display for Songbook is a separate device that reads the web UI.
+graphics_memory_off() {
+    step "Freeing the graphics memory (a station has no screen)"
+    local cfg=${BOOT_CONFIG:-/boot/firmware/config.txt}
+    if [[ ! -f $cfg ]]; then
+        info "No $cfg here; nothing to change"
+        return
+    fi
+    sudo sed -i --follow-symlinks 's/^dtoverlay=vc4-kms-v3d/# Songbook: no screen. &/' "$cfg"
+    if grep -q '^gpu_mem=' "$cfg"; then
+        sudo sed -i --follow-symlinks 's/^gpu_mem=.*/gpu_mem=16/' "$cfg"
+    else
+        printf '\n[all]\n# Songbook: no screen, so the graphics chip needs little memory\ngpu_mem=16\n' |
+            sudo tee -a "$cfg" >/dev/null
+    fi
+    info "Done (takes effect after the reboot)"
+}
+
 # 10 --------------------------------------------------------------------------------------------
 services() {
     step "Installing the Songbook services"
@@ -485,6 +505,7 @@ main() {
     else
         set_hostname
         wifi_power_saving_off
+        graphics_memory_off
     fi
     services
     node_runtime
