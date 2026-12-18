@@ -222,11 +222,20 @@ void readGesture() {
 
 // Fetches one place a swipe away, if it isn't kept or is out of date.
 void prefetch() {
+  // A station that answers with somewhere else (a message, say) would be
+  // asked again at once, forever: wait until the next refresh instead.
+  static uint32_t pausedAt;
+  static bool paused;
+  if (paused && millis() - pausedAt < board.askEveryMs) return;
+  paused = false;
   for (const String *place : {&here.left, &here.right}) {
     if (place->isEmpty() || *place == here.place) continue;
     Slot *kept = slotFor(*place);
     if (kept && millis() - kept->fetchedAt < board.askEveryMs) continue;
-    ask(*place, "", true);
+    if (ask(*place, "", true) && !slotFor(*place)) {
+      paused = true;
+      pausedAt = millis();
+    }
     return;
   }
 }
@@ -249,6 +258,7 @@ void setup() {
   settings = loadSettings();
   if (settings.wifiName.isEmpty() || quickStarts >= QUICK_STARTS_FOR_SETUP)
     openSetup(settings.wifiName.isEmpty() ? 0 : SETUP_FOR_MS);
+  showMessage(board.connecting);
   here.place = HOME;
 }
 

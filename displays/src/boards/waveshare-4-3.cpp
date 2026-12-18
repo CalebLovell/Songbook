@@ -6,6 +6,10 @@
 
 #include "../board.h"
 
+extern const uint8_t connectingStart[] asm(
+    "_binary_messages_waveshare_4_3_connecting_rle_start");
+extern const uint8_t connectingEnd[] asm(
+    "_binary_messages_waveshare_4_3_connecting_rle_end");
 extern const uint8_t offlineStart[] asm(
     "_binary_messages_waveshare_4_3_offline_rle_start");
 extern const uint8_t offlineEnd[] asm(
@@ -21,6 +25,7 @@ const Board board = {
     .color = true,
     .askEveryMs = 60000,
     .touch = true,
+    .connecting = {connectingStart, connectingEnd},
     .offline = {offlineStart, offlineEnd},
     .setup = {setupStart, setupEnd},
 };

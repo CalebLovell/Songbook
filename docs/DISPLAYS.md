@@ -80,6 +80,8 @@ the house with any USB phone charger. The birds come back a few seconds after it
 To set up a display again (a new Wi-Fi, or a different station), plug it in and unplug it within 5
 seconds, twice, then plug it in and leave it. It says **Set up this display**.
 
+Each time it starts it says **Connecting** until the first picture arrives, usually a few seconds.
+
 ### Use it
 
 It works like display mode in a browser. Swipe sideways for the list of the day's birds and their
@@ -140,7 +142,8 @@ in the firmware:
    this board does), `showPicture` and, for touch, `readTouch`, `showTapMark` and `hideTapMark`,
    with the manufacturer's example as a guide. An
    e-ink screen should ask every 5 minutes or less often.
-2. Draw its built-in messages, from `web-ui` after `npm install`:
+2. Draw its built-in messages (Connecting, Set up this display and Station offline), from
+   `web-ui` after `npm install`:
 
    ```bash
    npx tsx scripts/render-display-messages.ts my-board 400 300 ink

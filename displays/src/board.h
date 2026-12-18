@@ -17,6 +17,8 @@ struct Board {
   uint32_t askEveryMs;
   // Boards with a touch layer pass on taps and swipes; the rest only show.
   bool touch;
+  // From power-up until the first picture arrives.
+  Message connecting;
   Message offline, setup;
 
   size_t pictureSize() const {

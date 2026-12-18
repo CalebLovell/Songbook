@@ -30,21 +30,26 @@ inline String tidyStationUrl(String url) {
   return url;
 }
 
+// Every page the phone sees: the station's paper, moss and Georgia.
+inline constexpr char PAGE_HEAD[] =
+    "<!doctype html><html lang=en><meta charset=utf-8>"
+    "<meta name=viewport content='width=device-width,initial-scale=1'>"
+    "<title>Songbook Display</title><style>"
+    "body{font:17px/1.5 Georgia,serif;background:#fbfdf6;color:#0a1d08;"
+    "max-width:24rem;margin:2rem auto;padding:0 1.25rem}"
+    "h1{color:#1f3d14}"
+    "label{display:block;margin:1.25rem 0;font-weight:700}"
+    "input,button{font:inherit;box-sizing:border-box;width:100%;"
+    "padding:.6rem;margin-top:.3rem;border-radius:.4rem}"
+    "input{border:1px solid #9aa596;background:#fff}"
+    "button{border:0;background:#1f3d14;color:#fff}"
+    "small{font-weight:400;color:#666}"
+    "[role=alert]{border-left:4px solid #9c4a34;background:#f6ebe4;"
+    "color:#6e2f1f;padding:.6rem .8rem;border-radius:.25rem}</style>";
+
 inline String setupPage(const Settings &s, const String &networks,
                         const String &problem) {
-  return String(F(
-      "<!doctype html><html lang=en><meta charset=utf-8>"
-      "<meta name=viewport content='width=device-width,initial-scale=1'>"
-      "<title>Songbook Display</title><style>"
-      "body{font:17px/1.5 Georgia,serif;background:#fbfdf6;color:#0a1d08;"
-      "max-width:24rem;margin:2rem auto;padding:0 1.25rem}"
-      "label{display:block;margin:1.25rem 0;font-weight:700}"
-      "input,button{font:inherit;box-sizing:border-box;width:100%;"
-      "padding:.6rem;margin-top:.3rem;border-radius:.4rem}"
-      "input{border:1px solid #9aa596;background:#fff}"
-      "button{border:0;background:#1f3d14;color:#fff}"
-      "small{font-weight:400;color:#666}</style>"
-      "<h1>Set up this display</h1>")) +
+  return String(PAGE_HEAD) + "<h1>Set up this display</h1>" +
          (problem.isEmpty() ? "" : "<p role=alert>" + problem + "</p>") +
          "<form method=post action=/save>"
          "<label>Home Wi-Fi name<input name=wifi list=networks required "
@@ -102,11 +107,11 @@ inline void runSetup(const Settings &current, uint32_t giveUpMs) {
     }
     saveSettings(next);
     web.send(200, "text/html",
-             F("<!doctype html><meta charset=utf-8><meta name=viewport "
-               "content='width=device-width'><body style='font:17px/1.5 "
-               "Georgia,serif;margin:2rem'><h1>Saved</h1><p>The birds appear "
-               "in about a minute. If the setup message comes back instead, "
-               "the Wi-Fi name or password was wrong."));
+             String(PAGE_HEAD) +
+                 "<h1>Saved</h1><p>The display is joining your Wi-Fi now, "
+                 "and the birds appear in about a minute.</p><p>If it says "
+                 "<b>Set up this display</b> again, the Wi-Fi name or password "
+                 "was wrong: join <b>Songbook Display</b> and try again.</p>");
     saved = true;
   });
   web.onNotFound([&] {
