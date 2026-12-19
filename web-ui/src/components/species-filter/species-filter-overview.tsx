@@ -18,8 +18,9 @@ import type {
 import { cn } from "~/lib/utils.ts";
 import {
 	OnOffSwitch,
+	SectionHeading,
 	STEP_DESCRIPTION_CLASS,
-	StepHeading,
+	SWITCH_ROW_CLASS,
 } from "./species-filter-steps.tsx";
 import { SpeciesGroupsCard } from "./species-groups-card.tsx";
 
@@ -113,21 +114,23 @@ export function SpeciesFilterOverview({
 }) {
 	return (
 		<div className="flex flex-col gap-page">
-			<CheckCard
-				step={1}
-				check="location"
-				description={data ? locationDescription(data) : null}
-				sample={LOCATION_SAMPLE}
-				on={data?.locationFilter ?? null}
-				onChange={(on) => onCheck("location", on)}
-			/>
-			<CheckCard
-				step={2}
-				check="rare"
-				description={data ? rareDescription(data) : null}
-				sample={RARE_SAMPLE}
-				on={data?.rareSpeciesCheck ?? null}
-				onChange={(on) => onCheck("rare", on)}
+			<ChecksCard
+				checks={[
+					{
+						check: "location",
+						description: data ? locationDescription(data) : null,
+						sample: LOCATION_SAMPLE,
+						on: data?.locationFilter ?? null,
+						onChange: (on) => onCheck("location", on),
+					},
+					{
+						check: "rare",
+						description: data ? rareDescription(data) : null,
+						sample: RARE_SAMPLE,
+						on: data?.rareSpeciesCheck ?? null,
+						onChange: (on) => onCheck("rare", on),
+					},
+				]}
 			/>
 			<SpeciesGroupsCard groups={data?.groups ?? null} onToggle={onGroup} />
 			<OverridesCard
@@ -141,63 +144,78 @@ export function SpeciesFilterOverview({
 	);
 }
 
-/** Checks 1 and 2: a recommended check that's either on or off. */
-function CheckCard({
-	step,
+/** Location and the rare species check: two switch rows, drawn like the group rows. */
+function ChecksCard({
+	checks,
+}: {
+	checks: {
+		check: SpeciesCheck;
+		/** null while loading. */
+		description: string | null;
+		sample: string;
+		on: boolean | null;
+		onChange: (on: boolean) => void;
+	}[];
+}) {
+	const loading = checks.some((check) => check.on === null);
+	return (
+		<Card
+			as="section"
+			aria-busy={loading}
+			aria-label="Location and rare species"
+			className="shrink-0 p-0"
+		>
+			<ul className="m-0 p-0">
+				{checks.map((check) => (
+					<CheckRow key={check.check} {...check} />
+				))}
+			</ul>
+		</Card>
+	);
+}
+
+function CheckRow({
 	check,
 	description,
 	sample,
 	on,
 	onChange,
 }: {
-	step: number;
 	check: SpeciesCheck;
-	/** null while loading. */
 	description: string | null;
 	sample: string;
 	on: boolean | null;
 	onChange: (on: boolean) => void;
 }) {
-	const titleId = useId();
+	const labelId = useId();
 	return (
-		<Card
-			as="section"
-			aria-busy={on === null}
-			aria-labelledby={titleId}
-			data-check={check}
-			className="shrink-0"
-		>
-			<StepHeading
-				step={step}
-				title={CHECK_TITLES[check]}
-				titleId={titleId}
-				recommended
-				description={
-					description === null ? (
-						<ShellText
-							className={STEP_DESCRIPTION_CLASS}
-							barClassName="w-full"
-							strut={sample}
-						/>
-					) : (
-						<p className={STEP_DESCRIPTION_CLASS}>{description}</p>
-					)
-				}
-				action={
-					on === null ? (
-						<ShellSized className="rounded-md">
-							<OnOffSwitch on />
-						</ShellSized>
-					) : (
-						<OnOffSwitch labelId={titleId} on={on} onChange={onChange} />
-					)
-				}
-			/>
-		</Card>
+		<li className={SWITCH_ROW_CLASS} data-check={check}>
+			<div className="min-w-0 flex-1">
+				<div id={labelId} className="font-semibold">
+					{CHECK_TITLES[check]}
+				</div>
+				{description === null ? (
+					<ShellText
+						className={STEP_DESCRIPTION_CLASS}
+						barClassName="w-full"
+						strut={sample}
+					/>
+				) : (
+					<p className={STEP_DESCRIPTION_CLASS}>{description}</p>
+				)}
+			</div>
+			{on === null ? (
+				<ShellSized className="rounded-md">
+					<OnOffSwitch on />
+				</ShellSized>
+			) : (
+				<OnOffSwitch labelId={labelId} on={on} onChange={onChange} />
+			)}
+		</li>
 	);
 }
 
-/** Check 4: the per-species overrides, with the list tools and a way to the table. */
+/** The per-species overrides, with the list tools and a way to the table. */
 function OverridesCard({
 	summary,
 	onImport,
@@ -221,8 +239,7 @@ function OverridesCard({
 			aria-labelledby={titleId}
 			className="shrink-0"
 		>
-			<StepHeading
-				step={4}
+			<SectionHeading
 				title="Species overrides"
 				titleId={titleId}
 				description={

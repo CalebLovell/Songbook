@@ -6,15 +6,16 @@ import { ShellSized, ShellText } from "~/components/ui/shell.tsx";
 import type { SpeciesGroupState } from "~/lib/species-filter-data.ts";
 import {
 	OnOffSwitch,
+	SectionHeading,
 	STEP_DESCRIPTION_CLASS,
-	StepHeading,
+	SWITCH_ROW_CLASS,
 } from "./species-filter-steps.tsx";
 
 const TITLE = "Species groups";
 const INTRO = "What kinds of sound to keep, a group at a time.";
 const COLUMNS_CLASS = "-mx-page mt-3 grid grid-cols-1 @5xl:grid-cols-2";
 const SECOND_COLUMN_CLASS = "min-w-0 @5xl:border-l";
-const ROW_CLASS = "flex min-w-0 items-center gap-page border-t px-page py-2.5";
+const ROW_CLASS = `${SWITCH_ROW_CLASS} border-t`;
 const LABEL_LINE_CLASS = "flex min-w-0 items-center gap-page font-semibold";
 const DESCRIPTION_CLASS = "m-0 truncate text-muted-foreground text-sm";
 const COUNTS_CLASS =
@@ -37,7 +38,7 @@ function halves<T>(items: readonly T[]): [T[], T[]] {
 }
 
 /**
- * Check 3: one On/Off switch per group, in file order down the left column
+ * One On/Off switch per group, in file order down the left column
  * and then the right. `groups` null while loading.
  */
 export function SpeciesGroupsCard({
@@ -56,8 +57,7 @@ export function SpeciesGroupsCard({
 			aria-labelledby={titleId}
 			className="@container shrink-0 pb-0"
 		>
-			<StepHeading
-				step={3}
+			<SectionHeading
 				title={TITLE}
 				titleId={titleId}
 				description={<p className={STEP_DESCRIPTION_CLASS}>{INTRO}</p>}

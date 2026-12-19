@@ -1,63 +1,34 @@
 import type { ReactNode } from "react";
 
-import { Badge } from "~/components/ui/badge.tsx";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group.tsx";
-import { STATUS_CHIP, STATUS_PRESENTATION } from "./species-filter-table.tsx";
 
-// The pieces every Overview card shares: a numbered heading and the On/Off switch.
+// The pieces every Overview card shares: a heading, switch rows and the On/Off switch.
 
-export const STEP_DESCRIPTION_CLASS =
-	"m-0 mt-1 text-muted-foreground text-sm leading-relaxed";
+export const STEP_DESCRIPTION_CLASS = "m-0 text-muted-foreground text-sm";
+/** One switch row: a name over a muted line, the switch at the end. Groups and checks share it. */
+export const SWITCH_ROW_CLASS =
+	"flex min-w-0 items-center gap-page px-page py-2.5 [&+&]:border-t";
 // Off is the table's Never red, so a switched-off check reads as off at a glance.
 export const OFF_CLASS =
 	"data-[state=on]:bg-[color-mix(in_oklab,var(--clay)_20%,var(--paper-raised))] data-[state=on]:text-destructive";
-const RECOMMENDED_CLASS = STATUS_PRESENTATION.custom.className;
 
-export function StepNumber({ step }: { step: number }) {
-	return (
-		<span
-			aria-hidden="true"
-			className="grid size-6.5 shrink-0 place-items-center rounded-full bg-primary font-bold text-[13px] text-primary-foreground tabular-nums"
-		>
-			{step}
-		</span>
-	);
-}
-
-/** Number, title (an h2), an optional Recommended pill, then one muted line under the title. */
-export function StepHeading({
-	step,
+/** A card's title (an h2) and one muted line under it. */
+export function SectionHeading({
 	title,
 	titleId,
-	recommended = false,
 	description,
 	action,
 }: {
-	step: number;
 	title: string;
 	titleId: string;
-	recommended?: boolean;
 	description: ReactNode;
 	action?: ReactNode;
 }) {
 	return (
 		<div className="flex flex-wrap items-center gap-page">
-			<StepNumber step={step} />
 			<div className="min-w-0 flex-1 basis-60">
-				<h2
-					id={titleId}
-					className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-semibold text-base"
-				>
-					<span className="sr-only">Check {step}: </span>
+				<h2 id={titleId} className="m-0 font-semibold text-base">
 					{title}
-					{recommended ? (
-						<Badge
-							variant="ghost"
-							className={`${STATUS_CHIP} ${RECOMMENDED_CLASS} text-xs`}
-						>
-							Recommended
-						</Badge>
-					) : null}
 				</h2>
 				{description}
 			</div>

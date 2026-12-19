@@ -49,42 +49,36 @@ function overview(data: OverviewData | null) {
 	);
 }
 
-test("the Overview runs the four checks in order, each with its number", () => {
+test("the Overview shows the checks, groups and overrides in order, without numbers or tags", () => {
 	const html = overview(READY);
 	const titles = [
-		"Location",
-		"Rare species check",
-		"Species groups",
-		"Species overrides",
-	].map((title) => html.indexOf(`</span>${title}`));
+		">Location<",
+		">Rare species check<",
+		">Species groups<",
+		">Species overrides<",
+	].map((title) => html.indexOf(title));
 	assert.ok(titles.every((index) => index > 0));
 	assert.deepEqual(
 		[...titles].sort((a, b) => a - b),
 		titles,
 	);
-	assert.doesNotMatch(html, /Every sound passes/);
-	for (const step of [1, 2, 3, 4]) {
-		assert.match(html, new RegExp(`aria-hidden="true"[^>]*>${step}</span>`));
-	}
+	assert.doesNotMatch(html, /Every sound passes|Recommended|Check \d/);
 });
 
-test("Location and Rare species check are recommended and show their switch", () => {
+test("Location and Rare species check are switch rows like the groups", () => {
 	const html = overview(READY);
-	const sections = html.match(/<section[\s\S]*?<\/section>/g) ?? [];
-	const [location, rare, groups, overrides] = sections;
-	assert.match(location ?? "", />Recommended</);
-	assert.match(rare ?? "", />Recommended</);
-	assert.doesNotMatch(groups ?? "", /Recommended/);
-	assert.doesNotMatch(overrides ?? "", /Recommended/);
-	assert.match(location ?? "", /aria-checked="true"[^>]*>On</);
-	assert.match(rare ?? "", /aria-checked="true"[^>]*>Off</);
-	assert.match(location ?? "", /this week, 272 of the 11,724 the model knows/);
-	assert.match(rare ?? "", /this week, 92 species/);
+	const location =
+		html.match(/<li[^>]*data-check="location"[\s\S]*?<\/li>/)?.[0] ?? "";
+	const rare = html.match(/<li[^>]*data-check="rare"[\s\S]*?<\/li>/)?.[0] ?? "";
+	assert.match(location, /aria-checked="true"[^>]*>On</);
+	assert.match(rare, /aria-checked="true"[^>]*>Off</);
+	assert.match(location, /this week, 272 of the 11,724 the model knows/);
+	assert.match(rare, /this week, 92 species/);
 });
 
 test("the overrides card counts them and offers the list tools", () => {
 	const html = overview(READY);
-	const overrides = html.match(/<section[\s\S]*?<\/section>/g)?.[3] ?? "";
+	const overrides = html.match(/<section[\s\S]*?<\/section>/g)?.[2] ?? "";
 	assert.match(overrides, /You have 3: 2 always, 1 never\./);
 	for (const label of ["Import lists", "Export lists", "Reset everything"]) {
 		assert.match(overrides, new RegExp(`aria-label="${label}"`));
@@ -108,8 +102,8 @@ test("an unknown or unready location is said plainly instead of numbers", () => 
 
 test("the loading Overview keeps every card, with shells for the data", () => {
 	const html = overview(null);
-	assert.equal(html.match(/<section/g)?.length, 4);
-	assert.equal(html.match(/aria-busy="true"/g)?.length, 4);
+	assert.equal(html.match(/<section/g)?.length, 3);
+	assert.equal(html.match(/aria-busy="true"/g)?.length, 3);
 	// Every switch sits inside its shell.
 	assert.equal(html.match(/role="radiogroup"/g)?.length, 10);
 	assert.equal(html.match(/class="invisible inline-flex"/g)?.length, 10);
@@ -250,5 +244,5 @@ test("Show narrows the table to that outcome", () => {
 test("the loading page keeps the tabs and the Overview's cards", () => {
 	const html = page("", null);
 	assert.match(html, />Overview</);
-	assert.equal(html.match(/<section aria-busy="true"/g)?.length, 4);
+	assert.equal(html.match(/<section aria-busy="true"/g)?.length, 3);
 });
