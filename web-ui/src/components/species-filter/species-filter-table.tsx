@@ -105,8 +105,10 @@ const FIRST_COLUMN_CLASSES = "pl-page";
 const CELL_GAP = "px-cell";
 const NAME_CELL = "min-w-0 @max-xl:py-1.5";
 const STATUS_EDGE = "pr-page-end";
-// This week is the last column until Override joins it.
+// The last column shown gets the card's end padding: This week on phones,
+// Override until Count appears, then Count.
 const WEEK_EDGE = "@max-xl:pr-page-end";
+const OVERRIDE_EDGE = "@max-[54rem]:pr-page-end";
 const COLUMN_VISIBILITY: Record<string, string> = {
 	scientific: "hidden @min-[54rem]:block",
 	count: "hidden @min-[54rem]:block",
@@ -116,7 +118,9 @@ const GRID_ROW = "col-span-full grid grid-cols-subgrid items-center";
 const BODY_ROW_HEIGHT = "min-h-[calc(1.75rem+1rem+1px)]";
 export const STATUS_CHIP =
 	"border-0 px-2.5 py-1.5 font-semibold leading-none ring-1 ring-current/20 ring-inset";
-// Narrow: name and This week; then Override; widest, scientific name and count too.
+// Text reads left to right (name, scientific name, This week, Override, all
+// left-aligned) and the one number, Count, closes the row right-aligned.
+// Narrow: name and This week; then Override; widest, scientific name and Count too.
 const COLUMN_GRID = {
 	"--cols-sm": "max-content max-content minmax(0, 1fr) max-content",
 	"--cols-md": "max-content max-content minmax(0, 1fr) max-content max-content",
@@ -229,31 +233,6 @@ export function outcomePresentation(
 		case "unknown":
 			return { label: "Not known yet", className: AWAY_CLASS };
 	}
-}
-
-/** One sample of each pill, for the legend above the table. */
-export function outcomeLegend(customMode: boolean): OutcomePresentation[] {
-	const label = () => null;
-	return [
-		{ ...outcomePresentation({ kind: "recorded", group: null }, label) },
-		{
-			...outcomePresentation({ kind: "rare", minimum: 0.85 }, label),
-			label: "Rare here",
-		},
-		{
-			...outcomePresentation({ kind: "group-off", group: "" }, label),
-			label: "Group off",
-		},
-		{
-			...outcomePresentation({ kind: "away" }, label),
-			label: "Not around here",
-		},
-		outcomePresentation({ kind: "always" }, label),
-		outcomePresentation({ kind: "never" }, label),
-		...(customMode
-			? [outcomePresentation({ kind: "not-on-list" }, label)]
-			: []),
-	];
 }
 
 export function SpeciesFilterTable({
@@ -380,17 +359,14 @@ export function SpeciesFilterTable({
 						</TableHead>
 						{sortHeading("species")}
 						{sortHeading("scientific")}
-						{sortHeading("count", "text-right")}
 						<TableHead
 							role="columnheader"
 							className={cn("@xl:block hidden font-semibold", CELL_GAP)}
 						>
 							This week
 						</TableHead>
-						{sortHeading(
-							"status",
-							cn(STATUS_EDGE, "text-right @xl:w-36 @xl:min-w-36"),
-						)}
+						{sortHeading("status", OVERRIDE_EDGE)}
+						{sortHeading("count", cn(STATUS_EDGE, "text-right"))}
 						<TableHead
 							role="columnheader"
 							className={cn(
@@ -483,17 +459,6 @@ export function SpeciesFilterTable({
 								>
 									<em className="text-bark">{row.sciName}</em>
 								</TableCell>
-								<TableCell
-									role="cell"
-									className={cn(
-										CELL_GAP,
-										COLUMN_VISIBILITY.count,
-										"text-right tabular-nums",
-										!row.history.detections && "text-muted-foreground",
-									)}
-								>
-									{row.history.detections.toLocaleString()}
-								</TableCell>
 								<TableCell role="cell" className={cn(CELL_GAP, WEEK_EDGE)}>
 									<Badge
 										variant="ghost"
@@ -506,9 +471,8 @@ export function SpeciesFilterTable({
 									role="cell"
 									className={cn(
 										CELL_GAP,
-										STATUS_EDGE,
+										OVERRIDE_EDGE,
 										COLUMN_VISIBILITY.status,
-										"text-right",
 									)}
 								>
 									<Badge
@@ -517,6 +481,18 @@ export function SpeciesFilterTable({
 									>
 										{presentation.label}
 									</Badge>
+								</TableCell>
+								<TableCell
+									role="cell"
+									className={cn(
+										CELL_GAP,
+										STATUS_EDGE,
+										COLUMN_VISIBILITY.count,
+										"text-right tabular-nums",
+										!row.history.detections && "text-muted-foreground",
+									)}
+								>
+									{row.history.detections.toLocaleString()}
 								</TableCell>
 							</TableRow>
 						);
@@ -608,12 +584,6 @@ function SkeletonRow({
 					barClassName={SCIENTIFIC_WIDTHS[index % SCIENTIFIC_WIDTHS.length]}
 				/>
 			</TableCell>
-			<TableCell
-				role="cell"
-				className={cn(CELL_GAP, COLUMN_VISIBILITY.count, "text-right")}
-			>
-				<ShellText barClassName="right-0 left-auto w-10" />
-			</TableCell>
 			<TableCell role="cell" className={cn(CELL_GAP, WEEK_EDGE)}>
 				<ShellSized className="rounded-full">
 					<Badge variant="ghost" className={STATUS_CHIP}>
@@ -623,18 +593,24 @@ function SkeletonRow({
 			</TableCell>
 			<TableCell
 				role="cell"
-				className={cn(
-					CELL_GAP,
-					STATUS_EDGE,
-					COLUMN_VISIBILITY.status,
-					"text-right",
-				)}
+				className={cn(CELL_GAP, OVERRIDE_EDGE, COLUMN_VISIBILITY.status)}
 			>
 				<ShellSized className="rounded-full">
 					<Badge variant="ghost" className={STATUS_CHIP}>
 						Automatic
 					</Badge>
 				</ShellSized>
+			</TableCell>
+			<TableCell
+				role="cell"
+				className={cn(
+					CELL_GAP,
+					STATUS_EDGE,
+					COLUMN_VISIBILITY.count,
+					"text-right",
+				)}
+			>
+				<ShellText barClassName="right-0 left-auto w-10" />
 			</TableCell>
 		</TableRow>
 	);

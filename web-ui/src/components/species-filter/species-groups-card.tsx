@@ -4,18 +4,12 @@ import { Card } from "~/components/ui/card.tsx";
 import { Count } from "~/components/ui/count.tsx";
 import { ShellSized, ShellText } from "~/components/ui/shell.tsx";
 import type { SpeciesGroupState } from "~/lib/species-filter-data.ts";
-import {
-	OnOffSwitch,
-	SectionHeading,
-	STEP_DESCRIPTION_CLASS,
-	SWITCH_ROW_CLASS,
-} from "./species-filter-steps.tsx";
+import { cn } from "~/lib/utils.ts";
+import { OnOffSwitch, SWITCH_ROW_CLASS } from "./species-filter-steps.tsx";
 
-const TITLE = "Species groups";
-const INTRO = "What kinds of sound to keep, a group at a time.";
-const COLUMNS_CLASS = "-mx-page mt-3 grid grid-cols-1 @5xl:grid-cols-2";
-const SECOND_COLUMN_CLASS = "min-w-0 @5xl:border-l";
-const ROW_CLASS = `${SWITCH_ROW_CLASS} border-t`;
+const COLUMNS_CLASS = "grid grid-cols-1 @5xl:grid-cols-2";
+const SECOND_COLUMN_CLASS = "min-w-0 @max-5xl:border-t @5xl:border-l";
+const ROW_CLASS = SWITCH_ROW_CLASS;
 const LABEL_LINE_CLASS = "flex min-w-0 items-center gap-page font-semibold";
 const DESCRIPTION_CLASS = "m-0 truncate text-muted-foreground text-sm";
 const COUNTS_CLASS =
@@ -48,20 +42,14 @@ export function SpeciesGroupsCard({
 	groups: readonly SpeciesGroupState[] | null;
 	onToggle: (group: SpeciesGroupState, on: boolean) => void;
 }) {
-	const titleId = useId();
 	if (groups?.length === 0) return null;
 	return (
 		<Card
 			as="section"
 			aria-busy={groups === null}
-			aria-labelledby={titleId}
-			className="@container shrink-0 pb-0"
+			aria-label="Species groups"
+			className="@container shrink-0 p-0"
 		>
-			<SectionHeading
-				title={TITLE}
-				titleId={titleId}
-				description={<p className={STEP_DESCRIPTION_CLASS}>{INTRO}</p>}
-			/>
 			<div className={COLUMNS_CLASS}>
 				{groups === null
 					? halves(
@@ -70,7 +58,10 @@ export function SpeciesGroupsCard({
 							<ul
 								// biome-ignore lint/suspicious/noArrayIndexKey: two fixed columns
 								key={side}
-								className={side ? SECOND_COLUMN_CLASS : "min-w-0"}
+								className={cn(
+									"m-0 p-0",
+									side ? SECOND_COLUMN_CLASS : "min-w-0",
+								)}
 							>
 								{column.map((index) => (
 									<SkeletonRow key={index} index={index} />
@@ -81,7 +72,10 @@ export function SpeciesGroupsCard({
 							<ul
 								// biome-ignore lint/suspicious/noArrayIndexKey: two fixed columns
 								key={side}
-								className={side ? SECOND_COLUMN_CLASS : "min-w-0"}
+								className={cn(
+									"m-0 p-0",
+									side ? SECOND_COLUMN_CLASS : "min-w-0",
+								)}
 							>
 								{column.map((group) => (
 									<GroupRow key={group.key} group={group} onToggle={onToggle} />

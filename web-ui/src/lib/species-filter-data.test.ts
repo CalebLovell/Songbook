@@ -4,7 +4,6 @@ import {
 	applySpeciesStatus,
 	enabledGroupsWith,
 	normalizeSpeciesFilterSave,
-	overridesSummary,
 	type SpeciesOutcomeContext,
 	type SpeciesOutcomeInput,
 	speciesFilterInputWithStatus,
@@ -364,16 +363,4 @@ test("Show splits outcomes into recorded and not, and overrides by status", () =
 	assert.ok(speciesMatchesShow(recorded, "custom", "overrides"));
 	assert.ok(!speciesMatchesShow(recorded, "automatic", "overrides"));
 	assert.ok(speciesMatchesShow(away, "automatic", "all"));
-});
-
-test("the overrides readout counts each kind", () => {
-	assert.equal(overridesSummary(["automatic", "automatic"]), "None yet.");
-	assert.equal(
-		overridesSummary(["always", "never", "automatic", "always"]),
-		"You have 3: 2 always, 1 never.",
-	);
-	assert.equal(
-		overridesSummary(["custom", "never"]),
-		"You have 2: 1 never, 1 custom.",
-	);
 });

@@ -232,7 +232,7 @@ test("the groups fill the left column first, then the right, Birds at the top", 
 		],
 	);
 	assert.ok(section.indexOf("Species groups") < section.indexOf("Birds"));
-	assert.match(section, /What kinds of sound to keep/);
+	assert.doesNotMatch(section, /What kinds of sound to keep|<h2/);
 	assert.doesNotMatch(section, /Recommended/);
 });
 

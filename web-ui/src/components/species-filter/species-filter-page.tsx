@@ -16,7 +16,6 @@ import { useEffect, useMemo, useState } from "react";
 import { CardHeader } from "~/components/card-header.tsx";
 import { EmptyNote } from "~/components/empty-state.tsx";
 import { PageHeaderCard } from "~/components/page-header-card.tsx";
-import { Badge } from "~/components/ui/badge.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { ConfirmDialog } from "~/components/ui/confirm-dialog.tsx";
@@ -31,7 +30,6 @@ import { EMPTY } from "~/lib/empty-messages.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
 import {
 	enabledGroupsWith,
-	overridesSummary,
 	type SpeciesFilterPageData,
 	type SpeciesFilterSaveInput,
 	type SpeciesGroupState,
@@ -52,31 +50,30 @@ import {
 } from "~/lib/species-filter-workspace.ts";
 import { speciesFuse } from "~/lib/species-fuse.ts";
 import { useAnnounceChange } from "~/lib/use-announce-change.ts";
-import { cn, errorMessage } from "~/lib/utils.ts";
+import { errorMessage } from "~/lib/utils.ts";
 import { UnmatchedEntriesInfo } from "./species-filter-info.tsx";
 import {
 	CHECK_TITLES,
 	CheckCard,
-	OverridesCard,
+	ListTools,
 	type OverviewData,
 	type SpeciesCheck,
 } from "./species-filter-overview.tsx";
 import {
-	outcomeLegend,
 	outcomePresentation,
 	SPECIES_FILTER_PAGE_SIZE,
 	SpeciesFilterSortMenu,
 	SpeciesFilterTable,
 	type SpeciesFilterViewRow,
-	STATUS_CHIP,
 	sortSpeciesFilterRows,
 } from "./species-filter-table.tsx";
 import { SpeciesGroupsCard } from "./species-groups-card.tsx";
 
 const TOOLBAR_CLASS =
-	"flex @min-[38rem]:flex-row flex-col @min-[38rem]:flex-wrap @min-[38rem]:items-center gap-page";
+	"flex @min-[38rem]:flex-row flex-col @min-[38rem]:items-center @min-[38rem]:justify-between gap-page";
+// Search takes the row; sort and Show wrap under it on a phone.
 const SEARCH_ROW_CLASS =
-	"flex min-w-0 items-center gap-page @min-[38rem]:min-w-64 @min-[38rem]:flex-[1_1_20rem]";
+	"flex min-w-0 shrink-0 flex-wrap items-center gap-page [&>:first-child]:flex-[1_1_14rem]";
 
 // Full names, and the short ones a phone shows so all four fit on one line.
 const TAB_LABELS: Record<SpeciesFilterTab, [string, string]> = {
@@ -690,7 +687,6 @@ export function SpeciesFilterPage({
 				modelSpecies: initialData.modelSpecies,
 				week: initialData.week,
 				groups,
-				overrides: overridesSummary(viewRows.map((row) => row.status)),
 			}
 		: null;
 	const onSpecies = search.tab === "species";
@@ -718,36 +714,17 @@ export function SpeciesFilterPage({
 						}}
 					/>
 					{onSpecies ? (
-						<div inert={loading} className={SEARCH_ROW_CLASS}>
-							<DebouncedSearchInput
-								aria-label="Search installed species"
-								placeholder="Search…"
-								value={search.query ?? ""}
-								onCommit={(value) =>
-									onSearchChange({
-										...search,
-										page: 1,
-										query: value.trim() || undefined,
-									})
-								}
-							/>
-							<SpeciesFilterSortMenu
-								sort={search.sort}
-								direction={search.direction}
-								onSortChange={sortBy}
-							/>
-							<IconSelect
-								icon={ListFilter}
-								label="Show species"
-								value={search.show}
-								options={SHOW_OPTIONS}
-								iconHiddenWhenNarrow
-								onChange={(show) => {
-									setSelected(new Set());
-									onSearchChange({ ...search, page: 1, show });
-								}}
-							/>
-						</div>
+						<ListTools
+							disabled={loading}
+							onImport={importLists}
+							onExport={exportLists}
+							onReset={() =>
+								setDialog({
+									kind: "reset",
+									input: speciesFilterResetInput(revision),
+								})
+							}
+						/>
 					) : null}
 				</div>
 			</div>
@@ -764,20 +741,37 @@ export function SpeciesFilterPage({
 			) : null}
 
 			{onSpecies ? (
-				<OverridesCard
-					summary={overview?.overrides ?? null}
-					onImport={importLists}
-					onExport={exportLists}
-					onReset={() =>
-						setDialog({
-							kind: "reset",
-							input: speciesFilterResetInput(revision),
-						})
-					}
-				/>
+				<div inert={loading} className={SEARCH_ROW_CLASS}>
+					<DebouncedSearchInput
+						aria-label="Search installed species"
+						placeholder="Search…"
+						value={search.query ?? ""}
+						onCommit={(value) =>
+							onSearchChange({
+								...search,
+								page: 1,
+								query: value.trim() || undefined,
+							})
+						}
+					/>
+					<SpeciesFilterSortMenu
+						sort={search.sort}
+						direction={search.direction}
+						onSortChange={sortBy}
+					/>
+					<IconSelect
+						icon={ListFilter}
+						label="Show species"
+						value={search.show}
+						options={SHOW_OPTIONS}
+						iconHiddenWhenNarrow
+						onChange={(show) => {
+							setSelected(new Set());
+							onSearchChange({ ...search, page: 1, show });
+						}}
+					/>
+				</div>
 			) : null}
-
-			{onSpecies ? <OutcomeLegend customMode={custom.size > 0} /> : null}
 
 			{!onSpecies ? null : !loading && pagedRows.length === 0 ? (
 				<Card as="section" aria-label="Installed species" className="shrink-0">
@@ -925,23 +919,5 @@ export function SpeciesFilterTabs({
 				</ToggleGroupItem>
 			))}
 		</ToggleGroup>
-	);
-}
-
-/** One line naming each This week pill. */
-export function OutcomeLegend({ customMode }: { customMode: boolean }) {
-	return (
-		<div className="flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm">
-			<span className="text-muted-foreground">This week:</span>
-			{outcomeLegend(customMode).map((pill) => (
-				<Badge
-					key={pill.label}
-					variant="ghost"
-					className={cn(STATUS_CHIP, pill.className)}
-				>
-					{pill.label}
-				</Badge>
-			))}
-		</div>
 	);
 }

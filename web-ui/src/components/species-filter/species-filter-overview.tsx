@@ -11,7 +11,6 @@ import type {
 import { cn } from "~/lib/utils.ts";
 import {
 	OnOffSwitch,
-	SectionHeading,
 	STEP_DESCRIPTION_CLASS,
 	SWITCH_ROW_CLASS,
 } from "./species-filter-steps.tsx";
@@ -31,8 +30,6 @@ export type OverviewData = {
 	modelSpecies: number | null;
 	week: SpeciesFilterWeek;
 	groups: readonly SpeciesGroupState[];
-	/** "You have 3: 2 always, 1 never." or "None yet." */
-	overrides: string;
 };
 
 const OFF_LETS_EVERYTHING =
@@ -85,7 +82,6 @@ const RARE_SAMPLE = rareDescription({
 	locationFilter: true,
 	rareMinimum: 0.85,
 });
-const OVERRIDES_SAMPLE = "You have 3: 2 always, 1 never.";
 
 /** Location or the rare species check: one switch row in its own card. */
 export function CheckCard({
@@ -169,90 +165,58 @@ function CheckRow({
 	);
 }
 
-/** The per-species overrides: what they do, how many, and the list tools. */
-export function OverridesCard({
-	summary,
+/** Import, Export and Reset as one joined control. */
+export function ListTools({
 	onImport,
 	onExport,
 	onReset,
+	disabled = false,
 }: {
-	summary: string | null;
 	onImport: (text: string) => void;
 	onExport: () => void;
 	onReset: () => void;
+	disabled?: boolean;
 }) {
-	const titleId = useId();
 	const inputRef = useRef<HTMLInputElement>(null);
-	const loading = summary === null;
 	return (
-		<Card
-			as="section"
-			aria-busy={loading}
-			aria-labelledby={titleId}
-			className="shrink-0"
-		>
-			<SectionHeading
-				title="Species overrides"
-				titleId={titleId}
-				description={
-					loading ? (
-						<ShellText
-							className={STEP_DESCRIPTION_CLASS}
-							barClassName="w-72 max-w-full"
-							strut={`${OVERRIDES_LEAD} ${OVERRIDES_SAMPLE}`}
-						/>
-					) : (
-						<p className={STEP_DESCRIPTION_CLASS}>
-							{OVERRIDES_LEAD} {summary}
-						</p>
-					)
-				}
-				action={
-					<div className="flex flex-wrap items-center justify-end gap-page">
-						<input
-							ref={inputRef}
-							className="sr-only"
-							aria-label="Import lists file"
-							tabIndex={-1}
-							type="file"
-							accept=".txt,.json,text/plain,application/json"
-							onChange={async (event) => {
-								const file = event.target.files?.[0];
-								if (file) onImport(await file.text());
-								event.target.value = "";
-							}}
-						/>
-						<div className={cn(JOINED_CONTROL_CLASS, LIST_TOOLS_CLASS)}>
-							<ListTool
-								icon={Upload}
-								label="Import"
-								disabled={loading}
-								onClick={() => inputRef.current?.click()}
-							/>
-							<ListTool
-								icon={Download}
-								label="Export"
-								disabled={loading}
-								onClick={onExport}
-							/>
-							<ListTool
-								icon={RotateCcw}
-								label="Reset"
-								ariaLabel="Reset everything"
-								disabled={loading}
-								onClick={onReset}
-							/>
-						</div>
-					</div>
-				}
+		<div className={cn(JOINED_CONTROL_CLASS, LIST_TOOLS_CLASS)}>
+			<input
+				ref={inputRef}
+				className="sr-only"
+				aria-label="Import lists file"
+				tabIndex={-1}
+				type="file"
+				accept=".txt,.json,text/plain,application/json"
+				onChange={async (event) => {
+					const file = event.target.files?.[0];
+					if (file) onImport(await file.text());
+					event.target.value = "";
+				}}
 			/>
-		</Card>
+			<ListTool
+				icon={Upload}
+				label="Import"
+				disabled={disabled}
+				onClick={() => inputRef.current?.click()}
+			/>
+			<ListTool
+				icon={Download}
+				label="Export"
+				disabled={disabled}
+				onClick={onExport}
+			/>
+			<ListTool
+				icon={RotateCcw}
+				label="Reset"
+				ariaLabel="Reset everything"
+				disabled={disabled}
+				onClick={onReset}
+			/>
+		</div>
 	);
 }
 
-const OVERRIDES_LEAD =
-	"Always or Never for one species beats every check above.";
-const LIST_TOOLS_CLASS = "h-8.5 pointer-coarse:h-9 text-sm";
+const LIST_TOOLS_CLASS = "h-8.5 pointer-coarse:h-9 shrink-0 text-sm";
 const LIST_TOOL_CLASS =
 	"flex items-center gap-2 px-3 font-medium hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent disabled:pointer-events-none disabled:opacity-50 [&+&]:border-input [&+&]:border-l";
 

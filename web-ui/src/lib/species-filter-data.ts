@@ -413,17 +413,3 @@ export function speciesMatchesShow(
 			return status !== "automatic";
 	}
 }
-
-/** "You have 3: 2 always, 1 never", or "None yet". */
-export function overridesSummary(statuses: Iterable<SpeciesStatus>): string {
-	const counts = { always: 0, never: 0, custom: 0 };
-	for (const status of statuses) {
-		if (status !== "automatic") counts[status] += 1;
-	}
-	const total = counts.always + counts.never + counts.custom;
-	if (total === 0) return "None yet.";
-	const parts = (["always", "never", "custom"] as const)
-		.filter((status) => counts[status] > 0)
-		.map((status) => `${counts[status].toLocaleString()} ${status}`);
-	return `You have ${total.toLocaleString()}: ${parts.join(", ")}.`;
-}

@@ -6,8 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import {
 	CheckCard,
+	ListTools,
 	locationDescription,
-	OverridesCard,
 	type OverviewData,
 	rareDescription,
 } from "~/components/species-filter/species-filter-overview.tsx";
@@ -33,23 +33,11 @@ const READY: OverviewData = {
 			unit: "species",
 		},
 	],
-	overrides: "You have 3: 2 always, 1 never.",
 };
 
 function check(check: "location" | "rare", data: OverviewData | null) {
 	return renderToStaticMarkup(
 		<CheckCard check={check} data={data} onCheck={() => {}} />,
-	);
-}
-
-function overridesCard(summary: string | null) {
-	return renderToStaticMarkup(
-		<OverridesCard
-			summary={summary}
-			onImport={() => {}}
-			onExport={() => {}}
-			onReset={() => {}}
-		/>,
 	);
 }
 
@@ -64,13 +52,13 @@ test("Location and Rare species check each get a card with one switch row", () =
 	assert.doesNotMatch(location + rare, /Recommended|Check \d/);
 });
 
-test("the overrides card counts them and offers the list tools", () => {
-	const html = overridesCard("You have 3: 2 always, 1 never.");
-	assert.match(html, /You have 3: 2 always, 1 never\./);
+test("the list tools are Import, Export and Reset everything", () => {
+	const html = renderToStaticMarkup(
+		<ListTools onImport={() => {}} onExport={() => {}} onReset={() => {}} />,
+	);
 	for (const label of ["Import lists", "Export lists", "Reset everything"]) {
 		assert.match(html, new RegExp(`aria-label="${label}"`));
 	}
-	assert.doesNotMatch(html, /Edit overrides/);
 });
 
 test("an unknown or unready location is said plainly instead of numbers", () => {
@@ -219,10 +207,10 @@ test("each check has its own tab", () => {
 test("the Species overrides tab shows search, sort, Show and the table with its legend", () => {
 	const html = page("tab=species");
 	assert.match(html, /aria-checked="true"[^>]*aria-label="Species overrides"/);
-	assert.match(html, /You have 1: 1 never\./);
+	assert.match(html, /aria-label="Reset everything"/);
 	assert.match(html, /Search…/);
 	assert.match(html, /aria-label="Show species"/);
-	assert.match(html, /This week:/);
+	assert.doesNotMatch(html, /This week:/);
 	assert.match(html, /aria-label="Installed species"/);
 	assert.match(html, />Never</);
 	assert.match(html, />Rare here · needs 85%</);
