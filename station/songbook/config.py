@@ -38,6 +38,8 @@ class Settings:
     location_place: str = ""
     model: str = "BirdNET+_V3.0_Global_12K_FP16_pruned"
     sf_thresh: float = 0.03
+    location_filter: bool = True
+    rare_species_check: bool = True
     confidence: float = 0.7
     sensitivity: float = 1.25
     overlap: float = 0.0
@@ -163,6 +165,8 @@ _SPEC: dict[str, tuple[Callable[[str, str, Any], Any], bool]] = {
     "LOCATION_PLACE": (_text, True),
     "MODEL": (_text, False),
     "SF_THRESH": (_num(float, 0, 1), False),
+    "LOCATION_FILTER": (_bool, False),
+    "RARE_SPECIES_CHECK": (_bool, False),
     "CONFIDENCE": (_num(float, 0.01, 0.99), False),
     "SENSITIVITY": (_num(float, 0.5, 1.5), False),
     "OVERLAP": (_num(float, 0, 1.5), False),

@@ -563,3 +563,36 @@ def test_catch_up_logs_start_end_and_overlap_per_recording(tmp_path, labels_dir,
                                                                           "10 windows"]
     assert ", overlap 0, " in per_recording[0] and ", overlap 1.5, " in per_recording[2]
     assert all(re.search(r", \d+\.\d s$", m) for m in per_recording)
+
+
+# ---- location filter and rare species check switches
+
+def _saved(tmp_path, labels_dir, settings, geo, score=0.8):
+    store = FakeStore()
+    a = analyzer(tmp_path, labels_dir, source=FakeSource(settings), store=store, geo=geo,
+                 clf=FakeClassifier(score=score))
+    return a.process(wav(a.incoming, name("06:31:15")))
+
+
+def test_location_filter_drops_species_not_around(tmp_path, labels_dir):
+    geo = FakeGeo(allowed=set())
+    assert _saved(tmp_path, labels_dir, Settings(latitude=42.5, longitude=-71.25), geo) == 0
+
+
+def test_location_filter_off_saves_them_and_skips_the_geomodel(tmp_path, labels_dir):
+    geo = FakeGeo(allowed=set())
+    settings = Settings(latitude=42.5, longitude=-71.25, location_filter=False)
+    assert _saved(tmp_path, labels_dir, settings, geo) == 2
+    assert geo.calls == []
+
+
+def test_rare_species_check_needs_a_clear_call(tmp_path, labels_dir):
+    geo = FakeGeo(allowed={"Cardinalis cardinalis"}, unlikely={"Cardinalis cardinalis"})
+    assert _saved(tmp_path, labels_dir, Settings(latitude=42.5, longitude=-71.25), geo, score=0.8) == 0
+    assert _saved(tmp_path, labels_dir, Settings(latitude=42.5, longitude=-71.25), geo, score=0.9) == 2
+
+
+def test_rare_species_check_off_keeps_the_usual_cutoff(tmp_path, labels_dir):
+    geo = FakeGeo(allowed={"Cardinalis cardinalis"}, unlikely={"Cardinalis cardinalis"})
+    settings = Settings(latitude=42.5, longitude=-71.25, rare_species_check=False)
+    assert _saved(tmp_path, labels_dir, settings, geo, score=0.8) == 2

@@ -270,12 +270,12 @@ class Analyzer:
 
     def _allowed(self, settings: Settings, day: date) -> tuple[set[str] | None, set[str]]:
         """Species allowed here that day (None = no location filter), and those among them that are unlikely."""
-        if self._geo is None:
+        if self._geo is None or not settings.location_filter:
             return None, set()
         if self._label_rows is None:
             self._label_rows = load_labels(self._model_dir)
         args = (settings.latitude, settings.longitude, week48(day), settings.sf_thresh, self._label_rows)
-        return self._geo.allowed(*args), self._geo.unlikely(*args)
+        return self._geo.allowed(*args), (self._geo.unlikely(*args) if settings.rare_species_check else set())
 
     def _names_for(self, lang: str) -> dict[str, str]:
         if lang not in self._names:

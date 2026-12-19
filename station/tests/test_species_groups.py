@@ -1,5 +1,6 @@
 """model/species_groups.json stays in step with the labels CSV and tools/build_species_groups.py."""
 import csv
+import json
 import importlib.util
 from pathlib import Path
 
@@ -24,14 +25,13 @@ def test_groups_json_matches_the_builder():
         "species_groups.json is stale: run python tools/build_species_groups.py"
 
 
-def test_every_non_bird_non_human_class_is_in_exactly_one_group():
+def test_every_non_human_class_is_in_exactly_one_group():
     with open(MODEL_DIR / LABELS_CSV, encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     groups = load_species_groups(MODEL_DIR)
     assert groups is not None
     members = [sci for g in groups for sci in g.species]
-    expected = [r["scientific_name"] for r in rows
-                if r["taxon_group"] != "Aves" and r["scientific_name"] != "Homo sapiens"]
+    expected = [r["scientific_name"] for r in rows if r["scientific_name"] != "Homo sapiens"]
     assert len(members) == len(set(members))
     assert sorted(members) == sorted(expected)
     assert "Homo sapiens" not in members
@@ -39,12 +39,15 @@ def test_every_non_bird_non_human_class_is_in_exactly_one_group():
 
 def test_group_keys_are_the_contract():
     groups = load_species_groups(MODEL_DIR)
-    assert [g.key for g in groups] == ["wild_mammals", "domestic", "sounds", "insects", "amphibians", "other_animals"]
+    assert [g.key for g in groups] == [
+        "birds", "wild_mammals", "domestic", "sounds", "insects", "amphibians", "other_animals"]
 
 
-def test_only_wild_mammals_start_on():
+def test_birds_and_wild_mammals_start_on_and_none_is_recommended():
     groups = load_species_groups(MODEL_DIR)
-    assert [g.key for g in groups if g.default] == ["wild_mammals"]
+    assert [g.key for g in groups if g.default] == ["birds", "wild_mammals"]
+    raw = json.loads((MODEL_DIR / "species_groups.json").read_text(encoding="utf-8"))
+    assert not any(g["recommended"] for g in raw["groups"])
 
 
 def test_pets_and_farm_animals_are_apart_from_wild_mammals():

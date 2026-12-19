@@ -1,7 +1,7 @@
 """Write model/species_groups.json: which non-bird classes belong to each one-click species group.
 
-Birds are never in a group; they are always recorded. Humans are never in a group either:
-voices are masked, never saved. Run after the labels CSV changes:
+Every class but humans is in exactly one group, birds included. Humans never are: voices are
+masked, never saved. Run after the labels CSV changes:
 
     python tools/build_species_groups.py
 """
@@ -24,16 +24,23 @@ DOMESTIC = {
     "Ovis aries", "Sus scrofa",
 }
 
-# Order is the order the species filter page shows them in: the first half down its left column, the rest
-# down its right. `default` is whether a station that never
-# chose records the group. Birds are always recorded; of the rest only wild mammals start on.
+# Order is the order the species filter page shows them in: birds across the top, then the first half of
+# the rest down its left column and the others down its right. `default` is whether a station that never
+# chose records the group: birds and wild mammals start on.
 GROUPS = [
+    {
+        "key": "birds",
+        "label": "Birds",
+        "description": "Every bird the model knows.",
+        "recommended": False,
+        "default": True,
+    },
     {
         "key": "wild_mammals",
         "label": "Wild mammals",
         "description": "Squirrels, chipmunks, coyotes, foxes, raccoons and deer: wild calls you'll hear "
                        "among the birds and can learn to tell apart.",
-        "recommended": True,
+        "recommended": False,
         "default": True,
     },
     {
@@ -75,9 +82,11 @@ GROUPS = [
 
 
 def group_of(sci: str, taxon: str) -> str | None:
-    """The group key a class belongs to; None for birds and humans."""
-    if taxon == "Aves" or sci in NEVER:
+    """The group key a class belongs to; None for humans."""
+    if sci in NEVER:
         return None
+    if taxon == "Aves":
+        return "birds"
     if taxon == "Mammalia":
         return "domestic" if sci in DOMESTIC else "wild_mammals"
     if taxon == "Amphibia":
