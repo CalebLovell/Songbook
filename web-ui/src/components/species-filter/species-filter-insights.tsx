@@ -1,7 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { geoAzimuthalEquidistant, geoCircle, geoPath } from "d3-geo";
-import { Pencil } from "lucide-react";
 import {
 	type ReactNode,
 	type RefObject,
@@ -25,12 +23,9 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import { CardHeader } from "~/components/card-header.tsx";
 import { ChartDataTable } from "~/components/chart-data-table.tsx";
 import { ChartValueTooltip } from "~/components/chart-tooltip.tsx";
-import { SpeciesThumbnail } from "~/components/species-row.tsx";
-import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { ShellBar, ShellChartCard } from "~/components/ui/shell.tsx";
 import { CHART_MARGIN, X_AXIS_HEIGHT } from "~/lib/chart-style.ts";
-import { illustrationUrlFor } from "~/lib/illustrations.ts";
 import type {
 	SpeciesFilterRow,
 	SpeciesFilterWeek,
@@ -68,8 +63,6 @@ const SUBHEAD_CLASS = "m-0 font-semibold text-sm";
 const NOTE_CLASS = "m-0 text-muted-foreground text-sm";
 // Names shown for a change before the rest are counted.
 const NAMES_SHOWN = 5;
-// How many heard unusual species the Rarity tab lists.
-const HEARD_SHOWN = 6;
 // How far the map reaches from the station along its shorter side, in
 // degrees of arc (about 700 km).
 const MAP_REACH = 6.5;
@@ -88,6 +81,19 @@ export function formatPlace(latitude: number, longitude: number): string {
 	const ns = latitude >= 0 ? "N" : "S";
 	const ew = longitude >= 0 ? "E" : "W";
 	return `${Math.abs(latitude).toFixed(2)}° ${ns}, ${Math.abs(longitude).toFixed(2)}° ${ew}`;
+}
+
+/** The group of each species in a group being recorded, by scientific name. */
+function recordedGroups(
+	rows: readonly InsightRow[],
+	groups: readonly SpeciesGroupState[],
+): Map<string, string> {
+	const on = new Set(groups.filter((g) => g.enabled).map((g) => g.key));
+	const recorded = new Map<string, string>();
+	for (const row of rows) {
+		if (row.group && on.has(row.group)) recorded.set(row.sciName, row.group);
+	}
+	return recorded;
 }
 
 function NotReady({ week }: { week: SpeciesFilterWeek }) {
@@ -114,25 +120,19 @@ export function LocationInsights({
 	groups: readonly SpeciesGroupState[];
 	onShowSpecies: (name: string) => void;
 }) {
-	if (week === null) return <InsightsShell />;
+	if (week === null) return <InsightsShell first="Map" />;
 	if (week.state !== "ready") return <NotReady week={week} />;
 	return (
 		<div className={GRID_CLASS}>
 			<Card
 				as="section"
-				aria-label="Your station"
+				aria-label="Map"
 				className="flex min-h-96 flex-col overflow-hidden"
 			>
-				<CardHeader title="Your station">
+				<CardHeader title="Map">
 					<span className="ml-auto min-w-0 truncate text-muted-foreground text-sm tabular-nums">
 						{formatPlace(week.latitude, week.longitude)}
 					</span>
-					<Button asChild variant="outline" size="sm">
-						<Link to="/station">
-							<Pencil aria-hidden="true" />
-							Edit
-						</Link>
-					</Button>
 				</CardHeader>
 				<StationMap latitude={week.latitude} longitude={week.longitude} />
 			</Card>
@@ -144,7 +144,7 @@ export function LocationInsights({
 					onShowSpecies={onShowSpecies}
 				/>
 				<WeekChart
-					title="Birds possible here, week by week"
+					title="Expected birds by week"
 					values={week.year.birds}
 					current={week.week}
 					fill="var(--moss)"
@@ -165,19 +165,30 @@ function ThisWeekCard({
 	groups: readonly SpeciesGroupState[];
 	onShowSpecies: (name: string) => void;
 }) {
+	// Only species in groups being recorded: the rest are never saved.
+	const recorded = recordedGroups(rows, groups);
+	const expected = rows.filter(
+		(row) =>
+			recorded.has(row.sciName) &&
+			(row.week === "allowed" || row.week === "rare"),
+	);
 	const counts = new Map<string, number>();
-	for (const row of rows) {
-		if (!row.group || (row.week !== "allowed" && row.week !== "rare")) continue;
-		counts.set(row.group, (counts.get(row.group) ?? 0) + 1);
+	for (const row of expected) {
+		const group = recorded.get(row.sciName) ?? "";
+		counts.set(group, (counts.get(group) ?? 0) + 1);
 	}
 	const bars = groups
-		.map((group) => ({ group, count: counts.get(group.key) ?? 0 }))
-		.filter((bar) => bar.count > 0);
+		.filter((group) => group.enabled)
+		.map((group) => ({ group, count: counts.get(group.key) ?? 0 }));
 	const leader = Math.max(1, ...bars.map((bar) => bar.count));
 	const names = new Map(rows.map((row) => [row.sciName, row.comName]));
 	const named = (list: string[]) =>
-		list.map((sciName) => names.get(sciName) ?? sciName);
-	const change = week.changes.arrived.length - week.changes.gone.length;
+		list
+			.filter((sciName) => recorded.has(sciName))
+			.map((sciName) => names.get(sciName) ?? sciName);
+	const arrived = named(week.changes.arrived);
+	const gone = named(week.changes.gone);
+	const change = arrived.length - gone.length;
 	return (
 		<Card as="section" aria-label="This week" className="shrink-0">
 			<CardHeader title="This week">
@@ -187,40 +198,47 @@ function ThisWeekCard({
 			</CardHeader>
 			<div className="mt-page flex flex-wrap items-baseline gap-x-3 gap-y-1">
 				<span className="font-semibold text-4xl tabular-nums leading-none">
-					{week.possible.toLocaleString()}
+					{expected.length.toLocaleString()}
 				</span>
-				<span className="text-sm">species could be heard here</span>
+				<span className="text-sm">species expected here</span>
 				{change !== 0 ? (
 					<span className="text-muted-foreground text-sm">
 						{change > 0 ? `${change} more` : `${-change} fewer`} than last week
 					</span>
 				) : null}
 			</div>
-			<ul className="m-0 mt-page grid list-none grid-cols-[max-content_minmax(0,1fr)_max-content] items-center gap-x-3 gap-y-2 p-0">
-				{bars.map(({ group, count }) => (
-					<li
-						key={group.key}
-						data-group={group.key}
-						className="col-span-full grid grid-cols-subgrid items-center text-sm"
-					>
-						<span>{group.label}</span>
-						<span
-							aria-hidden="true"
-							className="h-2 rounded-full bg-moss"
-							style={{ width: `${Math.max((count / leader) * 100, 2)}%` }}
-						/>
-						<span className="text-right font-semibold tabular-nums">
-							{count.toLocaleString()}
-						</span>
-					</li>
-				))}
-			</ul>
+			<p className={`${NOTE_CLASS} mt-1`}>
+				{bars.length === 0
+					? "No species groups are being recorded."
+					: "Species that live here this week, in the groups being recorded."}
+			</p>
+			{bars.length > 0 ? (
+				<ul className="m-0 mt-page grid list-none grid-cols-[max-content_minmax(0,1fr)_max-content] items-center gap-x-3 gap-y-2 p-0">
+					{bars.map(({ group, count }) => (
+						<li
+							key={group.key}
+							data-group={group.key}
+							className="col-span-full grid grid-cols-subgrid items-center text-sm"
+						>
+							<span>{group.label}</span>
+							<span
+								aria-hidden="true"
+								className="h-2 rounded-full bg-moss"
+								style={{ width: `${Math.max((count / leader) * 100, 2)}%` }}
+							/>
+							<span className="text-right font-semibold tabular-nums">
+								{count.toLocaleString()}
+							</span>
+						</li>
+					))}
+				</ul>
+			) : null}
 			<div className="-mx-page mt-page grid gap-page border-t px-page pt-page sm:grid-cols-2">
 				<ChangeList
 					title="Since last week"
 					parts={[
-						["Arrived", named(week.changes.arrived)],
-						["Left", named(week.changes.gone)],
+						["Arrived", arrived],
+						["Left", gone],
 					]}
 					onShowSpecies={onShowSpecies}
 				/>
@@ -234,6 +252,24 @@ function ThisWeekCard({
 				/>
 			</div>
 		</Card>
+	);
+}
+
+function SpeciesLink({
+	name,
+	onShowSpecies,
+}: {
+	name: string;
+	onShowSpecies: (name: string) => void;
+}) {
+	return (
+		<button
+			type="button"
+			className="cursor-pointer underline decoration-line underline-offset-2 hover:decoration-current"
+			onClick={() => onShowSpecies(name)}
+		>
+			{name}
+		</button>
 	);
 }
 
@@ -261,13 +297,7 @@ function ChangeList({
 						{names.slice(0, NAMES_SHOWN).map((name, index) => (
 							<span key={name}>
 								{index > 0 ? ", " : null}
-								<button
-									type="button"
-									className="cursor-pointer underline decoration-line underline-offset-2 hover:decoration-current"
-									onClick={() => onShowSpecies(name)}
-								>
-									{name}
-								</button>
+								<SpeciesLink name={name} onShowSpecies={onShowSpecies} />
 							</span>
 						))}
 						{names.length > NAMES_SHOWN
@@ -284,92 +314,72 @@ function ChangeList({
 export function RareInsights({
 	week,
 	rows,
+	groups,
 	minimum,
 	rareMinimum,
 	onShowSpecies,
-	onShowUnusual,
 }: {
 	week: SpeciesFilterWeek | null;
 	rows: readonly InsightRow[];
+	groups: readonly SpeciesGroupState[];
 	minimum: number;
 	rareMinimum: number;
 	onShowSpecies: (name: string) => void;
-	onShowUnusual: () => void;
 }) {
-	if (week === null) return <InsightsShell />;
+	if (week === null) return <InsightsShell first="Unusual here this week" />;
 	if (week.state !== "ready") return <NotReady week={week} />;
-	const unusual = rows.filter((row) => row.week === "rare");
-	const heard = unusual
-		.filter((row) => row.history.detections > 0)
-		.sort((a, b) => b.history.detections - a.history.detections);
+	const recorded = recordedGroups(rows, groups);
+	const unusual = rows
+		.filter((row) => row.week === "rare" && recorded.has(row.sciName))
+		.sort((a, b) => a.comName.localeCompare(b.comName));
 	return (
 		<div className={GRID_CLASS}>
+			<Card
+				as="section"
+				aria-label="Unusual here this week"
+				className="flex min-w-0 flex-col"
+			>
+				<CardHeader title="Unusual here this week">
+					<span className="ml-auto text-muted-foreground text-sm tabular-nums">
+						{unusual.length.toLocaleString()} species
+					</span>
+				</CardHeader>
+				{unusual.length === 0 ? (
+					<p className={`${NOTE_CLASS} mt-page`}>
+						Nothing in the groups being recorded is unusual here this week.
+					</p>
+				) : (
+					<ul className="m-0 mt-page flex list-none flex-wrap gap-2 p-0">
+						{unusual.map((row) => (
+							<li key={row.sciName}>
+								<button
+									type="button"
+									className="cursor-pointer rounded-full border bg-surface px-3 py-1 text-sm hover:bg-accent"
+									onClick={() => onShowSpecies(row.comName)}
+								>
+									{row.comName}
+								</button>
+							</li>
+						))}
+					</ul>
+				)}
+			</Card>
 			<div className={COLUMN_CLASS}>
 				<ScoreScale minimum={minimum} rareMinimum={rareMinimum} rows={rows} />
-				<Card
-					as="section"
-					aria-label="Unusual here this week"
-					className="shrink-0"
-				>
-					<CardHeader title="Unusual here this week">
-						<span className="ml-auto text-muted-foreground text-sm tabular-nums">
-							{unusual.length.toLocaleString()} species
-						</span>
-					</CardHeader>
-					<p className={`${NOTE_CLASS} mt-page`}>
-						{heard.length > 0
-							? "The ones your station has heard before, most heard first."
-							: "Your station hasn't heard any of them before."}
-					</p>
-					{heard.length > 0 ? (
-						<ul className="m-0 mt-2 list-none p-0">
-							{heard.slice(0, HEARD_SHOWN).map((row) => (
-								<li key={row.sciName} className="[&+&]:border-t">
-									<button
-										type="button"
-										className="flex w-full cursor-pointer items-center gap-page py-1.5 text-left hover:bg-accent"
-										onClick={() => onShowSpecies(row.comName)}
-									>
-										<SpeciesThumbnail
-											imageUrl={illustrationUrlFor(row.sciName)}
-											comName={row.comName}
-										/>
-										<span className="min-w-0 flex-1 truncate font-medium text-sm">
-											{row.comName}
-										</span>
-										<span className="text-muted-foreground text-sm tabular-nums">
-											{row.history.detections.toLocaleString()} heard
-										</span>
-									</button>
-								</li>
-							))}
-						</ul>
-					) : null}
-					{unusual.length > 0 ? (
-						<Button
-							variant="outline"
-							size="sm"
-							className="mt-page"
-							onClick={onShowUnusual}
-						>
-							See all {unusual.length.toLocaleString()} in Species
-						</Button>
-					) : null}
-				</Card>
+				<WeekChart
+					title="Unusual birds by week"
+					values={week.year.rareBirds}
+					current={week.week}
+					fill="var(--sand)"
+				/>
 			</div>
-			<WeekChart
-				title="Unusual birds here, week by week"
-				values={week.year.rareBirds}
-				current={week.week}
-				fill="var(--sand)"
-			/>
 		</div>
 	);
 }
 
 /**
- * One 0–100% scale: below the normal minimum nothing is saved, between the
- * two only species common here are, from the rare minimum everything is.
+ * Two 0–100% bars, one for species common here and one for species unusual
+ * here this week, each filled from the score it takes to be saved.
  */
 function ScoreScale({
 	minimum,
@@ -380,10 +390,7 @@ function ScoreScale({
 	rareMinimum: number;
 	rows: readonly InsightRow[];
 }) {
-	// The scale starts at half: below that nothing is ever saved, and the
-	// two minimums get room to be read.
-	const start = Math.min(0.5, minimum);
-	const low = Math.min(Math.max(minimum, start), 1);
+	const low = Math.min(Math.max(minimum, 0), 1);
 	const high = Math.min(Math.max(rareMinimum, low), 1);
 	const byHeard = (a: InsightRow, b: InsightRow) =>
 		b.history.detections - a.history.detections;
@@ -394,83 +401,59 @@ function ScoreScale({
 		.filter((row) => row.outcome.kind === "rare")
 		.sort(byHeard)[0];
 	const between = Math.round(((low + high) / 2) * 100);
-	const zones = [
-		{ label: "Not saved", from: start, to: low, className: "bg-surface" },
-		{
-			label: "Common only",
-			from: low,
-			to: high,
-			className: "bg-moss/40",
-		},
-		{
-			label: "Saved",
-			from: high,
-			to: 1,
-			className: "bg-moss text-paper-raised",
-		},
+	const bars = [
+		{ label: "Common here", from: low },
+		{ label: "Unusual here", from: high },
 	];
 	return (
-		<Card
-			as="section"
-			aria-label="How sure the model must be"
-			className="shrink-0"
-		>
-			<CardHeader title="How sure the model must be" />
-			<div aria-hidden="true" className="mt-page">
-				<div className="flex h-9 overflow-hidden rounded-md border">
-					{zones.map((zone) => (
-						<div
-							key={zone.label}
-							className={`${zone.className} flex min-w-0 items-center justify-center px-1 [&+&]:border-l`}
-							style={{
-								width: `${((zone.to - zone.from) / (1 - start)) * 100}%`,
-							}}
-						>
-							<span className="truncate font-medium text-xs">{zone.label}</span>
+		<Card as="section" aria-label="Score needed to save" className="shrink-0">
+			<CardHeader title="Score needed to save" />
+			<ul className="m-0 mt-page list-none space-y-3 p-0">
+				{bars.map((bar) => (
+					<li key={bar.label} data-bar={bar.label}>
+						<div className="flex items-baseline justify-between gap-page text-sm">
+							<span className="font-semibold">{bar.label}</span>
+							<span className="text-muted-foreground tabular-nums">
+								saved from {percent(bar.from)}
+							</span>
 						</div>
-					))}
-				</div>
-				<div className="relative mt-1 h-4 text-muted-foreground text-xs tabular-nums">
-					<span className="absolute left-0">{percent(start)}</span>
-					{[low, high].map((mark) => (
-						<span
-							key={mark}
-							className="absolute -translate-x-1/2 font-semibold text-foreground"
-							style={{ left: `${((mark - start) / (1 - start)) * 100}%` }}
+						<div
+							aria-hidden="true"
+							className="relative mt-1 h-3 overflow-hidden rounded-full bg-foreground/10"
 						>
-							{percent(mark)}
-						</span>
-					))}
-					<span className="absolute right-0">100%</span>
-				</div>
-			</div>
-			<ul className="m-0 mt-page list-none space-y-1 p-0 text-sm">
-				<li>
-					<span className="font-semibold">Common here:</span> saved from{" "}
-					{percent(low)}.
-				</li>
-				<li>
-					<span className="font-semibold">Unusual here this week:</span> saved
-					from {percent(high)}.
-				</li>
+							<div
+								className="absolute inset-y-0 right-0 bg-moss"
+								style={{ left: `${bar.from * 100}%` }}
+							/>
+						</div>
+					</li>
+				))}
 			</ul>
+			<div
+				aria-hidden="true"
+				className="mt-1 flex justify-between text-muted-foreground text-xs tabular-nums"
+			>
+				<span>0%</span>
+				<span>50%</span>
+				<span>100%</span>
+			</div>
 			{common && rare ? (
 				<p className={`${NOTE_CLASS} mt-page`}>
-					Heard at {between}%, a {common.comName} would be saved this week and a{" "}
-					{rare.comName} would be held back.
+					A call scored {between}% is saved for a {common.comName}, but not for
+					a {rare.comName}.
 				</p>
 			) : null}
 		</Card>
 	);
 }
 
-function InsightsShell() {
+function InsightsShell({ first }: { first: string }) {
 	return (
 		<div className={GRID_CLASS}>
-			<ShellChartCard title="Your station" ariaLabel="Your station" />
+			<ShellChartCard title={first} ariaLabel={first} />
 			<div className={COLUMN_CLASS}>
 				<ShellChartCard title="This week" ariaLabel="This week" />
-				<ShellChartCard title="Week by week" ariaLabel="Week by week" />
+				<ShellChartCard title="By week" ariaLabel="By week" />
 			</div>
 		</div>
 	);
@@ -639,15 +622,15 @@ function StationMap({
 					fill="var(--sage)"
 					fillOpacity={0.18}
 					stroke="var(--muted-foreground)"
-					strokeOpacity={0.45}
-					strokeWidth={0.75}
+					strokeOpacity={0.6}
+					strokeWidth={1}
 				/>
 				<path
 					d={path(outlines.data.lakes)}
 					fill="var(--surface-strong)"
 					stroke="var(--muted-foreground)"
-					strokeOpacity={0.45}
-					strokeWidth={0.75}
+					strokeOpacity={0.6}
+					strokeWidth={1}
 				/>
 				<path
 					d={path(outlines.data.regions)}
@@ -660,8 +643,8 @@ function StationMap({
 					d={path(outlines.data.borders)}
 					fill="none"
 					stroke="var(--muted-foreground)"
-					strokeOpacity={0.7}
-					strokeWidth={1.25}
+					strokeOpacity={0.6}
+					strokeWidth={1}
 				/>
 				<circle cx={x} cy={y} r={20} fill="var(--moss)" fillOpacity={0.2} />
 				<circle

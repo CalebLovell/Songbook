@@ -80,7 +80,7 @@ const GROUP = (key: string, label: string): SpeciesGroupState => ({
 const GROUPS = [
 	GROUP("birds", "Birds"),
 	GROUP("wild_mammals", "Wild mammals"),
-	GROUP("insects", "Insects"),
+	{ ...GROUP("insects", "Insects"), enabled: false },
 ];
 const WEEK = {
 	...SAMPLE_WEEK,
@@ -116,15 +116,16 @@ test("the location tab counts this week by group and names what changes", () => 
 	);
 	assert.match(page, /Dec, week 3/);
 	assert.match(page, /42\.44° N, 76\.50° W/);
-	assert.match(page, /href="\/station"/);
-	// Birds counts the rare ones too; Insects has none, so no bar.
+	assert.doesNotMatch(page, /href="\/station"/);
+	assert.match(page, />4<\/span><span class="text-sm">species expected here/);
+	// Birds counts the rare ones too; Insects is off, so no bar.
 	assert.match(page, /data-group="birds".*?>3<\/span><\/li>/);
 	assert.match(page, /data-group="wild_mammals".*?>1<\/span><\/li>/);
 	assert.doesNotMatch(page, /data-group="insects"/);
 	assert.match(page, /Left \(1\):.*Kiwi/);
 	assert.match(page, /Leaving \(1\):.*Dickcissel/);
 	assert.doesNotMatch(page, /Arrived \(/);
-	assert.match(page, /Birds possible here, week by week/);
+	assert.match(page, /Expected birds by week/);
 });
 
 test("the rare tab shows both bars and lists only the rare species", () => {
@@ -132,23 +133,23 @@ test("the rare tab shows both bars and lists only the rare species", () => {
 		<RareInsights
 			week={WEEK}
 			rows={ROWS}
+			groups={GROUPS}
 			minimum={0.7}
 			rareMinimum={0.85}
 			onShowSpecies={() => {}}
-			onShowUnusual={() => {}}
 		/>,
 	);
 	assert.match(page.replaceAll("<!-- -->", ""), /saved from 70%/);
 	assert.match(page.replaceAll("<!-- -->", ""), /saved\s+from 85%/);
 	assert.match(
 		page.replaceAll("<!-- -->", ""),
-		/Heard at 77%, a Robin would be saved this week and a\s*Dickcissel would be held back/,
+		/A call scored 77% is saved for a Robin, but not for a\s*Dickcissel/,
 	);
 	assert.match(page.replaceAll("<!-- -->", ""), />2 species</);
-	// Only the unusual ones the station has heard are listed.
+	// Every unusual species is a chip, heard or not.
 	assert.match(page, />Dickcissel</);
-	assert.doesNotMatch(page, />Sora</);
-	assert.match(page.replaceAll("<!-- -->", ""), /See all 2 in Species/);
+	assert.match(page, />Sora</);
+	assert.doesNotMatch(page, />Robin<\/button>/);
 });
 
 test("without a location the tabs say how to set one", () => {
@@ -166,10 +167,10 @@ test("without a location the tabs say how to set one", () => {
 			<RareInsights
 				week={null}
 				rows={[]}
+				groups={[]}
 				minimum={0.7}
 				rareMinimum={0.85}
 				onShowSpecies={() => {}}
-				onShowUnusual={() => {}}
 			/>,
 		),
 		/aria-busy="true"/,

@@ -775,19 +775,10 @@ export function SpeciesFilterPage({
 				<RareInsights
 					week={overview?.week ?? null}
 					rows={viewRows}
+					groups={overview?.groups ?? []}
 					minimum={initialData?.minimum ?? 0.7}
 					rareMinimum={rareMinimum}
 					onShowSpecies={showSpecies}
-					onShowUnusual={() => {
-						setSelected(new Set());
-						onSearchChange({
-							...search,
-							tab: "species",
-							page: 1,
-							query: "",
-							show: "unusual",
-						});
-					}}
 				/>
 			) : null}
 

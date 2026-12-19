@@ -68,7 +68,7 @@ export function rareDescription(
 		case "pending":
 			return `${lead}. This week's unusual species aren't worked out yet.${needsLocation}`;
 		case "ready":
-			return `${lead}: this week, ${data.week.rare.toLocaleString()} species.${needsLocation}`;
+			return `${lead}.${needsLocation}`;
 	}
 }
 

@@ -38,7 +38,8 @@ function SpeciesFilterRoute() {
 			initialData={page}
 			search={search}
 			onSearchChange={(nextSearch) =>
-				navigate({ search: nextSearch, replace: true })
+				// A new tab is a step Back can return to; typing and paging are not.
+				navigate({ search: nextSearch, replace: nextSearch.tab === search.tab })
 			}
 			onSave={(data) => save({ data })}
 			onCommitted={() => queryClient.invalidateQueries()}

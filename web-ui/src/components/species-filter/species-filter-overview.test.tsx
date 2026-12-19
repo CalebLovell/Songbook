@@ -50,7 +50,7 @@ test("Location and Rare species check each get a card with one switch row", () =
 	assert.match(location, /aria-checked="true"[^>]*>On</);
 	assert.match(rare, /aria-checked="true"[^>]*>Off</);
 	assert.match(location, /this week, 272 of the 11,724 the model knows/);
-	assert.match(rare, /this week, 92 species/);
+	assert.match(rare, /85% or more\./);
 	assert.doesNotMatch(location + rare, /Recommended|Check \d/);
 });
 
