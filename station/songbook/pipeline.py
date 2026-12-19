@@ -50,6 +50,9 @@ class _Geo(Protocol):
     def allowed(self, lat: float, lon: float, week: int, threshold: float,
                 labels: list[LabelRow]) -> set[str] | None: ...
 
+    def unlikely(self, lat: float, lon: float, week: int, threshold: float,
+                 labels: list[LabelRow]) -> set[str]: ...
+
 
 class _Store(Protocol):
     def save(self, detections: list[Detection]) -> int: ...
@@ -206,10 +209,11 @@ class Analyzer:
         preds = [keep_needed(clf.predict(chunk, settings.sensitivity), depth, settings.confidence)
                  for _, chunk in chunks]
         kept = mask_voices(preds, clf.human_label, depth)
-        detections = pick_detections(info, kept, settings, self._allowed(settings, info.start.date()),
+        allowed, unlikely = self._allowed(settings, info.start.date())
+        detections = pick_detections(info, kept, settings, allowed,
                                      load_species_lists(self._lists_dir, self._model_dir),
                                      self._names_for(settings.database_lang),
-                                     duration_s=len(audio) / clf.sample_rate)
+                                     duration_s=len(audio) / clf.sample_rate, unlikely=unlikely)
         saved = self._store.save(detections)
         if detections and not saved:
             raise StoreError(f"none of the {len(detections)} detections in {path.name} could be saved")
@@ -264,13 +268,14 @@ class Analyzer:
             self._warned_stuck = True
         return names
 
-    def _allowed(self, settings: Settings, day: date) -> set[str] | None:
+    def _allowed(self, settings: Settings, day: date) -> tuple[set[str] | None, set[str]]:
+        """Species allowed here that day (None = no location filter), and those among them that are unlikely."""
         if self._geo is None:
-            return None
+            return None, set()
         if self._label_rows is None:
             self._label_rows = load_labels(self._model_dir)
-        return self._geo.allowed(settings.latitude, settings.longitude, week48(day), settings.sf_thresh,
-                                 self._label_rows)
+        args = (settings.latitude, settings.longitude, week48(day), settings.sf_thresh, self._label_rows)
+        return self._geo.allowed(*args), self._geo.unlikely(*args)
 
     def _names_for(self, lang: str) -> dict[str, str]:
         if lang not in self._names:

@@ -27,6 +27,8 @@ GROUPS_FILE = "species_groups.txt"
 
 _NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})-songbook-(?:RTSP_(\d+)-)?(\d{2}:\d{2}:\d{2})\.wav$")
 _MIN_VOICE_DEPTH = 10
+# A species the geomodel finds unlikely here this week (see geo.RARE_BELOW) needs at least this score.
+RARE_CONFIDENCE = 0.85
 
 
 @dataclass(frozen=True)
@@ -194,8 +196,9 @@ def load_species_lists(lists_dir: Path, model_dir: Path | None = None) -> Specie
 
 def pick_detections(recording: RecordingInfo, preds: list[Prediction | None], settings: Settings,
                     allowed: set[str] | None, lists: SpeciesLists, names: dict[str, str],
-                    duration_s: float = 0.0) -> list[Detection]:
-    """Detections from the kept windows; `duration_s` (0 = unknown) caps each window's end."""
+                    duration_s: float = 0.0, unlikely: set[str] | frozenset[str] = frozenset()) -> list[Detection]:
+    """Detections from the kept windows; `duration_s` (0 = unknown) caps each window's end. Species in
+    `unlikely` (rare here this week) need RARE_CONFIDENCE unless whitelisted."""
     step = 3.0 - settings.overlap
     out: list[Detection] = []
     for i, window in enumerate(preds):
@@ -221,6 +224,8 @@ def pick_detections(recording: RecordingInfo, preds: list[Prediction | None], se
             if sci in lists.off and not keys & (lists.include | lists.whitelist):
                 continue
             if allowed is not None and sci not in allowed and not keys & lists.whitelist:
+                continue
+            if sci in unlikely and score < max(settings.confidence, RARE_CONFIDENCE) and not keys & lists.whitelist:
                 continue
             out.append(Detection(
                 date=when.strftime("%Y-%m-%d"), time=when.strftime("%H:%M:%S"), sci=sci, common=common,

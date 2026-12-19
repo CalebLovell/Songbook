@@ -136,13 +136,17 @@ class FakeClassifier:
 
 
 class FakeGeo:
-    def __init__(self, allowed=None):
+    def __init__(self, allowed=None, unlikely=()):
         self.allowed_set = allowed
+        self.unlikely_set = set(unlikely)
         self.calls = []
 
     def allowed(self, lat, lon, week, threshold, labels):
         self.calls.append((lat, lon, week, threshold))
         return self.allowed_set
+
+    def unlikely(self, lat, lon, week, threshold, labels):
+        return set(self.unlikely_set)
 
 
 class FakeStore:

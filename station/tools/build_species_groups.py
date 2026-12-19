@@ -18,62 +18,57 @@ OUTPUT = MODEL_DIR / "species_groups.json"
 
 NEVER = {"Homo sapiens"}
 
-# Squirrels and chipmunks (every Sciuridae genus in the labels), wild dogs that howl, and deer.
-BACKYARD_GENERA = {
-    "Ammospermophilus", "Callosciurus", "Callospermophilus", "Cynomys", "Dremomys", "Eutamias",
-    "Funambulus", "Funisciurus", "Glaucomys", "Ictidomys", "Marmota", "Microsciurus", "Neotamias",
-    "Otospermophilus", "Paraxerus", "Petaurista", "Poliocitellus", "Ratufa", "Sciurotamias", "Sciurus",
-    "Spermophilus", "Tamias", "Tamiasciurus", "Urocitellus", "Xerospermophilus",
-    "Alces", "Axis", "Capreolus", "Cervus", "Dama", "Elaphurus", "Hydropotes", "Mazama", "Muntiacus",
-    "Odocoileus", "Rangifer", "Rusa",
+# Pets and farm animals (wild boar too: the same species as the farm pig). Every other mammal is wild.
+DOMESTIC = {
+    "Bos taurus", "Canis familiaris", "Capra hircus", "Equus asinus", "Equus caballus", "Felis catus",
+    "Ovis aries", "Sus scrofa",
 }
-BACKYARD_SPECIES = {"Canis latrans", "Canis lupus", "Canis lupaster"}
 
-# Order is the order the species filter page shows them in. `default` is whether a station
-# that never chose records the group: every group stays on until the V3 field test is reviewed.
+# Order is the order the species filter page shows them in. `default` is whether a station that never
+# chose records the group. Birds are always recorded; of the rest only wild mammals start on.
 GROUPS = [
     {
-        "key": "backyard",
-        "label": "Backyard animals",
-        "description": "Squirrels, chipmunks, coyotes, wolves and deer: calls you'll hear among the birds "
-                       "and can learn to tell apart.",
+        "key": "wild_mammals",
+        "label": "Wild mammals",
+        "description": "Squirrels, chipmunks, coyotes, foxes, raccoons and deer: wild calls you'll hear "
+                       "among the birds and can learn to tell apart.",
         "recommended": True,
         "default": True,
     },
     {
-        "key": "mammals",
-        "label": "Other mammals",
-        "description": "Every other mammal, pets and farm animals included.",
+        "key": "domestic",
+        "label": "Pets and farm animals",
+        "description": "Dogs, cats, cattle, horses, goats, sheep and pigs.",
         "recommended": False,
-        "default": True,
+        "default": False,
     },
     {
         "key": "amphibians",
         "label": "Frogs and toads",
         "description": "Spring peepers, chorus frogs, bullfrogs and the rest.",
         "recommended": False,
-        "default": True,
+        "default": False,
     },
     {
         "key": "insects",
         "label": "Insects",
         "description": "Crickets, katydids, cicadas and bees.",
         "recommended": False,
-        "default": True,
+        "default": False,
     },
     {
         "key": "other_animals",
         "label": "Reptiles and fish",
         "description": "The few reptiles and fish the model knows.",
         "recommended": False,
-        "default": True,
+        "default": False,
     },
     {
         "key": "sounds",
         "label": "Human and nature sounds",
         "description": "Sirens, engines, gunshots, fireworks, music, rain and wind.",
         "recommended": False,
-        "default": True,
+        "default": False,
     },
 ]
 
@@ -83,9 +78,7 @@ def group_of(sci: str, taxon: str) -> str | None:
     if taxon == "Aves" or sci in NEVER:
         return None
     if taxon == "Mammalia":
-        if sci in BACKYARD_SPECIES or sci.split(" ")[0] in BACKYARD_GENERA:
-            return "backyard"
-        return "mammals"
+        return "domestic" if sci in DOMESTIC else "wild_mammals"
     if taxon == "Amphibia":
         return "amphibians"
     if taxon in ("Insecta", "Arachnida"):

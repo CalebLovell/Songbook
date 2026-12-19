@@ -404,3 +404,28 @@ def test_keep_needed_gives_the_same_masks_and_detections():
     lists = SpeciesLists(set(), set(), set())
     full = pick_detections(rec(), full_masked, s, None, lists, {})
     assert full and full == pick_detections(rec(), trim_masked, s, None, lists, {})
+
+
+# ---- rarity guard ----
+
+def _rare_case(score, whitelist=()):
+    from songbook.analyzer import SpeciesLists, pick_detections
+    info = RecordingInfo(stream=None, start=datetime(2026, 12, 18, 21, 0, 0), path=Path("x.wav"))
+    settings = Settings(latitude=43.0, longitude=-88.0, confidence=0.7)
+    lists = SpeciesLists(set(), set(), set(whitelist), frozenset())
+    return pick_detections(info, [[("Spiza americana", score), ("Cardinalis cardinalis", score)]], settings,
+                           {"Spiza americana", "Cardinalis cardinalis"}, lists, {},
+                           unlikely={"Spiza americana"})
+
+
+def test_unlikely_species_needs_a_high_score():
+    assert [d.sci for d in _rare_case(0.80)] == ["Cardinalis cardinalis"]
+
+
+def test_unlikely_species_with_a_clear_call_is_kept():
+    assert sorted(d.sci for d in _rare_case(0.90)) == ["Cardinalis cardinalis", "Spiza americana"]
+
+
+def test_whitelisted_unlikely_species_needs_only_the_usual_score():
+    assert sorted(d.sci for d in _rare_case(0.75, whitelist={"Spiza americana"})) == [
+        "Cardinalis cardinalis", "Spiza americana"]

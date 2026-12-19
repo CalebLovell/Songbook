@@ -214,3 +214,19 @@ def test_geomodel_runs_without_xnnpack(tmp_path, monkeypatch):
     loads = Loads(monkeypatch)
     GeoFilter(MODEL_DIR, tmp_path / "location_weeks.json").allowed(*HOME, 1, 0.03, [])
     assert loads.kwargs[0]["experimental_op_resolver_type"] == geo_mod.OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES
+
+
+@needs_csv
+def test_unlikely_is_the_allowed_species_scored_below_rare_below(tmp_path, full_labels):
+    geo = GeoFilter(MODEL_DIR, tmp_path / "location_weeks.json")
+    allowed = geo.allowed(*HOME, 48, 0.03, full_labels)
+    unlikely = geo.unlikely(*HOME, 48, 0.03, full_labels)
+    stricter = old_allowed(*HOME, 48, geo_mod.RARE_BELOW, full_labels)
+    assert unlikely == allowed - stricter
+    assert unlikely and "Cardinalis cardinalis" not in unlikely
+    again = GeoFilter(MODEL_DIR, tmp_path / "location_weeks.json")  # from the saved file
+    assert again.unlikely(*HOME, 48, 0.03, full_labels) == unlikely
+
+
+def test_unknown_location_has_no_unlikely_species(tmp_path):
+    assert GeoFilter(MODEL_DIR, tmp_path / "w.json").unlikely(0.0, 0.0, 5, 0.03, []) == set()

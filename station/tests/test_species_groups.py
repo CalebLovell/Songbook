@@ -39,4 +39,16 @@ def test_every_non_bird_non_human_class_is_in_exactly_one_group():
 
 def test_group_keys_are_the_contract():
     groups = load_species_groups(MODEL_DIR)
-    assert [g.key for g in groups] == ["backyard", "mammals", "amphibians", "insects", "other_animals", "sounds"]
+    assert [g.key for g in groups] == ["wild_mammals", "domestic", "amphibians", "insects", "other_animals", "sounds"]
+
+
+def test_only_wild_mammals_start_on():
+    groups = load_species_groups(MODEL_DIR)
+    assert [g.key for g in groups if g.default] == ["wild_mammals"]
+
+
+def test_pets_and_farm_animals_are_apart_from_wild_mammals():
+    by_key = {g.key: set(g.species) for g in load_species_groups(MODEL_DIR)}
+    assert {"Canis familiaris", "Felis catus", "Bos taurus", "Sus scrofa"} <= by_key["domestic"]
+    assert {"Canis latrans", "Vulpes vulpes", "Procyon lotor", "Tamias striatus",
+            "Odocoileus virginianus"} <= by_key["wild_mammals"]
