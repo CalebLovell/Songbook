@@ -144,8 +144,8 @@ export function LocationInsights({
 					onShowSpecies={onShowSpecies}
 				/>
 				<WeekChart
-					title="Expected birds by week"
-					values={week.year.birds}
+					title="Species by week"
+					values={week.year.species}
 					current={week.week}
 					fill="var(--moss)"
 				/>
@@ -188,29 +188,20 @@ function ThisWeekCard({
 			.map((sciName) => names.get(sciName) ?? sciName);
 	const arrived = named(week.changes.arrived);
 	const gone = named(week.changes.gone);
-	const change = arrived.length - gone.length;
 	return (
-		<Card as="section" aria-label="This week" className="shrink-0">
-			<CardHeader title="This week">
+		<Card as="section" aria-label="Species here" className="shrink-0">
+			<CardHeader title="Species here">
 				<span className="ml-auto text-muted-foreground text-sm">
 					{weekLabel(week.week)}
 				</span>
 			</CardHeader>
-			<div className="mt-page flex flex-wrap items-baseline gap-x-3 gap-y-1">
+			<p className="m-0 mt-3 flex items-baseline gap-2">
 				<span className="font-semibold text-4xl tabular-nums leading-none">
 					{expected.length.toLocaleString()}
 				</span>
-				<span className="text-sm">species expected here</span>
-				{change !== 0 ? (
-					<span className="text-muted-foreground text-sm">
-						{change > 0 ? `${change} more` : `${-change} fewer`} than last week
-					</span>
-				) : null}
-			</div>
-			<p className={`${NOTE_CLASS} mt-1`}>
-				{bars.length === 0
-					? "No species groups are being recorded."
-					: "Species that live here this week, in the groups being recorded."}
+				<span className="text-muted-foreground text-sm">
+					{bars.length === 0 ? "no groups are being recorded" : "species"}
+				</span>
 			</p>
 			{bars.length > 0 ? (
 				<ul className="m-0 mt-page grid list-none grid-cols-[max-content_minmax(0,1fr)_max-content] items-center gap-x-3 gap-y-2 p-0">
@@ -326,7 +317,7 @@ export function RareInsights({
 	rareMinimum: number;
 	onShowSpecies: (name: string) => void;
 }) {
-	if (week === null) return <InsightsShell first="Unusual here this week" />;
+	if (week === null) return <InsightsShell first="Unusual this week" />;
 	if (week.state !== "ready") return <NotReady week={week} />;
 	const recorded = recordedGroups(rows, groups);
 	const unusual = rows
@@ -336,10 +327,10 @@ export function RareInsights({
 		<div className={GRID_CLASS}>
 			<Card
 				as="section"
-				aria-label="Unusual here this week"
+				aria-label="Unusual this week"
 				className="flex min-w-0 flex-col"
 			>
-				<CardHeader title="Unusual here this week">
+				<CardHeader title="Unusual this week">
 					<span className="ml-auto text-muted-foreground text-sm tabular-nums">
 						{unusual.length.toLocaleString()} species
 					</span>
@@ -367,10 +358,10 @@ export function RareInsights({
 			<div className={COLUMN_CLASS}>
 				<ScoreScale minimum={minimum} rareMinimum={rareMinimum} rows={rows} />
 				<WeekChart
-					title="Unusual birds by week"
-					values={week.year.rareBirds}
+					title="Unusual species by week"
+					values={week.year.rare}
 					current={week.week}
-					fill="var(--sand)"
+					fill="var(--moss)"
 				/>
 			</div>
 		</div>
@@ -406,8 +397,8 @@ function ScoreScale({
 		{ label: "Unusual here", from: high },
 	];
 	return (
-		<Card as="section" aria-label="Score needed to save" className="shrink-0">
-			<CardHeader title="Score needed to save" />
+		<Card as="section" aria-label="Score needed" className="shrink-0">
+			<CardHeader title="Score needed" />
 			<ul className="m-0 mt-page list-none space-y-3 p-0">
 				{bars.map((bar) => (
 					<li key={bar.label} data-bar={bar.label}>
@@ -452,8 +443,8 @@ function InsightsShell({ first }: { first: string }) {
 		<div className={GRID_CLASS}>
 			<ShellChartCard title={first} ariaLabel={first} />
 			<div className={COLUMN_CLASS}>
-				<ShellChartCard title="This week" ariaLabel="This week" />
-				<ShellChartCard title="By week" ariaLabel="By week" />
+				<ShellChartCard title="Species here" ariaLabel="Species here" />
+				<ShellChartCard title="Species by week" ariaLabel="Species by week" />
 			</div>
 		</div>
 	);
@@ -479,14 +470,10 @@ function WeekChart({
 		.filter((_, index) => index % 4 === 0)
 		.map((point) => point.label);
 	return (
-		<Card
-			as="section"
-			aria-label={title}
-			className="flex min-h-72 flex-1 flex-col"
-		>
+		<Card as="section" aria-label={title} className="shrink-0">
 			<CardHeader title={title} />
-			<div className="mt-page min-h-0 flex-1">
-				<ResponsiveContainer width="100%" height="100%" minHeight={200}>
+			<div className="mt-page h-56">
+				<ResponsiveContainer width="100%" height="100%">
 					<BarChart
 						data={data}
 						accessibilityLayer={false}
@@ -513,7 +500,9 @@ function WeekChart({
 							width="auto"
 						/>
 						<ChartTooltip
-							content={(props) => <ChartValueTooltip {...props} unit="bird" />}
+							content={(props) => (
+								<ChartValueTooltip {...props} unit="species" units="species" />
+							)}
 							cursor={{ fill: "var(--sage)", fillOpacity: 0.2 }}
 						/>
 						<Bar
@@ -533,7 +522,7 @@ function WeekChart({
 				<ChartDataTable
 					caption={title}
 					bucketHeading="Week"
-					valueHeading="Birds"
+					valueHeading="Species"
 					rows={data}
 				/>
 			</div>

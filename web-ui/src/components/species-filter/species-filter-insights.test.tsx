@@ -117,7 +117,10 @@ test("the location tab counts this week by group and names what changes", () => 
 	assert.match(page, /Dec, week 3/);
 	assert.match(page, /42\.44° N, 76\.50° W/);
 	assert.doesNotMatch(page, /href="\/station"/);
-	assert.match(page, />4<\/span><span class="text-sm">species expected here/);
+	assert.match(
+		page,
+		/>4<\/span><span class="text-muted-foreground text-sm">species</,
+	);
 	// Birds counts the rare ones too; Insects is off, so no bar.
 	assert.match(page, /data-group="birds".*?>3<\/span><\/li>/);
 	assert.match(page, /data-group="wild_mammals".*?>1<\/span><\/li>/);
@@ -125,7 +128,7 @@ test("the location tab counts this week by group and names what changes", () => 
 	assert.match(page, /Left \(1\):.*Kiwi/);
 	assert.match(page, /Leaving \(1\):.*Dickcissel/);
 	assert.doesNotMatch(page, /Arrived \(/);
-	assert.match(page, /Expected birds by week/);
+	assert.match(page, /Species by week/);
 });
 
 test("the rare tab shows both bars and lists only the rare species", () => {

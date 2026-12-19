@@ -80,7 +80,7 @@ export const SAMPLE_WEEK: Extract<SpeciesFilterWeek, { state: "ready" }> = {
 	rare: 92,
 	latitude: 0,
 	longitude: 0,
-	year: { birds: Array(48).fill(0), rareBirds: Array(48).fill(0) },
+	year: { species: Array(48).fill(0), rare: Array(48).fill(0) },
 	changes: { arrived: [], gone: [], arriving: [], leaving: [] },
 };
 

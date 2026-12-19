@@ -265,31 +265,41 @@ export function weekSummary({
 const BIRDS = "Aves";
 
 /** Birds possible here, and of those rare here, for each of the 48 weeks. */
+/**
+ * Species possible here and, of those, rare here, for each of the 48 weeks.
+ * `include` picks which species count: birds unless told otherwise. A species
+ * the location model doesn't score (a sound) is possible every week.
+ */
 export function yearCounts(
 	weeks: LocationWeeks,
 	species: readonly ModelSpecies[],
-): { birds: number[]; rareBirds: number[] } {
-	const birdIds = new Set(
-		species
-			.filter((row) => row.taxonGroup === BIRDS)
-			.map((row) => row.birdnetId),
+	include: (row: ModelSpecies) => boolean = (row) => row.taxonGroup === BIRDS,
+	geomodelIds: ReadonlySet<string> | null = null,
+): { species: number[]; rare: number[] } {
+	const counted = species.filter(
+		(row) => row.sciName !== PEOPLE && include(row),
 	);
-	const birds: number[] = [];
-	const rareBirds: number[] = [];
+	const all: number[] = [];
+	const rare: number[] = [];
 	for (let index = 0; index < WEEKS; index += 1) {
 		const allowed = weeks.weeks[index] ?? new Set<string>();
 		const likely = weeks.likely[index] ?? new Set<string>();
 		let count = 0;
-		let rare = 0;
-		for (const id of allowed) {
-			if (!birdIds.has(id)) continue;
+		let unusual = 0;
+		for (const row of counted) {
+			const scored = geomodelIds ? geomodelIds.has(row.birdnetId) : true;
+			if (!scored) {
+				if (NON_ANIMAL_GROUPS.has(row.taxonGroup)) count += 1;
+				continue;
+			}
+			if (!allowed.has(row.birdnetId)) continue;
 			count += 1;
-			if (!likely.has(id)) rare += 1;
+			if (!likely.has(row.birdnetId)) unusual += 1;
 		}
-		birds.push(count);
-		rareBirds.push(rare);
+		all.push(count);
+		rare.push(unusual);
 	}
-	return { birds, rareBirds };
+	return { species: all, rare };
 }
 
 /** Species that come and go around `week`, by common name; the year wraps. */

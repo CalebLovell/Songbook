@@ -14,6 +14,7 @@ import {
 	parseModelLabels,
 	week48,
 	weekSummary,
+	yearCounts,
 } from "./location-weeks.server.ts";
 
 test("weeks follow BirdNET's 48-week year, the fourth week running to the month's end", () => {
@@ -173,11 +174,11 @@ test("a week sorts each species into allowed, rare here, or not around", () => {
 	});
 	// Robin all year; Pine Warbler, rare here, only in week 47.
 	assert.deepEqual(
-		year.birds,
+		year.species,
 		Array.from({ length: 48 }, (_, index) => (index === 46 ? 2 : 1)),
 	);
 	assert.deepEqual(
-		year.rareBirds,
+		year.rare,
 		Array.from({ length: 48 }, (_, index) => (index === 46 ? 1 : 0)),
 	);
 	assert.deepEqual(changes, {
@@ -255,4 +256,17 @@ test("file reads are cached until the file changes, and a missing file is null",
 	assert.equal(await read(file), null);
 	await rm(file);
 	assert.equal(await read(file), null);
+});
+
+test("the year's counts can follow other groups, sounds counting every week", () => {
+	const counts = yearCounts(
+		weeks(),
+		SPECIES,
+		(row) =>
+			row.taxonGroup === "Anthropogenic" || row.sciName === "Calypte anna",
+		GEO_IDS,
+	);
+	// The siren every week; Anna's Hummingbird isn't on any week's list.
+	assert.deepEqual(counts.species, Array(48).fill(1));
+	assert.deepEqual(counts.rare, Array(48).fill(0));
 });

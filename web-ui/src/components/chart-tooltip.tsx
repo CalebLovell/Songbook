@@ -8,10 +8,13 @@ export function ChartValueTooltip({
 	payload,
 	formatLabel,
 	unit = "detection",
+	units,
 }: TooltipContentProps & {
 	formatLabel?: (label: unknown) => string;
 	/** What one of the values is, singular. */
 	unit?: string;
+	/** The plural, when adding an s is wrong. */
+	units?: string;
 }) {
 	const raw = payload?.[0]?.value;
 	const value = Number(raw);
@@ -30,7 +33,7 @@ export function ChartValueTooltip({
 			{shown && (
 				<>
 					<span className="font-semibold">{bucket}</span>
-					{` — ${value.toLocaleString()} ${plural(value, unit)}`}
+					{` — ${value.toLocaleString()} ${plural(value, unit, units)}`}
 				</>
 			)}
 		</div>

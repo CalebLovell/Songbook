@@ -24,6 +24,7 @@ import {
 	readModelLabels,
 	week48,
 	weekSummary,
+	yearCounts,
 } from "./location-weeks.server.ts";
 import {
 	parseStationConfig,
@@ -465,7 +466,19 @@ export async function loadSpeciesFilterPage(
 			RARE_CONFIDENCE,
 		),
 		modelSpecies: modelLabels ? modelSpeciesCount(modelLabels) : null,
-		week: summary.week,
+		// The year's counts follow the groups being recorded, like the week's.
+		week:
+			summary.week.state === "ready" && weeks && modelLabels
+				? {
+						...summary.week,
+						year: yearCounts(
+							weeks,
+							modelLabels,
+							(row) => enabledGroups.has(groupOf.get(row.sciName) ?? ""),
+							geomodelIds,
+						),
+					}
+				: summary.week,
 	};
 }
 

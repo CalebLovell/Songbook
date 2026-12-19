@@ -52,8 +52,8 @@ export type SpeciesFilterWeek =
 			/** Where the lists were worked out for. */
 			latitude: number;
 			longitude: number;
-			/** Birds possible here and, of those, rare here, for each of the 48 weeks. */
-			year: { birds: number[]; rareBirds: number[] };
+			/** Species possible here in the groups being recorded and, of those, rare here, for each of the 48 weeks. */
+			year: { species: number[]; rare: number[] };
 			/** Scientific names, by common name, that change between weeks. */
 			changes: {
 				/** Here this week, not last week. */
