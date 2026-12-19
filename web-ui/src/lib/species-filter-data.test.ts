@@ -57,9 +57,8 @@ test("save schema takes group keys, null for defaults, or nothing", () => {
 		null,
 	);
 	assert.deepEqual(
-		speciesFilterSaveSchema.parse({ ...base, groups: ["other_animals"] })
-			.groups,
-		["other_animals"],
+		speciesFilterSaveSchema.parse({ ...base, groups: ["reptiles"] }).groups,
+		["reptiles"],
 	);
 	for (const bad of ["Backyard", "", "back yard", "x".repeat(65)]) {
 		assert.equal(

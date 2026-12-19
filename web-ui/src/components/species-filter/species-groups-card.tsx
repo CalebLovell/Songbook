@@ -22,7 +22,7 @@ const LABEL_LINE_CLASS = "flex min-w-0 items-center gap-page font-semibold";
 const DESCRIPTION_CLASS = "m-0 @xl:truncate text-muted-foreground text-sm";
 const COUNTS_CLASS =
 	"hidden @xl:inline shrink-0 whitespace-nowrap text-muted-foreground text-sm";
-const SKELETON_ROWS = 6;
+const SKELETON_ROWS = 7;
 const LABEL_WIDTHS = ["w-36", "w-28", "w-32", "w-20", "w-36", "w-44"];
 const DESCRIPTION_WIDTHS = [
 	"w-4/5",
@@ -33,9 +33,9 @@ const DESCRIPTION_WIDTHS = [
 	"w-2/3",
 ];
 
-/** The first half of `items` (rounded up) for the left column, the rest for the right. */
+/** The first half of `items` (rounded down) for the left column, the rest for the right. */
 function halves<T>(items: readonly T[]): [T[], T[]] {
-	const split = Math.ceil(items.length / 2);
+	const split = Math.floor(items.length / 2);
 	return [items.slice(0, split), items.slice(split)];
 }
 

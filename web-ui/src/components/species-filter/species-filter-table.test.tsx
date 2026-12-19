@@ -192,7 +192,8 @@ const GROUPS: SpeciesGroupState[] = [
 		"sounds",
 		"insects",
 		"amphibians",
-		"other",
+		"reptiles",
+		"fish",
 	].map((key, index) => ({
 		key,
 		label: `Group ${key}`,
@@ -204,7 +205,7 @@ const GROUPS: SpeciesGroupState[] = [
 	})),
 ];
 
-test("Birds spans both columns above the other groups, which fill the left column first", () => {
+test("Birds spans both columns above the other groups, with the smaller half on the left", () => {
 	const section = renderToStaticMarkup(
 		<SpeciesGroupsCard groups={GROUPS} onToggle={() => {}} />,
 	);
@@ -216,7 +217,7 @@ test("Birds spans both columns above the other groups, which fill the left colum
 		lists.slice(1).map((list) => list.match(/Group \w+/g)),
 		[
 			["Group wild_mammals", "Group domestic", "Group sounds"],
-			["Group insects", "Group amphibians", "Group other"],
+			["Group insects", "Group amphibians", "Group reptiles", "Group fish"],
 		],
 	);
 	assert.ok(section.indexOf("Species groups") < section.indexOf("Birds"));
@@ -229,7 +230,7 @@ test("a group's switch shows its state and Off is drawn in red", () => {
 		<SpeciesGroupsCard groups={GROUPS} onToggle={() => {}} />,
 	);
 	const rows = section.match(/<li[\s\S]*?<\/li>/g) ?? [];
-	assert.equal(rows.length, 7);
+	assert.equal(rows.length, 8);
 	assert.match(rows[0] ?? "", /aria-checked="true"[^>]*>On</);
 	assert.match(rows[2] ?? "", /aria-checked="true"[^>]*>Off</);
 	assert.match(section, /data-\[state=on\]:text-destructive/);
@@ -252,5 +253,5 @@ test("the groups section is left out without groups and keeps its rows while loa
 	);
 	assert.match(loading, /aria-busy="true"/);
 	assert.match(loading, /Species groups/);
-	assert.equal(loading.match(/<li/g)?.length, 7);
+	assert.equal(loading.match(/<li/g)?.length, 8);
 });

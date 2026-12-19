@@ -25,7 +25,7 @@ DOMESTIC = {
 }
 
 # Order is the order the species filter page shows them in: birds across the top, then the first half of
-# the rest down its left column and the others down its right. `default` is whether a station that never
+# the rest (rounded down) down its left column and the others down its right. `default` is whether a station that never
 # chose records the group: birds and wild mammals start on.
 GROUPS = [
     {
@@ -72,9 +72,16 @@ GROUPS = [
         "default": False,
     },
     {
-        "key": "other_animals",
-        "label": "Reptiles and fish",
-        "description": "The few reptiles and fish the model knows.",
+        "key": "reptiles",
+        "label": "Reptiles",
+        "description": "Rattlesnakes, geckos, alligators and tortoises.",
+        "recommended": False,
+        "default": False,
+    },
+    {
+        "key": "fish",
+        "label": "Fish",
+        "description": "Drums, croakers, toadfish and others that call underwater.",
         "recommended": False,
         "default": False,
     },
@@ -93,8 +100,10 @@ def group_of(sci: str, taxon: str) -> str | None:
         return "amphibians"
     if taxon in ("Insecta", "Arachnida"):
         return "insects"
-    if taxon in ("Reptilia", "Actinopterygii"):
-        return "other_animals"
+    if taxon == "Reptilia":
+        return "reptiles"
+    if taxon == "Actinopterygii":
+        return "fish"
     if taxon in ("Anthropogenic", "Geophony", "Music"):
         return "sounds"
     raise ValueError(f"No species group for taxon group {taxon!r} ({sci})")

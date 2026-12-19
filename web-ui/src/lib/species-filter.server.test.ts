@@ -615,7 +615,8 @@ test("the shipped species_groups.json loads with Birds first and nothing recomme
 			"sounds",
 			"insects",
 			"amphibians",
-			"other_animals",
+			"reptiles",
+			"fish",
 		],
 	);
 	assert.equal(
