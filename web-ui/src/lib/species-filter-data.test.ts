@@ -4,9 +4,14 @@ import {
 	applySpeciesStatus,
 	enabledGroupsWith,
 	normalizeSpeciesFilterSave,
+	overridesSummary,
+	type SpeciesOutcomeContext,
+	type SpeciesOutcomeInput,
 	speciesFilterInputWithStatus,
 	speciesFilterResetInput,
 	speciesFilterSaveSchema,
+	speciesMatchesShow,
+	speciesOutcome,
 	speciesStatusFor,
 	unresolvedEntriesLeft,
 } from "./species-filter-data.ts";
@@ -19,6 +24,8 @@ test("reset input clears managed lists and returns groups to their defaults", ()
 		whitelisted: [],
 		removeUnresolved: [],
 		groups: null,
+		locationFilter: true,
+		rareSpeciesCheck: true,
 	});
 });
 
@@ -219,4 +226,155 @@ test("a removed unresolved entry counts once, before and after the list refreshe
 	const beforeRefresh = { ...refreshed, custom: ["Gone", "Kept"] };
 	assert.deepEqual(unresolvedEntriesLeft(beforeRefresh, removed), left);
 	assert.deepEqual(unresolvedEntriesLeft(refreshed, removed), left);
+});
+
+test("save schema takes the Location and Rare species check switches, or leaves them out", () => {
+	const base = {
+		revision: "revision-42",
+		custom: [],
+		excluded: [],
+		whitelisted: [],
+		removeUnresolved: [],
+	};
+	assert.equal(speciesFilterSaveSchema.parse(base).locationFilter, undefined);
+	const switched = normalizeSpeciesFilterSave({
+		...base,
+		locationFilter: false,
+		rareSpeciesCheck: true,
+	});
+	assert.equal(switched.locationFilter, false);
+	assert.equal(switched.rareSpeciesCheck, true);
+	assert.equal(
+		speciesFilterSaveSchema.safeParse({ ...base, locationFilter: "0" }).success,
+		false,
+	);
+});
+
+const SPECIES: SpeciesOutcomeInput = {
+	custom: false,
+	excluded: false,
+	whitelisted: false,
+	customMode: false,
+	group: "birds",
+	week: "allowed",
+};
+const CONTEXT: SpeciesOutcomeContext = {
+	groupsOff: new Set(),
+	locationFilter: true,
+	rareSpeciesCheck: true,
+	rareMinimum: 0.85,
+	weekState: "ready",
+};
+const kind = (
+	species: Partial<SpeciesOutcomeInput>,
+	context: Partial<SpeciesOutcomeContext> = {},
+) => speciesOutcome({ ...SPECIES, ...species }, { ...CONTEXT, ...context });
+
+test("a species that passes every check is recorded, with its group", () => {
+	assert.deepEqual(kind({}), { kind: "recorded", group: "birds" });
+	assert.deepEqual(kind({ group: "wild_mammals" }), {
+		kind: "recorded",
+		group: "wild_mammals",
+	});
+});
+
+test("the checks run in the station's order", () => {
+	// (a) Custom mode drops everything off the include list, Never or not.
+	assert.equal(kind({ customMode: true, excluded: true }).kind, "not-on-list");
+	assert.equal(kind({ customMode: true, week: "away" }).kind, "not-on-list");
+	// (b) Never beats the include list.
+	assert.equal(
+		kind({ customMode: true, custom: true, excluded: true }).kind,
+		"never",
+	);
+	assert.equal(kind({ excluded: true, week: "away" }).kind, "never");
+	// (c) A switched-off group drops the species before the location is asked.
+	assert.deepEqual(
+		kind(
+			{ group: "domestic", week: "away" },
+			{ groupsOff: new Set(["domestic"]) },
+		),
+		{ kind: "group-off", group: "domestic" },
+	);
+	// (d) Not around here, then (e) rare here.
+	assert.equal(kind({ week: "away" }).kind, "away");
+	assert.deepEqual(kind({ week: "rare" }), { kind: "rare", minimum: 0.85 });
+});
+
+test("Always beats the groups, the location and the rare check", () => {
+	const always = { whitelisted: true, group: "domestic" };
+	const off = { groupsOff: new Set(["domestic"]) };
+	assert.equal(kind({ ...always, week: "away" }, off).kind, "always");
+	assert.equal(kind({ ...always, week: "rare" }).kind, "always");
+	// In Custom mode Always is on the include list too.
+	assert.equal(kind({ ...always, customMode: true }).kind, "always");
+});
+
+test("a Custom species passes a switched-off group but not the location", () => {
+	const custom = {
+		custom: true,
+		customMode: true,
+		group: "insects",
+	};
+	const off = { groupsOff: new Set(["insects"]) };
+	assert.deepEqual(kind(custom, off), { kind: "recorded", group: "insects" });
+	assert.equal(kind({ ...custom, week: "away" }, off).kind, "away");
+});
+
+test("switching Location or the rare check off lets those species through", () => {
+	assert.equal(
+		kind({ week: "away" }, { locationFilter: false }).kind,
+		"recorded",
+	);
+	assert.equal(
+		kind({ week: "rare" }, { rareSpeciesCheck: false }).kind,
+		"recorded",
+	);
+	// Like the station, the rare check needs the location's lists.
+	assert.equal(
+		kind({ week: "rare" }, { locationFilter: false }).kind,
+		"recorded",
+	);
+});
+
+test("an unknown location filters nothing; unready lists leave the outcome unknown", () => {
+	assert.equal(kind({ week: null }, { weekState: "unknown" }).kind, "recorded");
+	assert.equal(kind({ week: null }, { weekState: "pending" }).kind, "unknown");
+	assert.equal(
+		kind({ week: null }, { weekState: "pending", locationFilter: false }).kind,
+		"recorded",
+	);
+	assert.equal(
+		kind({ excluded: true, week: null }, { weekState: "pending" }).kind,
+		"never",
+	);
+});
+
+test("Show splits outcomes into recorded and not, and overrides by status", () => {
+	const recorded = kind({});
+	const rare = kind({ week: "rare" });
+	const away = kind({ week: "away" });
+	const never = kind({ excluded: true });
+	assert.ok(speciesMatchesShow(recorded, "automatic", "recorded"));
+	assert.ok(speciesMatchesShow(rare, "automatic", "recorded"));
+	assert.ok(!speciesMatchesShow(away, "automatic", "recorded"));
+	assert.ok(speciesMatchesShow(away, "automatic", "not-recorded"));
+	assert.ok(speciesMatchesShow(never, "never", "not-recorded"));
+	assert.ok(!speciesMatchesShow(rare, "automatic", "not-recorded"));
+	assert.ok(speciesMatchesShow(never, "never", "overrides"));
+	assert.ok(speciesMatchesShow(recorded, "custom", "overrides"));
+	assert.ok(!speciesMatchesShow(recorded, "automatic", "overrides"));
+	assert.ok(speciesMatchesShow(away, "automatic", "all"));
+});
+
+test("the overrides readout counts each kind", () => {
+	assert.equal(overridesSummary(["automatic", "automatic"]), "None yet.");
+	assert.equal(
+		overridesSummary(["always", "never", "automatic", "always"]),
+		"You have 3: 2 always, 1 never.",
+	);
+	assert.equal(
+		overridesSummary(["custom", "never"]),
+		"You have 2: 1 never, 1 custom.",
+	);
 });

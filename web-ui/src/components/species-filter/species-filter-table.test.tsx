@@ -4,7 +4,11 @@ import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { SpeciesSelectionBar } from "~/components/species-filter/species-filter-page.tsx";
-import { SpeciesFilterTable } from "~/components/species-filter/species-filter-table.tsx";
+import {
+	outcomePresentation,
+	SpeciesFilterTable,
+	type SpeciesFilterViewRow,
+} from "~/components/species-filter/species-filter-table.tsx";
 import { SpeciesGroupsCard } from "~/components/species-filter/species-groups-card.tsx";
 import type { SpeciesGroupState } from "~/lib/species-filter-data.ts";
 
@@ -58,25 +62,34 @@ test("a narrow card offers every status through one select", () => {
 	}
 });
 
-test("rows carry no links", () => {
-	const withRow = renderToStaticMarkup(
+function viewRow(
+	overrides: Partial<SpeciesFilterViewRow> = {},
+): SpeciesFilterViewRow {
+	return {
+		sciName: "Dryobates villosus",
+		comName: "Hairy Woodpecker",
+		custom: false,
+		excluded: false,
+		whitelisted: false,
+		history: {
+			detections: 2,
+			maxConfidence: 0.71,
+			lastSeen: null,
+			recordings: 2,
+		},
+		group: "birds",
+		week: "allowed",
+		status: "automatic",
+		outcome: { kind: "recorded", group: "birds" },
+		thisWeek: { label: "Recorded", className: "tone-recorded" },
+		...overrides,
+	};
+}
+
+function tableWith(rows: SpeciesFilterViewRow[]) {
+	return renderToStaticMarkup(
 		<SpeciesFilterTable
-			rows={[
-				{
-					sciName: "Dryobates villosus",
-					comName: "Hairy Woodpecker",
-					custom: false,
-					excluded: false,
-					whitelisted: false,
-					history: {
-						detections: 2,
-						maxConfidence: 0.71,
-						lastSeen: null,
-						recordings: 2,
-					},
-					status: "automatic",
-				},
-			]}
+			rows={rows}
 			page={1}
 			pageCount={1}
 			selected={new Set()}
@@ -87,68 +100,146 @@ test("rows carry no links", () => {
 			onPageChange={() => {}}
 		/>,
 	);
-	const body = withRow.match(/<tbody[\s\S]*<\/tbody>/)?.[0];
+}
+
+test("rows carry no links", () => {
+	const body = tableWith([viewRow()]).match(/<tbody[\s\S]*<\/tbody>/)?.[0];
 	assert.ok(body);
 	assert.match(body, /Hairy Woodpecker/);
 	assert.doesNotMatch(body, /<a\s/);
 });
 
+test("a row shows its This week pill before its Override", () => {
+	const table = tableWith([
+		viewRow({
+			thisWeek: { label: "Not around here this week", className: "tone-away" },
+		}),
+	]);
+	const header = table.match(/<thead[\s\S]*<\/thead>/)?.[0] ?? "";
+	assert.ok(header.indexOf("This week") < header.indexOf(">Override<"));
+	assert.doesNotMatch(header, />Status</);
+	const body = table.match(/<tbody[\s\S]*<\/tbody>/)?.[0] ?? "";
+	assert.match(body, /tone-away[^"]*">Not around here this week</);
+	assert.ok(
+		body.indexOf("Not around here this week") < body.indexOf(">Automatic<"),
+	);
+});
+
+test("the loading table keeps a This week pill in every row", () => {
+	const loading = renderToStaticMarkup(
+		<SpeciesFilterTable
+			rows={null}
+			page={1}
+			pageCount={3}
+			selected={new Set()}
+			sort="species"
+			direction="asc"
+			onSortChange={() => {}}
+			onSelectedChange={() => {}}
+			onPageChange={() => {}}
+		/>,
+	);
+	assert.equal(loading.match(/>Recorded</g)?.length, 100);
+	assert.equal(loading.match(/>Automatic</g)?.length, 100);
+});
+
+test("This week pills name the outcome and its reason", () => {
+	const label = (key: string) =>
+		({
+			birds: "Birds",
+			wild_mammals: "Wild mammals",
+			domestic: "Domestic mammals",
+		})[key] ?? null;
+	const text = (outcome: SpeciesFilterViewRow["outcome"]) =>
+		outcomePresentation(outcome, label).label;
+	assert.equal(text({ kind: "recorded", group: "birds" }), "Recorded");
+	assert.equal(text({ kind: "recorded", group: null }), "Recorded");
+	assert.equal(
+		text({ kind: "recorded", group: "wild_mammals" }),
+		"Recorded · Wild mammals",
+	);
+	assert.equal(
+		text({ kind: "group-off", group: "domestic" }),
+		"Off · Domestic mammals",
+	);
+	assert.equal(text({ kind: "away" }), "Not around here this week");
+	assert.equal(text({ kind: "rare", minimum: 0.85 }), "Rare here · needs 85%");
+	assert.equal(text({ kind: "always" }), "Always");
+	assert.equal(text({ kind: "never" }), "Never");
+	assert.equal(text({ kind: "not-on-list" }), "Not on your list");
+	const tone = (outcome: SpeciesFilterViewRow["outcome"]) =>
+		outcomePresentation(outcome, label).className;
+	assert.match(tone({ kind: "recorded", group: null }), /var\(--moss\)/);
+	assert.match(tone({ kind: "never" }), /var\(--clay\)/);
+	assert.match(tone({ kind: "always" }), /var\(--sand\)_32%/);
+	assert.match(tone({ kind: "rare", minimum: 0.85 }), /var\(--sand\)_18%/);
+	assert.match(tone({ kind: "away" }), /outline-dashed/);
+});
+
 const GROUPS: SpeciesGroupState[] = [
 	{
-		key: "backyard",
-		label: "Backyard animals",
-		description: "Squirrels, chipmunks, coyotes, wolves and deer.",
-		recommended: true,
-		default: true,
-		enabled: true,
-		species: 82,
-	},
-	{
-		key: "insects",
-		label: "Insects",
-		description: "Crickets, katydids, cicadas and bees.",
+		key: "birds",
+		label: "Birds",
+		description: "Every bird the model knows.",
 		recommended: false,
 		default: true,
-		enabled: false,
-		species: 803,
+		enabled: true,
+		species: 9788,
 	},
+	...[
+		"wild_mammals",
+		"domestic",
+		"sounds",
+		"insects",
+		"amphibians",
+		"other",
+	].map((key, index) => ({
+		key,
+		label: `Group ${key}`,
+		description: "Some sounds.",
+		recommended: false,
+		default: index === 0,
+		enabled: index === 0,
+		species: 10 + index,
+	})),
 ];
 
-test("the groups section lists Backyard animals first, marked Recommended", () => {
+test("Birds spans both columns above the other groups, which fill the left column first", () => {
+	const section = renderToStaticMarkup(
+		<SpeciesGroupsCard groups={GROUPS} onToggle={() => {}} />,
+	);
+	const lists = section.match(/<ul[\s\S]*?<\/ul>/g) ?? [];
+	assert.equal(lists.length, 3);
+	assert.match(lists[0] ?? "", /Birds/);
+	assert.match(lists[0] ?? "", /9,788<\/span> species/);
+	assert.deepEqual(
+		lists.slice(1).map((list) => list.match(/Group \w+/g)),
+		[
+			["Group wild_mammals", "Group domestic", "Group sounds"],
+			["Group insects", "Group amphibians", "Group other"],
+		],
+	);
+	assert.ok(section.indexOf("Species groups") < section.indexOf("Birds"));
+	assert.match(section, /What kinds of sound to keep/);
+	assert.doesNotMatch(section, /Recommended/);
+});
+
+test("a group's switch shows its state and Off is drawn in red", () => {
 	const section = renderToStaticMarkup(
 		<SpeciesGroupsCard groups={GROUPS} onToggle={() => {}} />,
 	);
 	const rows = section.match(/<li[\s\S]*?<\/li>/g) ?? [];
-	assert.equal(rows.length, 2);
-	assert.match(rows[0] ?? "", /Backyard animals/);
-	assert.match(rows[0] ?? "", />Recommended</);
-	assert.doesNotMatch(rows[1] ?? "", /Recommended/);
-	assert.match(section, /own status/);
+	assert.equal(rows.length, 7);
 	assert.match(rows[0] ?? "", /aria-checked="true"[^>]*>On</);
-	assert.match(rows[1] ?? "", /aria-checked="true"[^>]*>Off</);
-	assert.match(rows[1] ?? "", /803<\/span> species/);
-	assert.doesNotMatch(section, /heard/);
+	assert.match(rows[2] ?? "", /aria-checked="true"[^>]*>Off</);
+	assert.match(section, /data-\[state=on\]:text-destructive/);
 });
 
-test("the groups fill the left column first and Off is drawn in red", () => {
-	const six = ["a", "b", "c", "d", "e", "f"].map((key) => ({
-		...(GROUPS[1] as SpeciesGroupState),
-		key,
-		label: `Group ${key}`,
-	}));
+test("without Birds every group goes in the two columns", () => {
 	const section = renderToStaticMarkup(
-		<SpeciesGroupsCard groups={six} onToggle={() => {}} />,
+		<SpeciesGroupsCard groups={GROUPS.slice(1)} onToggle={() => {}} />,
 	);
-	const columns = section.match(/<ul[\s\S]*?<\/ul>/g) ?? [];
-	assert.equal(columns.length, 2);
-	assert.deepEqual(
-		columns.map((column) => column.match(/Group \w/g)),
-		[
-			["Group a", "Group b", "Group c"],
-			["Group d", "Group e", "Group f"],
-		],
-	);
-	assert.match(section, /data-\[state=on\]:text-destructive/);
+	assert.equal(section.match(/<ul/g)?.length, 2);
 });
 
 test("the groups section is left out without groups and keeps its rows while loading", () => {
@@ -160,5 +251,6 @@ test("the groups section is left out without groups and keeps its rows while loa
 		<SpeciesGroupsCard groups={null} onToggle={() => {}} />,
 	);
 	assert.match(loading, /aria-busy="true"/);
-	assert.equal(loading.match(/<li/g)?.length, 6);
+	assert.match(loading, /Species groups/);
+	assert.equal(loading.match(/<li/g)?.length, 7);
 });

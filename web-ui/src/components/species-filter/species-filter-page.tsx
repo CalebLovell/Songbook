@@ -3,6 +3,7 @@ import {
 	Check,
 	ChevronDown,
 	CircleAlert,
+	ListFilter,
 	type LucideIcon,
 	Power,
 	PowerOff,
@@ -15,50 +16,77 @@ import { useEffect, useMemo, useState } from "react";
 import { CardHeader } from "~/components/card-header.tsx";
 import { EmptyNote } from "~/components/empty-state.tsx";
 import { PageHeaderCard } from "~/components/page-header-card.tsx";
+import { Badge } from "~/components/ui/badge.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { ConfirmDialog } from "~/components/ui/confirm-dialog.tsx";
+import { IconSelect } from "~/components/ui/icon-select.tsx";
 import { Kicker } from "~/components/ui/kicker.tsx";
 import { PageWrap } from "~/components/ui/page-wrap.tsx";
 import { DebouncedSearchInput } from "~/components/ui/search-input.tsx";
 import { SelectionBar } from "~/components/ui/selection-bar.tsx";
 import { toast } from "~/components/ui/toaster.tsx";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group.tsx";
 import { EMPTY } from "~/lib/empty-messages.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
 import {
 	enabledGroupsWith,
+	overridesSummary,
 	type SpeciesFilterPageData,
 	type SpeciesFilterSaveInput,
 	type SpeciesGroupState,
+	type SpeciesShowFilter,
 	type SpeciesStatus,
 	speciesFilterInputWithStatus,
 	speciesFilterResetInput,
+	speciesMatchesShow,
+	speciesOutcome,
 	speciesStatusFor,
 	type UnresolvedEntry,
 	unresolvedEntriesLeft,
 } from "~/lib/species-filter-data.ts";
 import {
 	nextSpeciesFilterSort,
+	type SpeciesFilterTab,
 	type SpeciesFilterWorkspaceSearch,
 } from "~/lib/species-filter-workspace.ts";
 import { speciesFuse } from "~/lib/species-fuse.ts";
 import { useAnnounceChange } from "~/lib/use-announce-change.ts";
-import { errorMessage } from "~/lib/utils.ts";
+import { cn, errorMessage } from "~/lib/utils.ts";
 import { UnmatchedEntriesInfo } from "./species-filter-info.tsx";
 import {
+	CHECK_TITLES,
+	type OverviewData,
+	type SpeciesCheck,
+	SpeciesFilterOverview,
+} from "./species-filter-overview.tsx";
+import {
+	outcomeLegend,
+	outcomePresentation,
 	SPECIES_FILTER_PAGE_SIZE,
 	SpeciesFilterSortMenu,
 	SpeciesFilterTable,
 	type SpeciesFilterViewRow,
+	STATUS_CHIP,
 	sortSpeciesFilterRows,
 } from "./species-filter-table.tsx";
-import { SpeciesFilterTools } from "./species-filter-tools.tsx";
-import { SpeciesGroupsCard } from "./species-groups-card.tsx";
 
 const TOOLBAR_CLASS =
 	"flex @min-[38rem]:flex-row flex-col @min-[38rem]:flex-wrap @min-[38rem]:items-center gap-page";
 const SEARCH_ROW_CLASS =
 	"flex min-w-0 items-center gap-page @min-[38rem]:min-w-64 @min-[38rem]:flex-[1_1_20rem]";
+
+const TAB_LABELS: Record<SpeciesFilterTab, string> = {
+	overview: "Overview",
+	species: "Species overrides",
+};
+
+const SHOW_OPTIONS: { value: SpeciesShowFilter; label: string }[] = [
+	{ value: "all", label: "All" },
+	{ value: "recorded", label: "Recorded" },
+	{ value: "not-recorded", label: "Not recorded" },
+	{ value: "overrides", label: "Overrides" },
+];
 const TABLE_CARD_CLASS =
 	"@container flex min-h-80 flex-col overflow-hidden [--card-edge:min(var(--page-gap),0.75rem)]";
 
@@ -84,6 +112,13 @@ type ProposedDialog =
 			label: string;
 			species: number;
 			on: boolean;
+	  }
+	| {
+			kind: "check";
+			input: SpeciesFilterSaveInput;
+			check: SpeciesCheck;
+			on: boolean;
+			rareMinimum: number;
 	  }
 	| { kind: "import"; input: SpeciesFilterSaveInput }
 	| {
@@ -144,6 +179,8 @@ function dialogContent(dialog: ProposedDialog): {
 							failure: "The species group could not be changed.",
 						},
 					};
+		case "check":
+			return checkDialogContent(dialog);
 		case "import":
 			return {
 				title: "Import these species lists?",
@@ -172,19 +209,48 @@ function dialogContent(dialog: ProposedDialog): {
 			};
 		case "reset":
 			return {
-				title: "Reset all species lists?",
+				title: "Reset everything?",
 				description:
-					"This immediately clears the Custom, Never detect, and Always detect lists and returns species groups to their defaults. This action cannot be undone.",
+					"This immediately clears every species override, returns the species groups to their defaults, and turns Location and the Rare species check back on. This action cannot be undone.",
 				confirmIcon: RotateCcw,
-				confirmLabel: "Reset lists",
+				confirmLabel: "Reset everything",
 				clearSelection: true,
 				messages: {
-					success: "Cleared all species lists.",
-					failure: "Species lists could not be reset.",
+					success: "Reset the species filter.",
+					failure: "The species filter could not be reset.",
 					destructive: true,
 				},
 			};
 	}
+}
+
+function checkDialogContent(
+	dialog: Extract<ProposedDialog, { kind: "check" }>,
+): ReturnType<typeof dialogContent> {
+	const title = CHECK_TITLES[dialog.check];
+	const percent = `${Math.round(dialog.rareMinimum * 100)}%`;
+	const descriptions: Record<SpeciesCheck, [on: string, off: string]> = {
+		location: [
+			"From now on only species found near the station this week are kept, except species set to Always.",
+			"From now on species from anywhere in the world are kept, with many more false alarms.",
+		],
+		rare: [
+			`From now on a species that's unusual here this week is kept only at ${percent} or more, except species set to Always.`,
+			"From now on a species that's unusual here this week is kept at the usual score.",
+		],
+	};
+	const [onText, offText] = descriptions[dialog.check];
+	return {
+		title: `Turn ${dialog.on ? "on" : "off"} ${title}?`,
+		description: dialog.on ? onText : offText,
+		confirmIcon: dialog.on ? Power : PowerOff,
+		confirmLabel: dialog.on ? "Turn on" : "Turn off",
+		clearSelection: false,
+		messages: {
+			success: `Turned ${dialog.on ? "on" : "off"} ${title}.`,
+			failure: `${title} could not be changed.`,
+		},
+	};
 }
 
 const BULK_STATUS_ACTIONS: Array<{
@@ -294,6 +360,8 @@ const NO_UNRESOLVED: SpeciesFilterPageData["unresolved"] = {
 
 function listsFrom(data: SpeciesFilterPageData | undefined) {
 	return {
+		locationFilter: data?.locationFilter ?? true,
+		rareSpeciesCheck: data?.rareSpeciesCheck ?? true,
 		revision: data?.revision ?? "",
 		custom: setFrom(data, "custom"),
 		excluded: setFrom(data, "excluded"),
@@ -363,6 +431,8 @@ export function SpeciesFilterPage({
 		}) => save(input),
 		onSuccess: async (result, { input, messages, clearSelection }) => {
 			setLists((current) => ({
+				locationFilter: input.locationFilter ?? current.locationFilter,
+				rareSpeciesCheck: input.rareSpeciesCheck ?? current.rareSpeciesCheck,
 				revision: result.revision,
 				custom: new Set(input.custom),
 				excluded: new Set(input.excluded),
@@ -385,27 +455,70 @@ export function SpeciesFilterPage({
 	});
 	const proposed = dialog ? dialogContent(dialog) : null;
 
-	const viewRows = useMemo<SpeciesFilterViewRow[]>(
+	const { locationFilter, rareSpeciesCheck } = lists;
+	const rareMinimum = initialData?.rareMinimum ?? 0.85;
+	const weekState = initialData?.week.state ?? "unknown";
+	const viewRows = useMemo<SpeciesFilterViewRow[]>(() => {
+		const labels = new Map(
+			groupDefinitions.map((group) => [group.key, group.label]),
+		);
+		const context = {
+			groupsOff: new Set(
+				groupDefinitions
+					.filter((group) => !lists.groups.has(group.key))
+					.map((group) => group.key),
+			),
+			locationFilter,
+			rareSpeciesCheck,
+			rareMinimum,
+			weekState,
+		};
+		const customMode = custom.size > 0;
+		return installed.map((row) => {
+			const membership = {
+				custom: custom.has(row.sciName),
+				excluded: excluded.has(row.sciName),
+				whitelisted: whitelisted.has(row.sciName),
+			};
+			const outcome = speciesOutcome(
+				{ ...membership, customMode, group: row.group, week: row.week },
+				context,
+			);
+			return {
+				...row,
+				...membership,
+				status: speciesStatusFor(membership),
+				outcome,
+				thisWeek: outcomePresentation(
+					outcome,
+					(key) => labels.get(key) ?? null,
+				),
+			};
+		});
+	}, [
+		custom,
+		excluded,
+		groupDefinitions,
+		installed,
+		lists.groups,
+		locationFilter,
+		rareMinimum,
+		rareSpeciesCheck,
+		weekState,
+		whitelisted,
+	]);
+	const shown = useMemo(
 		() =>
-			installed.map((row) => {
-				const membership = {
-					custom: custom.has(row.sciName),
-					excluded: excluded.has(row.sciName),
-					whitelisted: whitelisted.has(row.sciName),
-				};
-				return {
-					...row,
-					...membership,
-					status: speciesStatusFor(membership),
-				};
-			}),
-		[custom, excluded, installed, whitelisted],
+			viewRows.filter((row) =>
+				speciesMatchesShow(row.outcome, row.status, search.show),
+			),
+		[search.show, viewRows],
 	);
-	const fuse = useMemo(() => speciesFuse(viewRows), [viewRows]);
+	const fuse = useMemo(() => speciesFuse(shown), [shown]);
 	const searched = useMemo(() => {
-		if (!search.query) return viewRows;
+		if (!search.query) return shown;
 		return fuse.search(search.query).map((result) => result.item);
-	}, [fuse, search.query, viewRows]);
+	}, [fuse, search.query, shown]);
 	const sorted = useMemo(
 		() => sortSpeciesFilterRows(searched, search.sort, search.direction),
 		[searched, search.sort, search.direction],
@@ -460,6 +573,21 @@ export function SpeciesFilterPage({
 				errorMessage(error, "Species statuses could not be changed."),
 			);
 		}
+	}
+
+	function proposeCheck(check: SpeciesCheck, on: boolean) {
+		setDialog({
+			kind: "check",
+			input: {
+				...currentSaveInput(),
+				...(check === "location"
+					? { locationFilter: on }
+					: { rareSpeciesCheck: on }),
+			},
+			check,
+			on,
+			rareMinimum,
+		});
 	}
 
 	function proposeGroup(group: SpeciesGroupState, on: boolean) {
@@ -545,6 +673,24 @@ export function SpeciesFilterPage({
 		URL.revokeObjectURL(url);
 	}
 
+	const overview: OverviewData | null = initialData
+		? {
+				locationFilter,
+				rareSpeciesCheck,
+				rareMinimum,
+				modelSpecies: initialData.modelSpecies,
+				week: initialData.week,
+				groups,
+				overrides: overridesSummary(viewRows.map((row) => row.status)),
+			}
+		: null;
+	const onSpecies = search.tab === "species";
+
+	function sortBy(sort: SpeciesFilterWorkspaceSearch["sort"]) {
+		setSelected(new Set());
+		onSearchChange(nextSpeciesFilterSort(search, sort));
+	}
+
 	return (
 		<PageWrap className="flex h-full min-h-fit flex-col gap-page">
 			<div className="@container shrink-0 space-y-page">
@@ -554,52 +700,69 @@ export function SpeciesFilterPage({
 					description={PAGE_HEADERS.speciesFilter.description}
 				/>
 
-				<div
-					data-layout="species-filter-toolbar"
-					inert={loading}
-					className={TOOLBAR_CLASS}
-				>
-					<div className={SEARCH_ROW_CLASS}>
-						<DebouncedSearchInput
-							aria-label="Search installed species"
-							placeholder="Search…"
-							value={search.query ?? ""}
-							onCommit={(value) =>
-								onSearchChange({
-									...search,
-									page: 1,
-									query: value.trim() || undefined,
-								})
-							}
-						/>
-						<SpeciesFilterSortMenu
-							sort={search.sort}
-							direction={search.direction}
-							onSortChange={(sort) => {
-								setSelected(new Set());
-								onSearchChange(nextSpeciesFilterSort(search, sort));
-							}}
-						/>
-					</div>
-					<SpeciesFilterTools
-						onImport={importLists}
-						onExport={exportLists}
-						onReset={() =>
-							setDialog({
-								kind: "reset",
-								input: speciesFilterResetInput(revision),
-							})
-						}
+				<div data-layout="species-filter-toolbar" className={TOOLBAR_CLASS}>
+					<SpeciesFilterTabs
+						tab={search.tab}
+						onTabChange={(tab) => {
+							setSelected(new Set());
+							onSearchChange({ ...search, tab });
+						}}
 					/>
+					{onSpecies ? (
+						<div inert={loading} className={SEARCH_ROW_CLASS}>
+							<DebouncedSearchInput
+								aria-label="Search installed species"
+								placeholder="Search…"
+								value={search.query ?? ""}
+								onCommit={(value) =>
+									onSearchChange({
+										...search,
+										page: 1,
+										query: value.trim() || undefined,
+									})
+								}
+							/>
+							<SpeciesFilterSortMenu
+								sort={search.sort}
+								direction={search.direction}
+								onSortChange={sortBy}
+							/>
+							<IconSelect
+								icon={ListFilter}
+								label="Show species"
+								value={search.show}
+								options={SHOW_OPTIONS}
+								iconHiddenWhenNarrow
+								onChange={(show) => {
+									setSelected(new Set());
+									onSearchChange({ ...search, page: 1, show });
+								}}
+							/>
+						</div>
+					) : null}
 				</div>
 			</div>
 
-			<SpeciesGroupsCard
-				groups={loading ? null : groups}
-				onToggle={proposeGroup}
-			/>
+			{onSpecies ? null : (
+				<SpeciesFilterOverview
+					data={overview}
+					onCheck={proposeCheck}
+					onGroup={proposeGroup}
+					onImport={importLists}
+					onExport={exportLists}
+					onReset={() =>
+						setDialog({
+							kind: "reset",
+							input: speciesFilterResetInput(revision),
+						})
+					}
+					onEditOverrides={() => onSearchChange({ ...search, tab: "species" })}
+				/>
+			)}
 
-			{!loading && pagedRows.length === 0 ? (
+			{onSpecies ? <OutcomeLegend customMode={custom.size > 0} /> : null}
+
+			{!onSpecies ? null : !loading && pagedRows.length === 0 ? (
 				<Card as="section" aria-label="Installed species" className="shrink-0">
 					<CardHeader title="Installed species" />
 					<EmptyNote>{EMPTY.filter.speciesFilterSearch}</EmptyNote>
@@ -618,10 +781,7 @@ export function SpeciesFilterPage({
 						selected={selected}
 						sort={search.sort}
 						direction={search.direction}
-						onSortChange={(sort) => {
-							setSelected(new Set());
-							onSearchChange(nextSpeciesFilterSort(search, sort));
-						}}
+						onSortChange={sortBy}
 						onSelectedChange={setSelected}
 						onPageChange={(page) => {
 							setSelected(new Set());
@@ -640,7 +800,7 @@ export function SpeciesFilterPage({
 				</Card>
 			)}
 
-			{unresolved.length > 0 ? (
+			{onSpecies && unresolved.length > 0 ? (
 				<Card
 					as="section"
 					aria-label="Unmatched list entries"
@@ -711,5 +871,55 @@ export function SpeciesFilterPage({
 				/>
 			) : null}
 		</PageWrap>
+	);
+}
+
+/** Overview or Species overrides: a segmented control, kept in the URL. */
+export function SpeciesFilterTabs({
+	tab,
+	onTabChange,
+}: {
+	tab: SpeciesFilterTab;
+	onTabChange: (tab: SpeciesFilterTab) => void;
+}) {
+	return (
+		<ToggleGroup
+			type="single"
+			variant="outline"
+			aria-label="Species Filter view"
+			className="@max-[38rem]:w-full shrink-0"
+			value={tab}
+			onValueChange={(value) => {
+				if (value && value !== tab) onTabChange(value as SpeciesFilterTab);
+			}}
+		>
+			{(Object.keys(TAB_LABELS) as SpeciesFilterTab[]).map((key) => (
+				<ToggleGroupItem
+					key={key}
+					value={key}
+					className="@max-[38rem]:flex-1 px-3.5"
+				>
+					{TAB_LABELS[key]}
+				</ToggleGroupItem>
+			))}
+		</ToggleGroup>
+	);
+}
+
+/** One line naming each This week pill. */
+export function OutcomeLegend({ customMode }: { customMode: boolean }) {
+	return (
+		<div className="flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm">
+			<span className="text-muted-foreground">This week:</span>
+			{outcomeLegend(customMode).map((pill) => (
+				<Badge
+					key={pill.label}
+					variant="ghost"
+					className={cn(STATUS_CHIP, pill.className)}
+				>
+					{pill.label}
+				</Badge>
+			))}
+		</div>
 	);
 }

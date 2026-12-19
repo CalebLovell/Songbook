@@ -242,7 +242,19 @@ export async function writeSettingsCard<K extends SettingsCardKind>(
 	values: SettingsByKind[K],
 	settingsPath = resolveSettingsPath(),
 ) {
-	const assignments = assignmentsFor(kind, values);
+	await writeStationConfig(assignmentsFor(kind, values), settingsPath);
+	return parseSettingsCard(kind, values);
+}
+
+/**
+ * Sets each `KEY=value` line in the station config, adding the missing ones,
+ * and leaves every other line alone. A symlinked config is written through to
+ * its target, never replaced by a plain file.
+ */
+export async function writeStationConfig(
+	assignments: Record<string, string>,
+	settingsPath = resolveSettingsPath(),
+) {
 	settingsPath = await realpath(settingsPath);
 	const source = await readFile(settingsPath, "utf8");
 	const sourceStat = await stat(settingsPath);
@@ -263,7 +275,6 @@ export async function writeSettingsCard<K extends SettingsCardKind>(
 	} finally {
 		await rm(temporaryPath, { force: true });
 	}
-	return parseSettingsCard(kind, values);
 }
 
 export async function readHighlightThresholds(

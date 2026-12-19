@@ -1,28 +1,27 @@
 import { useId } from "react";
 
-import { CardHeader } from "~/components/card-header.tsx";
-import { Badge } from "~/components/ui/badge.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { Count } from "~/components/ui/count.tsx";
 import { ShellSized, ShellText } from "~/components/ui/shell.tsx";
-import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group.tsx";
 import type { SpeciesGroupState } from "~/lib/species-filter-data.ts";
-import { STATUS_PRESENTATION } from "./species-filter-table.tsx";
+import {
+	OnOffSwitch,
+	STEP_DESCRIPTION_CLASS,
+	StepHeading,
+} from "./species-filter-steps.tsx";
 
 const TITLE = "Species groups";
-const INTRO =
-	"Animals and sounds other than birds, kept or ignored a group at a time. A species with its own status in the table follows that status instead.";
+const INTRO = "What kinds of sound to keep, a group at a time.";
+// The group that spans both columns, above the rest.
+const LEAD_GROUP = "birds";
+const LEAD_CLASS = "-mx-page mt-3";
 const COLUMNS_CLASS = "-mx-page grid @5xl:grid-cols-2";
 const SECOND_COLUMN_CLASS = "@5xl:border-l";
 const ROW_CLASS = "flex min-w-0 items-center gap-page border-t px-page py-2.5";
-// Off is the table's Never detect red, so a switched-off group reads as off at a glance.
-const OFF_CLASS =
-	"data-[state=on]:bg-[color-mix(in_oklab,var(--clay)_20%,var(--paper-raised))] data-[state=on]:text-destructive";
 const LABEL_LINE_CLASS = "flex min-w-0 items-center gap-page font-semibold";
 const DESCRIPTION_CLASS = "m-0 @xl:truncate text-muted-foreground text-sm";
 const COUNTS_CLASS =
 	"hidden @xl:inline shrink-0 whitespace-nowrap text-muted-foreground text-sm";
-const RECOMMENDED_CLASS = STATUS_PRESENTATION.custom.className;
 const SKELETON_ROWS = 6;
 const LABEL_WIDTHS = ["w-36", "w-28", "w-32", "w-20", "w-36", "w-44"];
 const DESCRIPTION_WIDTHS = [
@@ -40,7 +39,10 @@ function halves<T>(items: readonly T[]): [T[], T[]] {
 	return [items.slice(0, split), items.slice(split)];
 }
 
-/** One On/Off switch per group of non-bird classes. `groups` null while loading. */
+/**
+ * Check 3: one On/Off switch per group. Birds spans both columns; the rest
+ * fill the left column first, then the right. `groups` null while loading.
+ */
 export function SpeciesGroupsCard({
 	groups,
 	onToggle,
@@ -50,6 +52,8 @@ export function SpeciesGroupsCard({
 }) {
 	const titleId = useId();
 	if (groups?.length === 0) return null;
+	const lead = groups?.find((group) => group.key === LEAD_GROUP);
+	const rest = groups?.filter((group) => group !== lead) ?? null;
 	return (
 		<Card
 			as="section"
@@ -57,12 +61,20 @@ export function SpeciesGroupsCard({
 			aria-labelledby={titleId}
 			className="@container shrink-0 pb-0"
 		>
-			<CardHeader title={TITLE} titleId={titleId} />
-			<p className="m-0 py-3 text-muted-foreground text-sm">{INTRO}</p>
-			<div className={COLUMNS_CLASS}>
-				{groups === null
-					? halves(
-							Array.from({ length: SKELETON_ROWS }, (_, index) => index),
+			<StepHeading
+				step={3}
+				title={TITLE}
+				titleId={titleId}
+				description={<p className={STEP_DESCRIPTION_CLASS}>{INTRO}</p>}
+			/>
+			{groups === null ? (
+				<>
+					<ul className={LEAD_CLASS}>
+						<SkeletonRow index={0} />
+					</ul>
+					<div className={COLUMNS_CLASS}>
+						{halves(
+							Array.from({ length: SKELETON_ROWS }, (_, index) => index + 1),
 						).map((column, side) => (
 							<ul
 								// biome-ignore lint/suspicious/noArrayIndexKey: two fixed columns
@@ -73,8 +85,18 @@ export function SpeciesGroupsCard({
 									<SkeletonRow key={index} index={index} />
 								))}
 							</ul>
-						))
-					: halves(groups).map((column, side) => (
+						))}
+					</div>
+				</>
+			) : (
+				<>
+					{lead ? (
+						<ul className={LEAD_CLASS}>
+							<GroupRow group={lead} onToggle={onToggle} />
+						</ul>
+					) : null}
+					<div className={lead ? COLUMNS_CLASS : `${COLUMNS_CLASS} mt-3`}>
+						{halves(rest ?? []).map((column, side) => (
 							<ul
 								// biome-ignore lint/suspicious/noArrayIndexKey: two fixed columns
 								key={side}
@@ -85,7 +107,9 @@ export function SpeciesGroupsCard({
 								))}
 							</ul>
 						))}
-			</div>
+					</div>
+				</>
+			)}
 		</Card>
 	);
 }
@@ -105,11 +129,6 @@ function GroupRow({
 					<span id={labelId} className="truncate">
 						{group.label}
 					</span>
-					{group.recommended ? (
-						<Badge variant="ghost" className={RECOMMENDED_CLASS}>
-							Recommended
-						</Badge>
-					) : null}
 				</div>
 				<p className={DESCRIPTION_CLASS} title={group.description}>
 					{group.description}
@@ -118,40 +137,12 @@ function GroupRow({
 			<span className={COUNTS_CLASS}>
 				<Count>{group.species.toLocaleString()}</Count> species
 			</span>
-			<GroupSwitch
+			<OnOffSwitch
 				labelId={labelId}
 				on={group.enabled}
 				onChange={(on) => onToggle(group, on)}
 			/>
 		</li>
-	);
-}
-
-function GroupSwitch({
-	labelId,
-	on,
-	onChange,
-}: {
-	labelId?: string;
-	on: boolean;
-	onChange?: (on: boolean) => void;
-}) {
-	return (
-		<ToggleGroup
-			type="single"
-			variant="outline"
-			aria-labelledby={labelId}
-			className="shrink-0"
-			value={on ? "on" : "off"}
-			onValueChange={(next) => {
-				if (next && next !== (on ? "on" : "off")) onChange?.(next === "on");
-			}}
-		>
-			<ToggleGroupItem value="on">On</ToggleGroupItem>
-			<ToggleGroupItem value="off" className={OFF_CLASS}>
-				Off
-			</ToggleGroupItem>
-		</ToggleGroup>
 	);
 }
 
@@ -169,7 +160,7 @@ function SkeletonRow({ index }: { index: number }) {
 				/>
 			</div>
 			<ShellSized className="rounded-md">
-				<GroupSwitch on />
+				<OnOffSwitch on />
 			</ShellSized>
 		</li>
 	);

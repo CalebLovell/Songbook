@@ -39,6 +39,7 @@ import {
 import { useShiftClickRange } from "~/lib/shift-click-range.ts";
 import type {
 	SpeciesFilterRow,
+	SpeciesOutcome,
 	SpeciesStatus,
 } from "~/lib/species-filter-data.ts";
 import {
@@ -53,7 +54,12 @@ import { SpeciesStatusInfo } from "./species-filter-info.tsx";
 
 export type SpeciesFilterViewRow = SpeciesFilterRow & {
 	status: SpeciesStatus;
+	outcome: SpeciesOutcome;
+	/** What the station does with it this week, as a pill. */
+	thisWeek: OutcomePresentation;
 };
+
+export type OutcomePresentation = { label: string; className: string };
 
 export type SpeciesSortKey = SpeciesFilterSort;
 
@@ -99,27 +105,30 @@ const FIRST_COLUMN_CLASSES = "pl-page";
 const CELL_GAP = "px-cell";
 const NAME_CELL = "min-w-0 @max-xl:py-1.5";
 const STATUS_EDGE = "pr-page-end";
+// This week is the last column until Override joins it.
+const WEEK_EDGE = "@max-xl:pr-page-end";
 const COLUMN_VISIBILITY: Record<string, string> = {
 	scientific: "hidden @min-[54rem]:block",
-	count: "hidden @xl:block",
+	count: "hidden @min-[54rem]:block",
+	status: "hidden @xl:block",
 };
 const GRID_ROW = "col-span-full grid grid-cols-subgrid items-center";
 const BODY_ROW_HEIGHT = "min-h-[calc(1.75rem+1rem+1px)]";
 export const STATUS_CHIP =
 	"border-0 px-2.5 py-1.5 font-semibold leading-none ring-1 ring-current/20 ring-inset";
+// Narrow: name and This week; then Override; widest, scientific name and count too.
 const COLUMN_GRID = {
 	"--cols-sm": "max-content max-content minmax(0, 1fr) max-content",
-	"--cols-md":
-		"max-content max-content minmax(0, 1fr) minmax(max-content, 1fr) max-content",
+	"--cols-md": "max-content max-content minmax(0, 1fr) max-content max-content",
 	"--cols-lg":
-		"max-content max-content repeat(3, minmax(max-content, 1fr)) max-content",
+		"max-content max-content repeat(2, minmax(0, 1fr)) max-content max-content max-content",
 } as CSSProperties;
 
 const SORT_LABELS: Record<SpeciesSortKey, string> = {
 	species: "Species",
 	scientific: "Scientific name",
 	count: "Count",
-	status: "Status",
+	status: "Override",
 };
 
 export function SpeciesFilterSortMenu({
@@ -146,14 +155,16 @@ export function SpeciesFilterSortMenu({
 	);
 }
 
+const GREY_CLASS =
+	"bg-[color-mix(in_oklab,var(--muted-foreground)_16%,var(--paper-raised))] text-muted-foreground";
+
 export const STATUS_PRESENTATION: Record<
 	SpeciesStatus,
 	{ label: string; className: string }
 > = {
 	automatic: {
 		label: "Automatic",
-		className:
-			"bg-[color-mix(in_oklab,var(--muted-foreground)_16%,var(--paper-raised))] text-muted-foreground",
+		className: GREY_CLASS,
 	},
 	custom: {
 		label: "Custom",
@@ -171,6 +182,79 @@ export const STATUS_PRESENTATION: Record<
 			"bg-[color-mix(in_oklab,var(--clay)_20%,var(--paper-raised))] text-destructive",
 	},
 };
+
+const AWAY_CLASS =
+	"bg-transparent text-muted-foreground ring-0 outline-1 outline-[color-mix(in_oklab,var(--muted-foreground)_45%,transparent)] outline-dashed -outline-offset-1";
+const RARE_CLASS =
+	"bg-[color-mix(in_oklab,var(--sand)_18%,var(--paper-raised))] text-bark";
+
+/** The This week pill: what happens to the species, and why. */
+export function outcomePresentation(
+	outcome: SpeciesOutcome,
+	groupLabel: (key: string) => string | null,
+): OutcomePresentation {
+	switch (outcome.kind) {
+		case "recorded": {
+			// Birds are most of what's heard, so only other groups are named.
+			const group =
+				outcome.group && outcome.group !== "birds"
+					? groupLabel(outcome.group)
+					: null;
+			return {
+				label: group ? `Recorded · ${group}` : "Recorded",
+				className: STATUS_PRESENTATION.custom.className,
+			};
+		}
+		case "always":
+			return {
+				label: "Always",
+				className: STATUS_PRESENTATION.always.className,
+			};
+		case "never":
+			return { label: "Never", className: STATUS_PRESENTATION.never.className };
+		case "group-off":
+			return {
+				label: `Off · ${groupLabel(outcome.group) ?? "Group"}`,
+				className: GREY_CLASS,
+			};
+		case "away":
+			return { label: "Not around here this week", className: AWAY_CLASS };
+		case "rare":
+			return {
+				label: `Rare here · needs ${Math.round(outcome.minimum * 100)}%`,
+				className: RARE_CLASS,
+			};
+		case "not-on-list":
+			return { label: "Not on your list", className: GREY_CLASS };
+		case "unknown":
+			return { label: "Not known yet", className: AWAY_CLASS };
+	}
+}
+
+/** One sample of each pill, for the legend above the table. */
+export function outcomeLegend(customMode: boolean): OutcomePresentation[] {
+	const label = () => null;
+	return [
+		{ ...outcomePresentation({ kind: "recorded", group: null }, label) },
+		{
+			...outcomePresentation({ kind: "rare", minimum: 0.85 }, label),
+			label: "Rare here",
+		},
+		{
+			...outcomePresentation({ kind: "group-off", group: "" }, label),
+			label: "Group off",
+		},
+		{
+			...outcomePresentation({ kind: "away" }, label),
+			label: "Not around here",
+		},
+		outcomePresentation({ kind: "always" }, label),
+		outcomePresentation({ kind: "never" }, label),
+		...(customMode
+			? [outcomePresentation({ kind: "not-on-list" }, label)]
+			: []),
+	];
+}
 
 export function SpeciesFilterTable({
 	rows,
@@ -297,6 +381,12 @@ export function SpeciesFilterTable({
 						{sortHeading("species")}
 						{sortHeading("scientific")}
 						{sortHeading("count", "text-right")}
+						<TableHead
+							role="columnheader"
+							className={cn("@xl:block hidden font-semibold", CELL_GAP)}
+						>
+							This week
+						</TableHead>
 						{sortHeading(
 							"status",
 							cn(STATUS_EDGE, "text-right @xl:w-36 @xl:min-w-36"),
@@ -385,7 +475,11 @@ export function SpeciesFilterTable({
 								</TableCell>
 								<TableCell
 									role="cell"
-									className={cn(CELL_GAP, COLUMN_VISIBILITY.scientific)}
+									className={cn(
+										CELL_GAP,
+										COLUMN_VISIBILITY.scientific,
+										"truncate",
+									)}
 								>
 									<em className="text-bark">{row.sciName}</em>
 								</TableCell>
@@ -400,9 +494,22 @@ export function SpeciesFilterTable({
 								>
 									{row.history.detections.toLocaleString()}
 								</TableCell>
+								<TableCell role="cell" className={cn(CELL_GAP, WEEK_EDGE)}>
+									<Badge
+										variant="ghost"
+										className={cn(STATUS_CHIP, row.thisWeek.className)}
+									>
+										{row.thisWeek.label}
+									</Badge>
+								</TableCell>
 								<TableCell
 									role="cell"
-									className={cn(CELL_GAP, STATUS_EDGE, "text-right")}
+									className={cn(
+										CELL_GAP,
+										STATUS_EDGE,
+										COLUMN_VISIBILITY.status,
+										"text-right",
+									)}
 								>
 									<Badge
 										variant="ghost"
@@ -507,9 +614,21 @@ function SkeletonRow({
 			>
 				<ShellText barClassName="right-0 left-auto w-10" />
 			</TableCell>
+			<TableCell role="cell" className={cn(CELL_GAP, WEEK_EDGE)}>
+				<ShellSized className="rounded-full">
+					<Badge variant="ghost" className={STATUS_CHIP}>
+						Recorded
+					</Badge>
+				</ShellSized>
+			</TableCell>
 			<TableCell
 				role="cell"
-				className={cn(CELL_GAP, STATUS_EDGE, "text-right")}
+				className={cn(
+					CELL_GAP,
+					STATUS_EDGE,
+					COLUMN_VISIBILITY.status,
+					"text-right",
+				)}
 			>
 				<ShellSized className="rounded-full">
 					<Badge variant="ghost" className={STATUS_CHIP}>

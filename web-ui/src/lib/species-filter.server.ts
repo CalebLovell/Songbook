@@ -14,6 +14,22 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import { openDetectionsDatabase } from "~/db/open.server.ts";
+import {
+	geomodelLabelsPath,
+	locationWeeksPath,
+	modelLabelsPath,
+	modelSpeciesCount,
+	readGeomodelIds,
+	readLocationWeeks,
+	readModelLabels,
+	week48,
+	weekSummary,
+} from "./location-weeks.server.ts";
+import {
+	parseStationConfig,
+	resolveSettingsPath,
+	writeStationConfig,
+} from "./settings-config.server.ts";
 import type {
 	SpeciesFilterPageData,
 	SpeciesFilterRow,
@@ -24,6 +40,7 @@ import type {
 } from "./species-filter-data.ts";
 import {
 	normalizeSpeciesFilterSave,
+	RARE_CONFIDENCE,
 	speciesGroupKeySchema,
 } from "./species-filter-data.ts";
 import {
@@ -32,6 +49,7 @@ import {
 	speciesGroupsPath,
 	stationDatabasePath,
 } from "./station-paths.server.ts";
+import { stationToday } from "./station-time.ts";
 
 export type InstalledSpecies = { sciName: string; comName: string };
 
@@ -41,6 +59,13 @@ type SpeciesFilterDependencies = {
 	groupsPath?: string;
 	database?: DatabaseSync;
 	databasePath?: string;
+	/** The station config (songbook.conf). */
+	settingsPath?: string;
+	/** Where the model's label files are. */
+	modelDirectory?: string;
+	locationWeeksPath?: string;
+	/** The station's today, YYYY-MM-DD. */
+	today?: string;
 };
 
 const LIST_FILES: Record<SpeciesListName, string> = {
@@ -192,6 +217,46 @@ export function parseSpeciesList(
 
 type FileText = { exists: boolean; text: string };
 
+// The config keys the page switches; both on when missing.
+const LOCATION_FILTER_KEY = "LOCATION_FILTER";
+const RARE_SPECIES_CHECK_KEY = "RARE_SPECIES_CHECK";
+const DEFAULT_CONFIDENCE = 0.7;
+const DEFAULT_SF_THRESH = 0.03;
+
+function configSwitch(raw: string | undefined): boolean {
+	return !["0", "false", "no", "off"].includes(
+		(raw ?? "").trim().toLowerCase(),
+	);
+}
+
+function configNumber(raw: string | undefined, fallback: number): number {
+	if (raw === undefined || raw.trim() === "") return fallback;
+	const value = Number(raw);
+	return Number.isFinite(value) ? value : fallback;
+}
+
+async function readStationConfigValues(
+	dependencies: SpeciesFilterDependencies,
+): Promise<Record<string, string>> {
+	try {
+		return parseStationConfig(
+			await readFile(
+				dependencies.settingsPath ?? resolveSettingsPath(),
+				"utf8",
+			),
+		);
+	} catch {
+		return {};
+	}
+}
+
+// The part of the config the revision covers: the two switches, as written.
+function configRevisionText(values: Record<string, string>): string {
+	return [LOCATION_FILTER_KEY, RARE_SPECIES_CHECK_KEY]
+		.map((key) => `${key}=${values[key] ?? ""}`)
+		.join("\n");
+}
+
 type LoadedLists = {
 	parsed: Record<SpeciesListName, ReturnType<typeof parseSpeciesList>>;
 	files: Record<SpeciesListName, FileText>;
@@ -202,6 +267,7 @@ type LoadedLists = {
 async function loadLists(
 	listDirectory: string,
 	catalog: InstalledSpecies[],
+	configText: string,
 ): Promise<LoadedLists> {
 	const entries = await Promise.all(
 		(Object.entries(LIST_FILES) as [SpeciesListName, string][]).map(
@@ -222,6 +288,7 @@ async function loadLists(
 			(name) => [name, files[name]] as [string, FileText],
 		),
 		["groups", groupsFile],
+		["config", { exists: true, text: configText }],
 	];
 	for (const [name, file] of hashed) {
 		hash.update(name);
@@ -296,8 +363,36 @@ export async function loadSpeciesFilterPage(
 	const listDirectory =
 		dependencies.listDirectory ?? resolveSpeciesListDirectory();
 	const catalog = await loadInstalledSpeciesCatalog(dependencies);
-	const lists = await loadLists(listDirectory, catalog);
+	const config = await readStationConfigValues(dependencies);
+	const lists = await loadLists(
+		listDirectory,
+		catalog,
+		configRevisionText(config),
+	);
 	const groupDefinitions = await loadSpeciesGroupDefinitions(dependencies);
+	const directory = dependencies.modelDirectory;
+	const [modelLabels, geomodelIds, weeks] = await Promise.all([
+		readModelLabels(modelLabelsPath(directory)),
+		readGeomodelIds(geomodelLabelsPath(directory)),
+		readLocationWeeks(dependencies.locationWeeksPath ?? locationWeeksPath()),
+	]);
+	const summary = weekSummary({
+		config: {
+			latitude: configNumber(config.LATITUDE, 0),
+			longitude: configNumber(config.LONGITUDE, 0),
+			threshold: configNumber(config.SF_THRESH, DEFAULT_SF_THRESH),
+		},
+		weeks,
+		species: modelLabels,
+		geomodelIds,
+		week: week48(dependencies.today ?? stationToday()),
+	});
+	const groupOf = new Map<string, string>();
+	for (const group of groupDefinitions) {
+		for (const sciName of group.species) {
+			if (!groupOf.has(sciName)) groupOf.set(sciName, group.key);
+		}
+	}
 	let history = new Map<string, SpeciesHistorySummary>();
 	let opened: ReturnType<typeof openHistoryDatabase> | null = null;
 	try {
@@ -325,6 +420,13 @@ export async function loadSpeciesFilterPage(
 		excluded: memberships.excluded.has(species.sciName),
 		whitelisted: memberships.whitelisted.has(species.sciName),
 		history: history.get(species.sciName) ?? emptyHistory,
+		group: groupOf.get(species.sciName) ?? null,
+		// Ready lists drop anything they don't allow, a name the model's
+		// labels lack included.
+		week:
+			summary.week.state === "ready"
+				? (summary.presence.get(species.sciName) ?? "away")
+				: null,
 	}));
 	const enabledGroups = new Set(
 		enabledSpeciesGroups(groupDefinitions, lists.groupsFile),
@@ -353,6 +455,14 @@ export async function loadSpeciesFilterPage(
 			whitelisted: lists.files.whitelisted.exists,
 		},
 		groups,
+		locationFilter: configSwitch(config[LOCATION_FILTER_KEY]),
+		rareSpeciesCheck: configSwitch(config[RARE_SPECIES_CHECK_KEY]),
+		rareMinimum: Math.max(
+			configNumber(config.CONFIDENCE, DEFAULT_CONFIDENCE),
+			RARE_CONFIDENCE,
+		),
+		modelSpecies: modelLabels ? modelSpeciesCount(modelLabels) : null,
+		week: summary.week,
 	};
 }
 
@@ -479,7 +589,12 @@ export async function saveSpeciesFilterLists(
 		const listDirectory =
 			dependencies.listDirectory ?? resolveSpeciesListDirectory();
 		const catalog = await loadInstalledSpeciesCatalog(dependencies);
-		const current = await loadLists(listDirectory, catalog);
+		const config = await readStationConfigValues(dependencies);
+		const current = await loadLists(
+			listDirectory,
+			catalog,
+			configRevisionText(config),
+		);
 		if (current.revision !== parsedInput.revision) {
 			throw new Error(
 				"Species lists changed since this page was loaded. Reload and review your changes.",
@@ -525,7 +640,31 @@ export async function saveSpeciesFilterLists(
 				dependencies,
 			);
 		}
+		const switches: Record<string, string> = {};
+		if (parsedInput.locationFilter !== undefined) {
+			switches[LOCATION_FILTER_KEY] = parsedInput.locationFilter ? "1" : "0";
+		}
+		if (parsedInput.rareSpeciesCheck !== undefined) {
+			switches[RARE_SPECIES_CHECK_KEY] = parsedInput.rareSpeciesCheck
+				? "1"
+				: "0";
+		}
+		// The config first: if it can't be written, nothing has changed.
+		if (Object.keys(switches).length > 0) {
+			await writeStationConfig(
+				switches,
+				dependencies.settingsPath ?? resolveSettingsPath(),
+			);
+		}
 		await replaceAllLists(listDirectory, contents);
-		return { revision: (await loadLists(listDirectory, catalog)).revision };
+		return {
+			revision: (
+				await loadLists(
+					listDirectory,
+					catalog,
+					configRevisionText(await readStationConfigValues(dependencies)),
+				)
+			).revision,
+		};
 	});
 }

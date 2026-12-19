@@ -20,6 +20,7 @@ import {
 	readSettingsPageValues,
 	resolveSettingsPath,
 	writeSettingsCard,
+	writeStationConfig,
 } from "./settings-config.server.ts";
 
 async function fixtureConfig(contents: string) {
@@ -325,4 +326,34 @@ test("rejects newlines before writing configuration strings", async () => {
 		await readFile(file, "utf8"),
 		'SITE_NAME="Backyard"\nLATITUDE=0\nLONGITUDE=0\n',
 	);
+});
+
+test("station config writes set and add keys and keep every other line", async () => {
+	const file = await fixtureConfig(
+		'# Songbook\nLATITUDE=41.25\nLOCATION_FILTER=1\nSITE_NAME="Creek"\n',
+	);
+	await writeStationConfig(
+		{ LOCATION_FILTER: "0", RARE_SPECIES_CHECK: "0" },
+		file,
+	);
+	assert.equal(
+		await readFile(file, "utf8"),
+		'# Songbook\nLATITUDE=41.25\nLOCATION_FILTER=0\nSITE_NAME="Creek"\nRARE_SPECIES_CHECK=0\n',
+	);
+	assert.deepEqual(await readdir(path.dirname(file)), ["songbook.conf"]);
+});
+
+test("station config writes go through a symlink, which stays a link", async (t) => {
+	const real = await fixtureConfig("LOCATION_FILTER=1\n");
+	const linkDirectory = await mkdtemp(path.join(tmpdir(), "songbook-etc-"));
+	const link = path.join(linkDirectory, "songbook.conf");
+	try {
+		await symlink(real, link);
+	} catch {
+		t.skip("this system can't make symlinks");
+		return;
+	}
+	await writeStationConfig({ LOCATION_FILTER: "0" }, link);
+	assert.equal(await readFile(real, "utf8"), "LOCATION_FILTER=0\n");
+	assert.ok((await lstat(link)).isSymbolicLink());
 });

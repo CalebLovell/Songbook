@@ -374,14 +374,17 @@ async function groupsFixture() {
 		}),
 		"utf8",
 	);
+	const settingsPath = path.join(item.root, "songbook.conf");
+	await writeFile(settingsPath, "LATITUDE=0\nLONGITUDE=0\n", "utf8");
 	const dependencies = {
 		listDirectory: item.lists,
 		labelsPath: item.labels,
 		groupsPath,
+		settingsPath,
 		database: item.database,
 	};
 	const groupsFile = path.join(item.lists, "species_groups.txt");
-	return { ...item, groupsPath, groupsFile, dependencies };
+	return { ...item, groupsPath, groupsFile, settingsPath, dependencies };
 }
 
 const enabledKeys = (page: Awaited<ReturnType<typeof loadSpeciesFilterPage>>) =>
@@ -590,18 +593,23 @@ test("reset removes species_groups.txt so every group returns to its default", a
 			enabledKeys(await loadSpeciesFilterPage(item.dependencies)),
 			["mammals", "backyard"],
 		);
+		const config = await readFile(item.settingsPath, "utf8");
+		assert.match(config, /^LOCATION_FILTER=1$/m);
+		assert.match(config, /^RARE_SPECIES_CHECK=1$/m);
+		assert.match(config, /^LATITUDE=0$/m);
 	} finally {
 		item.database.close();
 	}
 });
 
-test("the shipped species_groups.json loads with Wild mammals recommended first", async () => {
+test("the shipped species_groups.json loads with Birds first and nothing recommended", async () => {
 	const groups = await loadSpeciesGroupDefinitions({
 		groupsPath: path.resolve("../station/model/species_groups.json"),
 	});
 	assert.deepEqual(
 		groups.map((group) => group.key),
 		[
+			"birds",
 			"wild_mammals",
 			"domestic",
 			"sounds",
@@ -610,10 +618,162 @@ test("the shipped species_groups.json loads with Wild mammals recommended first"
 			"other_animals",
 		],
 	);
-	assert.equal(groups[0]?.recommended, true);
-	assert.equal(groups[1]?.label, "Domestic mammals");
+	assert.equal(
+		groups.some((group) => group.recommended),
+		false,
+	);
+	assert.equal(groups[0]?.label, "Birds");
+	assert.equal(groups[2]?.label, "Domestic mammals");
 	assert.deepEqual(
 		groups.filter((group) => group.default).map((group) => group.key),
-		["wild_mammals"],
+		["birds", "wild_mammals"],
 	);
+});
+
+test("the switches read from the config, on when missing, and save into it", async () => {
+	const item = await groupsFixture();
+	try {
+		const page = await loadSpeciesFilterPage(item.dependencies);
+		assert.equal(page.locationFilter, true);
+		assert.equal(page.rareSpeciesCheck, true);
+		assert.equal(page.rareMinimum, 0.85);
+		const result = await saveSpeciesFilterLists(
+			{
+				revision: page.revision,
+				custom: ["Canis latrans"],
+				excluded: ["Sciurus carolinensis"],
+				whitelisted: ["Canis latrans"],
+				removeUnresolved: [],
+				locationFilter: false,
+			},
+			item.dependencies,
+		);
+		assert.equal(
+			await readFile(item.settingsPath, "utf8"),
+			"LATITUDE=0\nLONGITUDE=0\nLOCATION_FILTER=0\n",
+		);
+		const after = await loadSpeciesFilterPage(item.dependencies);
+		assert.equal(after.locationFilter, false);
+		assert.equal(after.rareSpeciesCheck, true);
+		assert.equal(after.revision, result.revision);
+		assert.notEqual(after.revision, page.revision);
+		await assert.rejects(
+			saveSpeciesFilterLists(
+				{
+					revision: page.revision,
+					custom: [],
+					excluded: [],
+					whitelisted: [],
+					removeUnresolved: [],
+					rareSpeciesCheck: false,
+				},
+				item.dependencies,
+			),
+			/changed since this page was loaded/i,
+		);
+		assert.doesNotMatch(
+			await readFile(item.settingsPath, "utf8"),
+			/RARE_SPECIES_CHECK/,
+		);
+	} finally {
+		item.database.close();
+	}
+});
+
+test("a hand edit of a switch changes the revision", async () => {
+	const item = await groupsFixture();
+	try {
+		const before = await loadSpeciesFilterPage(item.dependencies);
+		await writeFile(
+			item.settingsPath,
+			"LATITUDE=0\nLONGITUDE=0\nRARE_SPECIES_CHECK=0\n",
+			"utf8",
+		);
+		const after = await loadSpeciesFilterPage(item.dependencies);
+		assert.equal(after.rareSpeciesCheck, false);
+		assert.notEqual(after.revision, before.revision);
+		await writeFile(
+			item.settingsPath,
+			"LATITUDE=1\nLONGITUDE=0\nRARE_SPECIES_CHECK=0\nCONFIDENCE=0.9\n",
+			"utf8",
+		);
+		const moved = await loadSpeciesFilterPage(item.dependencies);
+		assert.equal(moved.revision, after.revision);
+		assert.equal(moved.rareMinimum, 0.9);
+	} finally {
+		item.database.close();
+	}
+});
+
+test("rows carry their group and this week's standing from the station's week lists", async () => {
+	const item = await groupsFixture();
+	try {
+		const modelDirectory = path.join(item.root, "model");
+		await import("node:fs/promises").then(({ mkdir }) => mkdir(modelDirectory));
+		await writeFile(
+			path.join(modelDirectory, "BirdNET+_V3.0_Global_12K_Labels.csv"),
+			[
+				"ix,birdnet_id,scientific_name,common_name,taxon_group",
+				"0,BN1,Canis latrans,Coyote,Mammalia",
+				"1,BN2,Sciurus carolinensis,Eastern Gray Squirrel,Mammalia",
+				"2,BN3,Homo sapiens,Human,Mammalia",
+				"3,BN4,Tamias striatus,Eastern Chipmunk,Mammalia",
+			].join("\n"),
+			"utf8",
+		);
+		await writeFile(
+			path.join(
+				modelDirectory,
+				"BirdNET+_Geomodel_V3.0.5_Global_14K_Labels.txt",
+			),
+			"BN1\tCanis latrans\tCoyote\nBN2\tSciurus carolinensis\tSquirrel\nBN3\tHomo sapiens\tHuman\nBN4\tTamias striatus\tChipmunk\n",
+			"utf8",
+		);
+		const locationWeeksPath = path.join(item.root, "location_weeks.json");
+		await writeFile(
+			locationWeeksPath,
+			JSON.stringify({
+				key: { lat: 42.5, lon: -71.25, threshold: 0.03 },
+				weeks: Array.from({ length: 48 }, () => ["BN1", "BN2", "BN3"]),
+				likely: Array.from({ length: 48 }, () => ["BN1", "BN3"]),
+			}),
+			"utf8",
+		);
+		await writeFile(
+			item.settingsPath,
+			"LATITUDE=42.5\nLONGITUDE=-71.25\nSF_THRESH=0.03\n",
+			"utf8",
+		);
+		const dependencies = {
+			...item.dependencies,
+			modelDirectory,
+			locationWeeksPath,
+			today: "2026-12-18",
+		};
+		const page = await loadSpeciesFilterPage(dependencies);
+		assert.equal(page.modelSpecies, 3);
+		assert.deepEqual(page.week, {
+			state: "ready",
+			week: 47,
+			possible: 2,
+			rare: 1,
+		});
+		assert.deepEqual(
+			page.rows.map(({ sciName, group, week }) => ({ sciName, group, week })),
+			[
+				{ sciName: "Canis latrans", group: "backyard", week: "allowed" },
+				{ sciName: "Sciurus carolinensis", group: "backyard", week: "rare" },
+			],
+		);
+		await writeFile(
+			item.settingsPath,
+			"LATITUDE=40\nLONGITUDE=-71.25\nSF_THRESH=0.03\n",
+			"utf8",
+		);
+		const moved = await loadSpeciesFilterPage(dependencies);
+		assert.deepEqual(moved.week, { state: "pending" });
+		assert.equal(moved.rows[0]?.week, null);
+	} finally {
+		item.database.close();
+	}
 });

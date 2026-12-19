@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { pageParam, textParam } from "~/lib/search-schema.ts";
+import { SPECIES_SHOW_FILTERS } from "~/lib/species-filter-data.ts";
 import { nextSort, type SortDirection } from "~/lib/table-sort.ts";
 
 export const SPECIES_FILTER_SORTS = [
@@ -12,7 +13,13 @@ export const SPECIES_FILTER_SORTS = [
 
 export type SpeciesFilterSort = (typeof SPECIES_FILTER_SORTS)[number];
 
+export const SPECIES_FILTER_TABS = ["overview", "species"] as const;
+
+export type SpeciesFilterTab = (typeof SPECIES_FILTER_TABS)[number];
+
 export const speciesFilterWorkspaceSearchSchema = z.object({
+	tab: z.enum(SPECIES_FILTER_TABS).default("overview").catch("overview"),
+	show: z.enum(SPECIES_SHOW_FILTERS).default("all").catch("all"),
 	page: pageParam,
 	sort: z.enum(SPECIES_FILTER_SORTS).default("species").catch("species"),
 	direction: z.enum(["asc", "desc"]).default("asc").catch("asc"),

@@ -2,50 +2,28 @@ import { InfoTip } from "~/components/ui/info-tip.tsx";
 
 export function SpeciesStatusInfo() {
 	return (
-		<InfoTip label="Species statuses">
+		<InfoTip label="Species overrides">
 			<ul className="space-y-1">
 				<li>
-					<strong>Automatic:</strong> detected when it's likely at this location
-					and time of year.
+					<strong>This week:</strong> what happens to a species heard this week,
+					after the location, rare species and group checks and its override.
+				</li>
+				<li>
+					<strong>Automatic:</strong> no override; the checks decide.
 				</li>
 				<li>
 					<strong>Custom:</strong> once any species is Custom, <em>only</em>{" "}
-					Custom species are detected, and everything else is ignored.
-					Always-detect species are added to that list automatically.
+					Custom species are recorded, and everything else is ignored. Always
+					species are added to that list automatically.
 				</li>
 				<li>
-					<strong>Always detect:</strong> detected all year, even where it's
-					normally unlikely.
+					<strong>Always detect:</strong> recorded all year, whatever the checks
+					say.
 				</li>
 				<li>
 					<strong>Never detect:</strong> never recorded.
 				</li>
 			</ul>
-		</InfoTip>
-	);
-}
-
-export function SpeciesFilterInfo() {
-	return (
-		<InfoTip
-			label="Species Filter"
-			size="default"
-			className="me-0 pointer-coarse:size-9 size-8.5 border-input bg-card min-[400px]:me-0"
-		>
-			<p>
-				BirdNET's model knows thousands of species worldwide. To avoid unlikely
-				matches, each species is checked against the station's location and the
-				time of year, and only species likely to be around are kept. That check
-				is the <strong>Automatic</strong> status. The other statuses change how
-				it applies to one species.
-			</p>
-			<p>
-				<strong>Export</strong> saves the Custom, Always detect and Never detect
-				lists as one file. <strong>Import</strong> replaces all three lists with
-				the ones in a file. <strong>Reset</strong> empties all three, so every
-				species goes back to Automatic, and returns the species groups to their
-				defaults.
-			</p>
 		</InfoTip>
 	);
 }
