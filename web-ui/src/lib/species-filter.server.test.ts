@@ -612,12 +612,19 @@ test("the shipped species_groups.json loads with Birds first and nothing recomme
 			"birds",
 			"wild_mammals",
 			"domestic",
-			"sounds",
+			"human_sounds",
+			"nature_sounds",
 			"insects",
-			"amphibians",
+			"frogs",
+			"toads",
 			"reptiles",
 			"fish",
 		],
+	);
+	assert.equal(
+		groups.length % 2,
+		0,
+		"an even number keeps the two columns level",
 	);
 	assert.equal(
 		groups.some((group) => group.recommended),

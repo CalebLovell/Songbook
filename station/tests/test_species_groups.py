@@ -40,7 +40,8 @@ def test_every_non_human_class_is_in_exactly_one_group():
 def test_group_keys_are_the_contract():
     groups = load_species_groups(MODEL_DIR)
     assert [g.key for g in groups] == [
-        "birds", "wild_mammals", "domestic", "sounds", "insects", "amphibians", "reptiles", "fish"]
+        "birds", "wild_mammals", "domestic", "human_sounds", "nature_sounds", "insects", "frogs", "toads",
+        "reptiles", "fish"]
 
 
 def test_birds_and_wild_mammals_start_on_and_none_is_recommended():
@@ -55,3 +56,10 @@ def test_pets_and_farm_animals_are_apart_from_wild_mammals():
     assert {"Canis familiaris", "Felis catus", "Bos taurus", "Sus scrofa"} <= by_key["domestic"]
     assert {"Canis latrans", "Vulpes vulpes", "Procyon lotor", "Tamias striatus",
             "Odocoileus virginianus"} <= by_key["wild_mammals"]
+
+
+def test_toads_and_frogs_split_by_name():
+    by_key = {g.key: set(g.species) for g in load_species_groups(MODEL_DIR)}
+    assert {"Anaxyrus americanus", "Scaphiopus holbrookii"} <= by_key["toads"]
+    assert {"Pseudacris crucifer", "Lithobates catesbeianus"} <= by_key["frogs"]
+    assert by_key["nature_sounds"] == {"Fire"} and "Music" in by_key["human_sounds"]

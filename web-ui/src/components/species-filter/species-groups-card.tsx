@@ -12,17 +12,14 @@ import {
 
 const TITLE = "Species groups";
 const INTRO = "What kinds of sound to keep, a group at a time.";
-// The group that spans both columns, above the rest.
-const LEAD_GROUP = "birds";
-const LEAD_CLASS = "-mx-page mt-3";
-const COLUMNS_CLASS = "-mx-page grid @5xl:grid-cols-2";
+const COLUMNS_CLASS = "-mx-page mt-3 grid @5xl:grid-cols-2";
 const SECOND_COLUMN_CLASS = "@5xl:border-l";
 const ROW_CLASS = "flex min-w-0 items-center gap-page border-t px-page py-2.5";
 const LABEL_LINE_CLASS = "flex min-w-0 items-center gap-page font-semibold";
 const DESCRIPTION_CLASS = "m-0 @xl:truncate text-muted-foreground text-sm";
 const COUNTS_CLASS =
 	"hidden @xl:inline shrink-0 whitespace-nowrap text-muted-foreground text-sm";
-const SKELETON_ROWS = 7;
+const SKELETON_ROWS = 10;
 const LABEL_WIDTHS = ["w-36", "w-28", "w-32", "w-20", "w-36", "w-44"];
 const DESCRIPTION_WIDTHS = [
 	"w-4/5",
@@ -33,15 +30,15 @@ const DESCRIPTION_WIDTHS = [
 	"w-2/3",
 ];
 
-/** The first half of `items` (rounded down) for the left column, the rest for the right. */
+/** The first half of `items` (rounded up) for the left column, the rest for the right. */
 function halves<T>(items: readonly T[]): [T[], T[]] {
-	const split = Math.floor(items.length / 2);
+	const split = Math.ceil(items.length / 2);
 	return [items.slice(0, split), items.slice(split)];
 }
 
 /**
- * Check 3: one On/Off switch per group. Birds spans both columns; the rest
- * fill the left column first, then the right. `groups` null while loading.
+ * Check 3: one On/Off switch per group, in file order down the left column
+ * and then the right. `groups` null while loading.
  */
 export function SpeciesGroupsCard({
 	groups,
@@ -52,8 +49,6 @@ export function SpeciesGroupsCard({
 }) {
 	const titleId = useId();
 	if (groups?.length === 0) return null;
-	const lead = groups?.find((group) => group.key === LEAD_GROUP);
-	const rest = groups?.filter((group) => group !== lead) ?? null;
 	return (
 		<Card
 			as="section"
@@ -67,14 +62,10 @@ export function SpeciesGroupsCard({
 				titleId={titleId}
 				description={<p className={STEP_DESCRIPTION_CLASS}>{INTRO}</p>}
 			/>
-			{groups === null ? (
-				<>
-					<ul className={LEAD_CLASS}>
-						<SkeletonRow index={0} />
-					</ul>
-					<div className={COLUMNS_CLASS}>
-						{halves(
-							Array.from({ length: SKELETON_ROWS }, (_, index) => index + 1),
+			<div className={COLUMNS_CLASS}>
+				{groups === null
+					? halves(
+							Array.from({ length: SKELETON_ROWS }, (_, index) => index),
 						).map((column, side) => (
 							<ul
 								// biome-ignore lint/suspicious/noArrayIndexKey: two fixed columns
@@ -85,18 +76,8 @@ export function SpeciesGroupsCard({
 									<SkeletonRow key={index} index={index} />
 								))}
 							</ul>
-						))}
-					</div>
-				</>
-			) : (
-				<>
-					{lead ? (
-						<ul className={LEAD_CLASS}>
-							<GroupRow group={lead} onToggle={onToggle} />
-						</ul>
-					) : null}
-					<div className={lead ? COLUMNS_CLASS : `${COLUMNS_CLASS} mt-3`}>
-						{halves(rest ?? []).map((column, side) => (
+						))
+					: halves(groups).map((column, side) => (
 							<ul
 								// biome-ignore lint/suspicious/noArrayIndexKey: two fixed columns
 								key={side}
@@ -107,9 +88,7 @@ export function SpeciesGroupsCard({
 								))}
 							</ul>
 						))}
-					</div>
-				</>
-			)}
+			</div>
 		</Card>
 	);
 }

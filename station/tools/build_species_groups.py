@@ -24,8 +24,8 @@ DOMESTIC = {
     "Ovis aries", "Sus scrofa",
 }
 
-# Order is the order the species filter page shows them in: birds across the top, then the first half of
-# the rest (rounded down) down its left column and the others down its right. `default` is whether a station that never
+# Order is the order the species filter page shows them in: the first half (rounded up) down its left
+# column, the rest down its right. Keep the count even so the columns match. `default` is whether a station that never
 # chose records the group: birds and wild mammals start on.
 GROUPS = [
     {
@@ -51,9 +51,16 @@ GROUPS = [
         "default": False,
     },
     {
-        "key": "sounds",
-        "label": "Human and nature sounds",
-        "description": "Sirens, engines, gunshots, fireworks, music, rain and wind.",
+        "key": "human_sounds",
+        "label": "Human sounds",
+        "description": "Sirens, engines, aircraft, trains, gunshots, fireworks, power tools and music.",
+        "recommended": False,
+        "default": False,
+    },
+    {
+        "key": "nature_sounds",
+        "label": "Nature sounds",
+        "description": "Crackling fire, the one natural sound the model knows.",
         "recommended": False,
         "default": False,
     },
@@ -65,9 +72,16 @@ GROUPS = [
         "default": False,
     },
     {
-        "key": "amphibians",
-        "label": "Frogs and toads",
-        "description": "Spring peepers, chorus frogs, bullfrogs and the rest.",
+        "key": "frogs",
+        "label": "Frogs",
+        "description": "Spring peepers, chorus frogs, bullfrogs, tree frogs and coquis.",
+        "recommended": False,
+        "default": False,
+    },
+    {
+        "key": "toads",
+        "label": "Toads",
+        "description": "American and Fowler's toads, spadefoots and the rest.",
         "recommended": False,
         "default": False,
     },
@@ -88,7 +102,13 @@ GROUPS = [
 ]
 
 
-def group_of(sci: str, taxon: str) -> str | None:
+def is_toad(common: str) -> bool:
+    """Toads by their English name: true toads, midwife and fire-bellied toads, spadefoots."""
+    name = common.lower()
+    return "toad" in name or "spadefoot" in name
+
+
+def group_of(sci: str, taxon: str, common: str = "") -> str | None:
     """The group key a class belongs to; None for humans."""
     if sci in NEVER:
         return None
@@ -97,15 +117,17 @@ def group_of(sci: str, taxon: str) -> str | None:
     if taxon == "Mammalia":
         return "domestic" if sci in DOMESTIC else "wild_mammals"
     if taxon == "Amphibia":
-        return "amphibians"
+        return "toads" if is_toad(common) else "frogs"
     if taxon in ("Insecta", "Arachnida"):
         return "insects"
     if taxon == "Reptilia":
         return "reptiles"
     if taxon == "Actinopterygii":
         return "fish"
-    if taxon in ("Anthropogenic", "Geophony", "Music"):
-        return "sounds"
+    if taxon in ("Anthropogenic", "Music"):
+        return "human_sounds"
+    if taxon == "Geophony":
+        return "nature_sounds"
     raise ValueError(f"No species group for taxon group {taxon!r} ({sci})")
 
 
@@ -113,7 +135,7 @@ def build(labels_csv: Path = LABELS_CSV) -> dict:
     members: dict[str, list[str]] = {g["key"]: [] for g in GROUPS}
     with open(labels_csv, encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
-            key = group_of(row["scientific_name"], row["taxon_group"])
+            key = group_of(row["scientific_name"], row["taxon_group"], row["common_name"])
             if key:
                 members[key].append(row["scientific_name"])
     return {"groups": [{**g, "species": sorted(members[g["key"]])} for g in GROUPS]}

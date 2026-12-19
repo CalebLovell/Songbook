@@ -189,9 +189,11 @@ const GROUPS: SpeciesGroupState[] = [
 	...[
 		"wild_mammals",
 		"domestic",
-		"sounds",
+		"human_sounds",
+		"nature_sounds",
 		"insects",
-		"amphibians",
+		"frogs",
+		"toads",
 		"reptiles",
 		"fish",
 	].map((key, index) => ({
@@ -205,19 +207,30 @@ const GROUPS: SpeciesGroupState[] = [
 	})),
 ];
 
-test("Birds spans both columns above the other groups, with the smaller half on the left", () => {
+test("the groups fill the left column first, then the right, Birds at the top", () => {
 	const section = renderToStaticMarkup(
 		<SpeciesGroupsCard groups={GROUPS} onToggle={() => {}} />,
 	);
 	const lists = section.match(/<ul[\s\S]*?<\/ul>/g) ?? [];
-	assert.equal(lists.length, 3);
-	assert.match(lists[0] ?? "", /Birds/);
+	assert.equal(lists.length, 2);
 	assert.match(lists[0] ?? "", /9,788<\/span> species/);
 	assert.deepEqual(
-		lists.slice(1).map((list) => list.match(/Group \w+/g)),
+		lists.map((list) => list.match(/>(Birds|Group \w+)</g)),
 		[
-			["Group wild_mammals", "Group domestic", "Group sounds"],
-			["Group insects", "Group amphibians", "Group reptiles", "Group fish"],
+			[
+				">Birds<",
+				">Group wild_mammals<",
+				">Group domestic<",
+				">Group human_sounds<",
+				">Group nature_sounds<",
+			],
+			[
+				">Group insects<",
+				">Group frogs<",
+				">Group toads<",
+				">Group reptiles<",
+				">Group fish<",
+			],
 		],
 	);
 	assert.ok(section.indexOf("Species groups") < section.indexOf("Birds"));
@@ -230,7 +243,7 @@ test("a group's switch shows its state and Off is drawn in red", () => {
 		<SpeciesGroupsCard groups={GROUPS} onToggle={() => {}} />,
 	);
 	const rows = section.match(/<li[\s\S]*?<\/li>/g) ?? [];
-	assert.equal(rows.length, 8);
+	assert.equal(rows.length, 10);
 	assert.match(rows[0] ?? "", /aria-checked="true"[^>]*>On</);
 	assert.match(rows[2] ?? "", /aria-checked="true"[^>]*>Off</);
 	assert.match(section, /data-\[state=on\]:text-destructive/);
@@ -253,5 +266,5 @@ test("the groups section is left out without groups and keeps its rows while loa
 	);
 	assert.match(loading, /aria-busy="true"/);
 	assert.match(loading, /Species groups/);
-	assert.equal(loading.match(/<li/g)?.length, 8);
+	assert.equal(loading.match(/<li/g)?.length, 10);
 });

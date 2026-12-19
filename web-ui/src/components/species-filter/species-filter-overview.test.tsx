@@ -115,8 +115,8 @@ test("the loading Overview keeps every card, with shells for the data", () => {
 	assert.equal(html.match(/<section/g)?.length, 4);
 	assert.equal(html.match(/aria-busy="true"/g)?.length, 4);
 	// Every switch sits inside its shell.
-	assert.equal(html.match(/role="radiogroup"/g)?.length, 10);
-	assert.equal(html.match(/class="invisible inline-flex"/g)?.length, 10);
+	assert.equal(html.match(/role="radiogroup"/g)?.length, 12);
+	assert.equal(html.match(/class="invisible inline-flex"/g)?.length, 12);
 	assert.match(html, /Edit overrides/);
 });
 
