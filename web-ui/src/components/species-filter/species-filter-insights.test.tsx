@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import {
+	type InsightRow,
 	LocationInsights,
 	RareInsights,
 	weekLabel,
@@ -15,14 +16,56 @@ import type {
 	SpeciesFilterRow,
 	SpeciesGroupState,
 } from "~/lib/species-filter-data.ts";
+import { TestRouter } from "~/lib/test-router.tsx";
 
-type Row = Pick<SpeciesFilterRow, "sciName" | "comName" | "group" | "week">;
+const heard = (detections: number): SpeciesFilterRow["history"] => ({
+	detections,
+	maxConfidence: null,
+	lastSeen: null,
+	recordings: detections,
+});
 
-const ROWS: Row[] = [
-	{ sciName: "A a", comName: "Robin", group: "birds", week: "allowed" },
-	{ sciName: "B b", comName: "Dickcissel", group: "birds", week: "rare" },
-	{ sciName: "C c", comName: "Coyote", group: "wild_mammals", week: "allowed" },
-	{ sciName: "D d", comName: "Kiwi", group: "birds", week: "away" },
+const ROWS: InsightRow[] = [
+	{
+		sciName: "A a",
+		comName: "Robin",
+		group: "birds",
+		week: "allowed",
+		history: heard(40),
+		outcome: { kind: "recorded", group: "birds" },
+	},
+	{
+		sciName: "B b",
+		comName: "Dickcissel",
+		group: "birds",
+		week: "rare",
+		history: heard(3),
+		outcome: { kind: "rare", minimum: 0.85 },
+	},
+	{
+		sciName: "E e",
+		comName: "Sora",
+		group: "birds",
+		week: "rare",
+		history: heard(0),
+		outcome: { kind: "rare", minimum: 0.85 },
+	},
+	{
+		sciName: "C c",
+		comName: "Coyote",
+		group: "wild_mammals",
+		week: "allowed",
+		history: heard(0),
+		outcome: { kind: "recorded", group: "wild_mammals" },
+	},
+	{
+		sciName: "D d",
+		comName: "Kiwi",
+		group: "birds",
+		week: "away",
+		history: heard(0),
+		outcome: { kind: "away" },
+	},
 ];
 const GROUP = (key: string, label: string): SpeciesGroupState => ({
 	key,
@@ -52,7 +95,7 @@ const WEEK = {
 function html(node: ReactNode): string {
 	return renderToStaticMarkup(
 		<QueryClientProvider client={new QueryClient()}>
-			{node}
+			<TestRouter>{node}</TestRouter>
 		</QueryClientProvider>,
 	);
 }
@@ -71,15 +114,16 @@ test("the location tab counts this week by group and names what changes", () => 
 			onShowSpecies={() => {}}
 		/>,
 	);
-	assert.match(page, /This week · Dec, week 3/);
+	assert.match(page, /Dec, week 3/);
 	assert.match(page, /42\.44° N, 76\.50° W/);
-	// Birds counts the rare one too; Insects has none, so no tile.
-	assert.match(page, /data-group="birds"[^>]*><span[^>]*>2</);
-	assert.match(page, /data-group="wild_mammals"[^>]*><span[^>]*>1</);
+	assert.match(page, /href="\/station"/);
+	// Birds counts the rare ones too; Insects has none, so no bar.
+	assert.match(page, /data-group="birds".*?>3<\/span><\/li>/);
+	assert.match(page, /data-group="wild_mammals".*?>1<\/span><\/li>/);
 	assert.doesNotMatch(page, /data-group="insects"/);
-	assert.match(page, /Gone since last week.*Kiwi/);
-	assert.match(page, /Leaving next week.*Dickcissel/);
-	assert.doesNotMatch(page, /New this week/);
+	assert.match(page, /Left \(1\):.*Kiwi/);
+	assert.match(page, /Leaving \(1\):.*Dickcissel/);
+	assert.doesNotMatch(page, /Arrived \(/);
 	assert.match(page, /Birds possible here, week by week/);
 });
 
@@ -91,13 +135,20 @@ test("the rare tab shows both bars and lists only the rare species", () => {
 			minimum={0.7}
 			rareMinimum={0.85}
 			onShowSpecies={() => {}}
+			onShowUnusual={() => {}}
 		/>,
 	);
-	assert.match(page, /70% or more/);
-	assert.match(page, /85% or more/);
-	assert.match(page, /Unusual here this week · 1/);
+	assert.match(page.replaceAll("<!-- -->", ""), /saved from 70%/);
+	assert.match(page.replaceAll("<!-- -->", ""), /saved\s+from 85%/);
+	assert.match(
+		page.replaceAll("<!-- -->", ""),
+		/Heard at 77%, a Robin would be saved this week and a\s*Dickcissel would be held back/,
+	);
+	assert.match(page.replaceAll("<!-- -->", ""), />2 species</);
+	// Only the unusual ones the station has heard are listed.
 	assert.match(page, />Dickcissel</);
-	assert.doesNotMatch(page, />Robin</);
+	assert.doesNotMatch(page, />Sora</);
+	assert.match(page.replaceAll("<!-- -->", ""), /See all 2 in Species/);
 });
 
 test("without a location the tabs say how to set one", () => {
@@ -109,7 +160,7 @@ test("without a location the tabs say how to set one", () => {
 			onShowSpecies={() => {}}
 		/>,
 	);
-	assert.match(page, /Set the station&#x27;s location in Settings/);
+	assert.match(page, /Set the station&#x27;s location on Station Health/);
 	assert.match(
 		html(
 			<RareInsights
@@ -118,6 +169,7 @@ test("without a location the tabs say how to set one", () => {
 				minimum={0.7}
 				rareMinimum={0.85}
 				onShowSpecies={() => {}}
+				onShowUnusual={() => {}}
 			/>,
 		),
 		/aria-busy="true"/,

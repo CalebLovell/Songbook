@@ -1,5 +1,18 @@
+import {
+	Bird,
+	Bug,
+	Dog,
+	Droplets,
+	Fish,
+	type LucideIcon,
+	PawPrint,
+	Siren,
+	Squirrel,
+	Turtle,
+} from "lucide-react";
 import { useId } from "react";
 
+import { SpeciesImage } from "~/components/species-image.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { Count } from "~/components/ui/count.tsx";
 import { ShellSized, ShellText } from "~/components/ui/shell.tsx";
@@ -15,6 +28,30 @@ const DESCRIPTION_CLASS = "m-0 truncate text-muted-foreground text-sm";
 const COUNTS_CLASS =
 	"hidden @xl:inline shrink-0 whitespace-nowrap text-muted-foreground text-sm";
 const SKELETON_ROWS = 8;
+// Paintings shown per group, overlapping in a fixed-width strip so the names
+// line up whether a group has three, one or none.
+const PICTURES_SHOWN = 3;
+const PICTURES_CLASS = "hidden @md:flex w-24 shrink-0 items-center";
+const PICTURE_CLASS =
+	"flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-surface [&+&]:-ml-3";
+
+// Groups without paintings show a plain icon in the same circle.
+const GROUP_ICONS: Record<string, LucideIcon> = {
+	birds: Bird,
+	wild_mammals: Squirrel,
+	domestic: Dog,
+	human_nature: Siren,
+	insects: Bug,
+	frogs_toads: Droplets,
+	reptiles: Turtle,
+	fish: Fish,
+};
+
+export type GroupPicture = {
+	sciName: string;
+	comName: string;
+	imageUrl: string;
+};
 const LABEL_WIDTHS = ["w-36", "w-28", "w-32", "w-20", "w-36", "w-44"];
 const DESCRIPTION_WIDTHS = [
 	"w-4/5",
@@ -37,9 +74,12 @@ function halves<T>(items: readonly T[]): [T[], T[]] {
  */
 export function SpeciesGroupsCard({
 	groups,
+	pictures,
 	onToggle,
 }: {
 	groups: readonly SpeciesGroupState[] | null;
+	/** By group key: painted species, the station's most heard first. */
+	pictures?: ReadonlyMap<string, readonly GroupPicture[]>;
 	onToggle: (group: SpeciesGroupState, on: boolean) => void;
 }) {
 	if (groups?.length === 0) return null;
@@ -78,7 +118,12 @@ export function SpeciesGroupsCard({
 								)}
 							>
 								{column.map((group) => (
-									<GroupRow key={group.key} group={group} onToggle={onToggle} />
+									<GroupRow
+										key={group.key}
+										group={group}
+										pictures={pictures?.get(group.key) ?? []}
+										onToggle={onToggle}
+									/>
 								))}
 							</ul>
 						))}
@@ -95,16 +140,50 @@ export function countUnit(
 	return group.species === 1 ? "sound" : "sounds";
 }
 
+function GroupPictures({
+	groupKey,
+	pictures,
+}: {
+	groupKey: string;
+	pictures: readonly GroupPicture[];
+}) {
+	const shown = pictures.slice(0, PICTURES_SHOWN);
+	const Icon = GROUP_ICONS[groupKey] ?? PawPrint;
+	return (
+		<div aria-hidden="true" className={PICTURES_CLASS}>
+			{shown.length === 0 ? (
+				<span className={cn(PICTURE_CLASS, "text-muted-foreground")}>
+					<Icon className="size-5" strokeWidth={1.75} />
+				</span>
+			) : (
+				shown.map((picture) => (
+					<span key={picture.sciName} className={PICTURE_CLASS}>
+						<SpeciesImage
+							imageUrl={picture.imageUrl}
+							alt=""
+							title={picture.comName}
+							glyphClassName="size-5"
+						/>
+					</span>
+				))
+			)}
+		</div>
+	);
+}
+
 function GroupRow({
 	group,
+	pictures,
 	onToggle,
 }: {
 	group: SpeciesGroupState;
+	pictures: readonly GroupPicture[];
 	onToggle: (group: SpeciesGroupState, on: boolean) => void;
 }) {
 	const labelId = useId();
 	return (
 		<li className={ROW_CLASS} data-group={group.key}>
+			<GroupPictures groupKey={group.key} pictures={pictures} />
 			<div className="min-w-0 flex-1">
 				<div className={LABEL_LINE_CLASS}>
 					<span id={labelId} className="truncate">
@@ -130,6 +209,11 @@ function GroupRow({
 function SkeletonRow({ index }: { index: number }) {
 	return (
 		<li aria-hidden="true" className={ROW_CLASS}>
+			<div className={PICTURES_CLASS}>
+				<ShellSized className="rounded-full">
+					<span className={PICTURE_CLASS} />
+				</ShellSized>
+			</div>
 			<div className="min-w-0 flex-1">
 				<ShellText
 					className="font-semibold"

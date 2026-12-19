@@ -15,6 +15,7 @@ import {
 import { SpeciesFilterPage } from "~/components/species-filter/species-filter-page.tsx";
 import type { SpeciesFilterPageData } from "~/lib/species-filter-data.ts";
 import { speciesFilterWorkspaceSearchSchema } from "~/lib/species-filter-workspace.ts";
+import { TestRouter } from "~/lib/test-router.tsx";
 
 const READY: OverviewData = {
 	locationFilter: true,
@@ -171,11 +172,13 @@ function page(url: string, data: SpeciesFilterPageData | null = PAGE) {
 	);
 	return renderToStaticMarkup(
 		<QueryClientProvider client={new QueryClient()}>
-			<SpeciesFilterPage
-				initialData={data ?? undefined}
-				search={search}
-				onSearchChange={() => {}}
-			/>
+			<TestRouter>
+				<SpeciesFilterPage
+					initialData={data ?? undefined}
+					search={search}
+					onSearchChange={() => {}}
+				/>
+			</TestRouter>
 		</QueryClientProvider>,
 	);
 }
@@ -183,12 +186,9 @@ function page(url: string, data: SpeciesFilterPageData | null = PAGE) {
 test("the page opens on the Location tab, with the four tabs in check order", () => {
 	const html = page("");
 	assert.match(html, /aria-checked="true"[^>]*aria-label="Location"/);
-	const tabs = [
-		"Location",
-		"Rare species check",
-		"Species groups",
-		"Species overrides",
-	].map((label) => html.indexOf(`aria-label="${label}"`));
+	const tabs = ["Location", "Rarity", "Groups", "Species"].map((label) =>
+		html.indexOf(`aria-label="${label}"`),
+	);
 	assert.ok(tabs.every((index) => index > 0));
 	assert.deepEqual(
 		[...tabs].sort((a, b) => a - b),
@@ -208,7 +208,7 @@ test("each check has its own tab", () => {
 
 test("the Species overrides tab shows search, sort, Show and the table with its legend", () => {
 	const html = page("tab=species");
-	assert.match(html, /aria-checked="true"[^>]*aria-label="Species overrides"/);
+	assert.match(html, /aria-checked="true"[^>]*aria-label="Species"/);
 	assert.match(html, /aria-label="Reset everything"/);
 	assert.match(html, /Search…/);
 	assert.match(html, /aria-label="Show species"/);
@@ -235,7 +235,7 @@ test("Show narrows the table to that outcome", () => {
 
 test("the loading page keeps the tabs and the tab's card", () => {
 	const html = page("", null);
-	assert.match(html, /aria-label="Species overrides"/);
+	assert.match(html, /aria-label="Species"/);
 	// The Location tab: its switch card plus the map, week and chart shells.
 	assert.equal(html.match(/<section aria-busy="true"/g)?.length, 4);
 });

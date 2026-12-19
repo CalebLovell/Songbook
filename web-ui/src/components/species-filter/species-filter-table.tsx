@@ -1,8 +1,12 @@
 import {
 	type CSSProperties,
 	type ReactNode,
+	type RefObject,
 	type SyntheticEvent,
+	useEffect,
 	useId,
+	useRef,
+	useState,
 } from "react";
 import { IndexDot, TABLE_INDEX_FLOOR } from "~/components/index-dot.tsx";
 import { Badge } from "~/components/ui/badge.tsx";
@@ -106,9 +110,9 @@ const CELL_GAP = "px-cell";
 const NAME_CELL = "min-w-0 @max-xl:py-1.5";
 const STATUS_EDGE = "pr-page-end";
 // The last column shown gets the card's end padding: This week on phones,
-// Override until Count appears, then Count.
+// Override from there up.
 const WEEK_EDGE = "@max-xl:pr-page-end";
-const OVERRIDE_EDGE = "@max-[54rem]:pr-page-end";
+const OVERRIDE_EDGE = "pr-page-end";
 const COLUMN_VISIBILITY: Record<string, string> = {
 	scientific: "hidden @min-[54rem]:block",
 	count: "hidden @min-[54rem]:block",
@@ -118,14 +122,16 @@ const GRID_ROW = "col-span-full grid grid-cols-subgrid items-center";
 const BODY_ROW_HEIGHT = "min-h-[calc(1.75rem+1rem+1px)]";
 export const STATUS_CHIP =
 	"border-0 px-2.5 py-1.5 font-semibold leading-none ring-1 ring-current/20 ring-inset";
-// Text reads left to right (name, scientific name, This week, Override, all
-// left-aligned) and the one number, Count, closes the row right-aligned.
-// Narrow: name and This week; then Override; widest, scientific name and Count too.
+// Names first, then what happens this week, how often the station has heard
+// it, and last the override the owner sets. Narrow: name and This week; then
+// Override; widest, scientific name and Count too. The names share the spare
+// room with This week, so the short columns aren't pushed to the far edge.
 const COLUMN_GRID = {
 	"--cols-sm": "max-content max-content minmax(0, 1fr) max-content",
-	"--cols-md": "max-content max-content minmax(0, 1fr) max-content max-content",
+	"--cols-md":
+		"max-content max-content minmax(0, 1.5fr) minmax(max-content, 1fr) max-content",
 	"--cols-lg":
-		"max-content max-content repeat(2, minmax(0, 1fr)) max-content max-content max-content",
+		"max-content max-content minmax(0, 1.4fr) minmax(0, 1fr) minmax(max-content, 1fr) max-content max-content",
 } as CSSProperties;
 
 const SORT_LABELS: Record<SpeciesSortKey, string> = {
@@ -235,6 +241,27 @@ export function outcomePresentation(
 	}
 }
 
+// The header and body keep a scrollbar's room only while the body scrolls,
+// so a short list runs to the card's edge instead of stopping short of it.
+function useScrollsVertically(
+	ref: RefObject<HTMLElement | null>,
+	content: unknown,
+): boolean {
+	const [scrolls, setScrolls] = useState(false);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: content changes the body's height
+	useEffect(() => {
+		const element = ref.current;
+		if (!element) return;
+		const measure = () =>
+			setScrolls(element.scrollHeight > element.clientHeight + 1);
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(element);
+		return () => observer.disconnect();
+	}, [ref, content]);
+	return scrolls;
+}
+
 export function SpeciesFilterTable({
 	rows,
 	page,
@@ -262,6 +289,9 @@ export function SpeciesFilterTable({
 	const firstIndex = (page - 1) * SPECIES_FILTER_PAGE_SIZE + 1;
 	const lastIndex = firstIndex + (rows?.length ?? SPECIES_FILTER_PAGE_SIZE) - 1;
 
+	const bodyRef = useRef<HTMLTableSectionElement>(null);
+	const scrolls = useScrollsVertically(bodyRef, rows);
+	const gutter = scrolls ? "scrollbar-gutter-stable" : undefined;
 	const rowsForClick = useShiftClickRange(selected.size > 0);
 	const actionsId = useId();
 	const selectAllId = useId();
@@ -320,7 +350,10 @@ export function SpeciesFilterTable({
 			>
 				<TableHeader
 					role="rowgroup"
-					className="scrollbar-gutter-stable col-span-full grid grid-cols-subgrid overflow-hidden border-b bg-surface-strong [&_th]:h-auto [&_th]:py-0 [&_th]:leading-none [&_th_button]:leading-none [&_tr]:h-11 [&_tr]:border-none"
+					className={cn(
+						gutter,
+						"col-span-full grid grid-cols-subgrid overflow-hidden border-b bg-surface-strong [&_th]:h-auto [&_th]:py-0 [&_th]:leading-none [&_th_button]:leading-none [&_tr]:h-11 [&_tr]:border-none",
+					)}
 				>
 					<TableRow role="row" className={GRID_ROW}>
 						<TableHead
@@ -365,8 +398,8 @@ export function SpeciesFilterTable({
 						>
 							This week
 						</TableHead>
-						{sortHeading("status", OVERRIDE_EDGE)}
-						{sortHeading("count", cn(STATUS_EDGE, "text-right"))}
+						{sortHeading("count", "text-right")}
+						{sortHeading("status", STATUS_EDGE)}
 						<TableHead
 							role="columnheader"
 							className={cn(
@@ -390,7 +423,11 @@ export function SpeciesFilterTable({
 					role="rowgroup"
 					aria-busy={rows === null || undefined}
 					data-scroll-reset=""
-					className="scrollbar-gutter-stable col-span-full grid min-h-0 grid-cols-subgrid content-start overflow-y-auto"
+					ref={bodyRef}
+					className={cn(
+						gutter,
+						"col-span-full grid min-h-0 grid-cols-subgrid content-start overflow-y-auto",
+					)}
 				>
 					{rows === null
 						? Array.from({ length: SPECIES_FILTER_PAGE_SIZE }, (_, index) => (
@@ -471,6 +508,17 @@ export function SpeciesFilterTable({
 									role="cell"
 									className={cn(
 										CELL_GAP,
+										COLUMN_VISIBILITY.count,
+										"text-right tabular-nums",
+										!row.history.detections && "text-muted-foreground",
+									)}
+								>
+									{row.history.detections.toLocaleString()}
+								</TableCell>
+								<TableCell
+									role="cell"
+									className={cn(
+										CELL_GAP,
 										OVERRIDE_EDGE,
 										COLUMN_VISIBILITY.status,
 									)}
@@ -481,18 +529,6 @@ export function SpeciesFilterTable({
 									>
 										{presentation.label}
 									</Badge>
-								</TableCell>
-								<TableCell
-									role="cell"
-									className={cn(
-										CELL_GAP,
-										STATUS_EDGE,
-										COLUMN_VISIBILITY.count,
-										"text-right tabular-nums",
-										!row.history.detections && "text-muted-foreground",
-									)}
-								>
-									{row.history.detections.toLocaleString()}
 								</TableCell>
 							</TableRow>
 						);
@@ -593,6 +629,12 @@ function SkeletonRow({
 			</TableCell>
 			<TableCell
 				role="cell"
+				className={cn(CELL_GAP, COLUMN_VISIBILITY.count, "text-right")}
+			>
+				<ShellText barClassName="right-0 left-auto w-10" />
+			</TableCell>
+			<TableCell
+				role="cell"
 				className={cn(CELL_GAP, OVERRIDE_EDGE, COLUMN_VISIBILITY.status)}
 			>
 				<ShellSized className="rounded-full">
@@ -600,17 +642,6 @@ function SkeletonRow({
 						Automatic
 					</Badge>
 				</ShellSized>
-			</TableCell>
-			<TableCell
-				role="cell"
-				className={cn(
-					CELL_GAP,
-					STATUS_EDGE,
-					COLUMN_VISIBILITY.count,
-					"text-right",
-				)}
-			>
-				<ShellText barClassName="right-0 left-auto w-10" />
 			</TableCell>
 		</TableRow>
 	);

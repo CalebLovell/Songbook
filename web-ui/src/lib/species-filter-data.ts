@@ -397,6 +397,7 @@ export const SPECIES_SHOW_FILTERS = [
 	"all",
 	"recorded",
 	"not-recorded",
+	"unusual",
 	"overrides",
 ] as const;
 
@@ -414,11 +415,15 @@ const DROPPED_OUTCOMES = new Set<SpeciesOutcome["kind"]>([
 	"away",
 ]);
 
-/** Recorded counts a rare species, which is kept with a clear enough call. */
+/**
+ * Recorded counts a rare species, which is kept with a clear enough call.
+ * Unusual is every species rare here this week, whether its group is on or not.
+ */
 export function speciesMatchesShow(
 	outcome: SpeciesOutcome,
 	status: SpeciesStatus,
 	show: SpeciesShowFilter,
+	week: SpeciesWeekPresence | null = null,
 ): boolean {
 	switch (show) {
 		case "all":
@@ -427,6 +432,8 @@ export function speciesMatchesShow(
 			return RECORDED_OUTCOMES.has(outcome.kind);
 		case "not-recorded":
 			return DROPPED_OUTCOMES.has(outcome.kind);
+		case "unusual":
+			return week === "rare";
 		case "overrides":
 			return status !== "automatic";
 	}

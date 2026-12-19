@@ -81,7 +81,7 @@ GROUPS = [
     {
         "key": "fish",
         "label": "Fish",
-        "description": "Drums, croakers, toadfish, catfish, etc.",
+        "description": "Catfish, carp, eels, snappers, groupers, etc.",
         "recommended": False,
         "default": False,
     },

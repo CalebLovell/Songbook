@@ -27,6 +27,7 @@ import { SelectionBar } from "~/components/ui/selection-bar.tsx";
 import { toast } from "~/components/ui/toaster.tsx";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group.tsx";
 import { EMPTY } from "~/lib/empty-messages.ts";
+import { illustrationUrlFor } from "~/lib/illustrations.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
 import {
 	enabledGroupsWith,
@@ -68,7 +69,10 @@ import {
 	type SpeciesFilterViewRow,
 	sortSpeciesFilterRows,
 } from "./species-filter-table.tsx";
-import { SpeciesGroupsCard } from "./species-groups-card.tsx";
+import {
+	type GroupPicture,
+	SpeciesGroupsCard,
+} from "./species-groups-card.tsx";
 
 const TOOLBAR_CLASS =
 	"flex @min-[38rem]:flex-row flex-col @min-[38rem]:items-center @min-[38rem]:justify-between gap-page";
@@ -79,15 +83,16 @@ const SEARCH_ROW_CLASS =
 // Full names, and the short ones a phone shows so all four fit on one line.
 const TAB_LABELS: Record<SpeciesFilterTab, [string, string]> = {
 	location: ["Location", "Location"],
-	rare: ["Rare species check", "Rarity"],
-	groups: ["Species groups", "Groups"],
-	species: ["Species overrides", "Overrides"],
+	rare: ["Rarity", "Rarity"],
+	groups: ["Groups", "Groups"],
+	species: ["Species", "Species"],
 };
 
 const SHOW_OPTIONS: { value: SpeciesShowFilter; label: string }[] = [
 	{ value: "all", label: "All" },
 	{ value: "recorded", label: "Recorded" },
 	{ value: "not-recorded", label: "Not recorded" },
+	{ value: "unusual", label: "Unusual here" },
 	{ value: "overrides", label: "Overrides" },
 ];
 const TABLE_CARD_CLASS =
@@ -514,10 +519,28 @@ export function SpeciesFilterPage({
 		weekState,
 		whitelisted,
 	]);
+
+	// A few paintings per group, the station's most heard first.
+	const groupPictures = useMemo(() => {
+		const byGroup = new Map<string, GroupPicture[]>();
+		const heard = [...installed].sort(
+			(a, b) => b.history.detections - a.history.detections,
+		);
+		for (const row of heard) {
+			if (!row.group) continue;
+			const list = byGroup.get(row.group) ?? [];
+			if (list.length >= 3) continue;
+			const imageUrl = illustrationUrlFor(row.sciName);
+			if (!imageUrl) continue;
+			list.push({ sciName: row.sciName, comName: row.comName, imageUrl });
+			byGroup.set(row.group, list);
+		}
+		return byGroup;
+	}, [installed]);
 	const shown = useMemo(
 		() =>
 			viewRows.filter((row) =>
-				speciesMatchesShow(row.outcome, row.status, search.show),
+				speciesMatchesShow(row.outcome, row.status, search.show, row.week),
 			),
 		[search.show, viewRows],
 	);
@@ -755,12 +778,23 @@ export function SpeciesFilterPage({
 					minimum={initialData?.minimum ?? 0.7}
 					rareMinimum={rareMinimum}
 					onShowSpecies={showSpecies}
+					onShowUnusual={() => {
+						setSelected(new Set());
+						onSearchChange({
+							...search,
+							tab: "species",
+							page: 1,
+							query: "",
+							show: "unusual",
+						});
+					}}
 				/>
 			) : null}
 
 			{search.tab === "groups" ? (
 				<SpeciesGroupsCard
 					groups={overview?.groups ?? null}
+					pictures={groupPictures}
 					onToggle={proposeGroup}
 				/>
 			) : null}
