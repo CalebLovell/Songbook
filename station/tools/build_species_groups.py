@@ -38,7 +38,7 @@ GROUPS = [
     },
     {
         "key": "domestic",
-        "label": "Domestic animals",
+        "label": "Domestic mammals",
         "description": "Dogs, cats, cattle, horses, goats, sheep and pigs.",
         "recommended": False,
         "default": False,

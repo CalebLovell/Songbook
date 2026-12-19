@@ -611,7 +611,7 @@ test("the shipped species_groups.json loads with Wild mammals recommended first"
 		],
 	);
 	assert.equal(groups[0]?.recommended, true);
-	assert.equal(groups[1]?.label, "Domestic animals");
+	assert.equal(groups[1]?.label, "Domestic mammals");
 	assert.deepEqual(
 		groups.filter((group) => group.default).map((group) => group.key),
 		["wild_mammals"],
