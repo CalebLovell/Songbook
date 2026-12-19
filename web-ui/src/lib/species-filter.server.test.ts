@@ -758,12 +758,12 @@ test("rows carry their group and this week's standing from the station's week li
 		};
 		const page = await loadSpeciesFilterPage(dependencies);
 		assert.equal(page.modelSpecies, 3);
-		assert.deepEqual(page.week, {
-			state: "ready",
-			week: 47,
-			possible: 2,
-			rare: 1,
-		});
+		assert.ok(page.week.state === "ready");
+		const { state, week, possible, rare } = page.week;
+		assert.deepEqual(
+			{ state, week, possible, rare },
+			{ state: "ready", week: 47, possible: 2, rare: 1 },
+		);
 		assert.deepEqual(
 			page.rows.map(({ sciName, group, week }) => ({ sciName, group, week })),
 			[

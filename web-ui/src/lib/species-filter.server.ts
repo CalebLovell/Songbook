@@ -459,6 +459,7 @@ export async function loadSpeciesFilterPage(
 		groups,
 		locationFilter: configSwitch(config[LOCATION_FILTER_KEY]),
 		rareSpeciesCheck: configSwitch(config[RARE_SPECIES_CHECK_KEY]),
+		minimum: configNumber(config.CONFIDENCE, DEFAULT_CONFIDENCE),
 		rareMinimum: Math.max(
 			configNumber(config.CONFIDENCE, DEFAULT_CONFIDENCE),
 			RARE_CONFIDENCE,

@@ -49,6 +49,22 @@ export type SpeciesFilterWeek =
 			possible: number;
 			/** Of those, how many are rare here this week. */
 			rare: number;
+			/** Where the lists were worked out for. */
+			latitude: number;
+			longitude: number;
+			/** Birds possible here and, of those, rare here, for each of the 48 weeks. */
+			year: { birds: number[]; rareBirds: number[] };
+			/** Scientific names, by common name, that change between weeks. */
+			changes: {
+				/** Here this week, not last week. */
+				arrived: string[];
+				/** Here last week, not this week. */
+				gone: string[];
+				/** Not here this week, here next week. */
+				arriving: string[];
+				/** Here this week, not next week. */
+				leaving: string[];
+			};
 	  };
 
 // A group switches a whole class of sounds on or off at once
@@ -81,6 +97,8 @@ export type SpeciesFilterPageData = {
 	locationFilter: boolean;
 	/** RARE_SPECIES_CHECK: species rare here this week need a clearer call. */
 	rareSpeciesCheck: boolean;
+	/** The score a species needs to be saved (CONFIDENCE), 0–1. */
+	minimum: number;
 	/** The score a rare species needs, 0–1. */
 	rareMinimum: number;
 	/** Species the model knows, people left out; null when its labels can't be read. */

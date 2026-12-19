@@ -72,13 +72,25 @@ export function rareDescription(
 	}
 }
 
+/** A typical ready week, for loading shells and tests. */
+export const SAMPLE_WEEK: Extract<SpeciesFilterWeek, { state: "ready" }> = {
+	state: "ready",
+	week: 1,
+	possible: 272,
+	rare: 92,
+	latitude: 0,
+	longitude: 0,
+	year: { birds: Array(48).fill(0), rareBirds: Array(48).fill(0) },
+	changes: { arrived: [], gone: [], arriving: [], leaving: [] },
+};
+
 // Typical lines for the loading shells, so they wrap like the real ones.
 const LOCATION_SAMPLE = locationDescription({
-	week: { state: "ready", week: 1, possible: 272, rare: 92 },
+	week: SAMPLE_WEEK,
 	modelSpecies: 11_724,
 });
 const RARE_SAMPLE = rareDescription({
-	week: { state: "ready", week: 1, possible: 272, rare: 92 },
+	week: SAMPLE_WEEK,
 	locationFilter: true,
 	rareMinimum: 0.85,
 });

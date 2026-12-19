@@ -10,6 +10,7 @@ import {
 	locationDescription,
 	type OverviewData,
 	rareDescription,
+	SAMPLE_WEEK,
 } from "~/components/species-filter/species-filter-overview.tsx";
 import { SpeciesFilterPage } from "~/components/species-filter/species-filter-page.tsx";
 import type { SpeciesFilterPageData } from "~/lib/species-filter-data.ts";
@@ -20,7 +21,7 @@ const READY: OverviewData = {
 	rareSpeciesCheck: false,
 	rareMinimum: 0.85,
 	modelSpecies: 11_724,
-	week: { state: "ready", week: 3, possible: 272, rare: 92 },
+	week: { ...SAMPLE_WEEK, week: 3 },
 	groups: [
 		{
 			key: "birds",
@@ -158,9 +159,10 @@ const PAGE: SpeciesFilterPageData = {
 	],
 	locationFilter: true,
 	rareSpeciesCheck: true,
+	minimum: 0.7,
 	rareMinimum: 0.85,
 	modelSpecies: 3,
-	week: { state: "ready", week: 48, possible: 3, rare: 1 },
+	week: { ...SAMPLE_WEEK, week: 48, possible: 3, rare: 1 },
 };
 
 function page(url: string, data: SpeciesFilterPageData | null = PAGE) {
@@ -234,5 +236,6 @@ test("Show narrows the table to that outcome", () => {
 test("the loading page keeps the tabs and the tab's card", () => {
 	const html = page("", null);
 	assert.match(html, /aria-label="Species overrides"/);
-	assert.equal(html.match(/<section aria-busy="true"/g)?.length, 1);
+	// The Location tab: its switch card plus the map, week and chart shells.
+	assert.equal(html.match(/<section aria-busy="true"/g)?.length, 4);
 });

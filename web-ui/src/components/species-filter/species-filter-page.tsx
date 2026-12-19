@@ -52,6 +52,7 @@ import { speciesFuse } from "~/lib/species-fuse.ts";
 import { useAnnounceChange } from "~/lib/use-announce-change.ts";
 import { errorMessage } from "~/lib/utils.ts";
 import { UnmatchedEntriesInfo } from "./species-filter-info.tsx";
+import { LocationInsights, RareInsights } from "./species-filter-insights.tsx";
 import {
 	CHECK_TITLES,
 	CheckCard,
@@ -691,6 +692,11 @@ export function SpeciesFilterPage({
 		: null;
 	const onSpecies = search.tab === "species";
 
+	function showSpecies(name: string) {
+		setSelected(new Set());
+		onSearchChange({ ...search, tab: "species", page: 1, query: name });
+	}
+
 	function sortBy(sort: SpeciesFilterWorkspaceSearch["sort"]) {
 		setSelected(new Set());
 		onSearchChange(nextSpeciesFilterSort(search, sort));
@@ -731,6 +737,25 @@ export function SpeciesFilterPage({
 
 			{search.tab === "location" || search.tab === "rare" ? (
 				<CheckCard check={search.tab} data={overview} onCheck={proposeCheck} />
+			) : null}
+
+			{search.tab === "location" ? (
+				<LocationInsights
+					week={overview?.week ?? null}
+					rows={viewRows}
+					groups={overview?.groups ?? []}
+					onShowSpecies={showSpecies}
+				/>
+			) : null}
+
+			{search.tab === "rare" ? (
+				<RareInsights
+					week={overview?.week ?? null}
+					rows={viewRows}
+					minimum={initialData?.minimum ?? 0.7}
+					rareMinimum={rareMinimum}
+					onShowSpecies={showSpecies}
+				/>
 			) : null}
 
 			{search.tab === "groups" ? (

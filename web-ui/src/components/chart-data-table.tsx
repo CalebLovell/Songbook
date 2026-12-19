@@ -1,10 +1,12 @@
 export function ChartDataTable({
 	caption,
 	bucketHeading,
+	valueHeading = "Detections",
 	rows,
 }: {
 	caption: string;
 	bucketHeading: string;
+	valueHeading?: string;
 	rows: { label: string; count: number }[];
 }) {
 	return (
@@ -13,7 +15,7 @@ export function ChartDataTable({
 			<thead>
 				<tr>
 					<th scope="col">{bucketHeading}</th>
-					<th scope="col">Detections</th>
+					<th scope="col">{valueHeading}</th>
 				</tr>
 			</thead>
 			<tbody>

@@ -247,7 +247,84 @@ export function weekSummary({
 			presence.set(row.sciName, "rare");
 		} else presence.set(row.sciName, "allowed");
 	}
-	return { week: { state: "ready", week, possible, rare }, presence };
+	return {
+		week: {
+			state: "ready",
+			week,
+			possible,
+			rare,
+			latitude: weeks.lat,
+			longitude: weeks.lon,
+			year: yearCounts(weeks, species),
+			changes: weekChanges(weeks, species, week),
+		},
+		presence,
+	};
+}
+
+const BIRDS = "Aves";
+
+/** Birds possible here, and of those rare here, for each of the 48 weeks. */
+export function yearCounts(
+	weeks: LocationWeeks,
+	species: readonly ModelSpecies[],
+): { birds: number[]; rareBirds: number[] } {
+	const birdIds = new Set(
+		species
+			.filter((row) => row.taxonGroup === BIRDS)
+			.map((row) => row.birdnetId),
+	);
+	const birds: number[] = [];
+	const rareBirds: number[] = [];
+	for (let index = 0; index < WEEKS; index += 1) {
+		const allowed = weeks.weeks[index] ?? new Set<string>();
+		const likely = weeks.likely[index] ?? new Set<string>();
+		let count = 0;
+		let rare = 0;
+		for (const id of allowed) {
+			if (!birdIds.has(id)) continue;
+			count += 1;
+			if (!likely.has(id)) rare += 1;
+		}
+		birds.push(count);
+		rareBirds.push(rare);
+	}
+	return { birds, rareBirds };
+}
+
+/** Species that come and go around `week`, by common name; the year wraps. */
+export function weekChanges(
+	weeks: LocationWeeks,
+	species: readonly ModelSpecies[],
+	week: number,
+): {
+	arrived: string[];
+	gone: string[];
+	arriving: string[];
+	leaving: string[];
+} {
+	const byId = new Map<string, ModelSpecies>();
+	for (const row of species) {
+		if (row.sciName !== PEOPLE && !byId.has(row.birdnetId)) {
+			byId.set(row.birdnetId, row);
+		}
+	}
+	const at = (offset: number) =>
+		weeks.weeks[(week - 1 + offset + WEEKS) % WEEKS] ?? new Set<string>();
+	const [last, now, next] = [at(-1), at(0), at(1)];
+	const only = (from: Set<string>, without: Set<string>) =>
+		[...from]
+			.filter((id) => !without.has(id))
+			.map((id) => byId.get(id))
+			.filter((row): row is ModelSpecies => row !== undefined)
+			.sort((a, b) => a.comName.localeCompare(b.comName))
+			.map((row) => row.sciName);
+	return {
+		arrived: only(now, last),
+		gone: only(last, now),
+		arriving: only(next, now),
+		leaving: only(now, next),
+	};
 }
 
 /** Species the model knows, people left out. */

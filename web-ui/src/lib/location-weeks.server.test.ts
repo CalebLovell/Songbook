@@ -161,11 +161,30 @@ test("a week sorts each species into allowed, rare here, or not around", () => {
 		geomodelIds: GEO_IDS,
 		week: 47,
 	});
-	assert.deepEqual(summary.week, {
+	assert.ok(summary.week.state === "ready");
+	const { year, changes, ...counts } = summary.week;
+	assert.deepEqual(counts, {
 		state: "ready",
 		week: 47,
 		possible: 3,
 		rare: 1,
+		latitude: 42.5,
+		longitude: -71.25,
+	});
+	// Robin all year; Pine Warbler, rare here, only in week 47.
+	assert.deepEqual(
+		year.birds,
+		Array.from({ length: 48 }, (_, index) => (index === 46 ? 2 : 1)),
+	);
+	assert.deepEqual(
+		year.rareBirds,
+		Array.from({ length: 48 }, (_, index) => (index === 46 ? 1 : 0)),
+	);
+	assert.deepEqual(changes, {
+		arrived: ["Setophaga pinus"],
+		gone: [],
+		arriving: [],
+		leaving: ["Setophaga pinus"],
 	});
 	assert.deepEqual(Object.fromEntries(summary.presence), {
 		"Turdus migratorius": "allowed",
