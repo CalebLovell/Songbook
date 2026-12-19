@@ -31,81 +31,61 @@ GROUPS = [
     {
         "key": "birds",
         "label": "Birds",
-        "description": "Every bird the model knows.",
+        "description": "Songbirds, owls, woodpeckers, ducks, etc.",
         "recommended": False,
         "default": True,
     },
     {
         "key": "wild_mammals",
         "label": "Wild mammals",
-        "description": "Squirrels, chipmunks, coyotes, foxes, raccoons and deer: wild calls you'll hear "
-                       "among the birds and can learn to tell apart.",
+        "description": "Squirrels, chipmunks, coyotes, foxes, deer, etc.",
         "recommended": False,
         "default": True,
     },
     {
         "key": "domestic",
         "label": "Domestic mammals",
-        "description": "Dogs, cats, cattle, horses, goats, sheep and pigs.",
+        "description": "Dogs, cats, cattle, horses, goats, etc.",
         "recommended": False,
         "default": False,
     },
     {
-        "key": "human_sounds",
-        "label": "Human sounds",
-        "description": "Sirens, engines, aircraft, trains, gunshots, fireworks, power tools and music.",
+        "key": "human_nature",
+        "label": "Humans and nature",
+        "description": "Sirens, engines, trains, gunshots, music, fire, etc.",
         "recommended": False,
-        "default": False,
-    },
-    {
-        "key": "nature_sounds",
-        "label": "Nature sounds",
-        "description": "Crackling fire, the one natural sound the model knows.",
-        "recommended": False,
+        "unit": "sounds",
         "default": False,
     },
     {
         "key": "insects",
         "label": "Insects",
-        "description": "Crickets, katydids, cicadas and bees.",
+        "description": "Crickets, katydids, cicadas, bees, etc.",
         "recommended": False,
         "default": False,
     },
     {
-        "key": "frogs",
-        "label": "Frogs",
-        "description": "Spring peepers, chorus frogs, bullfrogs, tree frogs and coquis.",
-        "recommended": False,
-        "default": False,
-    },
-    {
-        "key": "toads",
-        "label": "Toads",
-        "description": "American and Fowler's toads, spadefoots and the rest.",
+        "key": "frogs_toads",
+        "label": "Frogs and toads",
+        "description": "Spring peepers, bullfrogs, tree frogs, American toads, etc.",
         "recommended": False,
         "default": False,
     },
     {
         "key": "reptiles",
         "label": "Reptiles",
-        "description": "Rattlesnakes, geckos, alligators and tortoises.",
+        "description": "Rattlesnakes, geckos, alligators, tortoises, etc.",
         "recommended": False,
         "default": False,
     },
     {
         "key": "fish",
         "label": "Fish",
-        "description": "Drums, croakers, toadfish and others that call underwater.",
+        "description": "Drums, croakers, toadfish, catfish, etc.",
         "recommended": False,
         "default": False,
     },
 ]
-
-
-def is_toad(common: str) -> bool:
-    """Toads by their English name: true toads, midwife and fire-bellied toads, spadefoots."""
-    name = common.lower()
-    return "toad" in name or "spadefoot" in name
 
 
 def group_of(sci: str, taxon: str, common: str = "") -> str | None:
@@ -117,20 +97,20 @@ def group_of(sci: str, taxon: str, common: str = "") -> str | None:
     if taxon == "Mammalia":
         return "domestic" if sci in DOMESTIC else "wild_mammals"
     if taxon == "Amphibia":
-        return "toads" if is_toad(common) else "frogs"
+        return "frogs_toads"
     if taxon in ("Insecta", "Arachnida"):
         return "insects"
     if taxon == "Reptilia":
         return "reptiles"
     if taxon == "Actinopterygii":
         return "fish"
-    if taxon in ("Anthropogenic", "Music"):
-        return "human_sounds"
-    if taxon == "Geophony":
-        return "nature_sounds"
+    if taxon in ("Anthropogenic", "Music", "Geophony"):
+        return "human_nature"
     raise ValueError(f"No species group for taxon group {taxon!r} ({sci})")
 
 
+# Descriptions name a few members and end in "etc.", or name every member when they fit. A group of
+# sounds says "unit": "sounds" so its count doesn't read as species.
 def build(labels_csv: Path = LABELS_CSV) -> dict:
     members: dict[str, list[str]] = {g["key"]: [] for g in GROUPS}
     with open(labels_csv, encoding="utf-8", newline="") as f:
