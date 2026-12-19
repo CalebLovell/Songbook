@@ -5,10 +5,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import {
+	CheckCard,
 	locationDescription,
+	OverridesCard,
 	type OverviewData,
 	rareDescription,
-	SpeciesFilterOverview,
 } from "~/components/species-filter/species-filter-overview.tsx";
 import { SpeciesFilterPage } from "~/components/species-filter/species-filter-page.tsx";
 import type { SpeciesFilterPageData } from "~/lib/species-filter-data.ts";
@@ -35,55 +36,41 @@ const READY: OverviewData = {
 	overrides: "You have 3: 2 always, 1 never.",
 };
 
-function overview(data: OverviewData | null) {
+function check(check: "location" | "rare", data: OverviewData | null) {
 	return renderToStaticMarkup(
-		<SpeciesFilterOverview
-			data={data}
-			onCheck={() => {}}
-			onGroup={() => {}}
+		<CheckCard check={check} data={data} onCheck={() => {}} />,
+	);
+}
+
+function overridesCard(summary: string | null) {
+	return renderToStaticMarkup(
+		<OverridesCard
+			summary={summary}
 			onImport={() => {}}
 			onExport={() => {}}
 			onReset={() => {}}
-			onEditOverrides={() => {}}
 		/>,
 	);
 }
 
-test("the Overview shows the checks, groups and overrides in order, without numbers or tags", () => {
-	const html = overview(READY);
-	const titles = [
-		">Location<",
-		">Rare species check<",
-		">Species groups<",
-		">Species overrides<",
-	].map((title) => html.indexOf(title));
-	assert.ok(titles.every((index) => index > 0));
-	assert.deepEqual(
-		[...titles].sort((a, b) => a - b),
-		titles,
-	);
-	assert.doesNotMatch(html, /Every sound passes|Recommended|Check \d/);
-});
-
-test("Location and Rare species check are switch rows like the groups", () => {
-	const html = overview(READY);
-	const location =
-		html.match(/<li[^>]*data-check="location"[\s\S]*?<\/li>/)?.[0] ?? "";
-	const rare = html.match(/<li[^>]*data-check="rare"[\s\S]*?<\/li>/)?.[0] ?? "";
+test("Location and Rare species check each get a card with one switch row", () => {
+	const location = check("location", READY);
+	const rare = check("rare", READY);
+	assert.match(location, /data-check="location"/);
 	assert.match(location, /aria-checked="true"[^>]*>On</);
 	assert.match(rare, /aria-checked="true"[^>]*>Off</);
 	assert.match(location, /this week, 272 of the 11,724 the model knows/);
 	assert.match(rare, /this week, 92 species/);
+	assert.doesNotMatch(location + rare, /Recommended|Check \d/);
 });
 
 test("the overrides card counts them and offers the list tools", () => {
-	const html = overview(READY);
-	const overrides = html.match(/<section[\s\S]*?<\/section>/g)?.[2] ?? "";
-	assert.match(overrides, /You have 3: 2 always, 1 never\./);
+	const html = overridesCard("You have 3: 2 always, 1 never.");
+	assert.match(html, /You have 3: 2 always, 1 never\./);
 	for (const label of ["Import lists", "Export lists", "Reset everything"]) {
-		assert.match(overrides, new RegExp(`aria-label="${label}"`));
+		assert.match(html, new RegExp(`aria-label="${label}"`));
 	}
-	assert.match(overrides, /data-variant="outline"[^>]*>Edit overrides<svg/);
+	assert.doesNotMatch(html, /Edit overrides/);
 });
 
 test("an unknown or unready location is said plainly instead of numbers", () => {
@@ -100,14 +87,11 @@ test("an unknown or unready location is said plainly instead of numbers", () => 
 	);
 });
 
-test("the loading Overview keeps every card, with shells for the data", () => {
-	const html = overview(null);
-	assert.equal(html.match(/<section/g)?.length, 3);
-	assert.equal(html.match(/aria-busy="true"/g)?.length, 3);
-	// Every switch sits inside its shell.
-	assert.equal(html.match(/role="radiogroup"/g)?.length, 10);
-	assert.equal(html.match(/class="invisible inline-flex"/g)?.length, 10);
-	assert.match(html, /Edit overrides/);
+test("a loading check card keeps its switch inside a shell", () => {
+	const html = check("location", null);
+	assert.match(html, /aria-busy="true"/);
+	assert.equal(html.match(/role="radiogroup"/g)?.length, 1);
+	assert.equal(html.match(/class="invisible inline-flex"/g)?.length, 1);
 });
 
 const PAGE: SpeciesFilterPageData = {
@@ -206,17 +190,36 @@ function page(url: string, data: SpeciesFilterPageData | null = PAGE) {
 	);
 }
 
-test("the page opens on the Overview tab, without the table's controls", () => {
+test("the page opens on the Location tab, with the four tabs in check order", () => {
 	const html = page("");
-	assert.match(html, /aria-checked="true"[^>]*>Overview</);
-	assert.match(html, /You have 1: 1 never\./);
+	assert.match(html, /aria-checked="true"[^>]*aria-label="Location"/);
+	const tabs = [
+		"Location",
+		"Rare species check",
+		"Species groups",
+		"Species overrides",
+	].map((label) => html.indexOf(`aria-label="${label}"`));
+	assert.ok(tabs.every((index) => index > 0));
+	assert.deepEqual(
+		[...tabs].sort((a, b) => a - b),
+		tabs,
+	);
+	assert.match(html, /data-check="location"/);
 	assert.doesNotMatch(html, /Search…/);
 	assert.doesNotMatch(html, /Installed species/);
 });
 
+test("each check has its own tab", () => {
+	assert.match(page("tab=rare"), /data-check="rare"/);
+	const groups = page("tab=groups");
+	assert.match(groups, /data-group="birds"/);
+	assert.doesNotMatch(groups, /data-check=/);
+});
+
 test("the Species overrides tab shows search, sort, Show and the table with its legend", () => {
 	const html = page("tab=species");
-	assert.match(html, /aria-checked="true"[^>]*>Species overrides</);
+	assert.match(html, /aria-checked="true"[^>]*aria-label="Species overrides"/);
+	assert.match(html, /You have 1: 1 never\./);
 	assert.match(html, /Search…/);
 	assert.match(html, /aria-label="Show species"/);
 	assert.match(html, /This week:/);
@@ -224,7 +227,6 @@ test("the Species overrides tab shows search, sort, Show and the table with its 
 	assert.match(html, />Never</);
 	assert.match(html, />Rare here · needs 85%</);
 	assert.match(html, />Off · Domestic mammals</);
-	assert.doesNotMatch(html, /Every sound passes four checks/);
 });
 
 test("Show narrows the table to that outcome", () => {
@@ -241,8 +243,8 @@ test("Show narrows the table to that outcome", () => {
 	assert.doesNotMatch(overrides, /Pine Warbler/);
 });
 
-test("the loading page keeps the tabs and the Overview's cards", () => {
+test("the loading page keeps the tabs and the tab's card", () => {
 	const html = page("", null);
-	assert.match(html, />Overview</);
-	assert.equal(html.match(/<section aria-busy="true"/g)?.length, 3);
+	assert.match(html, /aria-label="Species overrides"/);
+	assert.equal(html.match(/<section aria-busy="true"/g)?.length, 1);
 });

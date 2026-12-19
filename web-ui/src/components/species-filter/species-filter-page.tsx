@@ -56,9 +56,10 @@ import { cn, errorMessage } from "~/lib/utils.ts";
 import { UnmatchedEntriesInfo } from "./species-filter-info.tsx";
 import {
 	CHECK_TITLES,
+	CheckCard,
+	OverridesCard,
 	type OverviewData,
 	type SpeciesCheck,
-	SpeciesFilterOverview,
 } from "./species-filter-overview.tsx";
 import {
 	outcomeLegend,
@@ -70,15 +71,19 @@ import {
 	STATUS_CHIP,
 	sortSpeciesFilterRows,
 } from "./species-filter-table.tsx";
+import { SpeciesGroupsCard } from "./species-groups-card.tsx";
 
 const TOOLBAR_CLASS =
 	"flex @min-[38rem]:flex-row flex-col @min-[38rem]:flex-wrap @min-[38rem]:items-center gap-page";
 const SEARCH_ROW_CLASS =
 	"flex min-w-0 items-center gap-page @min-[38rem]:min-w-64 @min-[38rem]:flex-[1_1_20rem]";
 
-const TAB_LABELS: Record<SpeciesFilterTab, string> = {
-	overview: "Overview",
-	species: "Species overrides",
+// Full names, and the short ones a phone shows so all four fit on one line.
+const TAB_LABELS: Record<SpeciesFilterTab, [string, string]> = {
+	location: ["Location", "Location"],
+	rare: ["Rare species check", "Rarity"],
+	groups: ["Species groups", "Groups"],
+	species: ["Species overrides", "Overrides"],
 };
 
 const SHOW_OPTIONS: { value: SpeciesShowFilter; label: string }[] = [
@@ -747,11 +752,20 @@ export function SpeciesFilterPage({
 				</div>
 			</div>
 
-			{onSpecies ? null : (
-				<SpeciesFilterOverview
-					data={overview}
-					onCheck={proposeCheck}
-					onGroup={proposeGroup}
+			{search.tab === "location" || search.tab === "rare" ? (
+				<CheckCard check={search.tab} data={overview} onCheck={proposeCheck} />
+			) : null}
+
+			{search.tab === "groups" ? (
+				<SpeciesGroupsCard
+					groups={overview?.groups ?? null}
+					onToggle={proposeGroup}
+				/>
+			) : null}
+
+			{onSpecies ? (
+				<OverridesCard
+					summary={overview?.overrides ?? null}
 					onImport={importLists}
 					onExport={exportLists}
 					onReset={() =>
@@ -760,9 +774,8 @@ export function SpeciesFilterPage({
 							input: speciesFilterResetInput(revision),
 						})
 					}
-					onEditOverrides={() => onSearchChange({ ...search, tab: "species" })}
 				/>
-			)}
+			) : null}
 
 			{onSpecies ? <OutcomeLegend customMode={custom.size > 0} /> : null}
 
@@ -879,7 +892,7 @@ export function SpeciesFilterPage({
 	);
 }
 
-/** Overview or Species overrides: a segmented control, kept in the URL. */
+/** The four checks as a segmented control, in the order a sound passes them, kept in the URL. */
 export function SpeciesFilterTabs({
 	tab,
 	onTabChange,
@@ -902,9 +915,13 @@ export function SpeciesFilterTabs({
 				<ToggleGroupItem
 					key={key}
 					value={key}
-					className="@max-[38rem]:flex-1 px-3.5"
+					aria-label={TAB_LABELS[key][0]}
+					className="@max-[38rem]:flex-1 @max-[38rem]:px-2 px-3.5"
 				>
-					{TAB_LABELS[key]}
+					<span className="@max-[38rem]:hidden">{TAB_LABELS[key][0]}</span>
+					<span aria-hidden="true" className="@min-[38rem]:hidden">
+						{TAB_LABELS[key][1]}
+					</span>
 				</ToggleGroupItem>
 			))}
 		</ToggleGroup>

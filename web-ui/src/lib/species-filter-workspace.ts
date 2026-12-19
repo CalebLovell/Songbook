@@ -13,12 +13,18 @@ export const SPECIES_FILTER_SORTS = [
 
 export type SpeciesFilterSort = (typeof SPECIES_FILTER_SORTS)[number];
 
-export const SPECIES_FILTER_TABS = ["overview", "species"] as const;
+/** One tab per check, in the order a sound passes them; "species" is the overrides table. */
+export const SPECIES_FILTER_TABS = [
+	"location",
+	"rare",
+	"groups",
+	"species",
+] as const;
 
 export type SpeciesFilterTab = (typeof SPECIES_FILTER_TABS)[number];
 
 export const speciesFilterWorkspaceSearchSchema = z.object({
-	tab: z.enum(SPECIES_FILTER_TABS).default("overview").catch("overview"),
+	tab: z.enum(SPECIES_FILTER_TABS).default("location").catch("location"),
 	show: z.enum(SPECIES_SHOW_FILTERS).default("all").catch("all"),
 	page: pageParam,
 	sort: z.enum(SPECIES_FILTER_SORTS).default("species").catch("species"),

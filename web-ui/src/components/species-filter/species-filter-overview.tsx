@@ -1,13 +1,6 @@
-import {
-	ArrowRight,
-	Download,
-	type LucideIcon,
-	RotateCcw,
-	Upload,
-} from "lucide-react";
+import { Download, type LucideIcon, RotateCcw, Upload } from "lucide-react";
 import { useId, useRef } from "react";
 
-import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { JOINED_CONTROL_CLASS } from "~/components/ui/joined-control.ts";
 import { ShellSized, ShellText } from "~/components/ui/shell.tsx";
@@ -22,7 +15,6 @@ import {
 	STEP_DESCRIPTION_CLASS,
 	SWITCH_ROW_CLASS,
 } from "./species-filter-steps.tsx";
-import { SpeciesGroupsCard } from "./species-groups-card.tsx";
 
 export type SpeciesCheck = "location" | "rare";
 
@@ -31,7 +23,7 @@ export const CHECK_TITLES: Record<SpeciesCheck, string> = {
 	rare: "Rare species check",
 };
 
-/** What the Overview shows; null while the page loads. */
+/** What the check tabs show; null while the page loads. */
 export type OverviewData = {
 	locationFilter: boolean;
 	rareSpeciesCheck: boolean;
@@ -95,80 +87,42 @@ const RARE_SAMPLE = rareDescription({
 });
 const OVERRIDES_SAMPLE = "You have 3: 2 always, 1 never.";
 
-export function SpeciesFilterOverview({
+/** Location or the rare species check: one switch row in its own card. */
+export function CheckCard({
+	check,
 	data,
 	onCheck,
-	onGroup,
-	onImport,
-	onExport,
-	onReset,
-	onEditOverrides,
 }: {
+	check: SpeciesCheck;
 	data: OverviewData | null;
 	onCheck: (check: SpeciesCheck, on: boolean) => void;
-	onGroup: (group: SpeciesGroupState, on: boolean) => void;
-	onImport: (text: string) => void;
-	onExport: () => void;
-	onReset: () => void;
-	onEditOverrides: () => void;
 }) {
-	return (
-		<div className="flex flex-col gap-page">
-			<ChecksCard
-				checks={[
-					{
-						check: "location",
-						description: data ? locationDescription(data) : null,
-						sample: LOCATION_SAMPLE,
-						on: data?.locationFilter ?? null,
-						onChange: (on) => onCheck("location", on),
-					},
-					{
-						check: "rare",
-						description: data ? rareDescription(data) : null,
-						sample: RARE_SAMPLE,
-						on: data?.rareSpeciesCheck ?? null,
-						onChange: (on) => onCheck("rare", on),
-					},
-				]}
-			/>
-			<SpeciesGroupsCard groups={data?.groups ?? null} onToggle={onGroup} />
-			<OverridesCard
-				summary={data?.overrides ?? null}
-				onImport={onImport}
-				onExport={onExport}
-				onReset={onReset}
-				onEditOverrides={onEditOverrides}
-			/>
-		</div>
-	);
-}
-
-/** Location and the rare species check: two switch rows, drawn like the group rows. */
-function ChecksCard({
-	checks,
-}: {
-	checks: {
-		check: SpeciesCheck;
-		/** null while loading. */
-		description: string | null;
-		sample: string;
-		on: boolean | null;
-		onChange: (on: boolean) => void;
-	}[];
-}) {
-	const loading = checks.some((check) => check.on === null);
+	const location = check === "location";
+	const on = data
+		? location
+			? data.locationFilter
+			: data.rareSpeciesCheck
+		: null;
+	const description = data
+		? location
+			? locationDescription(data)
+			: rareDescription(data)
+		: null;
 	return (
 		<Card
 			as="section"
-			aria-busy={loading}
-			aria-label="Location and rare species"
+			aria-busy={on === null}
+			aria-label={CHECK_TITLES[check]}
 			className="shrink-0 p-0"
 		>
 			<ul className="m-0 p-0">
-				{checks.map((check) => (
-					<CheckRow key={check.check} {...check} />
-				))}
+				<CheckRow
+					check={check}
+					description={description}
+					sample={location ? LOCATION_SAMPLE : RARE_SAMPLE}
+					on={on}
+					onChange={(next) => onCheck(check, next)}
+				/>
 			</ul>
 		</Card>
 	);
@@ -215,19 +169,17 @@ function CheckRow({
 	);
 }
 
-/** The per-species overrides, with the list tools and a way to the table. */
-function OverridesCard({
+/** The per-species overrides: what they do, how many, and the list tools. */
+export function OverridesCard({
 	summary,
 	onImport,
 	onExport,
 	onReset,
-	onEditOverrides,
 }: {
 	summary: string | null;
 	onImport: (text: string) => void;
 	onExport: () => void;
 	onReset: () => void;
-	onEditOverrides: () => void;
 }) {
 	const titleId = useId();
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -291,16 +243,6 @@ function OverridesCard({
 								onClick={onReset}
 							/>
 						</div>
-						<Button
-							size="default"
-							variant="outline"
-							className="h-8.5 pointer-coarse:h-9"
-							icon={ArrowRight}
-							iconPosition="end"
-							onClick={onEditOverrides}
-						>
-							Edit overrides
-						</Button>
 					</div>
 				}
 			/>
