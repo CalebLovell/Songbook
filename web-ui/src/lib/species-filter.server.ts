@@ -86,6 +86,7 @@ const speciesGroupsDefinitionSchema = z.object({
 				label: z.string().trim().min(1),
 				description: z.string().trim(),
 				recommended: z.boolean().default(false),
+				unit: z.enum(["species", "sounds"]).default("species"),
 				default: z.boolean(),
 				species: z.array(z.string()),
 			}),
@@ -439,6 +440,7 @@ export async function loadSpeciesFilterPage(
 		default: group.default,
 		enabled: enabledGroups.has(group.key),
 		species: group.species.length,
+		unit: group.unit,
 	}));
 	return {
 		revision: lists.revision,

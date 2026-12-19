@@ -62,6 +62,8 @@ export type SpeciesGroupState = {
 	enabled: boolean;
 	/** Species in the group. */
 	species: number;
+	/** What its members are called in counts: sirens and fire are sounds, not species. */
+	unit: "species" | "sounds";
 	/** Of those, how many the station has ever detected. */
 };
 

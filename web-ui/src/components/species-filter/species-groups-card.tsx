@@ -12,14 +12,14 @@ import {
 
 const TITLE = "Species groups";
 const INTRO = "What kinds of sound to keep, a group at a time.";
-const COLUMNS_CLASS = "-mx-page mt-3 grid @5xl:grid-cols-2";
-const SECOND_COLUMN_CLASS = "@5xl:border-l";
+const COLUMNS_CLASS = "-mx-page mt-3 grid grid-cols-1 @5xl:grid-cols-2";
+const SECOND_COLUMN_CLASS = "min-w-0 @5xl:border-l";
 const ROW_CLASS = "flex min-w-0 items-center gap-page border-t px-page py-2.5";
 const LABEL_LINE_CLASS = "flex min-w-0 items-center gap-page font-semibold";
-const DESCRIPTION_CLASS = "m-0 @xl:truncate text-muted-foreground text-sm";
+const DESCRIPTION_CLASS = "m-0 truncate text-muted-foreground text-sm";
 const COUNTS_CLASS =
 	"hidden @xl:inline shrink-0 whitespace-nowrap text-muted-foreground text-sm";
-const SKELETON_ROWS = 10;
+const SKELETON_ROWS = 8;
 const LABEL_WIDTHS = ["w-36", "w-28", "w-32", "w-20", "w-36", "w-44"];
 const DESCRIPTION_WIDTHS = [
 	"w-4/5",
@@ -70,7 +70,7 @@ export function SpeciesGroupsCard({
 							<ul
 								// biome-ignore lint/suspicious/noArrayIndexKey: two fixed columns
 								key={side}
-								className={side ? SECOND_COLUMN_CLASS : undefined}
+								className={side ? SECOND_COLUMN_CLASS : "min-w-0"}
 							>
 								{column.map((index) => (
 									<SkeletonRow key={index} index={index} />
@@ -81,7 +81,7 @@ export function SpeciesGroupsCard({
 							<ul
 								// biome-ignore lint/suspicious/noArrayIndexKey: two fixed columns
 								key={side}
-								className={side ? SECOND_COLUMN_CLASS : undefined}
+								className={side ? SECOND_COLUMN_CLASS : "min-w-0"}
 							>
 								{column.map((group) => (
 									<GroupRow key={group.key} group={group} onToggle={onToggle} />
@@ -91,6 +91,14 @@ export function SpeciesGroupsCard({
 			</div>
 		</Card>
 	);
+}
+
+/** "species" for animals; "sound" or "sounds" for the groups of sounds. */
+export function countUnit(
+	group: Pick<SpeciesGroupState, "unit" | "species">,
+): string {
+	if (group.unit === "species") return "species";
+	return group.species === 1 ? "sound" : "sounds";
 }
 
 function GroupRow({
@@ -114,7 +122,7 @@ function GroupRow({
 				</p>
 			</div>
 			<span className={COUNTS_CLASS}>
-				<Count>{group.species.toLocaleString()}</Count> species
+				<Count>{group.species.toLocaleString()}</Count> {countUnit(group)}
 			</span>
 			<OnOffSwitch
 				labelId={labelId}

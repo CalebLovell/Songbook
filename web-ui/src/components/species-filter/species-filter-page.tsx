@@ -132,6 +132,8 @@ type CommitMessages = {
 	success: string;
 	failure: string;
 	destructive?: boolean;
+	/** Turning something off: a red confirm button without the warning sign. */
+	turnsOff?: boolean;
 };
 
 function dialogContent(dialog: ProposedDialog): {
@@ -177,6 +179,7 @@ function dialogContent(dialog: ProposedDialog): {
 						messages: {
 							success: `Turned off ${dialog.label}.`,
 							failure: "The species group could not be changed.",
+							turnsOff: true,
 						},
 					};
 		case "check":
@@ -249,6 +252,7 @@ function checkDialogContent(
 		messages: {
 			success: `Turned ${dialog.on ? "on" : "off"} ${title}.`,
 			failure: `${title} could not be changed.`,
+			turnsOff: !dialog.on,
 		},
 	};
 }
@@ -857,6 +861,7 @@ export function SpeciesFilterPage({
 					confirmIcon={proposed.confirmIcon}
 					confirmLabel={proposed.confirmLabel}
 					destructive={proposed.messages.destructive}
+					confirmTone={proposed.messages.turnsOff ? "destructive" : undefined}
 					pending={commitMutation.isPending}
 					onCancel={() => setDialog(null)}
 					onConfirm={() => {

@@ -23,6 +23,7 @@ export function ConfirmDialog({
 	cancelIcon = X,
 	confirmIcon,
 	destructive = false,
+	confirmTone,
 	pending = false,
 	onCancel,
 	onConfirm,
@@ -35,6 +36,8 @@ export function ConfirmDialog({
 	cancelIcon?: LucideIcon;
 	confirmIcon: LucideIcon;
 	destructive?: boolean;
+	/** The confirm button's colour when it differs from `destructive`: red for a switch turned off. */
+	confirmTone?: "default" | "destructive";
 	pending?: boolean;
 	onCancel: () => void;
 	onConfirm: () => void;
@@ -87,7 +90,7 @@ export function ConfirmDialog({
 							size="default"
 							icon={confirmIcon}
 							loading={pending}
-							variant={destructive ? "destructive" : "default"}
+							variant={confirmTone ?? (destructive ? "destructive" : "default")}
 							onClick={onConfirm}
 						>
 							{confirmLabel}

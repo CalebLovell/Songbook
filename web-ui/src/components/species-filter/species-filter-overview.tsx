@@ -1,22 +1,27 @@
-import { ArrowRight, Download, RotateCcw, Upload } from "lucide-react";
+import {
+	ArrowRight,
+	Download,
+	type LucideIcon,
+	RotateCcw,
+	Upload,
+} from "lucide-react";
 import { useId, useRef } from "react";
 
 import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
+import { JOINED_CONTROL_CLASS } from "~/components/ui/joined-control.ts";
 import { ShellSized, ShellText } from "~/components/ui/shell.tsx";
 import type {
 	SpeciesFilterWeek,
 	SpeciesGroupState,
 } from "~/lib/species-filter-data.ts";
+import { cn } from "~/lib/utils.ts";
 import {
 	OnOffSwitch,
 	STEP_DESCRIPTION_CLASS,
 	StepHeading,
 } from "./species-filter-steps.tsx";
 import { SpeciesGroupsCard } from "./species-groups-card.tsx";
-
-export const OVERVIEW_INTRO =
-	"Every sound passes four checks in order before it's saved. Each one can only remove; overrides, the last, can bring any species back.";
 
 export type SpeciesCheck = "location" | "rare";
 
@@ -108,7 +113,6 @@ export function SpeciesFilterOverview({
 }) {
 	return (
 		<div className="flex flex-col gap-page">
-			<p className="m-0 text-muted-foreground text-sm">{OVERVIEW_INTRO}</p>
 			<CheckCard
 				step={1}
 				check="location"
@@ -222,72 +226,100 @@ function OverridesCard({
 				title="Species overrides"
 				titleId={titleId}
 				description={
-					<>
+					loading ? (
+						<ShellText
+							className={STEP_DESCRIPTION_CLASS}
+							barClassName="w-72 max-w-full"
+							strut={`${OVERRIDES_LEAD} ${OVERRIDES_SAMPLE}`}
+						/>
+					) : (
 						<p className={STEP_DESCRIPTION_CLASS}>
-							Always or Never for single species, which beat every check above.
+							{OVERRIDES_LEAD} {summary}
 						</p>
-						{loading ? (
-							<ShellText
-								className={STEP_DESCRIPTION_CLASS}
-								barClassName="w-56 max-w-full"
-								strut={OVERRIDES_SAMPLE}
+					)
+				}
+				action={
+					<div className="flex flex-wrap items-center justify-end gap-page">
+						<input
+							ref={inputRef}
+							className="sr-only"
+							aria-label="Import lists file"
+							tabIndex={-1}
+							type="file"
+							accept=".txt,.json,text/plain,application/json"
+							onChange={async (event) => {
+								const file = event.target.files?.[0];
+								if (file) onImport(await file.text());
+								event.target.value = "";
+							}}
+						/>
+						<div className={cn(JOINED_CONTROL_CLASS, LIST_TOOLS_CLASS)}>
+							<ListTool
+								icon={Upload}
+								label="Import"
+								disabled={loading}
+								onClick={() => inputRef.current?.click()}
 							/>
-						) : (
-							<p className={STEP_DESCRIPTION_CLASS}>{summary}</p>
-						)}
-					</>
+							<ListTool
+								icon={Download}
+								label="Export"
+								disabled={loading}
+								onClick={onExport}
+							/>
+							<ListTool
+								icon={RotateCcw}
+								label="Reset"
+								ariaLabel="Reset everything"
+								disabled={loading}
+								onClick={onReset}
+							/>
+						</div>
+						<Button
+							size="default"
+							variant="outline"
+							className="h-8.5 pointer-coarse:h-9"
+							icon={ArrowRight}
+							iconPosition="end"
+							onClick={onEditOverrides}
+						>
+							Edit overrides
+						</Button>
+					</div>
 				}
 			/>
-			<div className="mt-page flex flex-wrap items-center justify-end gap-page">
-				<input
-					ref={inputRef}
-					className="sr-only"
-					aria-label="Import lists file"
-					tabIndex={-1}
-					type="file"
-					accept=".txt,.json,text/plain,application/json"
-					onChange={async (event) => {
-						const file = event.target.files?.[0];
-						if (file) onImport(await file.text());
-						event.target.value = "";
-					}}
-				/>
-				<Button
-					size="default"
-					variant="outline"
-					icon={Upload}
-					disabled={loading}
-					onClick={() => inputRef.current?.click()}
-				>
-					Import
-				</Button>
-				<Button
-					size="default"
-					variant="outline"
-					icon={Download}
-					disabled={loading}
-					onClick={onExport}
-				>
-					Export
-				</Button>
-				<Button
-					size="default"
-					variant="outline"
-					icon={RotateCcw}
-					disabled={loading}
-					onClick={onReset}
-				>
-					Reset everything
-				</Button>
-				<Button
-					size="default"
-					icon={ArrowRight}
-					iconPosition="end"
-					onClick={onEditOverrides}
-				>
-					Edit overrides
-				</Button>
-			</div>
 		</Card>
+	);
+}
+
+const OVERRIDES_LEAD =
+	"Always or Never for one species beats every check above.";
+const LIST_TOOLS_CLASS = "h-8.5 pointer-coarse:h-9 text-sm";
+const LIST_TOOL_CLASS =
+	"flex items-center gap-2 px-3 font-medium hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent disabled:pointer-events-none disabled:opacity-50 [&+&]:border-input [&+&]:border-l";
+
+function ListTool({
+	icon: Icon,
+	label,
+	ariaLabel,
+	disabled,
+	onClick,
+}: {
+	icon: LucideIcon;
+	label: string;
+	ariaLabel?: string;
+	disabled: boolean;
+	onClick: () => void;
+}) {
+	return (
+		<button
+			type="button"
+			aria-label={ariaLabel ?? `${label} lists`}
+			className={LIST_TOOL_CLASS}
+			disabled={disabled}
+			onClick={onClick}
+		>
+			<Icon className="size-4 shrink-0" aria-hidden="true" />
+			{label}
+		</button>
 	);
 }

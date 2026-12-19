@@ -7,7 +7,7 @@ import { STATUS_CHIP, STATUS_PRESENTATION } from "./species-filter-table.tsx";
 // The pieces every Overview card shares: a numbered heading and the On/Off switch.
 
 export const STEP_DESCRIPTION_CLASS =
-	"m-0 mt-0.5 text-muted-foreground text-sm";
+	"m-0 mt-1 text-muted-foreground text-sm leading-relaxed";
 // Off is the table's Never red, so a switched-off check reads as off at a glance.
 export const OFF_CLASS =
 	"data-[state=on]:bg-[color-mix(in_oklab,var(--clay)_20%,var(--paper-raised))] data-[state=on]:text-destructive";
@@ -41,9 +41,9 @@ export function StepHeading({
 	action?: ReactNode;
 }) {
 	return (
-		<div className="flex items-start gap-page">
+		<div className="flex flex-wrap items-center gap-page">
 			<StepNumber step={step} />
-			<div className="min-w-0 flex-1">
+			<div className="min-w-0 flex-1 basis-60">
 				<h2
 					id={titleId}
 					className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-semibold text-base"
@@ -61,7 +61,7 @@ export function StepHeading({
 				</h2>
 				{description}
 			</div>
-			{action}
+			{action ? <div className="ml-auto max-w-full">{action}</div> : null}
 		</div>
 	);
 }

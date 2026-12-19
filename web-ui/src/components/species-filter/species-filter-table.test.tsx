@@ -185,15 +185,14 @@ const GROUPS: SpeciesGroupState[] = [
 		default: true,
 		enabled: true,
 		species: 9788,
+		unit: "species",
 	},
 	...[
 		"wild_mammals",
 		"domestic",
-		"human_sounds",
-		"nature_sounds",
+		"human_nature",
 		"insects",
-		"frogs",
-		"toads",
+		"frogs_toads",
 		"reptiles",
 		"fish",
 	].map((key, index) => ({
@@ -204,6 +203,7 @@ const GROUPS: SpeciesGroupState[] = [
 		default: index === 0,
 		enabled: index === 0,
 		species: 10 + index,
+		unit: "species" as const,
 	})),
 ];
 
@@ -221,13 +221,11 @@ test("the groups fill the left column first, then the right, Birds at the top", 
 				">Birds<",
 				">Group wild_mammals<",
 				">Group domestic<",
-				">Group human_sounds<",
-				">Group nature_sounds<",
+				">Group human_nature<",
 			],
 			[
 				">Group insects<",
-				">Group frogs<",
-				">Group toads<",
+				">Group frogs_toads<",
 				">Group reptiles<",
 				">Group fish<",
 			],
@@ -243,7 +241,7 @@ test("a group's switch shows its state and Off is drawn in red", () => {
 		<SpeciesGroupsCard groups={GROUPS} onToggle={() => {}} />,
 	);
 	const rows = section.match(/<li[\s\S]*?<\/li>/g) ?? [];
-	assert.equal(rows.length, 10);
+	assert.equal(rows.length, 8);
 	assert.match(rows[0] ?? "", /aria-checked="true"[^>]*>On</);
 	assert.match(rows[2] ?? "", /aria-checked="true"[^>]*>Off</);
 	assert.match(section, /data-\[state=on\]:text-destructive/);
@@ -266,5 +264,5 @@ test("the groups section is left out without groups and keeps its rows while loa
 	);
 	assert.match(loading, /aria-busy="true"/);
 	assert.match(loading, /Species groups/);
-	assert.equal(loading.match(/<li/g)?.length, 10);
+	assert.equal(loading.match(/<li/g)?.length, 8);
 });

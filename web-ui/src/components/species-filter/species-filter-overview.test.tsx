@@ -29,6 +29,7 @@ const READY: OverviewData = {
 			default: true,
 			enabled: true,
 			species: 9788,
+			unit: "species",
 		},
 	],
 	overrides: "You have 3: 2 always, 1 never.",
@@ -61,7 +62,7 @@ test("the Overview runs the four checks in order, each with its number", () => {
 		[...titles].sort((a, b) => a - b),
 		titles,
 	);
-	assert.match(html, /Every sound passes four checks in order/);
+	assert.doesNotMatch(html, /Every sound passes/);
 	for (const step of [1, 2, 3, 4]) {
 		assert.match(html, new RegExp(`aria-hidden="true"[^>]*>${step}</span>`));
 	}
@@ -85,15 +86,10 @@ test("the overrides card counts them and offers the list tools", () => {
 	const html = overview(READY);
 	const overrides = html.match(/<section[\s\S]*?<\/section>/g)?.[3] ?? "";
 	assert.match(overrides, /You have 3: 2 always, 1 never\./);
-	for (const label of [
-		"Import",
-		"Export",
-		"Reset everything",
-		"Edit overrides",
-	]) {
-		assert.match(overrides, new RegExp(`</svg>${label}|>${label}<svg`));
+	for (const label of ["Import lists", "Export lists", "Reset everything"]) {
+		assert.match(overrides, new RegExp(`aria-label="${label}"`));
 	}
-	assert.match(overrides, /data-variant="default"[^>]*>Edit overrides/);
+	assert.match(overrides, /data-variant="outline"[^>]*>Edit overrides<svg/);
 });
 
 test("an unknown or unready location is said plainly instead of numbers", () => {
@@ -115,8 +111,8 @@ test("the loading Overview keeps every card, with shells for the data", () => {
 	assert.equal(html.match(/<section/g)?.length, 4);
 	assert.equal(html.match(/aria-busy="true"/g)?.length, 4);
 	// Every switch sits inside its shell.
-	assert.equal(html.match(/role="radiogroup"/g)?.length, 12);
-	assert.equal(html.match(/class="invisible inline-flex"/g)?.length, 12);
+	assert.equal(html.match(/role="radiogroup"/g)?.length, 10);
+	assert.equal(html.match(/class="invisible inline-flex"/g)?.length, 10);
 	assert.match(html, /Edit overrides/);
 });
 
@@ -181,6 +177,7 @@ const PAGE: SpeciesFilterPageData = {
 			default: true,
 			enabled: true,
 			species: 2,
+			unit: "species",
 		},
 		{
 			key: "domestic",
@@ -190,6 +187,7 @@ const PAGE: SpeciesFilterPageData = {
 			default: false,
 			enabled: false,
 			species: 1,
+			unit: "species",
 		},
 	],
 	locationFilter: true,
