@@ -329,20 +329,15 @@ export async function loadSpeciesFilterPage(
 	const enabledGroups = new Set(
 		enabledSpeciesGroups(groupDefinitions, lists.groupsFile),
 	);
-	const groups: SpeciesGroupState[] = groupDefinitions
-		.map((group) => ({
-			key: group.key,
-			label: group.label,
-			description: group.description,
-			recommended: group.recommended,
-			default: group.default,
-			enabled: enabledGroups.has(group.key),
-			species: group.species.length,
-			heard: group.species.filter(
-				(sciName) => (history.get(sciName)?.detections ?? 0) > 0,
-			).length,
-		}))
-		.sort((a, b) => Number(b.recommended) - Number(a.recommended));
+	const groups: SpeciesGroupState[] = groupDefinitions.map((group) => ({
+		key: group.key,
+		label: group.label,
+		description: group.description,
+		recommended: group.recommended,
+		default: group.default,
+		enabled: enabledGroups.has(group.key),
+		species: group.species.length,
+	}));
 	return {
 		revision: lists.revision,
 		rows,

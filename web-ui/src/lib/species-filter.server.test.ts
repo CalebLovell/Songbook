@@ -387,22 +387,18 @@ async function groupsFixture() {
 const enabledKeys = (page: Awaited<ReturnType<typeof loadSpeciesFilterPage>>) =>
 	page.groups.filter((group) => group.enabled).map((group) => group.key);
 
-test("without species_groups.txt every group uses its default, Recommended first", async () => {
+test("without species_groups.txt every group uses its default, in the file's order", async () => {
 	const item = await groupsFixture();
 	try {
 		const page = await loadSpeciesFilterPage(item.dependencies);
 		assert.deepEqual(
 			page.groups.map((group) => group.key),
-			["backyard", "mammals", "insects"],
+			["mammals", "backyard", "insects"],
 		);
-		assert.deepEqual(enabledKeys(page), ["backyard", "mammals"]);
+		assert.deepEqual(enabledKeys(page), ["mammals", "backyard"]);
 		assert.deepEqual(
-			page.groups.map(({ species, heard }) => [species, heard]),
-			[
-				[3, 2],
-				[1, 0],
-				[1, 0],
-			],
+			page.groups.map(({ species }) => species),
+			[1, 3, 1],
 		);
 	} finally {
 		item.database.close();
@@ -592,21 +588,32 @@ test("reset removes species_groups.txt so every group returns to its default", a
 		]);
 		assert.deepEqual(
 			enabledKeys(await loadSpeciesFilterPage(item.dependencies)),
-			["backyard", "mammals"],
+			["mammals", "backyard"],
 		);
 	} finally {
 		item.database.close();
 	}
 });
 
-test("the shipped species_groups.json loads with Backyard animals recommended first", async () => {
+test("the shipped species_groups.json loads with Wild mammals recommended first", async () => {
 	const groups = await loadSpeciesGroupDefinitions({
 		groupsPath: path.resolve("../station/model/species_groups.json"),
 	});
 	assert.deepEqual(
 		groups.map((group) => group.key),
-		["backyard", "mammals", "amphibians", "insects", "other_animals", "sounds"],
+		[
+			"wild_mammals",
+			"domestic",
+			"sounds",
+			"insects",
+			"amphibians",
+			"other_animals",
+		],
 	);
 	assert.equal(groups[0]?.recommended, true);
-	assert.ok(groups.every((group) => group.default));
+	assert.equal(groups[1]?.label, "Domestic animals");
+	assert.deepEqual(
+		groups.filter((group) => group.default).map((group) => group.key),
+		["wild_mammals"],
+	);
 });

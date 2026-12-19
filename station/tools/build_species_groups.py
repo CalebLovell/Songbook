@@ -24,7 +24,8 @@ DOMESTIC = {
     "Ovis aries", "Sus scrofa",
 }
 
-# Order is the order the species filter page shows them in. `default` is whether a station that never
+# Order is the order the species filter page shows them in: the first half down its left column, the rest
+# down its right. `default` is whether a station that never
 # chose records the group. Birds are always recorded; of the rest only wild mammals start on.
 GROUPS = [
     {
@@ -37,15 +38,15 @@ GROUPS = [
     },
     {
         "key": "domestic",
-        "label": "Pets and farm animals",
+        "label": "Domestic animals",
         "description": "Dogs, cats, cattle, horses, goats, sheep and pigs.",
         "recommended": False,
         "default": False,
     },
     {
-        "key": "amphibians",
-        "label": "Frogs and toads",
-        "description": "Spring peepers, chorus frogs, bullfrogs and the rest.",
+        "key": "sounds",
+        "label": "Human and nature sounds",
+        "description": "Sirens, engines, gunshots, fireworks, music, rain and wind.",
         "recommended": False,
         "default": False,
     },
@@ -57,16 +58,16 @@ GROUPS = [
         "default": False,
     },
     {
-        "key": "other_animals",
-        "label": "Reptiles and fish",
-        "description": "The few reptiles and fish the model knows.",
+        "key": "amphibians",
+        "label": "Frogs and toads",
+        "description": "Spring peepers, chorus frogs, bullfrogs and the rest.",
         "recommended": False,
         "default": False,
     },
     {
-        "key": "sounds",
-        "label": "Human and nature sounds",
-        "description": "Sirens, engines, gunshots, fireworks, music, rain and wind.",
+        "key": "other_animals",
+        "label": "Reptiles and fish",
+        "description": "The few reptiles and fish the model knows.",
         "recommended": False,
         "default": False,
     },

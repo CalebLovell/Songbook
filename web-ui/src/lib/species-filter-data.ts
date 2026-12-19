@@ -35,7 +35,6 @@ export type SpeciesGroupState = {
 	/** Species in the group. */
 	species: number;
 	/** Of those, how many the station has ever detected. */
-	heard: number;
 };
 
 type UnresolvedSpeciesLists = Record<SpeciesListName, string[]>;

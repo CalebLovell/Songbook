@@ -102,7 +102,6 @@ const GROUPS: SpeciesGroupState[] = [
 		default: true,
 		enabled: true,
 		species: 82,
-		heard: 3,
 	},
 	{
 		key: "insects",
@@ -112,7 +111,6 @@ const GROUPS: SpeciesGroupState[] = [
 		default: true,
 		enabled: false,
 		species: 803,
-		heard: 0,
 	},
 ];
 
@@ -129,6 +127,28 @@ test("the groups section lists Backyard animals first, marked Recommended", () =
 	assert.match(rows[0] ?? "", /aria-checked="true"[^>]*>On</);
 	assert.match(rows[1] ?? "", /aria-checked="true"[^>]*>Off</);
 	assert.match(rows[1] ?? "", /803<\/span> species/);
+	assert.doesNotMatch(section, /heard/);
+});
+
+test("the groups fill the left column first and Off is drawn in red", () => {
+	const six = ["a", "b", "c", "d", "e", "f"].map((key) => ({
+		...(GROUPS[1] as SpeciesGroupState),
+		key,
+		label: `Group ${key}`,
+	}));
+	const section = renderToStaticMarkup(
+		<SpeciesGroupsCard groups={six} onToggle={() => {}} />,
+	);
+	const columns = section.match(/<ul[\s\S]*?<\/ul>/g) ?? [];
+	assert.equal(columns.length, 2);
+	assert.deepEqual(
+		columns.map((column) => column.match(/Group \w/g)),
+		[
+			["Group a", "Group b", "Group c"],
+			["Group d", "Group e", "Group f"],
+		],
+	);
+	assert.match(section, /data-\[state=on\]:text-destructive/);
 });
 
 test("the groups section is left out without groups and keeps its rows while loading", () => {

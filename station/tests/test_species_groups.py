@@ -39,7 +39,7 @@ def test_every_non_bird_non_human_class_is_in_exactly_one_group():
 
 def test_group_keys_are_the_contract():
     groups = load_species_groups(MODEL_DIR)
-    assert [g.key for g in groups] == ["wild_mammals", "domestic", "amphibians", "insects", "other_animals", "sounds"]
+    assert [g.key for g in groups] == ["wild_mammals", "domestic", "sounds", "insects", "amphibians", "other_animals"]
 
 
 def test_only_wild_mammals_start_on():
