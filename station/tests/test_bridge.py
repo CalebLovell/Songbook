@@ -340,6 +340,7 @@ class Station:
             f'#!/bin/bash\necho "songbook-models $*" >>"{posix(self.calls)}"\n'
             'if [[ -n ${FAKE_MODELS_PAUSE:-} ]]; then echo "$PPID" >"$FAKE_MODELS_PAUSE"; /usr/bin/sleep 3; fi\n',
             newline="\n")
+        (cbin / "songbook-models").chmod(0o755)
 
         # The V3 release and the go switch.
         (self.releases / TAG).mkdir(parents=True)
@@ -707,7 +708,8 @@ def terminate_while_paused(station: Station, pause_var: str) -> None:
                             env=bash_env(station.env(**{pause_var: posix(marker)})))
     try:
         deadline = time.time() + 120
-        while not (marker.exists() and marker.read_text().strip()) and time.time() < deadline:
+        while (not (marker.exists() and marker.read_text().strip()) and proc.poll() is None
+               and time.time() < deadline):
             time.sleep(0.2)
         assert marker.exists(), f"the run never reached the {pause_var} stand-in"
         pid = marker.read_text().strip()
