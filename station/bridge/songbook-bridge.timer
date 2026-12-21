@@ -1,0 +1,12 @@
+# Installed by the legacy bridge release's update_birdnet_snippets.sh. Each night between 01:30
+# and 02:00, runs songbook-bridge, which acts only when the go switch says so.
+[Unit]
+Description=Nightly check for the move to Songbook V3
+
+[Timer]
+OnCalendar=*-*-* 01:30:00
+RandomizedDelaySec=30min
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,19 @@
+# Installed by the legacy bridge release's update_birdnet_snippets.sh, with songbook-bridge and
+# bridge-release.json in /opt/songbook-bridge. Started by songbook-bridge.timer.
+[Unit]
+Description=Move this station to Songbook V3 (when the go switch says so)
+Wants=network-online.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/songbook-bridge/songbook-bridge run
+# A run killed outright (SIGKILL, out of memory) can't fall back itself: when it was cut off
+# mid-switch this puts the old station back at once. After any other end it does nothing.
+ExecStopPost=/opt/songbook-bridge/songbook-bridge recover
+# The legacy station keeps recording and analysing while V3 installs beside it.
+Nice=10
+# The install, the copy, up to 30 minutes waiting for a legacy update and the 30-minute watch.
+TimeoutStartSec=6h
+# A fallback after a stop or a kill (ExecStopPost included) needs more than the default 90 s.
+TimeoutStopSec=5min

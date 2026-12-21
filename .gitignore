@@ -1,0 +1,72 @@
+# Covers JetBrains IDEs: IntelliJ, RubyMine, PhpStorm, AppCode, PyCharm, CLion, Android Studio, WebStorm and Rider
+# Reference: https://intellij-support.jetbrains.com/hc/en-us/articles/206544839
+
+# User-specific stuff
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries
+.idea/**/shelf
+
+# AWS User-specific
+.idea/**/aws.xml
+
+# Generated files
+.idea/**/contentModel.xml
+.idea
+
+# Local agent planning and design notes
+/docs/*
+!/docs/SETUP_MANUAL.md
+!/docs/SETUP_AGENT.md
+!/docs/CONTRIBUTING.md
+.playwright-mcp/
+.worktrees/
+
+# Sensitive or high-churn files
+.idea/**/dataSources/
+.idea/**/dataSources.ids
+.idea/**/dataSources.local.xml
+.idea/**/sqlDataSources.xml
+.idea/**/dynamic.xml
+.idea/**/uiDesigner.xml
+.idea/**/dbnavigator.xml
+
+*.pyc
+*.flac
+.vscode
+station/model/labels.txt
+station/model/labels.lang
+datasets/
+birdnet.conf
+IdentifiedSoFar.txt
+IdentifiedSoFar.txt.bak
+Birders_Guide_Installer_Configuration.txt
+birdnet/
+analyzing_now.txt
+BirdDB.txt
+exclude_species_list.txt
+firstrun.ini
+HUMAN.txt
+include_species_list.txt
+whitelist_species_list.txt
+/nbproject/private/
+
+# Visual brainstorming companion sessions
+.superpowers/
+
+# Web UI release bundles
+/dist/
+
+# Per-machine preview launch configs
+/.claude/launch.json
+
+# The dev station's data folder (database, clips, lists), seeded by
+# station/dev/seed_test_data.py and read by the web UI's dev server
+/station/dev/data/
+
+# Left by older web UI test runs
+/scripts/*.db
+
+# Station Python venv (install.sh creates ~/songbook/.venv)
+/.venv/

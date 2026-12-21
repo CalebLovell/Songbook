@@ -1,0 +1,483 @@
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import {
+	createFileRoute,
+	Link,
+	stripSearchParams,
+} from "@tanstack/react-router";
+import {
+	ArrowDownAZ,
+	ArrowDownWideNarrow,
+	ArrowUpNarrowWide,
+	BarChart3,
+	ChevronDown,
+	Clock,
+	ExternalLink,
+	Feather,
+	Volume2,
+} from "lucide-react";
+import { useMemo } from "react";
+import { z } from "zod";
+import { CardHeader } from "~/components/card-header.tsx";
+import { EmptyNote } from "~/components/empty-state.tsx";
+import { PageHeaderCard } from "~/components/page-header-card.tsx";
+import {
+	SPECIES_ACTION_BUTTON,
+	SpeciesActions,
+} from "~/components/species-actions.tsx";
+import { SpeciesImage } from "~/components/species-image.tsx";
+import { Button } from "~/components/ui/button.tsx";
+import { Card } from "~/components/ui/card.tsx";
+import { Count } from "~/components/ui/count.tsx";
+import { JOINED_CONTROL_CLASS } from "~/components/ui/joined-control.ts";
+import { PageWrap } from "~/components/ui/page-wrap.tsx";
+import { DebouncedSearchInput } from "~/components/ui/search-input.tsx";
+import {
+	ShellBar,
+	ShellFigure,
+	ShellSized,
+	ShellText,
+} from "~/components/ui/shell.tsx";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group.tsx";
+import { UnsureMark } from "~/components/unsure-mark.tsx";
+import { formatDateTime } from "~/lib/date-format.ts";
+import { getLifeListCards, type LifeListCard } from "~/lib/detections.ts";
+import { EMPTY } from "~/lib/empty-messages.ts";
+import { pageHead } from "~/lib/link-preview.ts";
+import { plural } from "~/lib/number-format.ts";
+import { PAGE_HEADERS } from "~/lib/page-headers.ts";
+import { PAGE_QUERY, prefetchInBrowser } from "~/lib/query-client.ts";
+import { UNSURE_SPECIES_NOTE } from "~/lib/review-data.ts";
+import { speciesFuse } from "~/lib/species-fuse.ts";
+import { comNameToSlug } from "~/lib/species-slug.ts";
+import { useAnnounceChange } from "~/lib/use-announce-change.ts";
+import { useSkeletonMinimum } from "~/lib/use-skeleton-minimum.ts";
+import { cn } from "~/lib/utils.ts";
+
+const SORT_KEYS = ["count", "recent", "alpha"] as const;
+type SortKey = (typeof SORT_KEYS)[number];
+
+const DEFAULT_SEARCH = {
+	q: "",
+	sort: "count" as SortKey,
+	reverse: false,
+};
+
+const speciesSearchSchema = z.object({
+	q: z.coerce.string().default(DEFAULT_SEARCH.q).catch(DEFAULT_SEARCH.q),
+	sort: z
+		.enum(SORT_KEYS)
+		.default(DEFAULT_SEARCH.sort)
+		.catch(DEFAULT_SEARCH.sort),
+	reverse: z
+		.boolean()
+		.default(DEFAULT_SEARCH.reverse)
+		.catch(DEFAULT_SEARCH.reverse),
+});
+
+const lifeListQuery = queryOptions({
+	...PAGE_QUERY,
+	queryKey: ["life-list-cards"],
+	queryFn: () => getLifeListCards(),
+});
+
+export const Route = createFileRoute("/birds/")({
+	head: () =>
+		pageHead(
+			"All Birds",
+			"Every species this station has heard, with paintings and recordings.",
+		),
+	validateSearch: speciesSearchSchema,
+	search: {
+		middlewares: [stripSearchParams(DEFAULT_SEARCH)],
+	},
+	component: Species,
+	loader: ({ context }) => {
+		prefetchInBrowser(context.queryClient, lifeListQuery);
+	},
+});
+
+const SKELETON_CARDS = 24;
+
+const GRID_CLASS =
+	"grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-page";
+const CARD_CLASS =
+	"relative flex flex-col gap-3 overflow-hidden max-[400px]:gap-2";
+
+function Species() {
+	const cards = useSkeletonMinimum(useQuery(lifeListQuery).data);
+
+	return (
+		<PageWrap className="flex min-h-full flex-col gap-page">
+			<PageHeaderCard
+				icon={Feather}
+				title={PAGE_HEADERS.birds.title}
+				description={<LifeListSummary loaded={cards ?? null} />}
+			/>
+
+			<SpeciesControls />
+
+			{cards ? <SpeciesBrowser cards={cards} /> : <SpeciesGridShell />}
+		</PageWrap>
+	);
+}
+
+function LifeListSummary({ loaded }: { loaded: LifeListCard[] | null }) {
+	const detections = loaded?.reduce((sum, card) => sum + card.allTimeCount, 0);
+	return PAGE_HEADERS.birds.description(
+		detections === undefined ? (
+			<ShellFigure />
+		) : (
+			<Count>{detections.toLocaleString()}</Count>
+		),
+		loaded ? <Count>{loaded.length.toLocaleString()}</Count> : <ShellFigure />,
+		detections === 1,
+	);
+}
+
+function SpeciesControls() {
+	const { q: search, sort, reverse } = Route.useSearch();
+	const navigate = Route.useNavigate();
+
+	const pickSort = (next: SortKey) =>
+		navigate({
+			search: (prev) => ({ ...prev, sort: next, reverse: false }),
+			replace: true,
+		});
+	const flipDirection = () =>
+		navigate({
+			search: (prev) => ({ ...prev, reverse: !prev.reverse }),
+			replace: true,
+		});
+
+	return (
+		<div className="flex items-center gap-page">
+			<DebouncedSearchInput
+				aria-label="Filter birds"
+				placeholder="Search…"
+				value={search}
+				onCommit={(value) =>
+					navigate({
+						search: (prev) => ({ ...prev, q: value }),
+						replace: true,
+					})
+				}
+			/>
+			<SortSelect
+				sort={sort}
+				reverse={reverse}
+				onSort={pickSort}
+				onReverse={flipDirection}
+			/>
+			<SortTabs
+				sort={sort}
+				reverse={reverse}
+				onSort={pickSort}
+				onReverse={flipDirection}
+			/>
+		</div>
+	);
+}
+
+function SpeciesGridShell() {
+	return (
+		<div aria-busy="true" className={GRID_CLASS}>
+			{Array.from({ length: SKELETON_CARDS }, (_, index) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: static decoration
+				<SpeciesCardSkeleton key={index} index={index} />
+			))}
+		</div>
+	);
+}
+
+const UNSURE_CARD_CLASS =
+	"border-toast-warning-line bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--sand)_14%,transparent)_0_1px,transparent_1px_12px),linear-gradient(165deg,var(--surface-strong),var(--surface))]";
+
+const CARD_NOTE_CLASS = "text-[11px] text-muted-foreground leading-none";
+
+const NAME_WIDTHS = ["w-36", "w-28", "w-40", "w-32"];
+
+function SpeciesCardSkeleton({ index }: { index: number }) {
+	return (
+		<Card aria-hidden="true" className={CARD_CLASS}>
+			<div className="flex flex-col gap-1">
+				<div className="flex items-baseline gap-1">
+					<ShellText
+						className="w-14 font-semibold text-lg leading-none"
+						barClassName="w-full"
+					/>
+					<ShellText
+						className={`w-12 ${CARD_NOTE_CLASS}`}
+						barClassName="w-full"
+					/>
+				</div>
+			</div>
+			<div className="relative min-h-40 w-full flex-1">
+				<ShellBar className="absolute inset-0 rounded-md" />
+			</div>
+			<div className="flex flex-col gap-3 max-[400px]:gap-2">
+				<div>
+					<ShellText
+						className="font-bold text-base"
+						barClassName={NAME_WIDTHS[index % NAME_WIDTHS.length]}
+					/>
+					<ShellText className="text-xs" barClassName="w-28" />
+				</div>
+				<div className="flex w-full flex-wrap items-center gap-2">
+					<ShellSized className="rounded-md">
+						<Button {...SPECIES_ACTION_BUTTON} icon={Volume2}>
+							Listen
+						</Button>
+					</ShellSized>
+					<ShellSized className="rounded-md">
+						<Button
+							variant="outline"
+							{...SPECIES_ACTION_BUTTON}
+							icon={ExternalLink}
+						>
+							eBird
+						</Button>
+					</ShellSized>
+				</div>
+				<ShellText
+					className={`w-full ${CARD_NOTE_CLASS}`}
+					barClassName="right-0 left-auto w-36"
+				/>
+			</div>
+		</Card>
+	);
+}
+
+function SpeciesBrowser({ cards }: { cards: LifeListCard[] }) {
+	const { q: search, sort, reverse } = Route.useSearch();
+
+	const fuse = useMemo(() => speciesFuse(cards), [cards]);
+
+	const filtered = useMemo(() => {
+		const query = search.trim();
+		const matches = query ? fuse.search(query).map((r) => r.item) : cards;
+
+		const direction = reverse ? -1 : 1;
+		return [...matches].sort((a, b) => {
+			if (sort === "alpha")
+				return direction * a.comName.localeCompare(b.comName);
+			if (sort === "recent")
+				return direction * b.lastDetected.localeCompare(a.lastDetected);
+			return direction * (b.allTimeCount - a.allTimeCount);
+		});
+	}, [cards, fuse, search, sort, reverse]);
+
+	useAnnounceChange(`${filtered.length.toLocaleString()} species`);
+
+	if (filtered.length === 0) {
+		return (
+			<Card as="section" aria-label="Species recorded">
+				<CardHeader title="Species recorded" />
+				<EmptyNote>
+					{cards.length === 0
+						? EMPTY.station.species
+						: EMPTY.filter.birdsSearch(search)}
+				</EmptyNote>
+			</Card>
+		);
+	}
+
+	return (
+		<div className={GRID_CLASS}>
+			{filtered.map((card) => (
+				<SpeciesCard key={card.comName} card={card} />
+			))}
+		</div>
+	);
+}
+
+const SORT_META: Record<
+	SortKey,
+	{ label: string; icon: React.ComponentType<{ className?: string }> }
+> = {
+	count: { label: "Total", icon: BarChart3 },
+	recent: { label: "Recent", icon: Clock },
+	alpha: { label: "Name", icon: ArrowDownAZ },
+};
+
+function SortSelect({
+	sort,
+	reverse,
+	onSort,
+	onReverse,
+}: {
+	sort: SortKey;
+	reverse: boolean;
+	onSort: (next: SortKey) => void;
+	onReverse: () => void;
+}) {
+	const Icon = SORT_META[sort].icon;
+	return (
+		<div
+			className={cn(
+				JOINED_CONTROL_CLASS,
+				"h-8.5 pointer-coarse:h-9 shrink-0 focus-within:border-focus-ring sm:hidden",
+			)}
+		>
+			<div className="relative">
+				<Icon
+					className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 max-[400px]:hidden"
+					aria-hidden="true"
+				/>
+				<select
+					aria-label="Sort by"
+					value={sort}
+					onChange={(event) => onSort(event.target.value as SortKey)}
+					className="h-full cursor-pointer appearance-none bg-transparent pr-7 pl-8 font-medium pointer-coarse:text-base text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none max-[400px]:pl-2.5"
+				>
+					{SORT_KEYS.map((key) => (
+						<option key={key} value={key}>
+							{SORT_META[key].label}
+						</option>
+					))}
+				</select>
+				<ChevronDown
+					className="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-muted-foreground"
+					aria-hidden="true"
+				/>
+			</div>
+			<DirectionButton
+				reverse={reverse}
+				onReverse={onReverse}
+				className="pointer-coarse:w-9 w-8.5 border-l"
+			/>
+		</div>
+	);
+}
+
+function SortTabs({
+	sort,
+	reverse,
+	onSort,
+	onReverse,
+}: {
+	sort: SortKey;
+	reverse: boolean;
+	onSort: (next: SortKey) => void;
+	onReverse: () => void;
+}) {
+	return (
+		<div className="hidden shrink-0 sm:flex">
+			<ToggleGroup
+				type="single"
+				variant="outline"
+				aria-label="Sort birds by"
+				value={sort}
+				onValueChange={(value) => {
+					if (value) onSort(value as SortKey);
+				}}
+			>
+				{SORT_KEYS.map((key) => {
+					const Icon = SORT_META[key].icon;
+					return (
+						<ToggleGroupItem
+							key={key}
+							value={key}
+							className="last:rounded-r-none"
+						>
+							<Icon className="size-4" />
+							{key === "alpha" ? "Alphabetical" : SORT_META[key].label}
+						</ToggleGroupItem>
+					);
+				})}
+			</ToggleGroup>
+			<DirectionButton
+				reverse={reverse}
+				onReverse={onReverse}
+				className="pointer-coarse:w-9 w-8.5 rounded-r-md border border-l-0"
+			/>
+		</div>
+	);
+}
+
+function DirectionButton({
+	reverse,
+	onReverse,
+	className,
+}: {
+	reverse: boolean;
+	onReverse: () => void;
+	className: string;
+}) {
+	const Direction = reverse ? ArrowUpNarrowWide : ArrowDownWideNarrow;
+	return (
+		<button
+			type="button"
+			aria-label="Reverse sort order"
+			aria-pressed={reverse}
+			title={reverse ? "Reversed" : "Reverse order"}
+			onClick={onReverse}
+			className={cn(
+				"flex shrink-0 items-center justify-center border-input bg-card hover:bg-accent hover:text-accent-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:hover:text-primary-foreground",
+				className,
+			)}
+		>
+			<Direction className="size-4" aria-hidden="true" />
+		</button>
+	);
+}
+
+function SpeciesCard({ card }: { card: LifeListCard }) {
+	const lastHeard = card.lastDetected ? formatDateTime(card.lastDetected) : "—";
+
+	return (
+		<Card
+			className={`${CARD_CLASS} ${card.unsure ? UNSURE_CARD_CLASS : ""} hover:transform-[translateY(-2px)] hover:border-hover-line has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-2`}
+		>
+			<Link
+				to="/birds/$comName"
+				preload={false}
+				params={{ comName: comNameToSlug(card.comName) }}
+				data-card-link=""
+				className="absolute inset-0 z-0 focus-visible:outline-none"
+				aria-label={`View ${card.comName}`}
+			/>
+			<div className="flex items-start justify-between gap-2">
+				<div className="flex items-baseline gap-1">
+					<div className="font-semibold text-foreground text-lg tabular-nums leading-none">
+						{card.allTimeCount.toLocaleString()}
+					</div>
+					<div className={CARD_NOTE_CLASS}>
+						{plural(card.allTimeCount, "detection")}
+					</div>
+				</div>
+				{card.unsure ? (
+					<span className="relative z-10 -my-1.5 -mr-1.5">
+						<UnsureMark tooltip={UNSURE_SPECIES_NOTE} />
+					</span>
+				) : null}
+			</div>
+
+			<div className="pointer-events-none relative min-h-40 w-full flex-1">
+				<div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+					<SpeciesImage
+						imageUrl={card.imageUrl}
+						alt={card.comName}
+						glyphClassName="size-16"
+						loading="lazy"
+					/>
+				</div>
+			</div>
+
+			<div className="flex flex-col gap-3 max-[400px]:gap-2">
+				<div>
+					<h2 className="font-bold text-base">{card.comName}</h2>
+					<p className="text-bark text-xs italic">{card.sciName}</p>
+				</div>
+				<SpeciesActions
+					audioUrl={card.audioUrl}
+					voiceFiltered={card.voiceFiltered}
+					speciesLink={card.speciesLink}
+					comName={card.comName}
+				/>
+				<div className={`w-full self-end text-right ${CARD_NOTE_CLASS}`}>
+					Last heard · {lastHeard}
+				</div>
+			</div>
+		</Card>
+	);
+}

@@ -1,0 +1,13 @@
+# Managed by Songbook (station/bin/songbook-system); install and update overwrite this file.
+[Unit]
+Description=Songbook update (started from the web UI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Room for a full update, or a best-effort rollback with pip and model downloads.
+TimeoutStartSec=1h
+TimeoutStopSec=15min
+User=root
+ExecStart=@HOME@/songbook/station/bin/songbook-update

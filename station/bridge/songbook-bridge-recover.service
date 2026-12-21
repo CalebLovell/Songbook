@@ -1,0 +1,14 @@
+# Installed with songbook-bridge.service. At boot, before either station starts: when the move to
+# Songbook V3 was cut off midway (a power cut or a restart during the switch or the watch), puts
+# the legacy station back as it was. Otherwise it does nothing.
+[Unit]
+Description=Undo an unfinished move to Songbook V3
+Before=birdnet_recording.service custom_recording.service birdnet_analysis.service birdnet_web_ui.service livestream.service songbook.service songbook-web.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/songbook-bridge/songbook-bridge recover
+TimeoutStartSec=5min
+
+[Install]
+WantedBy=multi-user.target

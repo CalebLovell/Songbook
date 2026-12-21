@@ -1,0 +1,22 @@
+# Managed by Songbook (station/bin/songbook-system); install and update overwrite this file.
+[Unit]
+Description=Songbook station: record and analyse
+After=network.target
+RequiresMountsFor=@DATA_DIR@/incoming
+
+[Service]
+# Ready (READY=1) only once the models are loaded and the workers run: the updater's health
+# check relies on that. A Pi 4 can take a while to load the model.
+Type=notify
+TimeoutStartSec=180
+User=@USER@
+WorkingDirectory=@HOME@/songbook/station
+ExecStart=@HOME@/songbook/.venv/bin/python -m songbook run
+Environment=SONGBOOK_CONF=/etc/songbook/songbook.conf
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=5
+Nice=0
+
+[Install]
+WantedBy=multi-user.target

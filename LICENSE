@@ -1,0 +1,14 @@
+Copyright (c) 2026 Caleb Lovell. All rights reserved.
+
+This repository is public so its source can be read. Reading it grants no
+licence: you may not copy, modify, distribute, sell, sublicense or run this
+software, or build other work from it, without the copyright holder's written
+permission.
+
+Third-party parts keep their own licences:
+
+- The BirdNET+ V3.0 audio model and the BirdNET+ Geomodel in station/model/ are
+  by the BirdNET team and are licensed under the Apache License 2.0; see
+  station/model/V3_MODEL_LICENSE.txt and station/model/V3_ACCEPTABLE_USE.txt.
+- Open-source packages the web UI and station depend on are licensed by their
+  own authors under the terms in their packages.

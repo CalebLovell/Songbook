@@ -1,0 +1,58 @@
+name: Python CI
+
+# The station's Python package (station/songbook), its tests and the Python tools beside it.
+# flake8 and pytest run from station/, so station/.flake8 (max line 120) and
+# station/pyproject.toml (pythonpath, testpaths) apply.
+on:
+  push:
+    branches: ["main", "v3-model"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  station:
+    name: station (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: station
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: station/requirements.txt
+
+      # ffmpeg cuts the clips; without it the clip and end-to-end tests skip themselves.
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      # pillow and scipy are for the illustration tools' tests (web-ui/tools/illustrate).
+      - name: Python packages
+        run: pip install -r requirements.txt pytest pytest-timeout flake8 pillow scipy
+
+      # The BirdNET+ V3.0 model files are in git; this checks their md5s.
+      - name: Model files
+        run: bin/songbook-models
+
+      - name: flake8
+        run: flake8 .
+
+      # The migration job field stations run unattended (shellcheck comes with the runner image).
+      - name: shellcheck (bridge)
+        run: shellcheck bridge/songbook-bridge
+
+      # A test that hangs fails after 120 s with every thread's stack, instead of the job
+      # sitting until its 30-minute limit.
+      - name: pytest
+        run: python -m pytest -q --timeout 120 --timeout-method thread

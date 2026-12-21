@@ -1,0 +1,34 @@
+name: Web UI
+
+# Pull requests, and pushes to the v3-model branch: pushes to main are checked by
+# release.yml, before it decides whether to release.
+on:
+  push:
+    branches: ["v3-model"]
+    paths: ["web-ui/**", ".github/workflows/web-ui.yml"]
+  pull_request:
+    branches: ["main"]
+    paths: ["web-ui/**", ".github/workflows/web-ui.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web-ui
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web-ui/package-lock.json
+      - run: npm ci
+      - run: npx biome ci .
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build

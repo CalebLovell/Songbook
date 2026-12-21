@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Check the BirdNET+ V3.0 classifier and its labels in station/model/ against their md5s. Both files
+# are in git, so a missing or damaged one is restored from the checked-out commit: nothing is
+# downloaded. Exits 1 if a file can't be restored. On success the last line says whether anything
+# changed: "songbook-models: model files updated" or "songbook-models: model files up to date"
+# (the updater restarts songbook.service on the first).
+# Overrides (for tests): REPO (the git checkout holding station/model), MODEL_DIR.
+set -euo pipefail
+
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+REPO=${REPO:-$(cd "$SCRIPT_DIR/../.." && pwd)}
+MODEL_DIR=${MODEL_DIR:-$REPO/station/model}
+
+# name md5
+FILES=(
+    "BirdNET+_V3.0_Global_12K_FP16_pruned.tflite a3575f46173acbe089cabe076b85998b"
+    "BirdNET+_V3.0_Global_12K_Labels.csv bb25847af8a581e1382081382f01e762"
+)
+
+TEMP_FILES=()
+CHANGED=0
+cleanup() {
+    local f
+    for f in "${TEMP_FILES[@]}"; do
+        rm -f -- "$f"
+    done
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+md5_of() {
+    if command -v md5sum >/dev/null 2>&1; then
+        md5sum -- "$1" | cut -d' ' -f1
+    else
+        md5 -q -- "$1"
+    fi
+}
+
+check() {
+    local name=$1 expected=$2 target tmp actual
+    target=$MODEL_DIR/$name
+    if [[ -f $target ]] && [[ $(md5_of "$target") == "$expected" ]]; then
+        echo "$name: present"
+        return 0
+    fi
+    tmp=$(mktemp "$MODEL_DIR/.$name.XXXXXX")
+    TEMP_FILES+=("$tmp")
+    echo "$name: missing or damaged; restoring it from git"
+    if ! git -C "$REPO" show "HEAD:station/model/$name" >"$tmp" 2>/dev/null; then
+        echo "songbook-models: $name is not in the git checkout at $REPO" >&2
+        return 1
+    fi
+    actual=$(md5_of "$tmp")
+    if [[ $actual != "$expected" ]]; then
+        echo "songbook-models: $name in git has md5 $actual, expected $expected; not installed" >&2
+        return 1
+    fi
+    chmod 0644 "$tmp"
+    mv -f -- "$tmp" "$target"
+    CHANGED=1
+    echo "$name: restored"
+}
+
+main() {
+    local entry failed=0
+    mkdir -p "$MODEL_DIR"
+    for entry in "${FILES[@]}"; do
+        # shellcheck disable=SC2086
+        check $entry || failed=1
+    done
+    if ((failed)); then
+        echo "songbook-models: the BirdNET+ V3.0 model files are incomplete" >&2
+        exit 1
+    fi
+    if ((CHANGED)); then
+        echo "songbook-models: model files updated"
+    else
+        echo "songbook-models: model files up to date"
+    fi
+}
+
+main "$@"

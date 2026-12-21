@@ -1,0 +1,492 @@
+#!/usr/bin/env bash
+# Update Songbook (station code and web UI) to the latest GitHub release.
+#
+#   songbook-update           check, and install a newer release if there is one
+#   songbook-update --check   only check; report whether a newer release exists
+#   songbook-update --auto    like no option when AUTOMATIC_UPDATE=1 in the config, else --check
+#
+# Only a release newer than the installed vX.Y.Z is applied. A branch install (dev-<sha7>) is told
+# about the latest release but only moves to it on a manual run. A release without
+# station/bin/songbook-system (from before the station rewrite) is always refused.
+#
+# Runs as root (re-runs itself with sudo otherwise). Progress goes to
+# ~/songbook-web/update-status.json, which the web UI's Updates card polls. A release whose
+# health check fails is rolled back to the code and web UI that were running before.
+#
+# Environment overrides (tests): SONGBOOK_HOME (the station user's home), SONGBOOK_CONF,
+# SONGBOOK_RELEASES_URL (base URL holding <tag>/release.json and <tag>/<bundle>),
+# SONGBOOK_LATEST_TAG (skip the GitHub API), SONGBOOK_HEALTH_URL, SONGBOOK_HEALTH_TRIES (at
+# least 2: health needs two passes in a row), SONGBOOK_HEALTH_INTERVAL, SONGBOOK_LOCK,
+# SONGBOOK_SKIP_SYSTEMCTL=1 (skip sudo, systemctl, songbook-system, pip and songbook-models,
+# logging each skipped step), SONGBOOK_MODELS (a songbook-models to run even then).
+#
+# A nightly (--auto) or manual run that installs nothing still re-checks the model files
+# (songbook-models restores a file from git on an md5 mismatch), so a missing or corrupt model
+# repairs itself. --check never does: the web UI waits on it.
+set -Eeuo pipefail
+
+SELF=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")
+LIB=$(dirname "$SELF")/songbook-lib.sh
+# shellcheck source-path=SCRIPTDIR source=songbook-lib.sh
+source "$LIB"
+
+SKIP=${SONGBOOK_SKIP_SYSTEMCTL:-0}
+CONF=${SONGBOOK_CONF:-/etc/songbook/songbook.conf}
+LOCK=${SONGBOOK_LOCK:-/run/lock/songbook-update.lock}
+HEALTH_URL=${SONGBOOK_HEALTH_URL:-http://127.0.0.1/}
+HEALTH_TRIES=${SONGBOOK_HEALTH_TRIES:-30}
+# Health needs two passing probes in a row, so fewer than 2 tries is raised to 2.
+((HEALTH_TRIES >= 2)) || HEALTH_TRIES=2
+HEALTH_INTERVAL=${SONGBOOK_HEALTH_INTERVAL:-3}
+TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'
+
+MODE=now
+STATION_USER="" HOME_DIR="" SRC="" WEB="" DATA_DIR="" STATUS=""
+TAG="" COMMIT="" BUNDLE="" SHA="" PREV_COMMIT="" PREV_RELEASE="" PREV_VERSION=""
+STATE="" CHANGED=0 DONE=0 LOCKED=0 STEP_PREFIX="" APPLY_BEST="" APPLY_ERROR="" ROLLBACK_RESULT=""
+
+log() { printf '%s\n' "$*"; }
+usage() {
+    sed -n '2,25p' "$SELF" | sed 's/^# \{0,1\}//' >&2
+    exit "${1:-2}"
+}
+skipped() { log "skipped (SONGBOOK_SKIP_SYSTEMCTL=1): $*"; }
+is_root() { [[ $(id -u) -eq 0 ]]; }
+
+# Run a command as the station user (directly when not root, e.g. in tests). Git refuses to work
+# in another user's checkout, so every git command goes through this too.
+as_user() {
+    if ! is_root || [[ $STATION_USER == root ]]; then
+        "$@"
+    elif command -v runuser >/dev/null 2>&1; then
+        runuser -u "$STATION_USER" -- "$@"
+    else
+        sudo -u "$STATION_USER" -- "$@"
+    fi
+}
+
+# Run a songbook-lib.sh function as the station user, so the files it writes are theirs.
+as_user_fn() {
+    if ! is_root || [[ $STATION_USER == root ]]; then
+        "$@"
+    else
+        # shellcheck disable=SC2016  # expanded by the inner bash
+        as_user bash -c 'source "$0"; "$@"' "$LIB" "$@"
+    fi
+}
+
+# status STATE MESSAGE [KEY VALUE]...: merge into update-status.json (always stamping updatedAt).
+status() {
+    STATE=$1
+    log "status: $1 - $2"
+    as_user_fn sb_json_merge "$STATUS" state "$1" message "$2" "${@:3}" updatedAt "$(sb_now)" ||
+        log "warning: couldn't write $STATUS"
+}
+
+# Fail before anything was changed.
+fail() {
+    status failed "$1"
+    DONE=1
+    exit 1
+}
+
+# --- setup ---------------------------------------------------------------------------------------
+parse_args() {
+    while (($#)); do
+        case $1 in
+            --check) MODE=check ;;
+            --auto) MODE=auto ;;
+            -h | --help) usage 0 ;;
+            *) log "songbook-update: unknown option $1" >&2; usage ;;
+        esac
+        shift
+    done
+}
+
+become_root() {
+    if [[ $SKIP == 1 ]] || is_root; then
+        return
+    fi
+    exec sudo -E "$SELF" "$@"
+}
+
+locate() {
+    if [[ -n ${SONGBOOK_HOME:-} ]]; then
+        HOME_DIR=$SONGBOOK_HOME
+        SRC=$HOME_DIR/songbook
+        STATION_USER=$(stat -c %U -- "$SRC")
+    else
+        SRC=$(cd "$(dirname "$SELF")/../.." && pwd)
+        STATION_USER=$(stat -c %U -- "$SRC")
+        HOME_DIR=$(getent passwd "$STATION_USER" | cut -d: -f6)
+        [[ -n $HOME_DIR ]] || { log "songbook-update: can't find the home of $STATION_USER" >&2; exit 1; }
+        SRC=$HOME_DIR/songbook
+    fi
+    [[ -d $SRC/.git ]] || { log "songbook-update: $SRC isn't a Songbook checkout" >&2; exit 1; }
+    WEB=$HOME_DIR/songbook-web
+    STATUS=$WEB/update-status.json
+    DATA_DIR=$(sb_tidy_path "$(sb_conf_get "$CONF" DATA_DIR)")
+    DATA_DIR=${DATA_DIR:-$HOME_DIR/songbook-data}
+    as_user mkdir -p -- "$WEB"
+}
+
+take_lock() {
+    local rc=0
+    sb_lock "$LOCK" || rc=$?
+    case $rc in
+        0) LOCKED=1 ;;
+        1)
+            log "Another Songbook update is already running; leaving it to finish."
+            exit 0
+            ;;
+        *) fail "Couldn't open the update lock $LOCK." ;;
+    esac
+}
+
+# --- release lookup ------------------------------------------------------------------------------
+releases_url() {
+    local repo=$1
+    printf '%s' "${SONGBOOK_RELEASES_URL:-https://github.com/$repo/releases/download}"
+}
+
+find_latest() {
+    local repo json manifest base
+    repo=$(sb_conf_get "$CONF" UPDATE_REPO)
+    repo=${repo:-CalebLovell/Songbook}
+    [[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || fail "UPDATE_REPO '$repo' in $CONF isn't owner/name."
+
+    TAG=${SONGBOOK_LATEST_TAG:-}
+    if [[ -z $TAG ]]; then
+        json=$(curl -fsSL --retry 2 --max-time 30 -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null) ||
+            fail "Couldn't reach GitHub to check for updates ($repo)."
+        TAG=$(sb_json_get tag_name <<<"$json")
+    fi
+    [[ $TAG =~ $TAG_RE ]] || fail "The latest release of $repo has an unexpected tag ('$TAG')."
+
+    base=$(releases_url "$repo")
+    manifest=$(curl -fsSL --retry 2 --max-time 60 -- "$base/$TAG/release.json" 2>/dev/null) ||
+        fail "Couldn't download the release notes file for $TAG (release.json)."
+    COMMIT=$(sb_json_get commit <<<"$manifest")
+    BUNDLE=$(sb_json_get bundle <<<"$manifest")
+    SHA=$(sb_json_get sha256 <<<"$manifest")
+    [[ $(sb_json_get version <<<"$manifest") == "$TAG" ]] || fail "release.json for $TAG names another version."
+    [[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || fail "release.json for $TAG has no valid commit."
+    [[ $BUNDLE =~ ^[A-Za-z0-9._-]+$ && $BUNDLE != .* ]] || fail "release.json for $TAG has no valid bundle name."
+    [[ ${SHA,,} =~ ^[0-9a-f]{64}$ ]] || fail "release.json for $TAG has no valid sha256."
+    BUNDLE_URL=$base/$TAG/$BUNDLE
+}
+
+# --- model check -------------------------------------------------------------------------------
+# Re-run songbook-models as the station user and restart songbook.service if it replaced a file.
+# Only logs on failure: the status of the update check is left alone. Skipped under --check, which
+# the web UI waits on.
+refresh_models() {
+    local models=${SONGBOOK_MODELS:-$SRC/station/bin/songbook-models} out rc=0
+    [[ $MODE != check ]] || return 0
+    if [[ $SKIP == 1 && -z ${SONGBOOK_MODELS:-} ]]; then
+        skipped "songbook-models"
+        return 0
+    fi
+    log "Checking the model files"
+    out=$(as_user "$models" 2>&1) || rc=$?
+    [[ -z $out ]] || log "$out"
+    if ((rc)); then
+        log "warning: checking the model files failed (exit $rc); the next check retries"
+    elif [[ $out == *"songbook-models: model files updated"* ]]; then
+        log "Model files were replaced; restarting songbook.service"
+        systemctl_do restart songbook.service || log "warning: couldn't restart songbook.service"
+    fi
+    return 0
+}
+
+# --- applying a version --------------------------------------------------------------------------
+# shellcheck disable=SC2329  # called through try
+systemctl_do() {
+    if [[ $SKIP == 1 ]]; then
+        skipped "systemctl $*"
+    else
+        systemctl "$@"
+    fi
+}
+
+# try WHAT COMMAND...: run COMMAND; on failure record WHAT in APPLY_ERROR. Returns 1 (stop) on
+# failure, except in best-effort mode, where the caller carries on with the next step.
+try() {
+    local what=$1
+    shift
+    "$@" && return 0
+    APPLY_ERROR+=${APPLY_ERROR:+; }$what
+    log "error: $what"
+    [[ -n $APPLY_BEST ]]
+}
+
+# Report the step being worked on, so a long update never looks stale to the web UI.
+step() {
+    log "$STEP_PREFIX: $1"
+    status updating "$STEP_PREFIX: $1…"
+}
+
+# apply COMMIT RELEASE [best-effort]: check out COMMIT, refresh Python packages, models, units and
+# labels, point current at RELEASE (if given), reload systemd and restart. Normally stops at the
+# first failure. With best-effort (rolling back) every step runs whatever failed before it, so
+# the station always ends on RELEASE and restarted. APPLY_ERROR lists what failed; returns 1 if
+# anything did.
+apply() {
+    local commit=$1 release=$2
+    APPLY_BEST=${3:-}
+    APPLY_ERROR=""
+    log "Applying $commit${release:+ with web UI $release}${APPLY_BEST:+ (best effort)}"
+
+    step "checking out the code"
+    if [[ -n $APPLY_BEST ]] && ! as_user git -C "$SRC" cat-file -e "$commit^{commit}" 2>/dev/null; then
+        as_user git -C "$SRC" fetch -q --depth 1 origin "$commit" || true
+    fi
+    try "git reset failed" as_user git -C "$SRC" reset -q --hard || return 1
+    try "couldn't check out $commit" as_user git -C "$SRC" checkout -q --detach "$commit" || return 1
+    step "installing Python packages"
+    if [[ $SKIP == 1 ]]; then
+        skipped "pip install -r station/requirements.txt"
+    else
+        try "installing Python packages failed" \
+            as_user_fn sb_pip "$SRC/.venv/bin/python" install -q -r "$SRC/station/requirements.txt" || return 1
+    fi
+    step "checking the model"
+    if [[ $SKIP == 1 ]]; then
+        skipped "songbook-models"
+    else
+        try "checking the model failed" as_user "$SRC/station/bin/songbook-models" || return 1
+    fi
+    step "installing the services"
+    if [[ $SKIP == 1 ]]; then
+        skipped "songbook-system --user $STATION_USER --home $HOME_DIR --data-dir $DATA_DIR"
+    else
+        try "installing the services failed" "$SRC/station/bin/songbook-system" \
+            --user "$STATION_USER" --home "$HOME_DIR" --data-dir "$DATA_DIR" || return 1
+    fi
+    step "writing labels"
+    # shellcheck disable=SC2016  # expanded by the inner bash
+    try "writing labels.txt failed" as_user env SONGBOOK_CONF="$CONF" \
+        bash -c 'cd "$1/station" && "$1/.venv/bin/python" -m songbook labels' _ "$SRC" || return 1
+    if [[ -n $release ]]; then
+        step "switching the web UI to $release"
+        try "couldn't switch the web UI to $release" as_user_fn sb_switch_current "$WEB" "$release" || return 1
+    fi
+    step "restarting Songbook"
+    try "systemctl daemon-reload failed" systemctl_do daemon-reload || return 1
+    try "restarting the services failed" systemctl_do restart songbook.service songbook-web.service || return 1
+    [[ -z $APPLY_ERROR ]]
+}
+
+# One health probe: the web UI answers below 500 and songbook.service is active (Type=notify: it
+# has loaded its models and started its workers). Prints the services' restart counts (to spot a
+# crash loop between probes); returns 1 if unhealthy.
+probe() {
+    local code
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -- "$HEALTH_URL" 2>/dev/null || true)
+    [[ $code =~ ^[1-4][0-9][0-9]$ ]] || return 1
+    if [[ $SKIP == 1 ]]; then
+        echo skipped
+        return 0
+    fi
+    systemctl is-active --quiet songbook.service || return 1
+    systemctl show -p NRestarts --value songbook.service songbook-web.service | tr '\n' ' '
+}
+
+# Healthy when two probes in a row pass with no service restarted in between, within
+# HEALTH_TRIES probes HEALTH_INTERVAL seconds apart.
+healthy() {
+    local i restarts last="" passes=0
+    step "checking that Songbook answers at $HEALTH_URL"
+    if [[ $SKIP == 1 ]]; then
+        skipped "systemctl is-active / NRestarts checks"
+    fi
+    for ((i = 1; i <= HEALTH_TRIES; i++)); do
+        if restarts=$(probe); then
+            if ((passes)) && [[ $restarts == "$last" ]]; then
+                return 0
+            fi
+            passes=1
+            last=$restarts
+        else
+            passes=0
+        fi
+        ((i == HEALTH_TRIES)) || sleep "$HEALTH_INTERVAL"
+    done
+    return 1
+}
+
+# Put back the last known-good install (best effort, every step), restart, check its health and
+# print how that went, for the failure message.
+restore_previous() {
+    local problems
+    STEP_PREFIX="Rolling back to $PREV_VERSION"
+    log "Rolling back to $PREV_COMMIT${PREV_RELEASE:+ (web UI $PREV_RELEASE)}"
+    apply "$PREV_COMMIT" "$PREV_RELEASE" best-effort || true
+    problems=$APPLY_ERROR
+    [[ -n $PREV_RELEASE ]] || problems+=${problems:+; }"no previous web UI to switch back to"
+    if ! healthy; then
+        problems+=${problems:+; }"$PREV_VERSION didn't pass its health check either"
+    fi
+    if [[ -z $problems ]]; then
+        ROLLBACK_RESULT="Rolled back to $PREV_VERSION."
+    else
+        ROLLBACK_RESULT="Rollback incomplete: $problems; the station may need attention."
+    fi
+}
+
+# Put back what ran before (if anything changed), then report REASON as the failure.
+roll_back() {
+    local reason=$1
+    if ((CHANGED)); then
+        restore_previous
+        reason="$reason $ROLLBACK_RESULT"
+    fi
+    status failed "$reason"
+    DONE=1
+    exit 1
+}
+
+# Keep only the new release, the previous known-good one and whatever current points at.
+prune_releases() {
+    local dir name keep_current
+    keep_current=$(sb_current_release "$WEB")
+    for dir in "$WEB"/releases/*; do
+        [[ -e $dir ]] || continue
+        name=${dir##*/}
+        [[ $name == "$TAG" || $name == "$keep_current" ]] && continue
+        [[ -n $PREV_RELEASE && $name == "$PREV_RELEASE" ]] && continue
+        log "Removing old web UI $name"
+        rm -rf -- "$dir" || log "warning: couldn't remove $dir"
+    done
+}
+
+# The last known-good install, from installed.json; HEAD and current only if there is none.
+remember_previous() {
+    local version="" commit="" current
+    current=$(sb_current_release "$WEB")
+    if [[ -f $WEB/installed.json ]]; then
+        version=$(sb_json_get version <"$WEB/installed.json")
+        commit=$(sb_json_get commit <"$WEB/installed.json")
+    fi
+    # The version becomes a path under releases/: anything but a release tag or dev-<sha7> counts
+    # as missing.
+    if ! [[ $version =~ $TAG_RE || $version =~ ^dev-[0-9a-f]{7}$ ]]; then
+        [[ -z $version ]] || log "Ignoring the invalid version '$version' in installed.json"
+        version=""
+    fi
+    if [[ $commit =~ ^[0-9a-f]{40}$ ]]; then
+        PREV_COMMIT=$commit
+        if [[ -n $version && -f $WEB/releases/$version/server/index.mjs ]]; then
+            PREV_RELEASE=$version
+        elif [[ -n $current && $current != "$TAG" ]]; then
+            PREV_RELEASE=$current
+        fi
+    else
+        PREV_COMMIT=$(as_user git -C "$SRC" rev-parse HEAD)
+        PREV_RELEASE=$current
+    fi
+    PREV_VERSION=${version:-${PREV_RELEASE:-${PREV_COMMIT:0:7}}}
+    # An earlier update stopped half-way (power cut): the station isn't on its known-good install,
+    # so any failure from here on must put that back, even one before this run changes anything.
+    if [[ $(as_user git -C "$SRC" rev-parse HEAD) != "$PREV_COMMIT" ||
+        (-n $PREV_RELEASE && $current != "$PREV_RELEASE") ]]; then
+        log "The station isn't on its last good install ($PREV_VERSION); a failure will restore it."
+        CHANGED=1
+    fi
+}
+
+# shellcheck disable=SC2329  # run by the EXIT trap
+on_exit() {
+    local rc=$?
+    # A second stop request must not abandon a rollback half-way.
+    trap '' TERM INT HUP
+    if ((!DONE)) && [[ $STATE == checking || $STATE == updating ]]; then
+        # Stopped by something unexpected: never leave the web UI waiting on "updating".
+        DONE=1
+        local message="The updater stopped unexpectedly (exit $rc)."
+        if [[ $STATE == updating ]] && ((CHANGED)); then
+            restore_previous || true
+            message="$message $ROLLBACK_RESULT"
+        fi
+        status failed "$message"
+    fi
+    ((LOCKED)) && sb_unlock "$LOCK"
+    return 0
+}
+
+# systemd stops the unit with SIGTERM: exit through the EXIT trap so a half-done update is rolled back.
+trap 'exit 143' TERM
+trap 'exit 130' INT
+trap 'exit 129' HUP
+
+# --- main ------------------------------------------------------------------------------------------
+main() {
+    local installed automatic
+    parse_args "$@"
+    become_root "$@"
+    log "songbook-update[$$]: starting (mode $MODE)"
+    locate
+    take_lock
+    trap on_exit EXIT
+
+    status checking "Checking for updates…"
+    find_latest
+    installed=$(sb_json_get version <"$WEB/installed.json" 2>/dev/null || true)
+    # A release install only ever moves forward. Anything else (a dev-<sha7> branch install, or no
+    # readable version) can't be compared: report the release, and apply it only on a manual run.
+    if [[ $TAG == "$installed" ]] || { [[ $installed =~ $TAG_RE ]] && ! sb_version_gt "$TAG" "$installed"; }; then
+        refresh_models
+        status idle "Up to date." latest.version "$TAG" checkedAt "$(sb_now)"
+        DONE=1
+        return 0
+    fi
+    automatic=$(sb_conf_get "$CONF" AUTOMATIC_UPDATE)
+    if [[ $installed =~ $TAG_RE ]]; then
+        [[ ${automatic:-1} == 1 ]] || automatic=0
+    else
+        automatic=0
+    fi
+    if [[ $MODE == check || ($MODE == auto && $automatic != 1) ]]; then
+        refresh_models
+        status idle "Version $TAG is available." latest.version "$TAG" checkedAt "$(sb_now)"
+        DONE=1
+        return 0
+    fi
+
+    status updating "Updating to $TAG…" target "$TAG" latest.version "$TAG" checkedAt "$(sb_now)"
+    STEP_PREFIX="Updating to $TAG"
+    remember_previous
+
+    as_user git -C "$SRC" fetch -q -f --depth 1 origin tag "$TAG" ||
+        roll_back "Couldn't fetch $TAG from the code repository."
+    local tag_commit
+    tag_commit=$(as_user git -C "$SRC" rev-parse "refs/tags/$TAG^{commit}" 2>/dev/null || true)
+    [[ $tag_commit == "$COMMIT" ]] ||
+        roll_back "$TAG's commit ($tag_commit) doesn't match its release.json ($COMMIT)."
+    # Releases from before the station rewrite have another layout; applying one would break the
+    # station, so refuse it before anything is reset.
+    as_user git -C "$SRC" cat-file -e "$COMMIT:station/bin/songbook-system" 2>/dev/null ||
+        roll_back "$TAG predates the Songbook station rewrite (it has no station/bin/songbook-system); not updating to it."
+
+    local err
+    if ! err=$(as_user_fn sb_install_bundle "$WEB" "$TAG" "$BUNDLE_URL" "$SHA" 2>&1); then
+        log "$err"
+        roll_back "Couldn't install the $TAG web UI: ${err##*songbook: }."
+    fi
+    log "$err"
+
+    CHANGED=1
+    apply "$COMMIT" "$TAG" || roll_back "Couldn't apply $TAG: $APPLY_ERROR."
+    log "Waiting for Songbook to answer at $HEALTH_URL"
+    healthy || roll_back "$TAG didn't pass its health check (the web UI didn't respond or songbook.service isn't running)."
+
+    as_user_fn sb_write_installed "$WEB" "$TAG" "$COMMIT" || log "warning: couldn't write installed.json"
+    # Installed and healthy: nothing from here on may roll it back.
+    DONE=1
+    prune_releases || log "warning: couldn't remove old web UI releases"
+    status updated "Updated to $TAG."
+}
+
+# On one line: the checkout replaces this file mid-run, and bash reads scripts as it goes.
+main "$@"; exit $?

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Runs Biome on the web UI before every commit, so a formatting slip never
+# reaches main. Slower checks run in pre-push. npm install in web-ui/ enables
+# these hooks (git config core.hooksPath web-ui/.githooks).
+set -e
+cd "$(git rev-parse --show-toplevel)/web-ui"
+[ -x node_modules/.bin/biome ] || { echo "pre-commit: Biome isn't installed. Run 'npm ci' in web-ui/." >&2; exit 1; }
+node_modules/.bin/biome ci . || { echo "pre-commit: Biome failed. Run 'npx biome check --write .' in web-ui/." >&2; exit 1; }

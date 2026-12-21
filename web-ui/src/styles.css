@@ -1,0 +1,378 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@import 'tw-animate-css';
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root {
+  /* Named palette -- greens borrowed from adaline.ai's site: a near-white
+     paper ground, deep forest-green primary, and a muted sage secondary. */
+  --paper: #fbfdf6;
+	--paper-raised: #ffffff;
+  --ink: #0a1d08;
+  --moss: #203b14;
+	--sage: #c5ccb6;
+	--sand: #c69a58;
+	--bark: #472f1d;
+	--clay: #9c4a34;
+  /* Pale green pill background from adaline.ai's "meadow-100" swatch --
+     used for hover states instead of the warmer sand tone. */
+	--meadow: #f8faf2;
+
+  --surface: color-mix(in oklab, var(--paper-raised) 88%, white 12%);
+  --surface-strong: var(--paper-raised);
+	--line: color-mix(in oklab, var(--moss) 15%, transparent);
+	/* Unfilled remainder of a bar. Needs more weight than --line: a hairline
+	   border reads fine at 15%, but a 6px track on near-white paper vanishes. */
+	--track: color-mix(in oklab, var(--moss) 28%, transparent);
+	--hover-line: color-mix(in oklab, var(--moss) 45%, var(--line));
+	/* Keyboard focus outline: a touch darker than --moss but noticeably more
+	   saturated (chroma 0.12 vs moss's 0.07). Darkening moss toward --ink
+	   instead drains the chroma and the 2px ring just reads black. */
+	--focus-ring: color-mix(in oklch, var(--moss) 50%, oklch(0.3 0.17 145));
+  --kicker: var(--moss);
+	--shade: var(--ink);
+	--scroll-shade: color-mix(in oklab, var(--moss) 20%, transparent);
+
+	/* Named tints. Each is one colour pushed into paper; they live here so a
+	   component asks for a meaning rather than re-deriving a mix inline.
+	   --icon-well and --row-selected share a value today but not a meaning. */
+	--icon-well: color-mix(in oklab, var(--sage) 30%, var(--paper-raised));
+	--row-selected: color-mix(in oklab, var(--sage) 30%, var(--paper-raised));
+	/* What a paged list's white rows stack on: the slack under a short page.
+	   A warm off-white, picked by eye over cream, grey and the paper ground: a
+	   literal because no mix of the named colours lands on it. */
+	--row-well: #fafaf5;
+	--tile: color-mix(in oklab, var(--sage) 25%, var(--paper-raised));
+	/* Toast tones (ui/toaster.tsx): a fill and a border per outcome, with the
+	   title in the full colour. Done is moss, done-with-a-catch is sand with
+	   bark text, failed is clay. Neutral news (info, in progress) stays white. */
+	--toast-success-fill: color-mix(in oklab, var(--moss) 7%, var(--paper-raised));
+	--toast-success-line: color-mix(in oklab, var(--moss) 28%, var(--paper-raised));
+	--toast-warning-fill: color-mix(in oklab, var(--sand) 14%, var(--paper-raised));
+	--toast-warning-line: color-mix(in oklab, var(--sand) 50%, var(--paper-raised));
+	--toast-error-fill: color-mix(in oklab, var(--clay) 8%, var(--paper-raised));
+	--toast-error-line: color-mix(in oklab, var(--clay) 32%, var(--paper-raised));
+	--sunrise: color-mix(in oklab, var(--clay) 60%, var(--sand));
+	--sunset: #5f5f9e;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper-raised);
+  --popover: var(--paper-raised);
+  --primary: var(--moss);
+  --primary-foreground: var(--paper-raised);
+  --secondary: color-mix(in oklab, var(--sage) 35%, var(--paper-raised));
+  --secondary-foreground: var(--ink);
+  --muted: color-mix(in oklab, var(--sage) 20%, var(--paper-raised));
+  /* A neutral grey, not thinned moss: green secondary text on top of green
+     names, kickers and charts made the page read as all green. Black thinned
+     into paper (#666) keeps the contrast the moss mix had -- about 4.9:1 on
+     the icon wells, 5.4:1 or better on paper and meadow. */
+  --muted-foreground: color-mix(in oklab, black 49%, var(--paper-raised));
+  --accent: var(--meadow);
+  --accent-foreground: var(--ink);
+  --destructive: var(--clay);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--moss);
+  --radius: 0.375rem;
+  --sidebar: var(--paper-raised);
+}
+
+@theme inline {
+  --font-sans: 'Georgia', 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SF Mono', monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-moss: var(--moss);
+  --color-sage: var(--sage);
+  --color-sand: var(--sand);
+  --color-bark: var(--bark);
+  --color-clay: var(--clay);
+  --color-meadow: var(--meadow);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-line: var(--line);
+  --color-track: var(--track);
+  --color-hover-line: var(--hover-line);
+  --color-focus-ring: var(--focus-ring);
+  --color-kicker: var(--kicker);
+  --color-shade: var(--shade);
+  --color-scroll-shade: var(--scroll-shade);
+  --color-icon-well: var(--icon-well);
+  --color-row-selected: var(--row-selected);
+  --color-row-well: var(--row-well);
+  --color-tile: var(--tile);
+  --color-toast-success-fill: var(--toast-success-fill);
+  --color-toast-success-line: var(--toast-success-line);
+  --color-toast-warning-fill: var(--toast-warning-fill);
+  --color-toast-warning-line: var(--toast-warning-line);
+  --color-toast-error-fill: var(--toast-error-fill);
+  --color-toast-error-line: var(--toast-error-line);
+  --color-sunrise: var(--sunrise);
+  --color-sunset: var(--sunset);
+  --spacing-page: var(--page-gap);
+  --spacing-cell: var(--cell-gap);
+  --spacing-card-edge: var(--card-edge);
+  --spacing-masthead: var(--masthead-h);
+  --spacing-row-checkbox: var(--row-checkbox-size);
+  --spacing-page-end: var(--page-end);
+  --animate-rise-in: rise-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-flash-in: flash-in 2.4s ease-out;
+  --animate-collage-pop: collage-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-live-ping: live-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --color-sidebar: var(--sidebar);
+}
+
+/* A table's select-row checkbox, drawn rather than native: phones size and
+   draw a native box by their own rules, so the header's select-all and the
+   rows' boxes came out different sizes. 16px, 18px under a finger. */
+:root {
+  --row-checkbox-size: 1rem;
+}
+@media (pointer: coarse) {
+  :root {
+    --row-checkbox-size: 1.125rem;
+  }
+}
+
+/* The space either side of a table cell: half the page gap, so neighbours sit
+   a full gap apart, but never under 6px a side -- on the smallest phones the
+   halved page gap left columns 8px apart and the row ran together. */
+:root {
+  --cell-gap: max(0.375rem, calc(var(--page-gap) / 2));
+}
+
+/* The page's standard spacing: the gutter around it and the gap between its
+   cards. One value so the two always move together -- halved on the smallest
+   phones (under 400px), so the cards get the width back. Page-level layouts
+   use it as `space-y-page` / `gap-page`. */
+:root {
+  --page-gap: 1rem;
+  /* The sidebar's wordmark band and every page's header card share this
+     height, so the hairline under the wordmark runs level with the bottom of
+     the page header beside it. */
+  --masthead-h: 76px;
+  --page-end: max(
+    calc(var(--spacing) * 1),
+    calc(var(--page-gap) - var(--scrollbar-w, 0px))
+  );
+}
+@media (width < 400px) {
+  :root {
+    --page-gap: 0.5rem;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes collage-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes flash-in {
+  0% {
+    background-color: color-mix(in oklab, var(--sand) 55%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes live-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@layer base {
+  /* The document itself never scrolls -- the app shell is one viewport tall and
+     the only scrollport is the content pane inside it (see `__root`). Fixing the
+     height here rather than `min-height` is what stops a tall page from growing
+     the document and taking the sidebar out of frame with it. The scrollbar
+     gutter moved to that pane for the same reason. */
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+  * {
+    @apply border-border;
+    /* Pre-set the resting outline colour so focusing never *changes* it.
+       Without this it defaults to currentColor, and any element carrying
+       `transition-colors` (which covers outline-color) fades its ring in from
+       near-black -- the ring reads as a black flash rather than green. */
+    outline-color: var(--focus-ring);
+  }
+  /* Single source of truth for keyboard focus across links, buttons, inputs,
+     selects, sort headers and filters: a thin dark-green outline held slightly
+     off the element so it reads as a separate marker, not a thicker border.
+     To vary it, override just the colour (e.g.
+     `focus-visible:outline-destructive`) rather than reaching for
+     `outline-none`; the opt-outs are Input, which signals focus with its
+     border instead, and the charts below, which are not tab stops. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  /* Recharts leaves tabindex="-1" on its wrapper and layers even with the
+     keyboard layer off, so a click or tap focused them and the browser ringed
+     the whole chart. They are out of the tab order (screen readers read each
+     chart's hidden table), so there is no keyboard focus here to show. */
+  .recharts-wrapper,
+  .recharts-wrapper :focus {
+    outline: none;
+  }
+  body {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  a:not([data-slot="button"]) {
+    color: var(--moss);
+    text-decoration-color: color-mix(in oklab, var(--moss) 45%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+  a:not([data-slot="button"]):hover {
+    color: var(--ink);
+  }
+  button,
+  a {
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease,
+      transform 180ms ease;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+    border-radius: 6px;
+    padding: 2px 7px;
+  }
+  /* The browser's own calendar glyph is drawn at the field's font size and in
+     full-strength ink, so it sat noticeably larger and darker than the lucide
+     icons beside it. Pin it to the 14px the rest of the row's icons use and
+     mute it to match, so the date field reads as part of the same set. */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    width: 0.875rem;
+    height: 0.875rem;
+    padding: 0;
+    /* Without this the glyph butts straight up against the year and the two
+       read as one smudged block. */
+    margin-inline-start: 0.375rem;
+    opacity: 0.55;
+    cursor: pointer;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+}
+
+/* Toasts (`ui/toaster.tsx`) slide in from the right edge they are pinned to,
+   and leave the same way, rather than sonner's default drop from above. Only
+   the enter and exit states are touched: once a toast is in, sonner's own
+   stacking transforms take over unchanged. */
+[data-sonner-toaster] [data-sonner-toast][data-x-position="right"][data-mounted="false"],
+[data-sonner-toaster]
+	[data-sonner-toast][data-x-position="right"][data-removed="true"][data-front="true"][data-swipe-out="false"] {
+	--y: translateX(calc(100% + var(--offset-right, 16px)));
+}
+
+[data-sonner-toaster]
+	[data-sonner-toast][data-x-position="right"][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="true"] {
+	--y: translateY(calc(var(--lift) * var(--offset)))
+		translateX(calc(100% + var(--offset-right, 16px)));
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #1a1a19;
+  --paper-raised: #232321;
+  --ink: #ecebe4;
+  --moss: oklch(0.74 0.05 135);
+  --sage: #43443e;
+  --sand: #d3a964;
+  --bark: #e6cfb0;
+  --clay: #e08b74;
+  --meadow: #2c2d29;
+  --row-well: #1e1e1d;
+  --tile: color-mix(in oklab, var(--sage) 30%, var(--paper-raised));
+  --surface: var(--paper-raised);
+  --line: color-mix(in oklab, var(--ink) 14%, transparent);
+  --track: color-mix(in oklab, var(--ink) 22%, transparent);
+  --hover-line: color-mix(in oklab, var(--moss) 50%, var(--line));
+  --focus-ring: var(--moss);
+  --shade: black;
+  --scroll-shade: color-mix(in oklab, var(--shade) 44%, transparent);
+  --muted-foreground: color-mix(in oklab, var(--ink) 60%, var(--paper-raised));
+  --primary: oklch(0.44 0.065 135);
+  --sunset: #9f9fd2;
+  --primary-foreground: var(--ink);
+}

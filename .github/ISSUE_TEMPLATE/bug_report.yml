@@ -1,0 +1,57 @@
+name: Something isn't working
+description: A problem setting up or running a station.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where did it go wrong?
+      options:
+        - Writing the card or logging in to the Pi
+        - Installing Songbook
+        - Opening the website
+        - Hearing birds (microphone, few or no detections)
+        - Using the website
+        - Updating
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Songbook version
+      description: At the bottom of the side menu, such as "Songbook v1.75.1". Leave blank if it never installed.
+  - type: dropdown
+    id: pi
+    attributes:
+      label: Raspberry Pi
+      options:
+        - Pi 4
+        - Pi 5
+        - Pi 3B+
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: microphone
+    attributes:
+      label: Microphone
+      placeholder: Movo M1
+  - type: textarea
+    id: health
+    attributes:
+      label: Station Health
+      description: If the website opens, a screenshot of the Station Health page helps a lot.
+  - type: textarea
+    id: output
+    attributes:
+      label: Error messages or terminal output
+      description: Paste any errors you saw. Remove passwords and Wi-Fi names first.
+      render: text

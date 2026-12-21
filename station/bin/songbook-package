@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Build the web UI release bundle for a tag. Run from the repo root (semantic-release runs it in CI).
+#
+#   songbook-package vX.Y.Z
+#
+# Writes dist/songbook-web-vX.Y.Z.tar.gz (one folder holding the web UI build, voice-check/ and
+# VERSION) and dist/release.json (version, commit, bundle, sha256), which the updater reads.
+# The commit is $GITHUB_SHA, else `git rev-parse HEAD`.
+#
+# Override (tests): SONGBOOK_PACKAGE_SKIP_BUILD=1 packages the existing web-ui/.output as it is.
+set -euo pipefail
+
+LIB=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/songbook-lib.sh
+# shellcheck source-path=SCRIPTDIR source=songbook-lib.sh
+source "$LIB"
+
+die() {
+    echo "songbook-package: $*" >&2
+    exit 1
+}
+
+TAG=${1:-}
+if [[ $# -ne 1 || ! $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+    echo "usage: songbook-package vX.Y.Z" >&2
+    exit 2
+fi
+
+ROOT=$PWD
+WEB_UI=$ROOT/web-ui
+BUILD=$WEB_UI/.output
+DIST=$ROOT/dist
+NAME=songbook-web-$TAG
+BUNDLE=$NAME.tar.gz
+
+if [[ ${SONGBOOK_PACKAGE_SKIP_BUILD:-0} != 1 ]]; then
+    (
+        cd "$WEB_UI"
+        npm ci --no-audit --no-fund
+        VITE_SONGBOOK_VERSION=$TAG npm run build
+    )
+fi
+for f in server/index.mjs cli/set-password.mjs; do
+    [[ -f $BUILD/$f ]] || die "the web UI build has no $f (looked in $BUILD)"
+done
+[[ -d $WEB_UI/voice-check ]] || die "$WEB_UI/voice-check is missing"
+
+COMMIT=${GITHUB_SHA:-$(git rev-parse HEAD)}
+[[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || die "commit '$COMMIT' isn't a full SHA"
+
+STAGE=$(mktemp -d)
+trap 'rm -rf -- "$STAGE"' EXIT
+mkdir -p "$STAGE/$NAME"
+cp -a "$BUILD/." "$STAGE/$NAME/"
+cp -a "$WEB_UI/voice-check" "$STAGE/$NAME/voice-check"
+find "$STAGE/$NAME/voice-check" -name __pycache__ -type d -prune -exec rm -rf {} +
+printf '%s\n' "$TAG" >"$STAGE/$NAME/VERSION"
+
+# semantic-release uploads everything in dist/, so it holds only this release's two files.
+rm -rf -- "$DIST"
+mkdir -p "$DIST"
+# Owner and group are meaningless on the station; tar to stdout so a "C:/" path (Windows tests)
+# is never read as host:path.
+tar -czf - -C "$STAGE" --owner=0 --group=0 "$NAME" >"$DIST/$BUNDLE"
+SHA=$(sha256sum -- "$DIST/$BUNDLE" | cut -d' ' -f1)
+sb_json_write "$DIST/release.json" version "$TAG" commit "$COMMIT" bundle "$BUNDLE" sha256 "$SHA"
+echo "Packaged $DIST/$BUNDLE ($SHA) and $DIST/release.json"

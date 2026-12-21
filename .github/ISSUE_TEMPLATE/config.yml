@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Setup guide
+    url: https://github.com/CalebLovell/Songbook/blob/main/docs/SETUP_MANUAL.md#if-something-goes-wrong
+    about: Step by step from a blank card, with fixes for common problems.
