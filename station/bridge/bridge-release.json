@@ -1,8 +1,8 @@
 {
   "repo": "CalebLovell/Songbook-V3",
-  "tag": "v1.0.0",
-  "commit": "002c801224c0c6e4ed5ede22c278ba97c1a3b568",
-  "bundle": "songbook-web-v1.0.0.tar.gz",
-  "sha256": "0699f622ec676d9c51df49109914b19471f4f6b9c1f2ac2b37803b4a94b78103",
+  "tag": "v1.0.1",
+  "commit": "4a009e61993ee4db175dcebf5b184b0401e33490",
+  "bundle": "songbook-web-v1.0.1.tar.gz",
+  "sha256": "16558683f2e36781eab2d54d7a19feaf082992afbf23400958c201dfda660629",
   "switch_repo": "CalebLovell/Songbook-V3"
 }
