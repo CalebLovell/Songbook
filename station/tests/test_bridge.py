@@ -1108,21 +1108,31 @@ def test_killed_run_falls_back_at_once_through_exec_stop_post(station):
     assert_never_runs_again(station)
 
 
+# Holds the bridge's lock the way the bridge takes it here: flock on Linux (on fd 8, which the
+# bridge leaves alone, so a bridge started from the holder still finds the lock taken), else the
+# folder holding the owner's pid. $LOCK is the lock file; the holder touches $LOCK.ready once
+# it has the lock, then runs the rest of its command.
+HOLD_LOCK = (
+    'if command -v flock >/dev/null; then exec 8>>"$LOCK"; flock -n 8 || exit 1; '
+    'else mkdir "$LOCK.d" && echo $$ >"$LOCK.d/pid" || exit 1; fi; touch "$LOCK.ready"; '
+)
+
+
 def test_recover_waits_a_little_for_a_killed_runs_lock(station):
     station.run(FAKE_TOPUP_POWER_CUT="1")
     assert station.state()["phase"] == "switched"
-    lock = station.home / "BirdSongs" / "Songbook-data" / "bridge.lock.d"
-    shutil.rmtree(lock, ignore_errors=True)  # the killed run's own lock (a dead pid: free)
+    lock = station.home / "BirdSongs" / "Songbook-data" / "bridge.lock"
+    shutil.rmtree(f"{lock}.d", ignore_errors=True)  # the killed run's own lock (a dead pid: free)
+    ready = Path(f"{lock}.ready")
     # A leftover child of the killed run still holds the lock for a moment.
     holder = subprocess.Popen(
-        [BASH, "-c", f'mkdir "{posix(lock)}" && echo $$ >"{posix(lock)}/pid" && /usr/bin/sleep 3 && rm -rf "$0"',
-         posix(lock)],
-        env=bash_env(station.env()))
+        [BASH, "-c", HOLD_LOCK + '/usr/bin/sleep 3; rm -rf "$LOCK.d"'],
+        env=bash_env(station.env(LOCK=posix(lock))))
     try:
         deadline = time.time() + 30
-        while not (lock / "pid").exists() and time.time() < deadline:
+        while not ready.exists() and holder.poll() is None and time.time() < deadline:
             time.sleep(0.1)
-        assert (lock / "pid").exists()
+        assert ready.exists(), "the holder never took the lock"
         # With no wait it gives up at once rather than hang.
         assert station.run("recover", SERVICE_RESULT="signal", BRIDGE_LOCK_WAIT="0").returncode == 0
         assert station.state()["phase"] == "switched"
@@ -1303,9 +1313,9 @@ def test_status_prints_the_state(station):
 def test_a_second_run_waits_for_the_lock(station):
     lock = station.home / "BirdSongs" / "Songbook-data" / "bridge.lock"
     lock.parent.mkdir(parents=True)
-    holder = f'mkdir -p "{posix(lock)}.d"; echo $$ >"{posix(lock)}.d/pid"; "$BASH" "{posix(BRIDGE)}" run'
+    holder = HOLD_LOCK + f'"$BASH" "{posix(BRIDGE)}" run'
     result = subprocess.run([BASH, "-c", holder], capture_output=True, text=True,
-                            env=bash_env(station.env()), timeout=60)
+                            env=bash_env(station.env(LOCK=posix(lock))), timeout=60)
     assert result.returncode == 0, result.stderr
     assert not station.state_file.exists()
     assert not any(c.startswith("curl") for c in station.calls_made())
