@@ -10,7 +10,7 @@ import {
 
 const cincinnati = {
 	latitude: 39.1031,
-	longitude: -84.5120,
+	longitude: -84.512,
 	timezone: "America/New_York",
 };
 

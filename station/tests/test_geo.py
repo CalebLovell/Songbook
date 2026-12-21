@@ -16,7 +16,7 @@ MODEL_DIR = Path(__file__).resolve().parent.parent / "model"
 CSV = MODEL_DIR / "BirdNET+_V3.0_Global_12K_Labels.csv"
 needs_csv = pytest.mark.skipif(not CSV.is_file(), reason="classifier labels CSV not downloaded")
 
-HOME = (39.1031, -84.5120)
+HOME = (39.1031, -84.512)
 
 
 @pytest.mark.parametrize("d, week", [

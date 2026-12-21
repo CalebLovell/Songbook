@@ -6,7 +6,7 @@ from songbook.legacy_import import legacy_settings
 LEGACY = (
     'SITE_NAME="Lovell Brothers North Station"\n'
     'LATITUDE=39.1031\n'
-    'LONGITUDE=-84.5120\n'
+    'LONGITUDE=-84.512\n'
     'CONFIDENCE=0.7\n'
     'SENSITIVITY=1.25\n'
     'OVERLAP=1.2\n'
@@ -28,7 +28,7 @@ def build(text=LEGACY):
 
 def test_carries_station_values():
     s = settings_from_text(build())
-    assert (s.latitude, s.longitude) == (39.1031, -84.5120)
+    assert (s.latitude, s.longitude) == (39.1031, -84.512)
     assert s.confidence == 0.7 and s.sensitivity == 1.25
     assert s.site_name == "Lovell Brothers North Station"
     assert s.location_source == "user"
