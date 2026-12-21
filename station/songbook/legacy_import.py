@@ -348,6 +348,17 @@ def _has_detections(db: Path) -> bool:
         con.close()
 
 
+def legacy_db_path(home: Path) -> Path:
+    """The legacy station's birds.db: in BirdNET-Pi/station/scripts on stations installed after
+    the station/ move, in BirdNET-Pi/scripts on older ones (where the new path links to it)."""
+    candidates = [home / "BirdNET-Pi" / "station" / "scripts" / "birds.db",
+                  home / "BirdNET-Pi" / "scripts" / "birds.db"]
+    for path in candidates:
+        if path.resolve().is_file():
+            return path.resolve()
+    raise FileNotFoundError(f"no legacy database at {candidates[0]} or {candidates[1]}")
+
+
 def import_legacy(*, legacy_home: Path, birdnet_conf: Path, update_repo: str, conf_path: Path,
                   model_dir: Path, legacy_auth: Path, auth: Path, top_up_only: bool) -> str:
     """Bring a legacy station's data into the V3 data dir; returns a one-line summary.
@@ -359,9 +370,7 @@ def import_legacy(*, legacy_home: Path, birdnet_conf: Path, update_repo: str, co
     from songbook.labels import localized_names
 
     home = Path(legacy_home)
-    src_db = (home / "BirdNET-Pi" / "scripts" / "birds.db").resolve()
-    if not src_db.is_file():
-        raise FileNotFoundError(f"no legacy database at {src_db}")
+    src_db = legacy_db_path(home)
     species_map = load_species_map(model_dir)
 
     existing = conf_path.read_text(encoding="utf-8") if conf_path.is_file() else ""

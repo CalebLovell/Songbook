@@ -1,4 +1,5 @@
 """End-to-end test of `songbook import-legacy` on a fixture legacy home."""
+import shutil
 import sqlite3
 
 import pytest
@@ -106,6 +107,18 @@ def test_top_up_adds_new_rows_and_clips_under_renamed_folder(station):
     assert _run(station, "--top-up") == 0
     new = list((data / "clips" / "By_Date" / "2026-12-16").rglob("*.mp3"))
     assert len(new) == 1 and new[0].parent.name == "Northern_House_Wren"
+
+
+def test_import_finds_birds_db_under_station(station):
+    """Stations installed after the station/ move keep birds.db in BirdNET-Pi/station/scripts."""
+    home, *_rest, data, _tmp = station
+    legacy = home / "BirdNET-Pi"
+    (legacy / "station").mkdir()
+    shutil.move(str(legacy / "scripts"), str(legacy / "station" / "scripts"))
+    assert _run(station) == 0
+    con = sqlite3.connect(data / "songbook.db")
+    assert con.execute("SELECT COUNT(*) FROM detections").fetchone()[0] == 30
+    con.close()
 
 
 def test_missing_database_fails_with_one_line(station, capsys):

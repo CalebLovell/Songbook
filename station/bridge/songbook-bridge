@@ -154,7 +154,10 @@ init_paths() {
     SYSTEMD_DIR=$ROOT/etc/systemd/system
     SUDOERS=$ROOT/etc/sudoers.d/songbook
     UPDATE_STATUS=$LHOME/BirdNET-Pi-web/update-status.json
-    LEGACY_DB=$LHOME/BirdNET-Pi/scripts/birds.db
+    # Stations installed after the station/ move keep birds.db in station/scripts; older ones in
+    # scripts, where the new path links to it.
+    LEGACY_DB=$LHOME/BirdNET-Pi/station/scripts/birds.db
+    [[ -e $LEGACY_DB ]] || LEGACY_DB=$LHOME/BirdNET-Pi/scripts/birds.db
     STREAM_DIR=$LHOME/BirdSongs/StreamData
 
     SRC=$LHOME/songbook

@@ -639,6 +639,15 @@ def test_install_runs_v3_steps_in_order(station):
     assert station.update_status()["bridge"] == {"state": "migrated", "message": "Upgraded to Songbook V3."}
 
 
+def test_fresh_install_layout_finds_birds_db_under_station(station):
+    """Stations installed after the station/ move keep birds.db in BirdNET-Pi/station/scripts."""
+    legacy = station.home / "BirdNET-Pi"
+    (legacy / "station").mkdir()
+    shutil.move(str(legacy / "scripts"), str(legacy / "station" / "scripts"))
+    assert station.run().returncode == 0
+    assert station.state()["phase"] == "migrated", station.state()
+
+
 def test_install_failure_removes_v3_paths(station):
     before = station.legacy_digest()
     result = station.run(FAKE_PIP_FAIL="1")
