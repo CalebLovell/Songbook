@@ -5,6 +5,8 @@ their station. You work from their computer, with a shell and a terminal they ca
 for people doing this themselves are in [DISPLAYS.md](DISPLAYS.md).
 
 This sequence was last run in December 2026 with the Waveshare ESP32-S3-Touch-LCD-4.3B on Windows 11.
+The commands below name that screen, `waveshare-4-3`. For the Seeed reTerminal E1001, use
+`reterminal-e1001` in its place.
 
 ## Rules
 
@@ -18,8 +20,8 @@ This sequence was last run in December 2026 with the Waveshare ESP32-S3-Touch-LC
 
 ## Before you start, ask the person
 
-1. **Which screen?** Only the Waveshare ESP32-S3-Touch-LCD-4.3B has firmware today. For anything
-   else, see [Use a different screen](DISPLAYS.md#use-a-different-screen).
+1. **Which screen?** The Waveshare ESP32-S3-Touch-LCD-4.3B and the Seeed reTerminal E1001 have
+   firmware. For anything else, see [Use a different screen](DISPLAYS.md#use-a-different-screen).
 2. **Has it been set up before?** A display that's been set up keeps its Wi-Fi and station. Skip to
    [5. Connect it](#5-connect-it) unless it needs new firmware.
 3. **The station's address:** what they open on their phone to see their birds at home, such as
@@ -65,7 +67,8 @@ Success: `SUCCESS` at the end. The first build compiles the board's base softwar
 ## 4. Put the firmware on
 
 Tell the person: plug the display into this computer with a USB-C cable that carries data, using
-the port that **isn't** labeled UART.
+the port that **isn't** labeled UART. A reTerminal has one port, and its power switch, on the back,
+has to be **ON**: off, the computer doesn't see it at all.
 
 Find its port with `pio device list`: on Windows a `COM` port, on a Mac `/dev/cu.usbmodem…`, on
 Linux `/dev/ttyACM0`. If more than one appears, ask them to unplug it, list again, and take the one
@@ -88,7 +91,8 @@ pio device monitor -e waveshare-4-3 --port <port>
 
 1. **A display that was set up before:** ask them to open setup by unplugging it and plugging it
    back in within 5 seconds, three times, then leaving it plugged in. The log says `Setup is open`
-   and the screen says **Set up this display**.
+   and the screen says **Set up this display**. On a reTerminal, they hold the left and right buttons
+   together for 2 seconds instead.
 2. Ask them to join the Wi-Fi network **Songbook Display** on their phone. A setup page opens by
    itself; if it doesn't, they go to `http://192.168.4.1`.
 3. They pick their home Wi-Fi, type its password, check the station address and choose **Save**.
@@ -114,6 +118,9 @@ Tell the person:
 
 - Swipe sideways for the list of the day's birds and their day by hour; swipe up or down to scroll
   those; tap a bird to open it. Left alone for a minute, it goes back to the birds.
+- On a reTerminal, left and right step through every page of every view and the green button goes back to the birds
+  and checks for new ones. It checks by itself every 10 minutes and is off in between, so its log
+  says `Asleep` and stops: that's normal.
 - If they change their Wi-Fi or the station's address, open setup again as in step 5.
 - It doesn't update its own firmware. A fix to the screen's look comes from the station, with no
   reflash; a fix to the firmware means plugging it into a computer and repeating step 4.

@@ -22,7 +22,7 @@ extern const uint8_t setupEnd[] asm(
 const Board board = {
     .width = 800,
     .height = 480,
-    .color = true,
+    .colors = Colors::Full,
     .askEveryMs = 60000,
     .touch = true,
     .connecting = {connectingStart, connectingEnd},

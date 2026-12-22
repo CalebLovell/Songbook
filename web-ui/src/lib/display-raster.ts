@@ -3,8 +3,8 @@ import { crc32, deflateSync, inflateSync } from "node:zlib";
 import type { GlyphBox, GlyphFont } from "~/lib/display-glyphs.ts";
 import type { PaintedBounds } from "~/lib/painted-species.ts";
 
-export const DISPLAY_COLORS = ["color", "ink"] as const;
-/** Full color, or only black and white as most e-ink has. */
+export const DISPLAY_COLORS = ["color", "gray", "ink"] as const;
+/** Full color, the four grays better e-ink has, or only black and white. */
 export type DisplayColors = (typeof DISPLAY_COLORS)[number];
 
 export type Rgb = readonly [number, number, number];
@@ -13,6 +13,8 @@ export type Picture = { width: number; height: number; rgb: Uint8ClampedArray };
 
 export const PAINTING_SIDE = 480;
 const SOLID_ALPHA = 110;
+/** Between one gray of a `gray` screen and the next. */
+const GRAY_STEP = 85;
 
 export function blankPicture(
 	width: number,
@@ -105,15 +107,18 @@ export function drawPainting(
 }
 
 /**
- * A painting as pure black and white: sharpened, shaded with dots, and outlined
- * so a pale belly still has an edge on white.
+ * A painting in only black and white, or in four grays: sharpened, shaded with
+ * dots, and outlined so a pale belly still has an edge on white.
  */
 export function drawInked(
 	picture: Picture,
 	art: Pixels,
 	left: number,
 	top: number,
+	kind: "gray" | "ink",
 ) {
+	const step = kind === "ink" ? 255 : GRAY_STEP;
+	const outline = kind === "ink" ? 0 : GRAY_STEP;
 	const { width, height } = art;
 	const solid = (x: number, y: number) =>
 		x >= 0 &&
@@ -125,8 +130,9 @@ export function drawInked(
 	for (let y = 0; y < height; y++) {
 		for (let x = 0; x < width; x++) {
 			const at = y * width + x;
-			const white = grey[at] >= 128;
-			const error = grey[at] - (white ? 255 : 0);
+			const nearest = Math.round(grey[at] / step) * step;
+			const shade = Math.min(255, Math.max(0, nearest));
+			const error = grey[at] - shade;
 			if (x + 1 < width) grey[at + 1] += (error * 7) / 16;
 			if (y + 1 < height) {
 				if (x > 0) grey[at + width - 1] += (error * 3) / 16;
@@ -139,7 +145,7 @@ export function drawInked(
 				!solid(x + 1, y) ||
 				!solid(x, y - 1) ||
 				!solid(x, y + 1);
-			const tone = white && !edge ? 255 : 0;
+			const tone = edge ? Math.min(shade, outline) : shade;
 			blend(picture, left + x, top + y, [tone, tone, tone], 255);
 		}
 	}
@@ -464,6 +470,23 @@ export function packBits(
 	return out;
 }
 
+/** Two bits a pixel, rows padded to whole bytes, first pixel in the high bits. */
+export function packGrays(
+	{ width, height, rgb }: Picture,
+	three: "black" | "white",
+): Buffer {
+	const stride = Math.ceil(width / 4);
+	const out = Buffer.alloc(stride * height);
+	for (let y = 0; y < height; y++) {
+		for (let x = 0; x < width; x++) {
+			const light = Math.round(rgb[(y * width + x) * 3] / GRAY_STEP);
+			const level = three === "white" ? light : 3 - light;
+			out[y * stride + (x >> 2)] |= level << (6 - 2 * (x & 3));
+		}
+	}
+	return out;
+}
+
 /** Two bytes a pixel, low byte first: five bits red, six green, five blue. */
 export function packRgb565({ width, height, rgb }: Picture): Buffer {
 	const out = Buffer.alloc(width * height * 2);
@@ -476,7 +499,7 @@ export function packRgb565({ width, height, rgb }: Picture): Buffer {
 	return out;
 }
 
-/** The picture back from `packRgb565` or `packBits(…, "black")`, for a PNG of a kept one. */
+/** The picture back from `packRgb565`, or from the others with black set, for a PNG of a kept one. */
 export function unpackPixels(
 	pixels: Buffer,
 	width: number,
@@ -493,6 +516,12 @@ export function unpackPixels(
 				rgb.fill(black ? 0 : 255, at, at + 3);
 				continue;
 			}
+			if (kind === "gray") {
+				const packed = pixels[y * Math.ceil(width / 4) + (x >> 2)];
+				const level = (packed >> (6 - 2 * (x & 3))) & 3;
+				rgb.fill(255 - level * GRAY_STEP, at, at + 3);
+				continue;
+			}
 			const value = pixels.readUInt16LE((y * width + x) * 2);
 			rgb[at] = Math.round(((value >> 11) * 255) / 31);
 			rgb[at + 1] = Math.round((((value >> 5) & 63) * 255) / 63);
@@ -507,7 +536,9 @@ export function encodePng(picture: Picture, kind: DisplayColors): Buffer {
 	const body =
 		kind === "ink"
 			? packBits(picture, "white")
-			: Buffer.from(rgb.buffer, rgb.byteOffset, rgb.byteLength);
+			: kind === "gray"
+				? packGrays(picture, "white")
+				: Buffer.from(rgb.buffer, rgb.byteOffset, rgb.byteLength);
 	const stride = body.length / height;
 	const rows = Buffer.alloc((stride + 1) * height);
 	for (let y = 0; y < height; y++)
@@ -515,8 +546,8 @@ export function encodePng(picture: Picture, kind: DisplayColors): Buffer {
 	const header = Buffer.alloc(13);
 	header.writeUInt32BE(width, 0);
 	header.writeUInt32BE(height, 4);
-	header[8] = kind === "ink" ? 1 : 8;
-	header[9] = kind === "ink" ? 0 : 2;
+	header[8] = { color: 8, gray: 2, ink: 1 }[kind];
+	header[9] = kind === "color" ? 2 : 0;
 	return Buffer.concat([
 		Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
 		pngChunk("IHDR", header),

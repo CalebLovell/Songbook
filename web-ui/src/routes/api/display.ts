@@ -30,8 +30,8 @@ const busy = () =>
  * for a board that would rather not wait for all of them.
  *
  * A touch screen also says where it is (`place`, as the last answer named it)
- * and what was touched (`touch=tap.120.300`, `left`, `right`, `up`, `down` or
- * `home`), and gets the screen that leads to. The answer names its place and
+ * and what was touched (`touch=tap.120.300`, `left`, `right`, `up`, `down`, or
+ * `next`, `previous` or `home` for a button), and gets the screen that leads to. The answer names its place and
  * where a swipe either way would go, so the board can fetch those ahead. A
  * board lists every picture it keeps in If-None-Match, so a touch that leads
  * to one of them answers 304 and the board shows its own copy.

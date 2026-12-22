@@ -65,7 +65,7 @@ function runLengths(pixels: Buffer, bytesEach: number): Buffer {
 
 const [board, width, height, colors] = process.argv.slice(2);
 if (!board || !width || !height)
-	throw new Error("Give a board name, a width, a height, and color or ink");
+	throw new Error("Give a board name, a width, a height, and color, gray or ink");
 const screen = displayRequestSchema.parse({ width, height, colors });
 const out = `../displays/messages/${board}`;
 await mkdir(out, { recursive: true });
@@ -76,7 +76,7 @@ for (const [name, message] of Object.entries(MESSAGES)) {
 	const { title, notes } = message;
 	const picture = await drawMessage(screen, bird.perched, title, notes, load);
 	const pixels = packPixels(picture, screen.colors);
-	const bytesEach = screen.colors === "ink" ? 1 : 2;
+	const bytesEach = screen.colors === "color" ? 2 : 1;
 	await writeFile(`${out}/${name}.rle`, runLengths(pixels, bytesEach));
 	await writeFile(`${out}/${name}.png`, encodePng(picture, screen.colors));
 }

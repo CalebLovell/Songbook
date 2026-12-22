@@ -33,6 +33,7 @@ import {
 	type Picture,
 	type Pixels,
 	packBits,
+	packGrays,
 	packRgb565,
 	type Rgb,
 	scalePainting,
@@ -95,6 +96,12 @@ const PAPER_RAISED: Rgb = [255, 255, 255];
 const MOSS: Rgb = [32, 59, 20];
 const SAND: Rgb = [198, 154, 88];
 const CLAY: Rgb = [156, 74, 52];
+const BLACK: Rgb = [0, 0, 0];
+const WHITE: Rgb = [255, 255, 255];
+// The two grays between them on a `gray` screen. Flat fills use only these, so
+// none turns to dots.
+const LIGHT_GRAY: Rgb = [170, 170, 170];
+const DARK_GRAY: Rgb = [85, 85, 85];
 const PALETTES: Record<DisplayColors, Palette> = {
 	color: {
 		ground: PAPER,
@@ -110,6 +117,22 @@ const PALETTES: Record<DisplayColors, Palette> = {
 		sunrise: mixColors(CLAY, 60, SAND),
 		sunset: [95, 95, 158],
 		daylight: mixColors(SAND, 55, PAPER),
+	},
+	gray: {
+		ground: WHITE,
+		text: BLACK,
+		note: BLACK,
+		moss: BLACK,
+		bark: BLACK,
+		meadow: null,
+		track: LIGHT_GRAY,
+		empty: WHITE,
+		// White digits start at 66, on the dark gray.
+		heat: (moss) => (moss >= 85 ? BLACK : moss >= 66 ? DARK_GRAY : LIGHT_GRAY),
+		paperDigit: WHITE,
+		sunrise: BLACK,
+		sunset: BLACK,
+		daylight: DARK_GRAY,
 	},
 	ink: {
 		ground: [255, 255, 255],
@@ -174,7 +197,8 @@ function drawBird(
 	top: number,
 	colors: DisplayColors,
 ) {
-	(colors === "ink" ? drawInked : drawPainting)(picture, art, left, top);
+	if (colors === "color") drawPainting(picture, art, left, top);
+	else drawInked(picture, art, left, top, colors);
 }
 
 /** A painting as large as fits in `box`, centred there. */
@@ -413,8 +437,8 @@ function drawHeader(
 			place: { view: "birds", page: 0, bird: null },
 		});
 	}
-	// The collage carries the day's counts; List and Activity their titles; a
-	// bird's page, nothing.
+	// The collage carries the day's counts; List and Activity draw their titles
+	// once they know their pages; a bird's page has nothing.
 	let right: Line[] = [];
 	if (!place.bird && place.view === "birds" && day.species.length > 0) {
 		right = [
@@ -429,8 +453,6 @@ function drawHeader(
 		if (text.day && total(right) + total([plain(`${text.day}  ·  `)]) <= room)
 			right.unshift(plain(`${text.day}  ·  `));
 		if (total(right) > room) right.splice(0, right.length - 2);
-	} else if (!place.bird && place.view !== "birds") {
-		right = [plain(VIEW_TITLES[place.view])];
 	}
 	let left = box.x + box.width - total(right);
 	for (const line of right) {
@@ -521,6 +543,33 @@ function frameFor(
 		},
 		hits,
 	};
+}
+
+/**
+ * List's or Activity's title, on the right of the header. Screens without color
+ * are stepped through with buttons, so they also say which page this is.
+ */
+function drawTitle(
+	{ picture, palette, unit, area, colors }: Frame,
+	view: keyof typeof VIEW_TITLES,
+	page: number,
+	pages: number,
+) {
+	const numbered = colors !== "color" && pages > 1;
+	const line: Line = {
+		font: DISPLAY_FONTS.regular,
+		size: Math.max(11, 15 * unit),
+		text: `${VIEW_TITLES[view]}${numbered ? `  ·  ${page + 1} of ${pages}` : ""}`,
+		color: palette.note,
+	};
+	const margin = area.x;
+	writeCentred(
+		picture,
+		line,
+		area.x + area.width - widthOf(line),
+		Math.round(margin / 2) + (area.y - Math.round(margin / 2)) / 2,
+		colors,
+	);
 }
 
 /** How far the dots sit above the bottom edge, in 800 by 480 pixels. */
@@ -627,6 +676,7 @@ async function drawList(
 	const perPage = rows * columns;
 	const pages = Math.max(1, Math.ceil(day.species.length / perPage));
 	const page = Math.min(place.page, pages - 1);
+	drawTitle(frame, "list", page, pages);
 	const shown = day.species.slice(page * perPage, (page + 1) * perPage);
 	const hits = [...frame.hits];
 	for (const [index, bird] of shown.entries()) {
@@ -744,7 +794,7 @@ function drawDayAxis(
 	const lineY = top + (sun ? 1.15 : 0.3) * em;
 	const label = (text: string, color: Rgb): Line => ({
 		font: DISPLAY_FONTS.regular,
-		size: 0.62 * em,
+		size: (frame.colors === "color" ? 0.62 : 0.72) * em,
 		text,
 		color,
 	});
@@ -828,6 +878,7 @@ async function drawActivity(
 	);
 	const pages = Math.max(1, Math.ceil(day.species.length / rows));
 	const page = Math.min(place.page, pages - 1);
+	drawTitle(frame, "activity", page, pages);
 	const shown = day.species.slice(page * rows, (page + 1) * rows);
 	const cellsLeft = area.x + nameWidth + gap;
 	const gridTop =
@@ -878,8 +929,12 @@ async function drawActivity(
 			);
 			if (!mix) continue;
 			const digit: Line = {
-				font: DISPLAY_FONTS.regular,
-				size: 0.6 * em,
+				// Without color there is less to tell a digit from its cell.
+				font:
+					screen.colors === "color"
+						? DISPLAY_FONTS.regular
+						: DISPLAY_FONTS.bold,
+				size: (screen.colors === "color" ? 0.6 : 0.72) * em,
 				text: compactCount(count),
 				color: mix.paperDigit ? palette.paperDigit : palette.text,
 			};
@@ -1118,5 +1173,6 @@ export async function drawMessage(
 
 /** What a bare board reads: no file format to decode, just the pixels. */
 export function packPixels(picture: Picture, colors: DisplayColors): Buffer {
-	return colors === "ink" ? packBits(picture, "black") : packRgb565(picture);
+	if (colors === "ink") return packBits(picture, "black");
+	return colors === "gray" ? packGrays(picture, "black") : packRgb565(picture);
 }

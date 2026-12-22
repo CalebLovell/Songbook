@@ -106,7 +106,8 @@ inline Fetched fetchPicture(const Settings &s, uint8_t *picture,
   http.setTimeout(15000);
   String url = findStation(s.stationUrl) + "/api/display?format=deflate" +
                "&width=" + board.width + "&height=" + board.height +
-               "&colors=" + (board.color ? "color" : "ink");
+               "&colors=" + (board.colors == Colors::Full ? "color"
+                                : board.colors == Colors::Gray ? "gray" : "ink");
   if (!place.isEmpty()) url += "&place=" + place;
   if (!touch.isEmpty()) url += "&touch=" + touch;
   if (!http.begin(url)) return Fetched::NoStation;

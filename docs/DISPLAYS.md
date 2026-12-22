@@ -10,7 +10,7 @@ There are two ways to show it:
 | Your screen | What it does |
 | --- | --- |
 | [Has a browser](#a-screen-with-a-browser): a tablet, an old phone, a computer, a Raspberry Pi with a monitor | Opens a page of your station |
-| [Is a small Wi-Fi board](#a-small-wi-fi-screen): the Waveshare 4.3" | Runs the Songbook display firmware and asks your station for a picture |
+| [Is a small Wi-Fi board](#a-small-wi-fi-screen): the Waveshare 4.3" or the reTerminal E1001 | Runs the Songbook display firmware and asks your station for a picture |
 
 ## A screen with a browser
 
@@ -34,13 +34,15 @@ Tap any bird to see its page. Left alone for a minute, it goes back to the birds
 
 | Part | What we use |
 | --- | --- |
-| Screen | Waveshare ESP32-S3-Touch-LCD-4.3B, 4.3", 800 × 480 color |
+| Screen | One of the two below |
 | USB-C cable | One that carries data, not only power |
 | USB power supply | Any phone charger |
 | Computer | Windows, Mac or Linux, only to put the firmware on |
 
-It needs power all the time: the picture disappears when it's unplugged and comes back a few
-seconds after it's plugged in.
+| Screen | Name to build | What it's like |
+| --- | --- | --- |
+| Waveshare ESP32-S3-Touch-LCD-4.3B | `waveshare-4-3` | 4.3", 800 × 480 color, with touch. Checks for new birds every minute. Needs power all the time: the picture disappears when it's unplugged and comes back a few seconds after it's plugged in. |
+| Seeed reTerminal E1001 | `reterminal-e1001` | 7.5", 800 × 480 e-ink in four grays, with a battery and three buttons. Checks for new birds every 10 minutes and is off in between, still showing its picture. The screen flashes when the picture changes. |
 
 ### Put the firmware on
 
@@ -52,8 +54,10 @@ seconds after it's plugged in.
    cd Songbook/displays
    ```
 
-3. Plug the screen into the computer, using its USB port that isn't labeled UART.
-4. Build and install it. The first time takes a few minutes:
+3. Plug the screen into the computer. On the Waveshare, use the USB port that isn't labeled UART. On
+   the reTerminal, slide the power switch on the back to **ON**.
+4. Build and install it, with your screen's name from the table. The first time takes about 10
+   minutes:
 
    ```bash
    pio run -e waveshare-4-3 -t upload
@@ -78,16 +82,23 @@ It remembers its settings, so you can set it up at your desk, unplug it and plug
 the house with any USB phone charger. The birds come back a few seconds after it reaches the Wi-Fi.
 
 To set up a display again (a new Wi-Fi, or a different station), plug it in and unplug it within 5
-seconds, twice, then plug it in and leave it. It says **Set up this display**.
+seconds, twice, then plug it in and leave it. It says **Set up this display**. On the reTerminal,
+hold the left and right buttons together for 2 seconds instead.
 
 Each time it starts it says **Connecting** until the first picture arrives, usually a few seconds.
 
 ### Use it
 
-It works like display mode in a browser. Swipe sideways for the list of the day's birds and their
+**Touch screen:** it works like display mode in a browser. Swipe sideways for the list of the day's birds and their
 day by hour, swipe up or down to scroll those, and tap a bird to open it. **Back**, or a sideways
 swipe, returns. Swiping between the three views is instant; opening a bird or scrolling takes a
 moment while the station draws it. Left alone for a minute, it goes back to the birds.
+
+**reTerminal:** the left and right buttons step through the birds, every page of the list and every
+page of the day by hour. The corner says which page you're on. The
+green button goes back to the birds and checks for new ones. Stepping past the last page starts again
+from the birds. Each takes a few seconds: the display
+has to wake, reach the station and redraw. Left alone, it goes back to the birds at its next check.
 
 ### If something's wrong
 
@@ -106,7 +117,7 @@ moment while the station draws it. Left alone for a minute, it goes back to the 
 
 ## Use a different screen
 
-The station draws for whatever size it's asked for, in color or black and white, so a new screen
+The station draws for whatever size it's asked for, in color, four grays or black and white, so a new screen
 needs no change to the station:
 
 ```text
@@ -116,11 +127,12 @@ http://songbook.local/api/display?width=800&height=480&colors=color
 | | |
 | --- | --- |
 | `width`, `height` | 120 to 2560 pixels each, up to 1920 × 1200 in all |
-| `colors` | `color`, or `ink` for pure black and white |
+| `colors` | `color`, `gray` for the four grays some e-ink has, or `ink` for pure black and white |
 | `format` | `png` (the default), `raw` for bare pixels, or `deflate` for `raw` compressed |
 
 `raw` in color is two bytes a pixel (RGB565, low byte first). In `ink` it is one bit a pixel, 1 for
-black, high bit first, with each row padded to whole bytes. `deflate` is the same pixels as raw
+black, high bit first, with each row padded to whole bytes. In `gray` it is two bits a pixel, from 0
+for white to 3 for black, packed the same way. `deflate` is the same pixels as raw
 deflate (no zlib header), about a tenth the size for most screens and a third for the birds. Send the
 `ETag` back as `If-None-Match` and the answer is an empty `304` until the picture changes; a board
 keeping several pictures lists all their ETags, and a `304` then carries the `ETag` of the one to
@@ -129,7 +141,8 @@ new sizes were asked for at once; try again after 10 seconds.
 
 A touch screen also passes `place`, as the last answer's `X-Display-Place` header named it, and
 `touch`: `tap.X.Y` in the screen's pixels, `left`, `right`, `up` or `down` for the way a finger swept,
-or `home`. The answer is the screen that leads to, named again in `X-Display-Place`.
+or `home`. Buttons pass `next` or `previous`, which go through every page of every view, round and round, or
+`home`. The answer is the screen that leads to, named again in `X-Display-Place`.
 `X-Display-Left` and `X-Display-Right` name where a swipe either way would go, to fetch ahead.
 A board never needs to know what a place shows.
 
@@ -137,7 +150,8 @@ Anything that can show a picture from an address can use the `png`. To support a
 in the firmware:
 
 1. Copy `displays/src/boards/waveshare-4-3.cpp` to a file for your board. Set its size, whether it
-   has color, whether it has touch, and how often to ask, then write `startScreen`,
+   shows color, grays or black and white, whether it has touch or buttons, how often to ask, and whether to sleep in between
+   (`reterminal-e1001.cpp` is an example of an e-ink board that does), then write `startScreen`,
    `pictureBuffers` (plain `ps_malloc` memory, unless the screen can show its own frame buffers as
    this board does), `showPicture` and, for touch, `readTouch`, `showTapMark` and `hideTapMark`,
    with the manufacturer's example as a guide. An
@@ -146,7 +160,7 @@ in the firmware:
    `web-ui` after `npm install`:
 
    ```bash
-   npx tsx scripts/render-display-messages.ts my-board 400 300 ink
+   npx tsx scripts/render-display-messages.ts my-board 400 300 ink   # or gray, or color
    ```
 
 3. Copy the board's section in `displays/platformio.ini` and point it at the new files.

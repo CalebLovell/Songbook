@@ -11,7 +11,7 @@ import {
 	drawMessage,
 	packPixels,
 } from "~/lib/display-image.ts";
-import { encodePng } from "~/lib/display-raster.ts";
+import { encodePng, unpackPixels } from "~/lib/display-raster.ts";
 import { paintingStem } from "~/lib/illustrations.ts";
 import { webpReader } from "~/lib/webp.ts";
 
@@ -34,6 +34,8 @@ const SCREENS: DisplayScreen[] = [
 	{ width: 250, height: 122, colors: "ink" },
 	{ width: 400, height: 300, colors: "ink" },
 	{ width: 480, height: 800, colors: "ink" },
+	{ width: 800, height: 480, colors: "gray" },
+	{ width: 250, height: 122, colors: "gray" },
 	{ width: 800, height: 480, colors: "color" },
 	{ width: 240, height: 320, colors: "color" },
 	{ width: 1280, height: 800, colors: "color" },
@@ -48,6 +50,10 @@ for (const screen of SCREENS) {
 		if (colors === "ink") {
 			assert.ok(picture.rgb.every((v) => v === 0 || v === 255));
 			assert.equal(pixels.length, Math.ceil(width / 8) * height);
+		} else if (colors === "gray") {
+			assert.equal(pixels.length, Math.ceil(width / 4) * height);
+			const back = unpackPixels(pixels, width, height, colors);
+			assert.ok(back.rgb.every((v, i) => Math.abs(v - picture.rgb[i]) <= 43));
 		} else {
 			assert.equal(pixels.length, width * height * 2);
 		}

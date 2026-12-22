@@ -36,17 +36,20 @@ export function placeFrom(name: string | undefined): DisplayPlace {
 	};
 }
 
-/** A touch, as the board reports it: a tap, or which way a finger swept. */
+/** A touch, as the board reports it: a tap, which way a finger swept, or a button. */
 export type DisplayTouch =
 	| { kind: "tap"; x: number; y: number }
 	| { kind: "swipe"; toward: "left" | "right" | "up" | "down" }
+	| { kind: "step"; by: 1 | -1 }
 	| { kind: "home" };
 
 export const displayTouchSchema = z
 	.string()
-	.regex(/^(tap\.\d{1,4}\.\d{1,4}|left|right|up|down|home)$/)
+	.regex(/^(tap\.\d{1,4}\.\d{1,4}|left|right|up|down|next|previous|home)$/)
 	.transform((text): DisplayTouch => {
 		if (text === "home") return { kind: "home" };
+		if (text === "next") return { kind: "step", by: 1 };
+		if (text === "previous") return { kind: "step", by: -1 };
 		if (!text.startsWith("tap")) {
 			return {
 				kind: "swipe",
@@ -84,12 +87,35 @@ export function swipedTo(
 	return stepView(place, toward === "left" ? 1 : -1);
 }
 
+// Past any view's end, so it draws its last page.
+const LAST_PAGE = 999;
+
+/**
+ * Where a button leads. Without a finger to scroll, it goes through a view's
+ * pages before the next view, round and round, so no press does nothing.
+ */
+function steppedTo(
+	place: DisplayPlace,
+	by: 1 | -1,
+	pages: number,
+): DisplayPlace {
+	if (place.bird) return { ...place, bird: null };
+	const page = place.page + by;
+	if (page >= 0 && page < pages) return { ...place, page };
+	const count = DISPLAY_VIEWS.length;
+	const index = (DISPLAY_VIEWS.indexOf(place.view) + by + count) % count;
+	const view = DISPLAY_VIEWS[index];
+	const back = by === -1 && view !== "birds";
+	return { view, page: back ? LAST_PAGE : 0, bird: null };
+}
+
 export function touched(
 	place: DisplayPlace,
 	touch: DisplayTouch,
 	drawn: DrawnPlace,
 ): DisplayPlace {
 	if (touch.kind === "home") return HOME;
+	if (touch.kind === "step") return steppedTo(place, touch.by, drawn.pages);
 	if (touch.kind === "tap") return drawn.placeAt(touch.x, touch.y) ?? place;
 	if (touch.toward === "left" || touch.toward === "right")
 		return swipedTo(place, touch.toward);

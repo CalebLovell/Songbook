@@ -60,7 +60,25 @@ test("a tap goes where the screen says, or stays", () => {
 	assert.equal(touched(HOME, tap, drawn()), HOME);
 });
 
+test("buttons step through each view's pages, round the views, and back from a bird", () => {
+	const step = (name: string, by: 1 | -1, pages = 3) =>
+		placeName(touched(placeFrom(name), { kind: "step", by }, drawn(pages)));
+	assert.equal(step("birds", 1, 1), "list");
+	assert.equal(step("list", 1), "list.1");
+	assert.equal(step("list.2", 1), "activity");
+	assert.equal(step("activity.2", 1), "birds");
+	assert.equal(step("list.1", -1), "list");
+	assert.equal(step("list", -1), "birds");
+	// Drawn as its last page, however many there are.
+	assert.equal(step("birds", -1, 1), "activity.999");
+	assert.equal(step("list.1~blue-jay", 1), "list.1");
+});
+
 test("touches are read from the query", () => {
+	assert.deepEqual(displayTouchSchema.parse("previous"), {
+		kind: "step",
+		by: -1,
+	});
 	assert.deepEqual(displayTouchSchema.parse("tap.12.340"), {
 		kind: "tap",
 		x: 12,
