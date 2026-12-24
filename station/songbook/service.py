@@ -10,7 +10,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from typing import Any, Callable, Mapping, Optional, Protocol
+from typing import Any, Callable, Mapping, Optional, Protocol, Sequence
 
 log = logging.getLogger("songbook.service")
 
@@ -66,10 +66,10 @@ def notify_ready(env: Mapping[str, str] = os.environ) -> bool:
 def supervise(workers: Mapping[str, Worker], stop: threading.Event, *, restart_delay_s: float = RESTART_DELAY_S,
               failure_window_s: float = FAILURE_WINDOW_S, max_failures: int = MAX_FAILURES,
               clock: Callable[[], float] = time.monotonic, stop_timeout_s: float = STOP_TIMEOUT_S,
-              on_started: Optional[Callable[[], Any]] = None) -> int:
-    """Run each worker on its own thread until `stop` is set, restarting one that raises (or returns early)
-    after a delay; `on_started` is called once every thread is running. Returns 1 when a worker fails
-    `max_failures` times within the window, else 0."""
+              on_started: Optional[Callable[[], Any]] = None, signals: Sequence[int] = ()) -> int:
+    """Run each worker on its own thread until `stop` is set or a signal number turns up in `signals`,
+    restarting one that raises (or returns early) after a delay; `on_started` is called once every thread
+    is running. Returns 1 when a worker fails `max_failures` times within the window, else 0."""
     fatal = threading.Event()
 
     def keep_running(name: str, worker: Worker) -> None:
@@ -102,7 +102,9 @@ def supervise(workers: Mapping[str, Worker], stop: threading.Event, *, restart_d
     if on_started is not None:
         on_started()
     while not stop.wait(0.2):
-        pass
+        if signals:
+            log.info("received %s; stopping", signal.Signals(signals[0]).name)
+            stop.set()
     deadline = time.monotonic() + stop_timeout_s
     for t in threads:
         t.join(max(0.0, deadline - time.monotonic()))
@@ -159,9 +161,12 @@ def main(workers: Optional[Mapping[str, Worker]] = None, *, stop: Optional[threa
             log.exception("could not start")
             return 1
 
+    # The handler interrupts this same thread, usually while it holds the lock inside stop.wait(), so
+    # calling stop.set() there can hang for good. It only takes a note; supervise() does the stopping.
+    received: list[int] = []
+
     def on_signal(signum: int, _frame: object) -> None:
-        log.info("received %s; stopping", signal.Signals(signum).name)
-        stop.set()
+        received.append(signum)
 
     previous: dict[int, object] = {}
     if threading.current_thread() is threading.main_thread():
@@ -169,7 +174,7 @@ def main(workers: Optional[Mapping[str, Worker]] = None, *, stop: Optional[threa
             previous[sig] = signal.signal(sig, on_signal)
     try:
         code = supervise(workers, stop, restart_delay_s=restart_delay_s, failure_window_s=failure_window_s,
-                         max_failures=max_failures, on_started=notify or notify_ready)
+                         max_failures=max_failures, on_started=notify or notify_ready, signals=received)
     finally:
         for sig, handler in previous.items():
             signal.signal(sig, handler)  # type: ignore[arg-type]

@@ -142,6 +142,22 @@ def test_main_stops_cleanly_on_sigint():
     assert signal.getsignal(signal.SIGINT) is before
 
 
+def test_main_stops_when_the_signal_lands_while_the_stop_lock_is_held():
+    class SignalledInWait(threading.Event):
+        """Gets SIGTERM, twice, at the worst moment: the main thread is inside wait(), holding its lock."""
+
+        def wait(self, timeout=None):
+            if threading.current_thread() is threading.main_thread() and not self.is_set():
+                with self._cond:
+                    signal.raise_signal(signal.SIGTERM)
+                    signal.raise_signal(signal.SIGTERM)
+            return super().wait(timeout)
+
+    w = Steady()
+    assert service.main(workers={"w": w}, stop=SignalledInWait(), restart_delay_s=0.01) == 0
+    assert w.starts == 1
+
+
 def test_log_format_is_level_component_message():
     record = logging.LogRecord("songbook.recorder", logging.WARNING, __file__, 1, "child %s", ("x",), None)
     assert service.LogFormatter().format(record) == "WARNING recorder: child x"
