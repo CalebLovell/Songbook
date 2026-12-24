@@ -12,6 +12,8 @@ export default defineConfig({
 	testDir: "./e2e",
 	fullyParallel: false,
 	workers: 1,
+	// A shared GitHub runner can stall long enough to miss a timeout once.
+	retries: process.env.CI ? 1 : 0,
 	reporter: "list",
 	timeout: 60_000,
 	use: {

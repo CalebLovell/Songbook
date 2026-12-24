@@ -11,8 +11,9 @@ name: Release
 # When there is one, it builds the web UI bundle and release.json with its sha256
 # checksum (station/bin/songbook-package), tags the commit, and publishes the GitHub
 # release stations update from (station/bin/songbook-update). Nothing is released
-# unless the web UI checks and the station checks (station.yml: a fresh install
-# with install.sh) both pass. Releases come only from main (.releaserc.json).
+# unless the web UI checks, the browser tests (browser-tests.yml) and the station checks
+# (station.yml: a fresh install with install.sh) all pass. Releases come only from main
+# (.releaserc.json).
 
 on:
   push:
@@ -46,11 +47,14 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  browser:
+    uses: ./.github/workflows/browser-tests.yml
+
   station:
     uses: ./.github/workflows/station.yml
 
   release:
-    needs: [web-ui, station]
+    needs: [web-ui, browser, station]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

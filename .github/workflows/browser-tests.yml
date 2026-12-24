@@ -1,0 +1,54 @@
+name: Browser tests
+
+# The Playwright tests in web-ui/e2e (accessibility, every page loads, sharing), against the dev
+# server with a year of sample detections. web-ui.yml runs them on pull requests and release.yml
+# before every release.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web-ui
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web-ui/package-lock.json
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      # A station writes the species names when it starts; Review and Species Filter need them.
+      - name: Species names
+        working-directory: station
+        run: python -m songbook labels
+
+      - name: Sample detections
+        run: |
+          pip install numpy
+          npm run db:reset
+
+      - run: npm run smoke
+
+      - name: Keep the failure details
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-tests
+          path: web-ui/test-results
+          if-no-files-found: ignore

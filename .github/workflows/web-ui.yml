@@ -5,10 +5,10 @@ name: Web UI
 on:
   push:
     branches: ["v3-model"]
-    paths: ["web-ui/**", ".github/workflows/web-ui.yml"]
+    paths: ["web-ui/**", ".github/workflows/web-ui.yml", ".github/workflows/browser-tests.yml"]
   pull_request:
     branches: ["main"]
-    paths: ["web-ui/**", ".github/workflows/web-ui.yml"]
+    paths: ["web-ui/**", ".github/workflows/web-ui.yml", ".github/workflows/browser-tests.yml"]
 
 permissions:
   contents: read
@@ -33,11 +33,14 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # Merges Dependabot's minor and patch updates once this workflow's check and Python CI pass.
+  browser:
+    uses: ./.github/workflows/browser-tests.yml
+
+  # Merges Dependabot's minor and patch updates once this workflow's checks and Python CI pass.
   # A merge made with GITHUB_TOKEN doesn't start release.yml, and Dependabot's commits are
   # chore(deps) (.github/dependabot.yml), so stations get these with the next fix or feat.
   merge-dependabot:
-    needs: check
+    needs: [check, browser]
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.user.login == 'dependabot[bot]' &&

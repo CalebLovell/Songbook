@@ -55,7 +55,7 @@ npx tsc --noEmit
 npm test
 ```
 
-The browser tests (`npm run smoke`) run Playwright against a dev server on port 5199, starting one if none is running. Run `npx playwright install chromium` once first.
+The browser tests (`npm run smoke`) run Playwright against a dev server on port 5199, starting one if none is running. Run `npx playwright install chromium` once first. GitHub runs them on web UI pull requests and before every release.
 
 The station's Python code has its own tests and lint. Run them in `station/`, so its
 `.flake8` and `pyproject.toml` apply:
