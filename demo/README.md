@@ -22,8 +22,9 @@ docker build -f demo/Dockerfile -t songbook-demo . # or the container, from a cl
 
 ## Hosting
 
-songbookbirds.com runs on Railway, which builds `demo/Dockerfile` from this
-repository. The service's settings there:
+songbookbirds.com runs on Railway, which builds `demo/Dockerfile` from `main`
+and redeploys by itself when a push changes one of the watch paths. The
+service's settings there:
 
 - Variable `RAILWAY_DOCKERFILE_PATH=demo/Dockerfile`
 - Healthcheck path `/today`
@@ -31,7 +32,8 @@ repository. The service's settings there:
 
 Each build starts the data afresh from that day.
 
-Rebuild after `clips.json` changes, or before the data runs out (400 days).
+Redeploy by hand in Railway if nothing has been pushed for a year, before the
+data runs out (400 days).
 
 ## Files
 
