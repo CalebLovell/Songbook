@@ -20,6 +20,16 @@ node demo/package.mjs         # builds demo/.dist: a container image's folder wi
 node demo/package.mjs --run   # builds it and serves it here on http://localhost:8080
 ```
 
+## Put it on Railway
+
+With the [Railway CLI](https://docs.railway.com/cli/up) signed in and linked to the demo's service:
+
+```sh
+railway up demo/.dist --path-as-root --no-gitignore
+```
+
+`.dist/` is gitignored, hence `--no-gitignore`. Point the service's domain at port 8080.
+
 Rerun `build.py` after `clips.json` changes, or before the data runs out.
 
 ## Files

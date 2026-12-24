@@ -56,6 +56,8 @@ function build() {
 	rmSync(dist, { recursive: true, force: true });
 	mkdirSync(dist, { recursive: true });
 	cpSync(path.join(root, "web-ui", ".output"), path.join(dist, "app"), { recursive: true });
+	// Railway never uploads a node_modules folder, so the server's goes as a tar.
+	run("tar", ["-cf", "node_modules.tar", "-C", "app/server", "node_modules"], { cwd: dist });
 	const data = path.join(demo, ".data");
 	for (const name of ["songbook.db", "songbook.conf", "location_weeks.json"]) {
 		cpSync(path.join(data, name), path.join(dist, "data", name));
@@ -80,6 +82,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends tzdata \\
  && echo ${TIME_ZONE} > /etc/timezone
 ${env}
 COPY app /srv/app
+ADD node_modules.tar /srv/app/server/
 COPY data /srv/data
 COPY model /srv/model
 USER node
