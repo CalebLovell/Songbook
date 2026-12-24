@@ -197,7 +197,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
 - **Account card**: the sidebar's last item, never a nav row. One line of bold title and
   one muted line beside a 36px round icon well, then a 34px borderless icon action:
   sign out when signed in, a link to `/sign-in?next=` when not, a chevron to `/sign-in` when
-  the Pi has no usable password. Both lines truncate; they never wrap. `/sign-in` is only the
+  the Pi has no usable password. On the public demo, the muted line links to
+  the clip recordists' credits and the action to the waitlist. Both lines truncate; they never wrap. `/sign-in` is only the
   form; signing out lives on the card. Nothing in the app is centered on the page.
 - **Descriptive copy**: titles, descriptions and body text say what a thing is, in a
   passive, general voice, never what to do there or how it came about ("The station has no

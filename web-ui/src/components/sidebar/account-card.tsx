@@ -76,6 +76,9 @@ export function AccountCard({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 const WAITLIST_URL = "https://songbook.kit.com/71019f7efa";
+// The clips are other people's recordings, most under CC BY, which asks for credit.
+const CREDITS_URL =
+	"https://github.com/CalebLovell/Songbook/blob/main/demo/CREDITS.md";
 
 /** The public demo: everything is open and nothing can be changed, so the
  * card says so and points at getting a station of your own. */
@@ -85,7 +88,16 @@ function DemoCard() {
 			icon={Sparkles}
 			tone="moss"
 			title="Demo station"
-			detail="Sample data"
+			detail={
+				<a
+					href={CREDITS_URL}
+					target="_blank"
+					rel="noreferrer"
+					className="text-moss no-underline underline-offset-2 hover:text-ink hover:underline"
+				>
+					Recording credits
+				</a>
+			}
 		>
 			<a
 				href={WAITLIST_URL}
@@ -159,7 +171,7 @@ function CardShell({
 	icon: LucideIcon;
 	tone: keyof typeof TONES;
 	title: string;
-	detail: string;
+	detail: ReactNode;
 	children: ReactNode;
 }) {
 	const colors = TONES[tone];
