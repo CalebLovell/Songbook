@@ -7,13 +7,18 @@ const PASSWORD = process.env.SMOKE_PASSWORD ?? DEV_PASSWORD;
 const PUBLIC_PAGES = [
 	"/today",
 	"/timeline",
-	"/detections",
 	"/birds",
 	"/learn",
 	"/sign-in",
 	"/no-such-page",
 ];
-const GATED_PAGES = ["/review", "/settings", "/species-filter"];
+const GATED_PAGES = [
+	"/detections",
+	"/review",
+	"/settings",
+	"/species-filter",
+	"/species-filter?tab=species",
+];
 
 async function settle(page: Page, path: string) {
 	await page.goto(path);
@@ -224,6 +229,7 @@ test.describe("Learn quiz", () => {
 
 test.describe("tables", () => {
 	test("headers report the sort, and rows can be skipped", async ({ page }) => {
+		await signIn(page);
 		await settle(page, "/detections");
 		await expect(page.getByRole("table", { name: "Detections" })).toBeVisible();
 		await expect(
@@ -260,7 +266,7 @@ test.describe("focus visibility", () => {
 
 	test("narrow sort menu and list tools show the ring", async ({ page }) => {
 		await signIn(page);
-		await settle(page, "/species-filter");
+		await settle(page, "/species-filter?tab=species");
 		await page.keyboard.press("Tab");
 		for (const control of [
 			page.getByRole("combobox", { name: "Sort species by" }),
