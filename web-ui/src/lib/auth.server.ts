@@ -25,6 +25,7 @@ import {
 	verifySessionToken,
 } from "./auth-session.server.ts";
 import { UnlockThrottle } from "./auth-throttle.server.ts";
+import { isDemo } from "./demo.server.ts";
 
 type StationAuthState = "ready" | "not-set-up" | "misconfigured";
 export type UnlockStatus = { unlocked: boolean; state: StationAuthState };
@@ -90,6 +91,9 @@ export async function isSignedIn(): Promise<boolean> {
 }
 
 export async function readUnlockStatus(): Promise<UnlockStatus> {
+	// The demo has no owner and nothing private: everyone sees everything,
+	// and demoReadOnly (start.ts) stops anyone changing it.
+	if (isDemo()) return { unlocked: true, state: "ready" };
 	const loaded = await loadAuth();
 	if (loaded.state !== "ready") return { unlocked: false, state: loaded.state };
 	const { auth } = loaded;

@@ -1,0 +1,5582 @@
+{
+ "Acadian Flycatcher": [
+  {
+   "observation": 279956201,
+   "sound": 1452637,
+   "url": "https://static.inaturalist.org/sounds/1452637.mp3?1746889509",
+   "license": "cc-by",
+   "recordist": "Leila Dasher",
+   "place": "Georgia, US",
+   "start": 3.0,
+   "score": 0.885,
+   "clip": "clips/acadian-flycatcher/1452637-30.mp3"
+  },
+  {
+   "observation": 376730343,
+   "sound": 2049733,
+   "url": "https://static.inaturalist.org/sounds/2049733.wav?1782784375",
+   "license": "cc-by",
+   "recordist": "Ken Clark",
+   "place": "York County, PA, USA",
+   "start": 6.0,
+   "score": 0.963,
+   "clip": "clips/acadian-flycatcher/2049733-60.mp3"
+  },
+  {
+   "observation": 376730343,
+   "sound": 2049733,
+   "url": "https://static.inaturalist.org/sounds/2049733.wav?1782784375",
+   "license": "cc-by",
+   "recordist": "Ken Clark",
+   "place": "York County, PA, USA",
+   "start": 0.0,
+   "score": 0.948,
+   "clip": "clips/acadian-flycatcher/2049733-0.mp3"
+  },
+  {
+   "observation": 54314454,
+   "sound": 124479,
+   "url": "https://static.inaturalist.org/sounds/124479.mp3?1595707961",
+   "license": "cc-by",
+   "recordist": "Abby Darrah",
+   "place": "Vancleave, MS 39565, USA",
+   "start": 0.0,
+   "score": 0.777,
+   "clip": "clips/acadian-flycatcher/124479-0.mp3"
+  },
+  {
+   "observation": 257400244,
+   "sound": 1279753,
+   "url": "https://static.inaturalist.org/sounds/1279753.wav?1736028422",
+   "license": "cc-by",
+   "recordist": "Cole Wolf",
+   "place": "Johnson County, IL, USA",
+   "start": 21.0,
+   "score": 0.96,
+   "clip": "clips/acadian-flycatcher/1279753-210.mp3"
+  },
+  {
+   "observation": 78846237,
+   "sound": 222122,
+   "url": "https://static.inaturalist.org/sounds/222122.wav?1621106766",
+   "license": "cc0",
+   "recordist": "Schyler Brown",
+   "place": "Auburn, AL, USA",
+   "start": 28.5,
+   "score": 0.972,
+   "clip": "clips/acadian-flycatcher/222122-285.mp3"
+  }
+ ],
+ "American Crow": [
+  {
+   "observation": 70808723,
+   "sound": 169372,
+   "url": "https://static.inaturalist.org/sounds/169372.m4a?1615033075",
+   "license": "cc-by",
+   "recordist": "Myles",
+   "place": "Ontario, CA",
+   "start": 1.5,
+   "score": 0.829,
+   "clip": "clips/american-crow/169372-15.mp3"
+  },
+  {
+   "observation": 70808723,
+   "sound": 169372,
+   "url": "https://static.inaturalist.org/sounds/169372.m4a?1615033075",
+   "license": "cc-by",
+   "recordist": "Myles",
+   "place": "Ontario, CA",
+   "start": 36.0,
+   "score": 0.802,
+   "clip": "clips/american-crow/169372-360.mp3"
+  },
+  {
+   "observation": 407135551,
+   "sound": 2191091,
+   "url": "https://static.inaturalist.org/sounds/2191091.wav?1791591154",
+   "license": "cc-by",
+   "recordist": "bluefeathers",
+   "place": "Auke Bay, Juneau, AK, USA",
+   "start": 0.0,
+   "score": 0.559,
+   "clip": "clips/american-crow/2191091-0.mp3"
+  },
+  {
+   "observation": 407135551,
+   "sound": 2191092,
+   "url": "https://static.inaturalist.org/sounds/2191092.wav?1791591162",
+   "license": "cc-by",
+   "recordist": "bluefeathers",
+   "place": "Auke Bay, Juneau, AK, USA",
+   "start": 4.5,
+   "score": 0.947,
+   "clip": "clips/american-crow/2191092-45.mp3"
+  },
+  {
+   "observation": 195834674,
+   "sound": 871248,
+   "url": "https://static.inaturalist.org/sounds/871248.m4a?1704460680",
+   "license": "cc-by",
+   "recordist": "Skyler Principe",
+   "place": "Sterling Heights, MI 48313, USA",
+   "start": 46.5,
+   "score": 0.96,
+   "clip": "clips/american-crow/871248-465.mp3"
+  },
+  {
+   "observation": 195834674,
+   "sound": 871248,
+   "url": "https://static.inaturalist.org/sounds/871248.m4a?1704460680",
+   "license": "cc-by",
+   "recordist": "Skyler Principe",
+   "place": "Sterling Heights, MI 48313, USA",
+   "start": 37.5,
+   "score": 0.946,
+   "clip": "clips/american-crow/871248-375.mp3"
+  }
+ ],
+ "American Goldfinch": [
+  {
+   "observation": 406063766,
+   "sound": 2185653,
+   "url": "https://static.inaturalist.org/sounds/2185653.wav?1791205298",
+   "license": "cc-by",
+   "recordist": "Mary Krieger",
+   "place": "Manitoba, Canada",
+   "start": 3.0,
+   "score": 0.851,
+   "clip": "clips/american-goldfinch/2185653-30.mp3"
+  },
+  {
+   "observation": 401302736,
+   "sound": 2163193,
+   "url": "https://static.inaturalist.org/sounds/2163193.m4a?1789754895",
+   "license": "cc0",
+   "recordist": "dregyn",
+   "place": "53 St, Vegreville, AB, CA",
+   "start": 7.5,
+   "score": 0.928,
+   "clip": "clips/american-goldfinch/2163193-75.mp3"
+  },
+  {
+   "observation": 377751564,
+   "sound": 2054862,
+   "url": "https://static.inaturalist.org/sounds/2054862.m4a?1783091456",
+   "license": "cc-by",
+   "recordist": "miel00",
+   "place": "Lake St E & Minnehaha Ave, Minneapolis, MN 55406, USA",
+   "start": 3.0,
+   "score": 0.977,
+   "clip": "clips/american-goldfinch/2054862-30.mp3"
+  },
+  {
+   "observation": 154763825,
+   "sound": 642381,
+   "url": "https://static.inaturalist.org/sounds/642381.m4a?1681427827",
+   "license": "cc-by",
+   "recordist": "Matthew Spoor",
+   "place": "Wines, Ann Arbor, MI, USA",
+   "start": 25.5,
+   "score": 0.875,
+   "clip": "clips/american-goldfinch/642381-255.mp3"
+  },
+  {
+   "observation": 154763825,
+   "sound": 642381,
+   "url": "https://static.inaturalist.org/sounds/642381.m4a?1681427827",
+   "license": "cc-by",
+   "recordist": "Matthew Spoor",
+   "place": "Wines, Ann Arbor, MI, USA",
+   "start": 12.0,
+   "score": 0.85,
+   "clip": "clips/american-goldfinch/642381-120.mp3"
+  },
+  {
+   "observation": 336272958,
+   "sound": 1751038,
+   "url": "https://static.inaturalist.org/sounds/1751038.wav?1769459197",
+   "license": "cc-by",
+   "recordist": "Nick Kleinschmidt",
+   "place": "Hanover, NH 03755, USA",
+   "start": 0.0,
+   "score": 0.573,
+   "clip": "clips/american-goldfinch/1751038-0.mp3"
+  }
+ ],
+ "American Kestrel": [
+  {
+   "observation": 136618858,
+   "sound": 541619,
+   "url": "https://static.inaturalist.org/sounds/541619.m4a?1664226191",
+   "license": "cc-by",
+   "recordist": "Dilrukshan Priyantha Wijesinghe",
+   "place": "Long Island, New York, NY, US",
+   "start": 0.0,
+   "score": 0.995,
+   "clip": "clips/american-kestrel/541619-0.mp3"
+  },
+  {
+   "observation": 136618858,
+   "sound": 541619,
+   "url": "https://static.inaturalist.org/sounds/541619.m4a?1664226191",
+   "license": "cc-by",
+   "recordist": "Dilrukshan Priyantha Wijesinghe",
+   "place": "Long Island, New York, NY, US",
+   "start": 13.5,
+   "score": 0.97,
+   "clip": "clips/american-kestrel/541619-135.mp3"
+  },
+  {
+   "observation": 140934473,
+   "sound": 558417,
+   "url": "https://static.inaturalist.org/sounds/558417.wav?1667438662",
+   "license": "cc-by",
+   "recordist": "Lyndsey",
+   "place": "Florida, US",
+   "start": 16.5,
+   "score": 0.999,
+   "clip": "clips/american-kestrel/558417-165.mp3"
+  },
+  {
+   "observation": 140934473,
+   "sound": 558417,
+   "url": "https://static.inaturalist.org/sounds/558417.wav?1667438662",
+   "license": "cc-by",
+   "recordist": "Lyndsey",
+   "place": "Florida, US",
+   "start": 9.0,
+   "score": 0.999,
+   "clip": "clips/american-kestrel/558417-90.mp3"
+  },
+  {
+   "observation": 357969613,
+   "sound": 1924023,
+   "url": "https://static.inaturalist.org/sounds/1924023.wav?1777827262",
+   "license": "cc-by",
+   "recordist": "Scott Harris",
+   "place": "Loudoun County, VA, USA",
+   "start": 0.0,
+   "score": 0.937,
+   "clip": "clips/american-kestrel/1924023-0.mp3"
+  },
+  {
+   "observation": 250738598,
+   "sound": 1245874,
+   "url": "https://static.inaturalist.org/sounds/1245874.m4a?1730940643",
+   "license": "cc0",
+   "recordist": "David Hurtado",
+   "place": "San Rafael Arcangel, 67119 Guadalupe, N.L., México",
+   "start": 43.5,
+   "score": 0.743,
+   "clip": "clips/american-kestrel/1245874-435.mp3"
+  }
+ ],
+ "American Robin": [
+  {
+   "observation": 42959034,
+   "sound": 73392,
+   "url": "https://static.inaturalist.org/sounds/73392.wav?1587655626",
+   "license": "cc-by",
+   "recordist": "feralbeetle",
+   "place": "Oak Hill, Newton, MA, USA",
+   "start": 45.0,
+   "score": 0.889,
+   "clip": "clips/american-robin/73392-450.mp3"
+  },
+  {
+   "observation": 42959034,
+   "sound": 73392,
+   "url": "https://static.inaturalist.org/sounds/73392.wav?1587655626",
+   "license": "cc-by",
+   "recordist": "feralbeetle",
+   "place": "Oak Hill, Newton, MA, USA",
+   "start": 39.0,
+   "score": 0.83,
+   "clip": "clips/american-robin/73392-390.mp3"
+  },
+  {
+   "observation": 108835232,
+   "sound": 372963,
+   "url": "https://static.inaturalist.org/sounds/372963.wav?1647559993",
+   "license": "cc0",
+   "recordist": "Jennifer C",
+   "place": "Huron, OH 44839, USA",
+   "start": 1.5,
+   "score": 0.988,
+   "clip": "clips/american-robin/372963-15.mp3"
+  },
+  {
+   "observation": 108835232,
+   "sound": 372964,
+   "url": "https://static.inaturalist.org/sounds/372964.wav?1647559997",
+   "license": "cc0",
+   "recordist": "Jennifer C",
+   "place": "Huron, OH 44839, USA",
+   "start": 0.0,
+   "score": 0.955,
+   "clip": "clips/american-robin/372964-0.mp3"
+  },
+  {
+   "observation": 108798814,
+   "sound": 372578,
+   "url": "https://static.inaturalist.org/sounds/372578.m4a?1647526321",
+   "license": "cc-by",
+   "recordist": "Michael Warner",
+   "place": "Heavenly Ridge Ln, Richmond, CA, US",
+   "start": 24.0,
+   "score": 0.893,
+   "clip": "clips/american-robin/372578-240.mp3"
+  },
+  {
+   "observation": 108798814,
+   "sound": 372578,
+   "url": "https://static.inaturalist.org/sounds/372578.m4a?1647526321",
+   "license": "cc-by",
+   "recordist": "Michael Warner",
+   "place": "Heavenly Ridge Ln, Richmond, CA, US",
+   "start": 15.0,
+   "score": 0.892,
+   "clip": "clips/american-robin/372578-150.mp3"
+  }
+ ],
+ "American Woodcock": [
+  {
+   "observation": 344999198,
+   "sound": 1821952,
+   "url": "https://static.inaturalist.org/sounds/1821952.m4a?1774398642",
+   "license": "cc0",
+   "recordist": "kristinpiston",
+   "place": "London, ON N6M 0P2, Canada",
+   "start": 6.0,
+   "score": 0.998,
+   "clip": "clips/american-woodcock/1821952-60.mp3"
+  },
+  {
+   "observation": 344999198,
+   "sound": 1821952,
+   "url": "https://static.inaturalist.org/sounds/1821952.m4a?1774398642",
+   "license": "cc0",
+   "recordist": "kristinpiston",
+   "place": "London, ON N6M 0P2, Canada",
+   "start": 0.0,
+   "score": 0.937,
+   "clip": "clips/american-woodcock/1821952-0.mp3"
+  },
+  {
+   "observation": 343929028,
+   "sound": 1813850,
+   "url": "https://static.inaturalist.org/sounds/1813850.wav?1773981474",
+   "license": "cc0",
+   "recordist": "Kalvin Chan",
+   "place": "Markham, ON, Canada",
+   "start": 3.0,
+   "score": 1.0,
+   "clip": "clips/american-woodcock/1813850-30.mp3"
+  },
+  {
+   "observation": 343929028,
+   "sound": 1813850,
+   "url": "https://static.inaturalist.org/sounds/1813850.wav?1773981474",
+   "license": "cc0",
+   "recordist": "Kalvin Chan",
+   "place": "Markham, ON, Canada",
+   "start": 9.0,
+   "score": 0.999,
+   "clip": "clips/american-woodcock/1813850-90.mp3"
+  },
+  {
+   "observation": 116499436,
+   "sound": 433595,
+   "url": "https://static.inaturalist.org/sounds/433595.m4a?1652230391",
+   "license": "cc-by",
+   "recordist": "James M. Maley",
+   "place": "Garner Rd, Wolcott, NY, US",
+   "start": 42.0,
+   "score": 0.999,
+   "clip": "clips/american-woodcock/433595-420.mp3"
+  },
+  {
+   "observation": 70699396,
+   "sound": 169579,
+   "url": "https://static.inaturalist.org/sounds/169579.wav?1615073906",
+   "license": "cc-by",
+   "recordist": "Navin Sasikumar",
+   "place": "Eastwick, Philadelphia, PA, USA",
+   "start": 9.0,
+   "score": 0.999,
+   "clip": "clips/american-woodcock/169579-90.mp3"
+  }
+ ],
+ "Bald Eagle": [
+  {
+   "observation": 339186324,
+   "sound": 1771046,
+   "url": "https://static.inaturalist.org/sounds/1771046.m4a?1771436801",
+   "license": "cc-by",
+   "recordist": "Robert Brewer",
+   "place": "Bridgeton, NJ 08302, USA",
+   "start": 1.5,
+   "score": 0.974,
+   "clip": "clips/bald-eagle/1771046-15.mp3"
+  },
+  {
+   "observation": 339186324,
+   "sound": 1771046,
+   "url": "https://static.inaturalist.org/sounds/1771046.m4a?1771436801",
+   "license": "cc-by",
+   "recordist": "Robert Brewer",
+   "place": "Bridgeton, NJ 08302, USA",
+   "start": 7.5,
+   "score": 0.908,
+   "clip": "clips/bald-eagle/1771046-75.mp3"
+  },
+  {
+   "observation": 391528241,
+   "sound": 2120414,
+   "url": "https://static.inaturalist.org/sounds/2120414.wav?1786826399",
+   "license": "cc-by",
+   "recordist": "bluefeathers",
+   "place": "Dimond Park, Juneau, AK, USA ",
+   "start": 0.0,
+   "score": 0.996,
+   "clip": "clips/bald-eagle/2120414-0.mp3"
+  },
+  {
+   "observation": 391528241,
+   "sound": 2120430,
+   "url": "https://static.inaturalist.org/sounds/2120430.wav?1786827051",
+   "license": "cc-by",
+   "recordist": "bluefeathers",
+   "place": "Dimond Park, Juneau, AK, USA ",
+   "start": 6.0,
+   "score": 0.849,
+   "clip": "clips/bald-eagle/2120430-60.mp3"
+  },
+  {
+   "observation": 412485142,
+   "sound": 2219136,
+   "url": "https://static.inaturalist.org/sounds/2219136.m4a?1793765450",
+   "license": "cc0",
+   "recordist": "Ben",
+   "place": "Canal Rd NE, Seattle, WA, US",
+   "start": 0.0,
+   "score": 0.976,
+   "clip": "clips/bald-eagle/2219136-0.mp3"
+  },
+  {
+   "observation": 213219364,
+   "sound": 1014961,
+   "url": "https://static.inaturalist.org/sounds/1014961.m4a?1714763370",
+   "license": "cc-by",
+   "recordist": "Corvi Zeman",
+   "place": "Capital, CA-BC, CA",
+   "start": 0.0,
+   "score": 0.995,
+   "clip": "clips/bald-eagle/1014961-0.mp3"
+  }
+ ],
+ "Barn Swallow": [
+  {
+   "observation": 306704982,
+   "sound": 1606281,
+   "url": "https://static.inaturalist.org/sounds/1606281.wav?1755345772",
+   "license": "cc-by",
+   "recordist": "Kieran Roy Powell",
+   "place": "Wales, GB",
+   "start": 13.5,
+   "score": 0.965,
+   "clip": "clips/barn-swallow/1606281-135.mp3"
+  },
+  {
+   "observation": 306704982,
+   "sound": 1606281,
+   "url": "https://static.inaturalist.org/sounds/1606281.wav?1755345772",
+   "license": "cc-by",
+   "recordist": "Kieran Roy Powell",
+   "place": "Wales, GB",
+   "start": 7.5,
+   "score": 0.949,
+   "clip": "clips/barn-swallow/1606281-75.mp3"
+  },
+  {
+   "observation": 289459977,
+   "sound": 1522970,
+   "url": "https://static.inaturalist.org/sounds/1522970.m4a?1749887246",
+   "license": "cc-by",
+   "recordist": "E. A.",
+   "place": "Hart, Seckau, Steiermark, AT",
+   "start": 1.5,
+   "score": 0.763,
+   "clip": "clips/barn-swallow/1522970-15.mp3"
+  },
+  {
+   "observation": 77918943,
+   "sound": 214819,
+   "url": "https://static.inaturalist.org/sounds/214819.m4a?1620492418",
+   "license": "cc-by",
+   "recordist": "Jean Sorensen",
+   "place": "K4C 1G7",
+   "start": 6.0,
+   "score": 0.963,
+   "clip": "clips/barn-swallow/214819-60.mp3"
+  },
+  {
+   "observation": 77918943,
+   "sound": 214819,
+   "url": "https://static.inaturalist.org/sounds/214819.m4a?1620492418",
+   "license": "cc-by",
+   "recordist": "Jean Sorensen",
+   "place": "K4C 1G7",
+   "start": 0.0,
+   "score": 0.787,
+   "clip": "clips/barn-swallow/214819-0.mp3"
+  },
+  {
+   "observation": 215632281,
+   "sound": 1037382,
+   "url": "https://static.inaturalist.org/sounds/1037382.wav?1715654493",
+   "license": "cc-by",
+   "recordist": "dhasdf",
+   "place": "Texas, US",
+   "start": 1.5,
+   "score": 0.569,
+   "clip": "clips/barn-swallow/1037382-15.mp3"
+  }
+ ],
+ "Barred Owl": [
+  {
+   "observation": 71046832,
+   "sound": 171323,
+   "url": "https://static.inaturalist.org/sounds/171323.m4a?1615528714",
+   "license": "cc-by",
+   "recordist": "Juli Mallett",
+   "place": "Capital, CA-BC, CA",
+   "start": 6.0,
+   "score": 0.885,
+   "clip": "clips/barred-owl/171323-60.mp3"
+  },
+  {
+   "observation": 71046832,
+   "sound": 171323,
+   "url": "https://static.inaturalist.org/sounds/171323.m4a?1615528714",
+   "license": "cc-by",
+   "recordist": "Juli Mallett",
+   "place": "Capital, CA-BC, CA",
+   "start": 0.0,
+   "score": 0.88,
+   "clip": "clips/barred-owl/171323-0.mp3"
+  },
+  {
+   "observation": 356364342,
+   "sound": 1910934,
+   "url": "https://static.inaturalist.org/sounds/1910934.mp3?1777431797",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Tall Pines WMA, Greenville County, SC, USA",
+   "start": 3.0,
+   "score": 0.939,
+   "clip": "clips/barred-owl/1910934-30.mp3"
+  },
+  {
+   "observation": 356364342,
+   "sound": 1910934,
+   "url": "https://static.inaturalist.org/sounds/1910934.mp3?1777431797",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Tall Pines WMA, Greenville County, SC, USA",
+   "start": 18.0,
+   "score": 0.514,
+   "clip": "clips/barred-owl/1910934-180.mp3"
+  },
+  {
+   "observation": 340694602,
+   "sound": 1786415,
+   "url": "https://static.inaturalist.org/sounds/1786415.m4a?1772327685",
+   "license": "cc0",
+   "recordist": "murl10",
+   "place": "Florida, US",
+   "start": 0.0,
+   "score": 0.998,
+   "clip": "clips/barred-owl/1786415-0.mp3"
+  },
+  {
+   "observation": 340694602,
+   "sound": 1786415,
+   "url": "https://static.inaturalist.org/sounds/1786415.m4a?1772327685",
+   "license": "cc0",
+   "recordist": "murl10",
+   "place": "Florida, US",
+   "start": 6.0,
+   "score": 0.93,
+   "clip": "clips/barred-owl/1786415-60.mp3"
+  }
+ ],
+ "Belted Kingfisher": [
+  {
+   "observation": 350421573,
+   "sound": 1863892,
+   "url": "https://static.inaturalist.org/sounds/1863892.mp3?1776391572",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Tall Pines WMA, Greenville County, SC, USA",
+   "start": 6.0,
+   "score": 0.944,
+   "clip": "clips/belted-kingfisher/1863892-60.mp3"
+  },
+  {
+   "observation": 128611897,
+   "sound": 510411,
+   "url": "https://static.inaturalist.org/sounds/510411.wav?1659192341",
+   "license": "cc-by",
+   "recordist": "Sean Frey",
+   "place": "Park, MB R0J, Canada",
+   "start": 3.0,
+   "score": 0.96,
+   "clip": "clips/belted-kingfisher/510411-30.mp3"
+  },
+  {
+   "observation": 268966672,
+   "sound": 1365993,
+   "url": "https://static.inaturalist.org/sounds/1365993.m4a?1744075595",
+   "license": "cc-by",
+   "recordist": "Mason Holum",
+   "place": "Harper Rd, Madison, WI, US",
+   "start": 0.0,
+   "score": 0.936,
+   "clip": "clips/belted-kingfisher/1365993-0.mp3"
+  },
+  {
+   "observation": 157856006,
+   "sound": 666609,
+   "url": "https://static.inaturalist.org/sounds/666609.wav?1682812557",
+   "license": "cc-by",
+   "recordist": "Guy Babineau",
+   "place": "Albemarle County, VA, USA",
+   "start": 0.0,
+   "score": 0.831,
+   "clip": "clips/belted-kingfisher/666609-0.mp3"
+  },
+  {
+   "observation": 81974881,
+   "sound": 247059,
+   "url": "https://static.inaturalist.org/sounds/247059.wav?1623031544",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "Santa Clara County, CA, USA",
+   "start": 1.5,
+   "score": 0.971,
+   "clip": "clips/belted-kingfisher/247059-15.mp3"
+  },
+  {
+   "observation": 107073926,
+   "sound": 359270,
+   "url": "https://static.inaturalist.org/sounds/359270.wav?1645323297",
+   "license": "cc-by",
+   "recordist": "Mike Tilley",
+   "place": "Baton Rouge, LA 70808, USA",
+   "start": 0.0,
+   "score": 0.852,
+   "clip": "clips/belted-kingfisher/359270-0.mp3"
+  }
+ ],
+ "Black-capped Chickadee": [
+  {
+   "observation": 140066435,
+   "sound": 554823,
+   "url": "https://static.inaturalist.org/sounds/554823.m4a?1666799098",
+   "license": "cc-by",
+   "recordist": "Richard Littauer",
+   "place": "Island Pond, VT, US",
+   "start": 0.0,
+   "score": 0.903,
+   "clip": "clips/black-capped-chickadee/554823-0.mp3"
+  },
+  {
+   "observation": 140066435,
+   "sound": 554823,
+   "url": "https://static.inaturalist.org/sounds/554823.m4a?1666799098",
+   "license": "cc-by",
+   "recordist": "Richard Littauer",
+   "place": "Island Pond, VT, US",
+   "start": 18.0,
+   "score": 0.902,
+   "clip": "clips/black-capped-chickadee/554823-180.mp3"
+  },
+  {
+   "observation": 37486786,
+   "sound": 54622,
+   "url": "https://static.inaturalist.org/sounds/54622.wav?1578757807",
+   "license": "cc-by",
+   "recordist": "feralbeetle",
+   "place": "Sherbrooke, QC J1M 1J4, Canada",
+   "start": 18.0,
+   "score": 0.9,
+   "clip": "clips/black-capped-chickadee/54622-180.mp3"
+  },
+  {
+   "observation": 37486786,
+   "sound": 54622,
+   "url": "https://static.inaturalist.org/sounds/54622.wav?1578757807",
+   "license": "cc-by",
+   "recordist": "feralbeetle",
+   "place": "Sherbrooke, QC J1M 1J4, Canada",
+   "start": 31.5,
+   "score": 0.833,
+   "clip": "clips/black-capped-chickadee/54622-315.mp3"
+  },
+  {
+   "observation": 413967021,
+   "sound": 2224944,
+   "url": "https://static.inaturalist.org/sounds/2224944.wav?1794311148",
+   "license": "cc-by",
+   "recordist": "deefinder200 - Adam",
+   "place": "Madison, WI 53719, USA",
+   "start": 0.0,
+   "score": 0.964,
+   "clip": "clips/black-capped-chickadee/2224944-0.mp3"
+  },
+  {
+   "observation": 416874623,
+   "sound": 2240503,
+   "url": "https://static.inaturalist.org/sounds/2240503.wav?1795607127",
+   "license": "cc-by",
+   "recordist": "deefinder200 - Adam",
+   "place": "Madison, WI 53719, USA",
+   "start": 0.0,
+   "score": 0.652,
+   "clip": "clips/black-capped-chickadee/2240503-0.mp3"
+  }
+ ],
+ "Black-crowned Night Heron": [
+  {
+   "observation": 75652971,
+   "sound": 198206,
+   "url": "https://static.inaturalist.org/sounds/198206.mp3?1619704596",
+   "license": "cc-by",
+   "recordist": "Christoph Moning",
+   "place": "Neufahrn bei Freising, Deutschland",
+   "start": 0.0,
+   "score": 0.981,
+   "clip": "clips/black-crowned-night-heron/198206-0.mp3"
+  },
+  {
+   "observation": 81202617,
+   "sound": 241713,
+   "url": "https://static.inaturalist.org/sounds/241713.mp3?1622570073",
+   "license": "cc-by",
+   "recordist": "Christoph Moning",
+   "place": "85462 Eitting, Deutschland",
+   "start": 21.0,
+   "score": 0.914,
+   "clip": "clips/black-crowned-night-heron/241713-210.mp3"
+  },
+  {
+   "observation": 44672306,
+   "sound": 82037,
+   "url": "https://static.inaturalist.org/sounds/82037.wav?1588467982",
+   "license": "cc-by",
+   "recordist": "Adriana Nelly Correa Sandoval",
+   "place": "Sin Nombre de Col 36, Guadalupe, N.L., Mexico",
+   "start": 3.0,
+   "score": 0.66,
+   "clip": "clips/black-crowned-night-heron/82037-30.mp3"
+  },
+  {
+   "observation": 369627007,
+   "sound": 2009664,
+   "url": "https://static.inaturalist.org/sounds/2009664.wav?1780903639",
+   "license": "cc-by",
+   "recordist": "Benjámin Gábor Balog",
+   "place": "Niederösterreich, AT",
+   "start": 15.0,
+   "score": 0.963,
+   "clip": "clips/black-crowned-night-heron/2009664-150.mp3"
+  },
+  {
+   "observation": 369627007,
+   "sound": 2009664,
+   "url": "https://static.inaturalist.org/sounds/2009664.wav?1780903639",
+   "license": "cc-by",
+   "recordist": "Benjámin Gábor Balog",
+   "place": "Niederösterreich, AT",
+   "start": 9.0,
+   "score": 0.914,
+   "clip": "clips/black-crowned-night-heron/2009664-90.mp3"
+  },
+  {
+   "observation": 102694503,
+   "sound": 336021,
+   "url": "https://static.inaturalist.org/sounds/336021.mp3?1638931618",
+   "license": "cc-by",
+   "recordist": "Rodolfo Salinas Villarreal",
+   "place": "Contry La Silla 6o Sector, Guadalupe, N.L., Mexico",
+   "start": 12.0,
+   "score": 0.64,
+   "clip": "clips/black-crowned-night-heron/336021-120.mp3"
+  }
+ ],
+ "Black-throated Green Warbler": [
+  {
+   "observation": 81381560,
+   "sound": 242930,
+   "url": "https://static.inaturalist.org/sounds/242930.mp3?1622683589",
+   "license": "cc0",
+   "recordist": "Henggang Cui",
+   "place": "Summersville, WV 26651, USA",
+   "start": 0.0,
+   "score": 0.989,
+   "clip": "clips/black-throated-green-warbler/242930-0.mp3"
+  },
+  {
+   "observation": 81381560,
+   "sound": 242930,
+   "url": "https://static.inaturalist.org/sounds/242930.mp3?1622683589",
+   "license": "cc0",
+   "recordist": "Henggang Cui",
+   "place": "Summersville, WV 26651, USA",
+   "start": 9.0,
+   "score": 0.969,
+   "clip": "clips/black-throated-green-warbler/242930-90.mp3"
+  },
+  {
+   "observation": 125123031,
+   "sound": 493105,
+   "url": "https://static.inaturalist.org/sounds/493105.wav?1657166477",
+   "license": "cc-by",
+   "recordist": "kirk gardner",
+   "place": "Bastian, VA 24314, USA",
+   "start": 16.5,
+   "score": 0.96,
+   "clip": "clips/black-throated-green-warbler/493105-165.mp3"
+  },
+  {
+   "observation": 125123031,
+   "sound": 493105,
+   "url": "https://static.inaturalist.org/sounds/493105.wav?1657166477",
+   "license": "cc-by",
+   "recordist": "kirk gardner",
+   "place": "Bastian, VA 24314, USA",
+   "start": 28.5,
+   "score": 0.915,
+   "clip": "clips/black-throated-green-warbler/493105-285.mp3"
+  },
+  {
+   "observation": 74374884,
+   "sound": 190121,
+   "url": "https://static.inaturalist.org/sounds/190121.m4a?1618757323",
+   "license": "cc-by",
+   "recordist": "Laura Mae",
+   "place": "Dougas Road, Chesapeake, VA, USA",
+   "start": 3.0,
+   "score": 0.922,
+   "clip": "clips/black-throated-green-warbler/190121-30.mp3"
+  },
+  {
+   "observation": 74374884,
+   "sound": 190121,
+   "url": "https://static.inaturalist.org/sounds/190121.m4a?1618757323",
+   "license": "cc-by",
+   "recordist": "Laura Mae",
+   "place": "Dougas Road, Chesapeake, VA, USA",
+   "start": 12.0,
+   "score": 0.865,
+   "clip": "clips/black-throated-green-warbler/190121-120.mp3"
+  }
+ ],
+ "Blue Jay": [
+  {
+   "observation": 349599336,
+   "sound": 1857349,
+   "url": "https://static.inaturalist.org/sounds/1857349.mp3?1776110046",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Tall Pines WMA, Greenville County, SC, USA",
+   "start": 30.0,
+   "score": 0.917,
+   "clip": "clips/blue-jay/1857349-300.mp3"
+  },
+  {
+   "observation": 349599336,
+   "sound": 1857349,
+   "url": "https://static.inaturalist.org/sounds/1857349.mp3?1776110046",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Tall Pines WMA, Greenville County, SC, USA",
+   "start": 49.5,
+   "score": 0.853,
+   "clip": "clips/blue-jay/1857349-495.mp3"
+  },
+  {
+   "observation": 70316945,
+   "sound": 167489,
+   "url": "https://static.inaturalist.org/sounds/167489.m4a?1614518606",
+   "license": "cc-by",
+   "recordist": "Nick Kleinschmidt",
+   "place": "Grantham, NH, USA",
+   "start": 0.0,
+   "score": 0.667,
+   "clip": "clips/blue-jay/167489-0.mp3"
+  },
+  {
+   "observation": 187331863,
+   "sound": 829702,
+   "url": "https://static.inaturalist.org/sounds/829702.m4a?1697171774",
+   "license": "cc-by",
+   "recordist": "Mila C.",
+   "place": "Pennsylvania, US",
+   "start": 0.0,
+   "score": 0.872,
+   "clip": "clips/blue-jay/829702-0.mp3"
+  },
+  {
+   "observation": 187331863,
+   "sound": 829702,
+   "url": "https://static.inaturalist.org/sounds/829702.m4a?1697171774",
+   "license": "cc-by",
+   "recordist": "Mila C.",
+   "place": "Pennsylvania, US",
+   "start": 9.0,
+   "score": 0.818,
+   "clip": "clips/blue-jay/829702-90.mp3"
+  },
+  {
+   "observation": 407004739,
+   "sound": 2190509,
+   "url": "https://static.inaturalist.org/sounds/2190509.m4a?1791551413",
+   "license": "cc-by",
+   "recordist": "Mary Krieger",
+   "place": "Manitoba, Canada",
+   "start": 16.5,
+   "score": 0.655,
+   "clip": "clips/blue-jay/2190509-165.mp3"
+  }
+ ],
+ "Brown Creeper": [
+  {
+   "observation": 89987709,
+   "sound": 336732,
+   "url": "https://static.inaturalist.org/sounds/336732.wav?1639257334",
+   "license": "cc-by",
+   "recordist": "Richard Littauer",
+   "place": "Green Mountain National Forest, North Chittenden, VT, US",
+   "start": 10.5,
+   "score": 0.814,
+   "clip": "clips/brown-creeper/336732-105.mp3"
+  },
+  {
+   "observation": 89987709,
+   "sound": 336732,
+   "url": "https://static.inaturalist.org/sounds/336732.wav?1639257334",
+   "license": "cc-by",
+   "recordist": "Richard Littauer",
+   "place": "Green Mountain National Forest, North Chittenden, VT, US",
+   "start": 1.5,
+   "score": 0.631,
+   "clip": "clips/brown-creeper/336732-15.mp3"
+  },
+  {
+   "observation": 160217655,
+   "sound": 684925,
+   "url": "https://static.inaturalist.org/sounds/684925.wav?1683424573",
+   "license": "cc-by",
+   "recordist": "Brian Henderson",
+   "place": "Woodbourne Forest and Wildlife Preserve, Montrose, PA 18801, USA",
+   "start": 21.0,
+   "score": 0.978,
+   "clip": "clips/brown-creeper/684925-210.mp3"
+  },
+  {
+   "observation": 160217655,
+   "sound": 684925,
+   "url": "https://static.inaturalist.org/sounds/684925.wav?1683424573",
+   "license": "cc-by",
+   "recordist": "Brian Henderson",
+   "place": "Woodbourne Forest and Wildlife Preserve, Montrose, PA 18801, USA",
+   "start": 1.5,
+   "score": 0.977,
+   "clip": "clips/brown-creeper/684925-15.mp3"
+  },
+  {
+   "observation": 263478536,
+   "sound": 1319725,
+   "url": "https://static.inaturalist.org/sounds/1319725.wav?1740826739",
+   "license": "cc-by",
+   "recordist": "Scott Harris",
+   "place": "Concord, MA 01742, USA",
+   "start": 1.5,
+   "score": 0.852,
+   "clip": "clips/brown-creeper/1319725-15.mp3"
+  },
+  {
+   "observation": 11828261,
+   "sound": 20246,
+   "url": "https://static.inaturalist.org/sounds/20246.m4a?1648661666",
+   "license": "cc-by",
+   "recordist": "Marie Studer",
+   "place": "280 Eliot St, Natick, MA 01760, USA",
+   "start": 15.0,
+   "score": 0.916,
+   "clip": "clips/brown-creeper/20246-150.mp3"
+  }
+ ],
+ "Brown-headed Cowbird": [
+  {
+   "observation": 342759101,
+   "sound": 1804376,
+   "url": "https://static.inaturalist.org/sounds/1804376.m4a?1773419986",
+   "license": "cc-by",
+   "recordist": "northerly",
+   "place": "Georgia, US",
+   "start": 3.0,
+   "score": 0.922,
+   "clip": "clips/brown-headed-cowbird/1804376-30.mp3"
+  },
+  {
+   "observation": 342759101,
+   "sound": 1804376,
+   "url": "https://static.inaturalist.org/sounds/1804376.m4a?1773419986",
+   "license": "cc-by",
+   "recordist": "northerly",
+   "place": "Georgia, US",
+   "start": 15.0,
+   "score": 0.885,
+   "clip": "clips/brown-headed-cowbird/1804376-150.mp3"
+  },
+  {
+   "observation": 348420972,
+   "sound": 1848371,
+   "url": "https://static.inaturalist.org/sounds/1848371.wav?1775700246",
+   "license": "cc-by",
+   "recordist": "Eric Knight",
+   "place": "Texas, US",
+   "start": 7.5,
+   "score": 0.931,
+   "clip": "clips/brown-headed-cowbird/1848371-75.mp3"
+  },
+  {
+   "observation": 267941727,
+   "sound": 1356324,
+   "url": "https://static.inaturalist.org/sounds/1356324.mp3?1743441444",
+   "license": "cc-by",
+   "recordist": "Leila Dasher",
+   "place": "Wakulla County, FL, USA",
+   "start": 15.0,
+   "score": 0.804,
+   "clip": "clips/brown-headed-cowbird/1356324-150.mp3"
+  },
+  {
+   "observation": 273062391,
+   "sound": 1401415,
+   "url": "https://static.inaturalist.org/sounds/1401415.wav?1745646400",
+   "license": "cc0",
+   "recordist": "wilderbombyx",
+   "place": "Kentucky, US",
+   "start": 4.5,
+   "score": 0.98,
+   "clip": "clips/brown-headed-cowbird/1401415-45.mp3"
+  },
+  {
+   "observation": 277554126,
+   "sound": 1413618,
+   "url": "https://static.inaturalist.org/sounds/1413618.m4a?1745773798",
+   "license": "cc-by",
+   "recordist": "Karyn Molines Ccnrd",
+   "place": "Grays Rd, Prince Frederick, MD, US",
+   "start": 4.5,
+   "score": 0.849,
+   "clip": "clips/brown-headed-cowbird/1413618-45.mp3"
+  }
+ ],
+ "Canada Goose": [
+  {
+   "observation": 343301392,
+   "sound": 1808364,
+   "url": "https://static.inaturalist.org/sounds/1808364.mp3?1773662752",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Tall Pines WMA, Greenville County, SC, USA",
+   "start": 1.5,
+   "score": 0.966,
+   "clip": "clips/canada-goose/1808364-15.mp3"
+  },
+  {
+   "observation": 343301392,
+   "sound": 1808364,
+   "url": "https://static.inaturalist.org/sounds/1808364.mp3?1773662752",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Tall Pines WMA, Greenville County, SC, USA",
+   "start": 7.5,
+   "score": 0.958,
+   "clip": "clips/canada-goose/1808364-75.mp3"
+  },
+  {
+   "observation": 109309056,
+   "sound": 377282,
+   "url": "https://static.inaturalist.org/sounds/377282.mp3?1648062598",
+   "license": "cc0",
+   "recordist": "Christian Kahle",
+   "place": "29640 Schneverdingen, Deutschland",
+   "start": 30.0,
+   "score": 0.928,
+   "clip": "clips/canada-goose/377282-300.mp3"
+  },
+  {
+   "observation": 109309056,
+   "sound": 377282,
+   "url": "https://static.inaturalist.org/sounds/377282.mp3?1648062598",
+   "license": "cc0",
+   "recordist": "Christian Kahle",
+   "place": "29640 Schneverdingen, Deutschland",
+   "start": 6.0,
+   "score": 0.886,
+   "clip": "clips/canada-goose/377282-60.mp3"
+  },
+  {
+   "observation": 397255634,
+   "sound": 2146421,
+   "url": "https://static.inaturalist.org/sounds/2146421.wav?1788552508",
+   "license": "cc-by",
+   "recordist": "Alexis Tinker-Tsavalas",
+   "place": "Sandpiper Rd. at Porpoise Csc. (Sandpiper Beach Park), Hornby Island, BC V0R 1Z0, Canada",
+   "start": 4.5,
+   "score": 0.96,
+   "clip": "clips/canada-goose/2146421-45.mp3"
+  },
+  {
+   "observation": 44377026,
+   "sound": 80227,
+   "url": "https://static.inaturalist.org/sounds/80227.wav?1588262194",
+   "license": "cc-by",
+   "recordist": "Navin Sasikumar",
+   "place": "Shawmont Valley, Philadelphia, PA, USA",
+   "start": 1.5,
+   "score": 0.613,
+   "clip": "clips/canada-goose/80227-15.mp3"
+  }
+ ],
+ "Carolina Chickadee": [
+  {
+   "observation": 360780240,
+   "sound": 1945238,
+   "url": "https://static.inaturalist.org/sounds/1945238.mp3?1778554597",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Bunched Arrowhead Heritage Preserve, Greenville County, SC, USA",
+   "start": 7.5,
+   "score": 0.95,
+   "clip": "clips/carolina-chickadee/1945238-75.mp3"
+  },
+  {
+   "observation": 360780240,
+   "sound": 1945238,
+   "url": "https://static.inaturalist.org/sounds/1945238.mp3?1778554597",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Bunched Arrowhead Heritage Preserve, Greenville County, SC, USA",
+   "start": 0.0,
+   "score": 0.91,
+   "clip": "clips/carolina-chickadee/1945238-0.mp3"
+  },
+  {
+   "observation": 261285465,
+   "sound": 1304521,
+   "url": "https://static.inaturalist.org/sounds/1304521.m4a?1739224394",
+   "license": "cc0",
+   "recordist": "Lauren Gillett",
+   "place": "NW 122nd Ln, Alachua, FL, US",
+   "start": 0.0,
+   "score": 0.981,
+   "clip": "clips/carolina-chickadee/1304521-0.mp3"
+  },
+  {
+   "observation": 169645487,
+   "sound": 752353,
+   "url": "https://static.inaturalist.org/sounds/752353.wav?1687809806",
+   "license": "cc-by",
+   "recordist": "Mike Duran",
+   "place": "Jasper County, TX, USA",
+   "start": 9.0,
+   "score": 0.974,
+   "clip": "clips/carolina-chickadee/752353-90.mp3"
+  },
+  {
+   "observation": 169645487,
+   "sound": 752353,
+   "url": "https://static.inaturalist.org/sounds/752353.wav?1687809806",
+   "license": "cc-by",
+   "recordist": "Mike Duran",
+   "place": "Jasper County, TX, USA",
+   "start": 3.0,
+   "score": 0.966,
+   "clip": "clips/carolina-chickadee/752353-30.mp3"
+  },
+  {
+   "observation": 269291456,
+   "sound": 1366489,
+   "url": "https://static.inaturalist.org/sounds/1366489.m4a?1744122783",
+   "license": "cc-by",
+   "recordist": "Luke Padon",
+   "place": "Waco, TX, US",
+   "start": 0.0,
+   "score": 0.541,
+   "clip": "clips/carolina-chickadee/1366489-0.mp3"
+  }
+ ],
+ "Carolina Wren": [
+  {
+   "observation": 123810061,
+   "sound": 484582,
+   "url": "https://static.inaturalist.org/sounds/484582.wav?1656410685",
+   "license": "cc-by",
+   "recordist": "Connor Sites-Bowen",
+   "place": "Allegheny County, US-PA, US",
+   "start": 1.5,
+   "score": 0.985,
+   "clip": "clips/carolina-wren/484582-15.mp3"
+  },
+  {
+   "observation": 239677398,
+   "sound": 1192631,
+   "url": "https://static.inaturalist.org/sounds/1192631.wav?1725395184",
+   "license": "cc0",
+   "recordist": "roy pilcher",
+   "place": "The Gables, Rutland, VT, USA",
+   "start": 0.0,
+   "score": 0.988,
+   "clip": "clips/carolina-wren/1192631-0.mp3"
+  },
+  {
+   "observation": 239677398,
+   "sound": 1192631,
+   "url": "https://static.inaturalist.org/sounds/1192631.wav?1725395184",
+   "license": "cc0",
+   "recordist": "roy pilcher",
+   "place": "The Gables, Rutland, VT, USA",
+   "start": 12.0,
+   "score": 0.805,
+   "clip": "clips/carolina-wren/1192631-120.mp3"
+  },
+  {
+   "observation": 111247363,
+   "sound": 391627,
+   "url": "https://static.inaturalist.org/sounds/391627.m4a?1649801248",
+   "license": "cc-by",
+   "recordist": "Andrew Conboy",
+   "place": "Belvoir Rd, Plymouth Meeting, PA, US",
+   "start": 0.0,
+   "score": 0.988,
+   "clip": "clips/carolina-wren/391627-0.mp3"
+  },
+  {
+   "observation": 34890732,
+   "sound": 49270,
+   "url": "https://static.inaturalist.org/sounds/49270.wav?1572044480",
+   "license": "cc-by",
+   "recordist": "Thomas J Nolan",
+   "place": "Delran, NJ, USA",
+   "start": 0.0,
+   "score": 0.825,
+   "clip": "clips/carolina-wren/49270-0.mp3"
+  },
+  {
+   "observation": 34890732,
+   "sound": 49270,
+   "url": "https://static.inaturalist.org/sounds/49270.wav?1572044480",
+   "license": "cc-by",
+   "recordist": "Thomas J Nolan",
+   "place": "Delran, NJ, USA",
+   "start": 22.5,
+   "score": 0.821,
+   "clip": "clips/carolina-wren/49270-225.mp3"
+  }
+ ],
+ "Caspian Tern": [
+  {
+   "observation": 419969553,
+   "sound": 2259630,
+   "url": "https://static.inaturalist.org/sounds/2259630.mp3?1797140832",
+   "license": "cc-by",
+   "recordist": "Connor Haindfield",
+   "place": "Dakota County, Mississippi National River and Recreation Area, US-MN, US",
+   "start": 12.0,
+   "score": 0.569,
+   "clip": "clips/caspian-tern/2259630-120.mp3"
+  },
+  {
+   "observation": 419969553,
+   "sound": 2259631,
+   "url": "https://static.inaturalist.org/sounds/2259631.mp3?1797140834",
+   "license": "cc-by",
+   "recordist": "Connor Haindfield",
+   "place": "Dakota County, Mississippi National River and Recreation Area, US-MN, US",
+   "start": 3.0,
+   "score": 0.84,
+   "clip": "clips/caspian-tern/2259631-30.mp3"
+  },
+  {
+   "observation": 138544399,
+   "sound": 548707,
+   "url": "https://static.inaturalist.org/sounds/548707.mp3?1665607133",
+   "license": "cc-by",
+   "recordist": "vultures",
+   "place": "Jefferson County, US-NY, US",
+   "start": 0.0,
+   "score": 0.933,
+   "clip": "clips/caspian-tern/548707-0.mp3"
+  },
+  {
+   "observation": 180534823,
+   "sound": 801326,
+   "url": "https://static.inaturalist.org/sounds/801326.wav?1693177750",
+   "license": "cc-by",
+   "recordist": "LJ Moore-McClelland",
+   "place": "Marin County, CA, USA",
+   "start": 0.0,
+   "score": 0.972,
+   "clip": "clips/caspian-tern/801326-0.mp3"
+  },
+  {
+   "observation": 179851957,
+   "sound": 799097,
+   "url": "https://static.inaturalist.org/sounds/799097.wav?1692889346",
+   "license": "cc-by",
+   "recordist": "Jeffrey Harris",
+   "place": "Stan Tabor Road",
+   "start": 15.0,
+   "score": 0.984,
+   "clip": "clips/caspian-tern/799097-150.mp3"
+  },
+  {
+   "observation": 104834093,
+   "sound": 345792,
+   "url": "https://static.inaturalist.org/sounds/345792.mp3?1642025247",
+   "license": "cc-by",
+   "recordist": "Ryan Sorrells",
+   "place": "Illinois, US",
+   "start": 9.0,
+   "score": 0.794,
+   "clip": "clips/caspian-tern/345792-90.mp3"
+  }
+ ],
+ "Cedar Waxwing": [
+  {
+   "observation": 386589553,
+   "sound": 2117443,
+   "url": "https://static.inaturalist.org/sounds/2117443.wav?1786643019",
+   "license": "cc-by",
+   "recordist": "Steven J. Røste",
+   "place": "Forestville Township, MN, USA",
+   "start": 3.0,
+   "score": 0.958,
+   "clip": "clips/cedar-waxwing/2117443-30.mp3"
+  },
+  {
+   "observation": 386589553,
+   "sound": 2117443,
+   "url": "https://static.inaturalist.org/sounds/2117443.wav?1786643019",
+   "license": "cc-by",
+   "recordist": "Steven J. Røste",
+   "place": "Forestville Township, MN, USA",
+   "start": 9.0,
+   "score": 0.909,
+   "clip": "clips/cedar-waxwing/2117443-90.mp3"
+  },
+  {
+   "observation": 152075068,
+   "sound": 640760,
+   "url": "https://static.inaturalist.org/sounds/640760.wav?1681313815",
+   "license": "cc0",
+   "recordist": "Mary G",
+   "place": "Mexico Beach, FL 32456, USA",
+   "start": 10.5,
+   "score": 0.948,
+   "clip": "clips/cedar-waxwing/640760-105.mp3"
+  },
+  {
+   "observation": 152075068,
+   "sound": 640760,
+   "url": "https://static.inaturalist.org/sounds/640760.wav?1681313815",
+   "license": "cc0",
+   "recordist": "Mary G",
+   "place": "Mexico Beach, FL 32456, USA",
+   "start": 1.5,
+   "score": 0.935,
+   "clip": "clips/cedar-waxwing/640760-15.mp3"
+  },
+  {
+   "observation": 157812306,
+   "sound": 666253,
+   "url": "https://static.inaturalist.org/sounds/666253.m4a?1682806202",
+   "license": "cc-by",
+   "recordist": "Megan Kossa",
+   "place": "Texas, US",
+   "start": 1.5,
+   "score": 0.871,
+   "clip": "clips/cedar-waxwing/666253-15.mp3"
+  },
+  {
+   "observation": 262333237,
+   "sound": 1310798,
+   "url": "https://static.inaturalist.org/sounds/1310798.wav?1740012156",
+   "license": "cc-by",
+   "recordist": "Zachary M.C.",
+   "place": "West Queen Anne, Seattle, WA, USA",
+   "start": 3.0,
+   "score": 0.944,
+   "clip": "clips/cedar-waxwing/1310798-30.mp3"
+  }
+ ],
+ "Chimney Swift": [
+  {
+   "observation": 156834143,
+   "sound": 657669,
+   "url": "https://static.inaturalist.org/sounds/657669.wav?1682564421",
+   "license": "cc0",
+   "recordist": "steve b",
+   "place": "Chapel Hill, NC, USA",
+   "start": 7.5,
+   "score": 0.984,
+   "clip": "clips/chimney-swift/657669-75.mp3"
+  },
+  {
+   "observation": 156834143,
+   "sound": 657669,
+   "url": "https://static.inaturalist.org/sounds/657669.wav?1682564421",
+   "license": "cc0",
+   "recordist": "steve b",
+   "place": "Chapel Hill, NC, USA",
+   "start": 13.5,
+   "score": 0.904,
+   "clip": "clips/chimney-swift/657669-135.mp3"
+  },
+  {
+   "observation": 351642647,
+   "sound": 1872587,
+   "url": "https://static.inaturalist.org/sounds/1872587.wav?1776744716",
+   "license": "cc0",
+   "recordist": "Mary G",
+   "place": "Mexico Beach, FL 32456, USA",
+   "start": 0.0,
+   "score": 0.967,
+   "clip": "clips/chimney-swift/1872587-0.mp3"
+  },
+  {
+   "observation": 351642647,
+   "sound": 1872587,
+   "url": "https://static.inaturalist.org/sounds/1872587.wav?1776744716",
+   "license": "cc0",
+   "recordist": "Mary G",
+   "place": "Mexico Beach, FL 32456, USA",
+   "start": 6.0,
+   "score": 0.54,
+   "clip": "clips/chimney-swift/1872587-60.mp3"
+  },
+  {
+   "observation": 385224273,
+   "sound": 2089366,
+   "url": "https://static.inaturalist.org/sounds/2089366.m4a?1785067204",
+   "license": "cc-by",
+   "recordist": "Derek Duplessis",
+   "place": "Rue de L'Île-Ducharme, Rosemère, QC, CA",
+   "start": 7.5,
+   "score": 0.966,
+   "clip": "clips/chimney-swift/2089366-75.mp3"
+  },
+  {
+   "observation": 307874732,
+   "sound": 1610809,
+   "url": "https://static.inaturalist.org/sounds/1610809.mp3?1755741347",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Greenville, SC 29607, USA",
+   "start": 0.0,
+   "score": 0.865,
+   "clip": "clips/chimney-swift/1610809-0.mp3"
+  }
+ ],
+ "Common Grackle": [
+  {
+   "observation": 207585406,
+   "sound": 970201,
+   "url": "https://static.inaturalist.org/sounds/970201.m4a?1713280472",
+   "license": "cc0",
+   "recordist": "ngoomie",
+   "place": "Division No. 6, CA-AB, CA",
+   "start": 72.0,
+   "score": 0.917,
+   "clip": "clips/common-grackle/970201-720.mp3"
+  },
+  {
+   "observation": 207585406,
+   "sound": 970201,
+   "url": "https://static.inaturalist.org/sounds/970201.m4a?1713280472",
+   "license": "cc0",
+   "recordist": "ngoomie",
+   "place": "Division No. 6, CA-AB, CA",
+   "start": 87.0,
+   "score": 0.888,
+   "clip": "clips/common-grackle/970201-870.mp3"
+  },
+  {
+   "observation": 326367578,
+   "sound": 1693217,
+   "url": "https://static.inaturalist.org/sounds/1693217.m4a?1763062147",
+   "license": "cc-by",
+   "recordist": "Hannah Dickinson",
+   "place": "Cumberland, CA-NS, CA",
+   "start": 12.0,
+   "score": 0.642,
+   "clip": "clips/common-grackle/1693217-120.mp3"
+  },
+  {
+   "observation": 326367578,
+   "sound": 1693217,
+   "url": "https://static.inaturalist.org/sounds/1693217.m4a?1763062147",
+   "license": "cc-by",
+   "recordist": "Hannah Dickinson",
+   "place": "Cumberland, CA-NS, CA",
+   "start": 0.0,
+   "score": 0.603,
+   "clip": "clips/common-grackle/1693217-0.mp3"
+  },
+  {
+   "observation": 354813275,
+   "sound": 1899106,
+   "url": "https://static.inaturalist.org/sounds/1899106.m4a?1777243084",
+   "license": "cc0",
+   "recordist": "Andrea Kautz",
+   "place": "Second St, Ligonier, PA, US",
+   "start": 9.0,
+   "score": 0.897,
+   "clip": "clips/common-grackle/1899106-90.mp3"
+  },
+  {
+   "observation": 40004708,
+   "sound": 61685,
+   "url": "https://static.inaturalist.org/sounds/61685.mp3?1584238106",
+   "license": "cc-by",
+   "recordist": "Lyndsey",
+   "place": "West Vero Corridor, FL 32966, USA",
+   "start": 9.0,
+   "score": 0.987,
+   "clip": "clips/common-grackle/61685-90.mp3"
+  }
+ ],
+ "Common Nighthawk": [
+  {
+   "observation": 135743186,
+   "sound": 538462,
+   "url": "https://static.inaturalist.org/sounds/538462.wav?1663641341",
+   "license": "cc-by",
+   "recordist": "Clifton Ladd, C.W.B.",
+   "place": "South River City, Austin, TX, USA",
+   "start": 3.0,
+   "score": 0.993,
+   "clip": "clips/common-nighthawk/538462-30.mp3"
+  },
+  {
+   "observation": 135743186,
+   "sound": 538462,
+   "url": "https://static.inaturalist.org/sounds/538462.wav?1663641341",
+   "license": "cc-by",
+   "recordist": "Clifton Ladd, C.W.B.",
+   "place": "South River City, Austin, TX, USA",
+   "start": 16.5,
+   "score": 0.981,
+   "clip": "clips/common-nighthawk/538462-165.mp3"
+  },
+  {
+   "observation": 214869330,
+   "sound": 1030203,
+   "url": "https://static.inaturalist.org/sounds/1030203.m4a?1715375382",
+   "license": "cc0",
+   "recordist": "Michelle Lopez",
+   "place": "County Road 202, Cameron, TX, US",
+   "start": 1.5,
+   "score": 0.99,
+   "clip": "clips/common-nighthawk/1030203-15.mp3"
+  },
+  {
+   "observation": 214869330,
+   "sound": 1030203,
+   "url": "https://static.inaturalist.org/sounds/1030203.m4a?1715375382",
+   "license": "cc0",
+   "recordist": "Michelle Lopez",
+   "place": "County Road 202, Cameron, TX, US",
+   "start": 7.5,
+   "score": 0.977,
+   "clip": "clips/common-nighthawk/1030203-75.mp3"
+  },
+  {
+   "observation": 232733779,
+   "sound": 1147861,
+   "url": "https://static.inaturalist.org/sounds/1147861.wav?1722359935",
+   "license": "cc-by",
+   "recordist": "dhasdf",
+   "place": "Texas, US",
+   "start": 21.0,
+   "score": 0.99,
+   "clip": "clips/common-nighthawk/1147861-210.mp3"
+  },
+  {
+   "observation": 232733779,
+   "sound": 1147861,
+   "url": "https://static.inaturalist.org/sounds/1147861.wav?1722359935",
+   "license": "cc-by",
+   "recordist": "dhasdf",
+   "place": "Texas, US",
+   "start": 0.0,
+   "score": 0.99,
+   "clip": "clips/common-nighthawk/1147861-0.mp3"
+  }
+ ],
+ "Cooper's Hawk": [
+  {
+   "observation": 289134193,
+   "sound": 1520730,
+   "url": "https://static.inaturalist.org/sounds/1520730.m4a?1749769594",
+   "license": "cc0",
+   "recordist": "Ken Carman",
+   "place": "St. Nicholas, Jacksonville, FL 32207, USA",
+   "start": 67.5,
+   "score": 0.996,
+   "clip": "clips/cooper-s-hawk/1520730-675.mp3"
+  },
+  {
+   "observation": 412516342,
+   "sound": 2218648,
+   "url": "https://static.inaturalist.org/sounds/2218648.m4a?1793720036",
+   "license": "cc0",
+   "recordist": "Ben",
+   "place": "King County, US-WA, US",
+   "start": 1.5,
+   "score": 0.956,
+   "clip": "clips/cooper-s-hawk/2218648-15.mp3"
+  },
+  {
+   "observation": 87233555,
+   "sound": 275530,
+   "url": "https://static.inaturalist.org/sounds/275530.mp3?1626410473",
+   "license": "cc0",
+   "recordist": "Nathanael Aff",
+   "place": "North Lake, Golden Gate Park, San Francisco, CA, USA",
+   "start": 1.5,
+   "score": 0.992,
+   "clip": "clips/cooper-s-hawk/275530-15.mp3"
+  },
+  {
+   "observation": 234253655,
+   "sound": 1154883,
+   "url": "https://static.inaturalist.org/sounds/1154883.wav?1722992441",
+   "license": "cc-by",
+   "recordist": "Ken Clark",
+   "place": "Bowie, MD, USA",
+   "start": 78.0,
+   "score": 0.95,
+   "clip": "clips/cooper-s-hawk/1154883-780.mp3"
+  },
+  {
+   "observation": 234253655,
+   "sound": 1154883,
+   "url": "https://static.inaturalist.org/sounds/1154883.wav?1722992441",
+   "license": "cc-by",
+   "recordist": "Ken Clark",
+   "place": "Bowie, MD, USA",
+   "start": 51.0,
+   "score": 0.892,
+   "clip": "clips/cooper-s-hawk/1154883-510.mp3"
+  },
+  {
+   "observation": 150160674,
+   "sound": 607788,
+   "url": "https://static.inaturalist.org/sounds/607788.mp3?1677882001",
+   "license": "cc0",
+   "recordist": "Ken Kneidel",
+   "place": "Charlotte center city, Charlotte, NC, USA",
+   "start": 0.0,
+   "score": 0.996,
+   "clip": "clips/cooper-s-hawk/607788-0.mp3"
+  }
+ ],
+ "Coyote": [
+  {
+   "observation": 209066062,
+   "sound": 980929,
+   "url": "https://static.inaturalist.org/sounds/980929.wav?1713959993",
+   "license": "cc-by",
+   "recordist": "Mary Krieger",
+   "place": "Oak Hammock Marsh WMA",
+   "start": 4.5,
+   "score": 0.895,
+   "clip": "clips/coyote/980929-45.mp3"
+  },
+  {
+   "observation": 209066062,
+   "sound": 980930,
+   "url": "https://static.inaturalist.org/sounds/980930.wav?1713959998",
+   "license": "cc-by",
+   "recordist": "Mary Krieger",
+   "place": "Oak Hammock Marsh WMA",
+   "start": 6.0,
+   "score": 0.94,
+   "clip": "clips/coyote/980930-60.mp3"
+  }
+ ],
+ "Dark-eyed Junco": [
+  {
+   "observation": 113490722,
+   "sound": 409816,
+   "url": "https://static.inaturalist.org/sounds/409816.m4a?1651255748",
+   "license": "cc0",
+   "recordist": "rachelbuckthorn",
+   "place": "Interlaken Park, Seattle, WA, US",
+   "start": 1.5,
+   "score": 0.837,
+   "clip": "clips/dark-eyed-junco/409816-15.mp3"
+  },
+  {
+   "observation": 113490722,
+   "sound": 409816,
+   "url": "https://static.inaturalist.org/sounds/409816.m4a?1651255748",
+   "license": "cc0",
+   "recordist": "rachelbuckthorn",
+   "place": "Interlaken Park, Seattle, WA, US",
+   "start": 7.5,
+   "score": 0.789,
+   "clip": "clips/dark-eyed-junco/409816-75.mp3"
+  },
+  {
+   "observation": 118733827,
+   "sound": 451232,
+   "url": "https://static.inaturalist.org/sounds/451232.m4a?1653537562",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "San Mateo County, US-CA, US",
+   "start": 9.0,
+   "score": 0.803,
+   "clip": "clips/dark-eyed-junco/451232-90.mp3"
+  },
+  {
+   "observation": 118733827,
+   "sound": 451232,
+   "url": "https://static.inaturalist.org/sounds/451232.m4a?1653537562",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "San Mateo County, US-CA, US",
+   "start": 0.0,
+   "score": 0.627,
+   "clip": "clips/dark-eyed-junco/451232-0.mp3"
+  },
+  {
+   "observation": 281895621,
+   "sound": 1468806,
+   "url": "https://static.inaturalist.org/sounds/1468806.m4a?1747517593",
+   "license": "cc-by",
+   "recordist": "Alex Shepard",
+   "place": "N Tantau Ave, Cupertino, CA, US",
+   "start": 0.0,
+   "score": 0.621,
+   "clip": "clips/dark-eyed-junco/1468806-0.mp3"
+  },
+  {
+   "observation": 207301986,
+   "sound": 968165,
+   "url": "https://static.inaturalist.org/sounds/968165.wav?1713140138",
+   "license": "cc-by",
+   "recordist": "Cole Wolf",
+   "place": "Columbia County, WI, USA",
+   "start": 1.5,
+   "score": 0.718,
+   "clip": "clips/dark-eyed-junco/968165-15.mp3"
+  }
+ ],
+ "Downy Woodpecker": [
+  {
+   "observation": 295500829,
+   "sound": 1556357,
+   "url": "https://static.inaturalist.org/sounds/1556357.wav?1751748854",
+   "license": "cc-by",
+   "recordist": "Sam E",
+   "place": "Glenelm, Winnipeg, MB, Canada",
+   "start": 36.0,
+   "score": 0.8,
+   "clip": "clips/downy-woodpecker/1556357-360.mp3"
+  },
+  {
+   "observation": 295500829,
+   "sound": 1556357,
+   "url": "https://static.inaturalist.org/sounds/1556357.wav?1751748854",
+   "license": "cc-by",
+   "recordist": "Sam E",
+   "place": "Glenelm, Winnipeg, MB, Canada",
+   "start": 24.0,
+   "score": 0.793,
+   "clip": "clips/downy-woodpecker/1556357-240.mp3"
+  },
+  {
+   "observation": 154779672,
+   "sound": 642552,
+   "url": "https://static.inaturalist.org/sounds/642552.m4a?1681436079",
+   "license": "cc-by",
+   "recordist": "Matthew Spoor",
+   "place": "Wines, Ann Arbor, MI, USA",
+   "start": 1.5,
+   "score": 0.663,
+   "clip": "clips/downy-woodpecker/642552-15.mp3"
+  },
+  {
+   "observation": 150175417,
+   "sound": 607878,
+   "url": "https://static.inaturalist.org/sounds/607878.wav?1677896260",
+   "license": "cc-by",
+   "recordist": "Dakota Parish",
+   "place": "Sanatorium, MS 39111, USA",
+   "start": 10.5,
+   "score": 0.806,
+   "clip": "clips/downy-woodpecker/607878-105.mp3"
+  },
+  {
+   "observation": 391407774,
+   "sound": 2120174,
+   "url": "https://static.inaturalist.org/sounds/2120174.m4a?1786814032",
+   "license": "cc-by",
+   "recordist": "Sinéad Tuttle-Lerner",
+   "place": "Watchung Reservation, Scotch Plains, NJ, US",
+   "start": 6.0,
+   "score": 0.775,
+   "clip": "clips/downy-woodpecker/2120174-60.mp3"
+  },
+  {
+   "observation": 391407774,
+   "sound": 2120206,
+   "url": "https://static.inaturalist.org/sounds/2120206.m4a?1786816431",
+   "license": "cc-by",
+   "recordist": "Sinéad Tuttle-Lerner",
+   "place": "Watchung Reservation, Scotch Plains, NJ, US",
+   "start": 6.0,
+   "score": 0.775,
+   "clip": "clips/downy-woodpecker/2120206-60.mp3"
+  }
+ ],
+ "Eastern Bluebird": [
+  {
+   "observation": 166257065,
+   "sound": 739904,
+   "url": "https://static.inaturalist.org/sounds/739904.wav?1686865332",
+   "license": "cc-by",
+   "recordist": "Liren Varghese",
+   "place": "Powderhorn Park, Minneapolis, MN 55407, USA",
+   "start": 1.5,
+   "score": 0.907,
+   "clip": "clips/eastern-bluebird/739904-15.mp3"
+  },
+  {
+   "observation": 48417099,
+   "sound": 101822,
+   "url": "https://static.inaturalist.org/sounds/101822.m4a?1591256449",
+   "license": "cc-by",
+   "recordist": "Cody Stricker",
+   "place": "Comal County, TX, USA",
+   "start": 4.5,
+   "score": 0.996,
+   "clip": "clips/eastern-bluebird/101822-45.mp3"
+  },
+  {
+   "observation": 48417099,
+   "sound": 101822,
+   "url": "https://static.inaturalist.org/sounds/101822.m4a?1591256449",
+   "license": "cc-by",
+   "recordist": "Cody Stricker",
+   "place": "Comal County, TX, USA",
+   "start": 22.5,
+   "score": 0.993,
+   "clip": "clips/eastern-bluebird/101822-225.mp3"
+  },
+  {
+   "observation": 275031123,
+   "sound": 1414956,
+   "url": "https://static.inaturalist.org/sounds/1414956.m4a?1745787223",
+   "license": "cc-by",
+   "recordist": "Matt Felperin",
+   "place": "Pohick Bay Regional Park, Lorton, VA, US",
+   "start": 22.5,
+   "score": 0.934,
+   "clip": "clips/eastern-bluebird/1414956-225.mp3"
+  },
+  {
+   "observation": 275031123,
+   "sound": 1414956,
+   "url": "https://static.inaturalist.org/sounds/1414956.m4a?1745787223",
+   "license": "cc-by",
+   "recordist": "Matt Felperin",
+   "place": "Pohick Bay Regional Park, Lorton, VA, US",
+   "start": 13.5,
+   "score": 0.763,
+   "clip": "clips/eastern-bluebird/1414956-135.mp3"
+  },
+  {
+   "observation": 349447229,
+   "sound": 1856175,
+   "url": "https://static.inaturalist.org/sounds/1856175.mp3?1776053562",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Tall Pines WMA, Greenville County, SC, USA",
+   "start": 3.0,
+   "score": 0.879,
+   "clip": "clips/eastern-bluebird/1856175-30.mp3"
+  }
+ ],
+ "Eastern Chipmunk": [
+  {
+   "observation": 197502685,
+   "sound": 883077,
+   "url": "https://static.inaturalist.org/sounds/883077.mp3?1706145810",
+   "license": "cc0",
+   "recordist": "Ken Kneidel",
+   "place": "Hickory, NC, USA",
+   "start": 1.5,
+   "score": 0.873,
+   "clip": "clips/eastern-chipmunk/883077-15.mp3"
+  }
+ ],
+ "Eastern Gray Squirrel": [
+  {
+   "observation": 403081042,
+   "sound": 2171116,
+   "url": "https://static.inaturalist.org/sounds/2171116.m4a?1790277578",
+   "license": "cc-by",
+   "recordist": "Crazycaracal 993",
+   "place": "Elm St, Potsdam, NY, US",
+   "start": 13.5,
+   "score": 0.948,
+   "clip": "clips/eastern-gray-squirrel/2171116-135.mp3"
+  },
+  {
+   "observation": 172949895,
+   "sound": 769230,
+   "url": "https://static.inaturalist.org/sounds/769230.mp3?1689389545",
+   "license": "cc0",
+   "recordist": "Nonbinary-Naturalist",
+   "place": "Windsor Forest, Savannah, GA, USA",
+   "start": 25.5,
+   "score": 0.78,
+   "clip": "clips/eastern-gray-squirrel/769230-255.mp3"
+  },
+  {
+   "observation": 172949895,
+   "sound": 769230,
+   "url": "https://static.inaturalist.org/sounds/769230.mp3?1689389545",
+   "license": "cc0",
+   "recordist": "Nonbinary-Naturalist",
+   "place": "Windsor Forest, Savannah, GA, USA",
+   "start": 16.5,
+   "score": 0.691,
+   "clip": "clips/eastern-gray-squirrel/769230-165.mp3"
+  },
+  {
+   "observation": 127591944,
+   "sound": 505900,
+   "url": "https://static.inaturalist.org/sounds/505900.m4a?1658618822",
+   "license": "cc-by",
+   "recordist": "Justin Flint",
+   "place": "Sherwood Dr, Chilliwack, BC, CA",
+   "start": 12.0,
+   "score": 0.981,
+   "clip": "clips/eastern-gray-squirrel/505900-120.mp3"
+  }
+ ],
+ "Eastern Kingbird": [
+  {
+   "observation": 139800822,
+   "sound": 553618,
+   "url": "https://static.inaturalist.org/sounds/553618.mp3?1666560405",
+   "license": "cc-by",
+   "recordist": "Richard Littauer",
+   "place": "Berlin Pond, Berlin, VT 05602, USA",
+   "start": 3.0,
+   "score": 0.998,
+   "clip": "clips/eastern-kingbird/553618-30.mp3"
+  },
+  {
+   "observation": 374478730,
+   "sound": 2037901,
+   "url": "https://static.inaturalist.org/sounds/2037901.m4a?1782179045",
+   "license": "cc-by",
+   "recordist": "Jules Reppert",
+   "place": "Ottawa, ON K1Y 2C4, Canada",
+   "start": 0.0,
+   "score": 0.932,
+   "clip": "clips/eastern-kingbird/2037901-0.mp3"
+  },
+  {
+   "observation": 267201544,
+   "sound": 1350603,
+   "url": "https://static.inaturalist.org/sounds/1350603.mp3?1743086732",
+   "license": "cc-by",
+   "recordist": "Sam E",
+   "place": "Morton, MB R0K, Canada",
+   "start": 3.0,
+   "score": 0.993,
+   "clip": "clips/eastern-kingbird/1350603-30.mp3"
+  },
+  {
+   "observation": 267201544,
+   "sound": 1350603,
+   "url": "https://static.inaturalist.org/sounds/1350603.mp3?1743086732",
+   "license": "cc-by",
+   "recordist": "Sam E",
+   "place": "Morton, MB R0K, Canada",
+   "start": 18.0,
+   "score": 0.987,
+   "clip": "clips/eastern-kingbird/1350603-180.mp3"
+  },
+  {
+   "observation": 275552562,
+   "sound": 1419299,
+   "url": "https://static.inaturalist.org/sounds/1419299.wav?1745847979",
+   "license": "cc0",
+   "recordist": "Kristi Zoebelein",
+   "place": "Hayden, AL 35079, USA",
+   "start": 15.0,
+   "score": 0.945,
+   "clip": "clips/eastern-kingbird/1419299-150.mp3"
+  },
+  {
+   "observation": 275552562,
+   "sound": 1419299,
+   "url": "https://static.inaturalist.org/sounds/1419299.wav?1745847979",
+   "license": "cc0",
+   "recordist": "Kristi Zoebelein",
+   "place": "Hayden, AL 35079, USA",
+   "start": 7.5,
+   "score": 0.936,
+   "clip": "clips/eastern-kingbird/1419299-75.mp3"
+  }
+ ],
+ "Eastern Meadowlark": [
+  {
+   "observation": 153401774,
+   "sound": 631534,
+   "url": "https://static.inaturalist.org/sounds/631534.m4a?1680575730",
+   "license": "cc0",
+   "recordist": "Alan Weakley",
+   "place": "Florida, US",
+   "start": 1.5,
+   "score": 0.85,
+   "clip": "clips/eastern-meadowlark/631534-15.mp3"
+  },
+  {
+   "observation": 153401774,
+   "sound": 631534,
+   "url": "https://static.inaturalist.org/sounds/631534.m4a?1680575730",
+   "license": "cc0",
+   "recordist": "Alan Weakley",
+   "place": "Florida, US",
+   "start": 7.5,
+   "score": 0.769,
+   "clip": "clips/eastern-meadowlark/631534-75.mp3"
+  },
+  {
+   "observation": 147611310,
+   "sound": 590302,
+   "url": "https://static.inaturalist.org/sounds/590302.wav?1675000048",
+   "license": "cc-by",
+   "recordist": "Steve Collins",
+   "place": "Lake Mary, FL 32746, USA",
+   "start": 0.0,
+   "score": 0.607,
+   "clip": "clips/eastern-meadowlark/590302-0.mp3"
+  },
+  {
+   "observation": 158309153,
+   "sound": 671091,
+   "url": "https://static.inaturalist.org/sounds/671091.wav?1682889446",
+   "license": "cc-by",
+   "recordist": "Guy Babineau",
+   "place": "Albemarle County, VA, USA",
+   "start": 7.5,
+   "score": 0.987,
+   "clip": "clips/eastern-meadowlark/671091-75.mp3"
+  },
+  {
+   "observation": 158309153,
+   "sound": 671091,
+   "url": "https://static.inaturalist.org/sounds/671091.wav?1682889446",
+   "license": "cc-by",
+   "recordist": "Guy Babineau",
+   "place": "Albemarle County, VA, USA",
+   "start": 0.0,
+   "score": 0.95,
+   "clip": "clips/eastern-meadowlark/671091-0.mp3"
+  },
+  {
+   "observation": 203954842,
+   "sound": 940598,
+   "url": "https://static.inaturalist.org/sounds/940598.wav?1711409147",
+   "license": "cc0",
+   "recordist": "Kristi Zoebelein",
+   "place": "Ardmore, TN 38449, USA",
+   "start": 24.0,
+   "score": 0.771,
+   "clip": "clips/eastern-meadowlark/940598-240.mp3"
+  }
+ ],
+ "Eastern Phoebe": [
+  {
+   "observation": 152967755,
+   "sound": 628596,
+   "url": "https://static.inaturalist.org/sounds/628596.m4a?1680294907",
+   "license": "cc-by",
+   "recordist": "Senna Bryce Robeson",
+   "place": "S Finley Rd, Downers Grove, IL, US",
+   "start": 1.5,
+   "score": 0.729,
+   "clip": "clips/eastern-phoebe/628596-15.mp3"
+  },
+  {
+   "observation": 335213054,
+   "sound": 1744337,
+   "url": "https://static.inaturalist.org/sounds/1744337.mp3?1768745439",
+   "license": "cc-by",
+   "recordist": "Guy Babineau",
+   "place": "Virginia, US",
+   "start": 0.0,
+   "score": 0.995,
+   "clip": "clips/eastern-phoebe/1744337-0.mp3"
+  },
+  {
+   "observation": 335213054,
+   "sound": 1744337,
+   "url": "https://static.inaturalist.org/sounds/1744337.mp3?1768745439",
+   "license": "cc-by",
+   "recordist": "Guy Babineau",
+   "place": "Virginia, US",
+   "start": 6.0,
+   "score": 0.976,
+   "clip": "clips/eastern-phoebe/1744337-60.mp3"
+  },
+  {
+   "observation": 266413575,
+   "sound": 1344771,
+   "url": "https://static.inaturalist.org/sounds/1344771.mp3?1742667460",
+   "license": "cc-by",
+   "recordist": "Tyler Ekholm",
+   "place": "Topsfield, MA 01983, USA",
+   "start": 6.0,
+   "score": 0.995,
+   "clip": "clips/eastern-phoebe/1344771-60.mp3"
+  },
+  {
+   "observation": 266413575,
+   "sound": 1344771,
+   "url": "https://static.inaturalist.org/sounds/1344771.mp3?1742667460",
+   "license": "cc-by",
+   "recordist": "Tyler Ekholm",
+   "place": "Topsfield, MA 01983, USA",
+   "start": 0.0,
+   "score": 0.945,
+   "clip": "clips/eastern-phoebe/1344771-0.mp3"
+  },
+  {
+   "observation": 112601449,
+   "sound": 402680,
+   "url": "https://static.inaturalist.org/sounds/402680.m4a?1650758632",
+   "license": "cc-by",
+   "recordist": "yellowblazer",
+   "place": "Carter County, US-TN, US",
+   "start": 6.0,
+   "score": 0.925,
+   "clip": "clips/eastern-phoebe/402680-60.mp3"
+  }
+ ],
+ "Eastern Screech Owl": [
+  {
+   "observation": 37266974,
+   "sound": 54052,
+   "url": "https://static.inaturalist.org/sounds/54052.m4a?1578153219",
+   "license": "cc-by",
+   "recordist": "Laura Mae",
+   "place": "Dismal Swamp Canal Trail, Cornland Rd, Chesapeake, VA, USA",
+   "start": 15.0,
+   "score": 0.917,
+   "clip": "clips/eastern-screech-owl/54052-150.mp3"
+  },
+  {
+   "observation": 37266974,
+   "sound": 54052,
+   "url": "https://static.inaturalist.org/sounds/54052.m4a?1578153219",
+   "license": "cc-by",
+   "recordist": "Laura Mae",
+   "place": "Dismal Swamp Canal Trail, Cornland Rd, Chesapeake, VA, USA",
+   "start": 3.0,
+   "score": 0.69,
+   "clip": "clips/eastern-screech-owl/54052-30.mp3"
+  },
+  {
+   "observation": 402082435,
+   "sound": 2166484,
+   "url": "https://static.inaturalist.org/sounds/2166484.m4a?1789959715",
+   "license": "cc0",
+   "recordist": "Jacob Jenkins",
+   "place": "Shady Valley, TN 37688, USA",
+   "start": 13.5,
+   "score": 0.991,
+   "clip": "clips/eastern-screech-owl/2166484-135.mp3"
+  },
+  {
+   "observation": 402082435,
+   "sound": 2166484,
+   "url": "https://static.inaturalist.org/sounds/2166484.m4a?1789959715",
+   "license": "cc0",
+   "recordist": "Jacob Jenkins",
+   "place": "Shady Valley, TN 37688, USA",
+   "start": 4.5,
+   "score": 0.984,
+   "clip": "clips/eastern-screech-owl/2166484-45.mp3"
+  },
+  {
+   "observation": 105636977,
+   "sound": 350664,
+   "url": "https://static.inaturalist.org/sounds/350664.m4a?1643239149",
+   "license": "cc-by",
+   "recordist": "Sara Piotter",
+   "place": "Wabasso Island, Vero Beach, FL, US",
+   "start": 36.0,
+   "score": 0.999,
+   "clip": "clips/eastern-screech-owl/350664-360.mp3"
+  },
+  {
+   "observation": 40450746,
+   "sound": 63129,
+   "url": "https://static.inaturalist.org/sounds/63129.wav?1584844378",
+   "license": "cc-by",
+   "recordist": "kirk gardner",
+   "place": "Fort Polk, Fort Polk South, LA 71459, USA",
+   "start": 37.5,
+   "score": 0.882,
+   "clip": "clips/eastern-screech-owl/63129-375.mp3"
+  }
+ ],
+ "Eastern Wood Pewee": [
+  {
+   "observation": 284956070,
+   "sound": 1490945,
+   "url": "https://static.inaturalist.org/sounds/1490945.m4a?1748480198",
+   "license": "cc-by",
+   "recordist": "Jules Reppert",
+   "place": "Gatineau, QC J9A 3W6, Canada",
+   "start": 4.5,
+   "score": 0.799,
+   "clip": "clips/eastern-wood-pewee/1490945-45.mp3"
+  },
+  {
+   "observation": 231930459,
+   "sound": 1144329,
+   "url": "https://static.inaturalist.org/sounds/1144329.m4a?1722038164",
+   "license": "cc-by",
+   "recordist": "Bobby McCabe",
+   "place": "Riverhill Rd, Southbury, CT, US",
+   "start": 3.0,
+   "score": 0.968,
+   "clip": "clips/eastern-wood-pewee/1144329-30.mp3"
+  },
+  {
+   "observation": 167046271,
+   "sound": 735976,
+   "url": "https://static.inaturalist.org/sounds/735976.m4a?1686591012",
+   "license": "cc-by",
+   "recordist": "Lisa Wiencek Gerbec",
+   "place": "Pymatuning State Park, Andover, OH, US",
+   "start": 6.0,
+   "score": 0.96,
+   "clip": "clips/eastern-wood-pewee/735976-60.mp3"
+  },
+  {
+   "observation": 165199813,
+   "sound": 723015,
+   "url": "https://static.inaturalist.org/sounds/723015.wav?1685739682",
+   "license": "cc-by",
+   "recordist": "Wendy Jegla",
+   "place": "Pennsylvania, US",
+   "start": 3.0,
+   "score": 0.784,
+   "clip": "clips/eastern-wood-pewee/723015-30.mp3"
+  },
+  {
+   "observation": 76812137,
+   "sound": 207090,
+   "url": "https://static.inaturalist.org/sounds/207090.m4a?1620010679",
+   "license": "cc0",
+   "recordist": "Alan Weakley",
+   "place": "McCloskey Rd, Fayetteville, NC, US",
+   "start": 12.0,
+   "score": 0.737,
+   "clip": "clips/eastern-wood-pewee/207090-120.mp3"
+  },
+  {
+   "observation": 394569266,
+   "sound": 2134473,
+   "url": "https://static.inaturalist.org/sounds/2134473.m4a?1787708919",
+   "license": "cc-by",
+   "recordist": "Toby Rowland",
+   "place": "Severn, ON, CA",
+   "start": 9.0,
+   "score": 0.64,
+   "clip": "clips/eastern-wood-pewee/2134473-90.mp3"
+  }
+ ],
+ "Eurasian Collared Dove": [
+  {
+   "observation": 206906284,
+   "sound": 965147,
+   "url": "https://static.inaturalist.org/sounds/965147.m4a?1712991881",
+   "license": "cc-by",
+   "recordist": "Roman A. Lagazyuk (Роман А. Лагазюк)",
+   "place": "Ievpatoriis'ka, UA-KR, UA",
+   "start": 1.5,
+   "score": 0.898,
+   "clip": "clips/eurasian-collared-dove/965147-15.mp3"
+  },
+  {
+   "observation": 355473277,
+   "sound": 1903862,
+   "url": "https://static.inaturalist.org/sounds/1903862.m4a?1777308423",
+   "license": "cc0",
+   "recordist": "Eric Davies",
+   "place": "Dove Close, Chester, England, GB",
+   "start": 16.5,
+   "score": 0.841,
+   "clip": "clips/eurasian-collared-dove/1903862-165.mp3"
+  },
+  {
+   "observation": 357200022,
+   "sound": 1917662,
+   "url": "https://static.inaturalist.org/sounds/1917662.wav?1777649741",
+   "license": "cc0",
+   "recordist": "ahabo",
+   "place": "7630-174 Zambujeira do Mar, Portugal",
+   "start": 0.0,
+   "score": 0.891,
+   "clip": "clips/eurasian-collared-dove/1917662-0.mp3"
+  },
+  {
+   "observation": 269747577,
+   "sound": 1369964,
+   "url": "https://static.inaturalist.org/sounds/1369964.wav?1744351910",
+   "license": "cc-by",
+   "recordist": "Christina s.l.",
+   "place": "91809 Wellheim-Konstein, Deutschland",
+   "start": 19.5,
+   "score": 0.736,
+   "clip": "clips/eurasian-collared-dove/1369964-195.mp3"
+  },
+  {
+   "observation": 269747577,
+   "sound": 1369964,
+   "url": "https://static.inaturalist.org/sounds/1369964.wav?1744351910",
+   "license": "cc-by",
+   "recordist": "Christina s.l.",
+   "place": "91809 Wellheim-Konstein, Deutschland",
+   "start": 33.0,
+   "score": 0.616,
+   "clip": "clips/eurasian-collared-dove/1369964-330.mp3"
+  },
+  {
+   "observation": 345306479,
+   "sound": 1824244,
+   "url": "https://static.inaturalist.org/sounds/1824244.m4a?1774543517",
+   "license": "cc0",
+   "recordist": "Eric Davies",
+   "place": "Chester, England, GB",
+   "start": 1.5,
+   "score": 0.981,
+   "clip": "clips/eurasian-collared-dove/1824244-15.mp3"
+  }
+ ],
+ "Field Sparrow": [
+  {
+   "observation": 118864638,
+   "sound": 452101,
+   "url": "https://static.inaturalist.org/sounds/452101.m4a?1653610592",
+   "license": "cc-by",
+   "recordist": "Ryan Sorrells",
+   "place": "Illinois, US",
+   "start": 6.0,
+   "score": 0.895,
+   "clip": "clips/field-sparrow/452101-60.mp3"
+  },
+  {
+   "observation": 118864638,
+   "sound": 452101,
+   "url": "https://static.inaturalist.org/sounds/452101.m4a?1653610592",
+   "license": "cc-by",
+   "recordist": "Ryan Sorrells",
+   "place": "Illinois, US",
+   "start": 0.0,
+   "score": 0.886,
+   "clip": "clips/field-sparrow/452101-0.mp3"
+  },
+  {
+   "observation": 366010502,
+   "sound": 1985123,
+   "url": "https://static.inaturalist.org/sounds/1985123.m4a?1779969137",
+   "license": "cc0",
+   "recordist": "gardenev",
+   "place": "Misty Ln, Hickory, NC, US",
+   "start": 10.5,
+   "score": 0.972,
+   "clip": "clips/field-sparrow/1985123-105.mp3"
+  },
+  {
+   "observation": 366010502,
+   "sound": 1985123,
+   "url": "https://static.inaturalist.org/sounds/1985123.m4a?1779969137",
+   "license": "cc0",
+   "recordist": "gardenev",
+   "place": "Misty Ln, Hickory, NC, US",
+   "start": 0.0,
+   "score": 0.924,
+   "clip": "clips/field-sparrow/1985123-0.mp3"
+  },
+  {
+   "observation": 172454979,
+   "sound": 766647,
+   "url": "https://static.inaturalist.org/sounds/766647.wav?1689134102",
+   "license": "cc-by",
+   "recordist": "Zac Peterson",
+   "place": "Hardwick, MA 01031, USA",
+   "start": 1.5,
+   "score": 0.531,
+   "clip": "clips/field-sparrow/766647-15.mp3"
+  },
+  {
+   "observation": 280069487,
+   "sound": 1453500,
+   "url": "https://static.inaturalist.org/sounds/1453500.wav?1746914562",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Travelers Rest, SC 29690, USA",
+   "start": 1.5,
+   "score": 0.684,
+   "clip": "clips/field-sparrow/1453500-15.mp3"
+  }
+ ],
+ "Golden-crowned Kinglet": [
+  {
+   "observation": 194914227,
+   "sound": 865430,
+   "url": "https://static.inaturalist.org/sounds/865430.wav?1703620786",
+   "license": "cc0",
+   "recordist": "Anne Parker",
+   "place": "Highwater Ln, Heathsville, VA, US",
+   "start": 7.5,
+   "score": 0.899,
+   "clip": "clips/golden-crowned-kinglet/865430-75.mp3"
+  },
+  {
+   "observation": 194914227,
+   "sound": 865430,
+   "url": "https://static.inaturalist.org/sounds/865430.wav?1703620786",
+   "license": "cc0",
+   "recordist": "Anne Parker",
+   "place": "Highwater Ln, Heathsville, VA, US",
+   "start": 16.5,
+   "score": 0.858,
+   "clip": "clips/golden-crowned-kinglet/865430-165.mp3"
+  },
+  {
+   "observation": 271582634,
+   "sound": 1383546,
+   "url": "https://static.inaturalist.org/sounds/1383546.wav?1745107521",
+   "license": "cc-by",
+   "recordist": "Sam E",
+   "place": "Glenelm, Winnipeg, MB, Canada",
+   "start": 30.0,
+   "score": 0.858,
+   "clip": "clips/golden-crowned-kinglet/1383546-300.mp3"
+  },
+  {
+   "observation": 271582634,
+   "sound": 1383546,
+   "url": "https://static.inaturalist.org/sounds/1383546.wav?1745107521",
+   "license": "cc-by",
+   "recordist": "Sam E",
+   "place": "Glenelm, Winnipeg, MB, Canada",
+   "start": 36.0,
+   "score": 0.815,
+   "clip": "clips/golden-crowned-kinglet/1383546-360.mp3"
+  },
+  {
+   "observation": 349144682,
+   "sound": 1854029,
+   "url": "https://static.inaturalist.org/sounds/1854029.wav?1775962196",
+   "license": "cc-by",
+   "recordist": "Caleb Catto",
+   "place": "Central Kootenay, BC, Canada",
+   "start": 3.0,
+   "score": 0.763,
+   "clip": "clips/golden-crowned-kinglet/1854029-30.mp3"
+  },
+  {
+   "observation": 81106586,
+   "sound": 241037,
+   "url": "https://static.inaturalist.org/sounds/241037.wav?1622501893",
+   "license": "cc0",
+   "recordist": "Andy Kleinhesselink",
+   "place": "Jackson County, OR, USA",
+   "start": 12.0,
+   "score": 0.68,
+   "clip": "clips/golden-crowned-kinglet/241037-120.mp3"
+  }
+ ],
+ "Great Blue Heron": [
+  {
+   "observation": 324940466,
+   "sound": 1686437,
+   "url": "https://static.inaturalist.org/sounds/1686437.m4a?1762294913",
+   "license": "cc0",
+   "recordist": "Mallory F",
+   "place": "Big Creek Lake, Polk City, IA, US",
+   "start": 12.0,
+   "score": 0.639,
+   "clip": "clips/great-blue-heron/1686437-120.mp3"
+  },
+  {
+   "observation": 92046509,
+   "sound": 294969,
+   "url": "https://static.inaturalist.org/sounds/294969.wav?1629598447",
+   "license": "cc-by",
+   "recordist": "Aimee Lusty",
+   "place": "Springs, NY 11937, USA",
+   "start": 4.5,
+   "score": 0.842,
+   "clip": "clips/great-blue-heron/294969-45.mp3"
+  },
+  {
+   "observation": 419971078,
+   "sound": 2259663,
+   "url": "https://static.inaturalist.org/sounds/2259663.mp3?1797141860",
+   "license": "cc-by",
+   "recordist": "Connor Haindfield",
+   "place": "Hennepin County, US-MN, US",
+   "start": 10.5,
+   "score": 0.724,
+   "clip": "clips/great-blue-heron/2259663-105.mp3"
+  },
+  {
+   "observation": 419971078,
+   "sound": 2259664,
+   "url": "https://static.inaturalist.org/sounds/2259664.mp3?1797141862",
+   "license": "cc-by",
+   "recordist": "Connor Haindfield",
+   "place": "Hennepin County, US-MN, US",
+   "start": 21.0,
+   "score": 0.535,
+   "clip": "clips/great-blue-heron/2259664-210.mp3"
+  },
+  {
+   "observation": 419971078,
+   "sound": 2259664,
+   "url": "https://static.inaturalist.org/sounds/2259664.mp3?1797141862",
+   "license": "cc-by",
+   "recordist": "Connor Haindfield",
+   "place": "Hennepin County, US-MN, US",
+   "start": 1.5,
+   "score": 0.524,
+   "clip": "clips/great-blue-heron/2259664-15.mp3"
+  },
+  {
+   "observation": 83416627,
+   "sound": 255692,
+   "url": "https://static.inaturalist.org/sounds/255692.m4a?1623954882",
+   "license": "cc-by",
+   "recordist": "Cricket Raspet",
+   "place": "Mavericks Cliffs Trail, Half Moon Bay, CA, US",
+   "start": 3.0,
+   "score": 0.821,
+   "clip": "clips/great-blue-heron/255692-30.mp3"
+  }
+ ],
+ "Great Crested Flycatcher": [
+  {
+   "observation": 361325280,
+   "sound": 1949224,
+   "url": "https://static.inaturalist.org/sounds/1949224.mp3?1778727459",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Bunched Arrowhead Heritage Preserve, Greenville County, SC, USA",
+   "start": 22.5,
+   "score": 0.848,
+   "clip": "clips/great-crested-flycatcher/1949224-225.mp3"
+  },
+  {
+   "observation": 361325280,
+   "sound": 1949224,
+   "url": "https://static.inaturalist.org/sounds/1949224.mp3?1778727459",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Bunched Arrowhead Heritage Preserve, Greenville County, SC, USA",
+   "start": 3.0,
+   "score": 0.82,
+   "clip": "clips/great-crested-flycatcher/1949224-30.mp3"
+  },
+  {
+   "observation": 379483047,
+   "sound": 2063330,
+   "url": "https://static.inaturalist.org/sounds/2063330.wav?1783561125",
+   "license": "cc-by",
+   "recordist": "Ken Clark",
+   "place": "York County, PA, USA",
+   "start": 52.5,
+   "score": 0.99,
+   "clip": "clips/great-crested-flycatcher/2063330-525.mp3"
+  },
+  {
+   "observation": 379483047,
+   "sound": 2063330,
+   "url": "https://static.inaturalist.org/sounds/2063330.wav?1783561125",
+   "license": "cc-by",
+   "recordist": "Ken Clark",
+   "place": "York County, PA, USA",
+   "start": 19.5,
+   "score": 0.99,
+   "clip": "clips/great-crested-flycatcher/2063330-195.mp3"
+  },
+  {
+   "observation": 280078916,
+   "sound": 1453584,
+   "url": "https://static.inaturalist.org/sounds/1453584.m4a?1746916681",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "Nehantic Forest Trail, East Lyme, CT, US",
+   "start": 4.5,
+   "score": 0.878,
+   "clip": "clips/great-crested-flycatcher/1453584-45.mp3"
+  },
+  {
+   "observation": 280078916,
+   "sound": 1453584,
+   "url": "https://static.inaturalist.org/sounds/1453584.m4a?1746916681",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "Nehantic Forest Trail, East Lyme, CT, US",
+   "start": 10.5,
+   "score": 0.846,
+   "clip": "clips/great-crested-flycatcher/1453584-105.mp3"
+  }
+ ],
+ "Great Horned Owl": [
+  {
+   "observation": 143775944,
+   "sound": 570395,
+   "url": "https://static.inaturalist.org/sounds/570395.m4a?1670303318",
+   "license": "cc-by",
+   "recordist": "Michael Warner",
+   "place": "Sobrante Ridge Regional Preserve, Richmond, CA, US",
+   "start": 15.0,
+   "score": 0.998,
+   "clip": "clips/great-horned-owl/570395-150.mp3"
+  },
+  {
+   "observation": 143775944,
+   "sound": 570395,
+   "url": "https://static.inaturalist.org/sounds/570395.m4a?1670303318",
+   "license": "cc-by",
+   "recordist": "Michael Warner",
+   "place": "Sobrante Ridge Regional Preserve, Richmond, CA, US",
+   "start": 42.0,
+   "score": 0.998,
+   "clip": "clips/great-horned-owl/570395-420.mp3"
+  },
+  {
+   "observation": 343588254,
+   "sound": 1812392,
+   "url": "https://static.inaturalist.org/sounds/1812392.m4a?1773893798",
+   "license": "cc-by",
+   "recordist": "Sean Vanderluit",
+   "place": "Powell Butte, OR, US",
+   "start": 24.0,
+   "score": 0.926,
+   "clip": "clips/great-horned-owl/1812392-240.mp3"
+  },
+  {
+   "observation": 343588254,
+   "sound": 1812392,
+   "url": "https://static.inaturalist.org/sounds/1812392.m4a?1773893798",
+   "license": "cc-by",
+   "recordist": "Sean Vanderluit",
+   "place": "Powell Butte, OR, US",
+   "start": 3.0,
+   "score": 0.89,
+   "clip": "clips/great-horned-owl/1812392-30.mp3"
+  },
+  {
+   "observation": 99059484,
+   "sound": 319893,
+   "url": "https://static.inaturalist.org/sounds/319893.mp3?1634972913",
+   "license": "cc0",
+   "recordist": "Rudyard",
+   "place": "Inner Richmond, San Francisco, CA, USA",
+   "start": 12.0,
+   "score": 0.902,
+   "clip": "clips/great-horned-owl/319893-120.mp3"
+  },
+  {
+   "observation": 67055570,
+   "sound": 155277,
+   "url": "https://static.inaturalist.org/sounds/155277.mp3?1608926562",
+   "license": "cc0",
+   "recordist": "Ken Kneidel",
+   "place": "Cotswold, Charlotte, NC 28211, USA",
+   "start": 1.5,
+   "score": 0.995,
+   "clip": "clips/great-horned-owl/155277-15.mp3"
+  }
+ ],
+ "Greater Yellowlegs": [
+  {
+   "observation": 144637257,
+   "sound": 574165,
+   "url": "https://static.inaturalist.org/sounds/574165.mp3?1671411768",
+   "license": "cc0",
+   "recordist": "Chrissy McClarren and Andy Reago",
+   "place": "Winfield Sandy Slough, Lincoln County, MO, USA",
+   "start": 0.0,
+   "score": 0.561,
+   "clip": "clips/greater-yellowlegs/574165-0.mp3"
+  },
+  {
+   "observation": 141154155,
+   "sound": 559578,
+   "url": "https://static.inaturalist.org/sounds/559578.m4a?1667676301",
+   "license": "cc-by",
+   "recordist": "River Ahlquist",
+   "place": "Austin, TX, US",
+   "start": 4.5,
+   "score": 0.649,
+   "clip": "clips/greater-yellowlegs/559578-45.mp3"
+  },
+  {
+   "observation": 40839931,
+   "sound": 64310,
+   "url": "https://static.inaturalist.org/sounds/64310.wav?1585342883",
+   "license": "cc-by",
+   "recordist": "Thomas Koffel",
+   "place": "Douglas, Kansas, United States",
+   "start": 0.0,
+   "score": 0.735,
+   "clip": "clips/greater-yellowlegs/64310-0.mp3"
+  },
+  {
+   "observation": 40839931,
+   "sound": 64310,
+   "url": "https://static.inaturalist.org/sounds/64310.wav?1585342883",
+   "license": "cc-by",
+   "recordist": "Thomas Koffel",
+   "place": "Douglas, Kansas, United States",
+   "start": 12.0,
+   "score": 0.659,
+   "clip": "clips/greater-yellowlegs/64310-120.mp3"
+  },
+  {
+   "observation": 332053031,
+   "sound": 1724836,
+   "url": "https://static.inaturalist.org/sounds/1724836.mp3?1766762008",
+   "license": "cc0",
+   "recordist": "Victor Engel",
+   "place": "Travis County, US-TX, US",
+   "start": 3.0,
+   "score": 0.992,
+   "clip": "clips/greater-yellowlegs/1724836-30.mp3"
+  },
+  {
+   "observation": 340594536,
+   "sound": 1785602,
+   "url": "https://static.inaturalist.org/sounds/1785602.wav?1772292966",
+   "license": "cc-by",
+   "recordist": "Laura Mae",
+   "place": "Cornland Rd, Chesapeake, VA, US",
+   "start": 0.0,
+   "score": 0.902,
+   "clip": "clips/greater-yellowlegs/1785602-0.mp3"
+  }
+ ],
+ "Green-winged Teal": [
+  {
+   "observation": 283211031,
+   "sound": 1478038,
+   "url": "https://static.inaturalist.org/sounds/1478038.m4a?1747946675",
+   "license": "cc-by",
+   "recordist": "Евгений Маринкин",
+   "place": "Карабаш, Челябинская обл., Россия",
+   "start": 4.5,
+   "score": 0.85,
+   "clip": "clips/green-winged-teal/1478038-45.mp3"
+  },
+  {
+   "observation": 69144566,
+   "sound": 162541,
+   "url": "https://static.inaturalist.org/sounds/162541.mp3?1612626601",
+   "license": "cc-by",
+   "recordist": "Christoph Moning",
+   "place": "Freising, Deutschland",
+   "start": 6.0,
+   "score": 0.99,
+   "clip": "clips/green-winged-teal/162541-60.mp3"
+  },
+  {
+   "observation": 69144566,
+   "sound": 162541,
+   "url": "https://static.inaturalist.org/sounds/162541.mp3?1612626601",
+   "license": "cc-by",
+   "recordist": "Christoph Moning",
+   "place": "Freising, Deutschland",
+   "start": 0.0,
+   "score": 0.98,
+   "clip": "clips/green-winged-teal/162541-0.mp3"
+  },
+  {
+   "observation": 346013652,
+   "sound": 1829316,
+   "url": "https://static.inaturalist.org/sounds/1829316.wav?1774818433",
+   "license": "cc0",
+   "recordist": "Kalvin Chan",
+   "place": "Central Okanagan, BC, Canada",
+   "start": 31.5,
+   "score": 0.998,
+   "clip": "clips/green-winged-teal/1829316-315.mp3"
+  },
+  {
+   "observation": 346013652,
+   "sound": 1829316,
+   "url": "https://static.inaturalist.org/sounds/1829316.wav?1774818433",
+   "license": "cc0",
+   "recordist": "Kalvin Chan",
+   "place": "Central Okanagan, BC, Canada",
+   "start": 46.5,
+   "score": 0.995,
+   "clip": "clips/green-winged-teal/1829316-465.mp3"
+  },
+  {
+   "observation": 343662546,
+   "sound": 1811823,
+   "url": "https://static.inaturalist.org/sounds/1811823.wav?1773854328",
+   "license": "cc-by",
+   "recordist": "Yves Bas",
+   "place": "34380 Viols-le-Fort, France",
+   "start": 10.5,
+   "score": 0.923,
+   "clip": "clips/green-winged-teal/1811823-105.mp3"
+  }
+ ],
+ "Grey Catbird": [
+  {
+   "observation": 226177962,
+   "sound": 1115130,
+   "url": "https://static.inaturalist.org/sounds/1115130.wav?1719754686",
+   "license": "cc-by",
+   "recordist": "Donald Davesne",
+   "place": "Angell, Ann Arbor, MI, USA",
+   "start": 3.0,
+   "score": 0.741,
+   "clip": "clips/gray-catbird/1115130-30.mp3"
+  },
+  {
+   "observation": 91870173,
+   "sound": 294303,
+   "url": "https://static.inaturalist.org/sounds/294303.m4a?1629480473",
+   "license": "cc-by",
+   "recordist": "Mila C.",
+   "place": "John Heinz National Wildlife Refuge at Tinicum, Philadelphia, PA, US",
+   "start": 9.0,
+   "score": 0.704,
+   "clip": "clips/gray-catbird/294303-90.mp3"
+  },
+  {
+   "observation": 91870173,
+   "sound": 294303,
+   "url": "https://static.inaturalist.org/sounds/294303.m4a?1629480473",
+   "license": "cc-by",
+   "recordist": "Mila C.",
+   "place": "John Heinz National Wildlife Refuge at Tinicum, Philadelphia, PA, US",
+   "start": 1.5,
+   "score": 0.599,
+   "clip": "clips/gray-catbird/294303-15.mp3"
+  },
+  {
+   "observation": 123039599,
+   "sound": 479730,
+   "url": "https://static.inaturalist.org/sounds/479730.wav?1655954125",
+   "license": "cc-by",
+   "recordist": "Mary Krieger",
+   "place": "Springfield, MB, Canada",
+   "start": 9.0,
+   "score": 0.916,
+   "clip": "clips/gray-catbird/479730-90.mp3"
+  },
+  {
+   "observation": 123039599,
+   "sound": 479730,
+   "url": "https://static.inaturalist.org/sounds/479730.wav?1655954125",
+   "license": "cc-by",
+   "recordist": "Mary Krieger",
+   "place": "Springfield, MB, Canada",
+   "start": 0.0,
+   "score": 0.564,
+   "clip": "clips/gray-catbird/479730-0.mp3"
+  },
+  {
+   "observation": 215379107,
+   "sound": 1035131,
+   "url": "https://static.inaturalist.org/sounds/1035131.m4a?1715555241",
+   "license": "cc-by",
+   "recordist": "eml23",
+   "place": "New York, US",
+   "start": 0.0,
+   "score": 0.982,
+   "clip": "clips/gray-catbird/1035131-0.mp3"
+  }
+ ],
+ "Hairy Woodpecker": [
+  {
+   "observation": 70073952,
+   "sound": 166255,
+   "url": "https://static.inaturalist.org/sounds/166255.wav?1614140075",
+   "license": "cc-by",
+   "recordist": "Sydney Gerig",
+   "place": "Lord Hill Regional Park, Snohomish County, WA",
+   "start": 3.0,
+   "score": 0.982,
+   "clip": "clips/hairy-woodpecker/166255-30.mp3"
+  },
+  {
+   "observation": 73804230,
+   "sound": 186802,
+   "url": "https://static.inaturalist.org/sounds/186802.wav?1618277312",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "Burleigh H. Murray Ranch State Park",
+   "start": 1.5,
+   "score": 0.819,
+   "clip": "clips/hairy-woodpecker/186802-15.mp3"
+  },
+  {
+   "observation": 245687057,
+   "sound": 1222242,
+   "url": "https://static.inaturalist.org/sounds/1222242.wav?1728101699",
+   "license": "cc-by",
+   "recordist": "Liam Steele",
+   "place": "Ladysmith, BC, Canada",
+   "start": 1.5,
+   "score": 0.834,
+   "clip": "clips/hairy-woodpecker/1222242-15.mp3"
+  },
+  {
+   "observation": 155635462,
+   "sound": 649219,
+   "url": "https://static.inaturalist.org/sounds/649219.m4a?1681926609",
+   "license": "cc-by",
+   "recordist": "Lythronax246",
+   "place": "New York, US",
+   "start": 3.0,
+   "score": 0.638,
+   "clip": "clips/hairy-woodpecker/649219-30.mp3"
+  },
+  {
+   "observation": 248066077,
+   "sound": 1232963,
+   "url": "https://static.inaturalist.org/sounds/1232963.m4a?1729345898",
+   "license": "cc-by",
+   "recordist": "Jamie VanBuskirk",
+   "place": "Lunenburg, NS, CA",
+   "start": 3.0,
+   "score": 0.827,
+   "clip": "clips/hairy-woodpecker/1232963-30.mp3"
+  },
+  {
+   "observation": 9686385,
+   "sound": 17514,
+   "url": "https://static.inaturalist.org/sounds/17514.m4a?1648660175",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "El Corte de Madera",
+   "start": 1.5,
+   "score": 0.93,
+   "clip": "clips/hairy-woodpecker/17514-15.mp3"
+  }
+ ],
+ "Hermit Thrush": [
+  {
+   "observation": 116004813,
+   "sound": 429400,
+   "url": "https://static.inaturalist.org/sounds/429400.m4a?1651970419",
+   "license": "cc-by",
+   "recordist": "Nick Kleinschmidt",
+   "place": "Grantham, NH, USA",
+   "start": 0.0,
+   "score": 0.995,
+   "clip": "clips/hermit-thrush/429400-0.mp3"
+  },
+  {
+   "observation": 116004813,
+   "sound": 429400,
+   "url": "https://static.inaturalist.org/sounds/429400.m4a?1651970419",
+   "license": "cc-by",
+   "recordist": "Nick Kleinschmidt",
+   "place": "Grantham, NH, USA",
+   "start": 18.0,
+   "score": 0.994,
+   "clip": "clips/hermit-thrush/429400-180.mp3"
+  },
+  {
+   "observation": 351179956,
+   "sound": 1869643,
+   "url": "https://static.inaturalist.org/sounds/1869643.m4a?1776616133",
+   "license": "cc-by",
+   "recordist": "Jamie VanBuskirk",
+   "place": "Lunenburg, NS, CA",
+   "start": 10.5,
+   "score": 0.891,
+   "clip": "clips/hermit-thrush/1869643-105.mp3"
+  },
+  {
+   "observation": 351179956,
+   "sound": 1869643,
+   "url": "https://static.inaturalist.org/sounds/1869643.m4a?1776616133",
+   "license": "cc-by",
+   "recordist": "Jamie VanBuskirk",
+   "place": "Lunenburg, NS, CA",
+   "start": 21.0,
+   "score": 0.816,
+   "clip": "clips/hermit-thrush/1869643-210.mp3"
+  },
+  {
+   "observation": 130830713,
+   "sound": 520543,
+   "url": "https://static.inaturalist.org/sounds/520543.m4a?1660505545",
+   "license": "cc-by",
+   "recordist": "Philip K.",
+   "place": "Somerset County, US-PA, US",
+   "start": 33.0,
+   "score": 0.968,
+   "clip": "clips/hermit-thrush/520543-330.mp3"
+  },
+  {
+   "observation": 130830713,
+   "sound": 520543,
+   "url": "https://static.inaturalist.org/sounds/520543.m4a?1660505545",
+   "license": "cc-by",
+   "recordist": "Philip K.",
+   "place": "Somerset County, US-PA, US",
+   "start": 22.5,
+   "score": 0.957,
+   "clip": "clips/hermit-thrush/520543-225.mp3"
+  }
+ ],
+ "House Finch": [
+  {
+   "observation": 220650697,
+   "sound": 1078844,
+   "url": "https://static.inaturalist.org/sounds/1078844.wav?1717585855",
+   "license": "cc0",
+   "recordist": "psammead",
+   "place": "Μεταμόρφωση Σωτήρος Πλάκας, Athens, Attica, GR",
+   "start": 0.0,
+   "score": 0.933,
+   "clip": "clips/house-finch/1078844-0.mp3"
+  },
+  {
+   "observation": 357269635,
+   "sound": 1918145,
+   "url": "https://static.inaturalist.org/sounds/1918145.m4a?1777662320",
+   "license": "cc0",
+   "recordist": "Bob Lefebvre",
+   "place": "41A Ave SE, Calgary, AB, CA",
+   "start": 6.0,
+   "score": 0.99,
+   "clip": "clips/house-finch/1918145-60.mp3"
+  },
+  {
+   "observation": 357269635,
+   "sound": 1918145,
+   "url": "https://static.inaturalist.org/sounds/1918145.m4a?1777662320",
+   "license": "cc0",
+   "recordist": "Bob Lefebvre",
+   "place": "41A Ave SE, Calgary, AB, CA",
+   "start": 12.0,
+   "score": 0.973,
+   "clip": "clips/house-finch/1918145-120.mp3"
+  },
+  {
+   "observation": 44220315,
+   "sound": 79293,
+   "url": "https://static.inaturalist.org/sounds/79293.wav?1588134192",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "Pacific Blvd, San Mateo, CA, US",
+   "start": 0.0,
+   "score": 0.752,
+   "clip": "clips/house-finch/79293-0.mp3"
+  },
+  {
+   "observation": 44220315,
+   "sound": 79293,
+   "url": "https://static.inaturalist.org/sounds/79293.wav?1588134192",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "Pacific Blvd, San Mateo, CA, US",
+   "start": 6.0,
+   "score": 0.697,
+   "clip": "clips/house-finch/79293-60.mp3"
+  },
+  {
+   "observation": 62106551,
+   "sound": 141529,
+   "url": "https://static.inaturalist.org/sounds/141529.wav?1602249524",
+   "license": "cc-by",
+   "recordist": "Carlos Lozano-Flores",
+   "place": "Santiago de Querétaro, Qro., México",
+   "start": 15.0,
+   "score": 0.951,
+   "clip": "clips/house-finch/141529-150.mp3"
+  }
+ ],
+ "House Sparrow": [
+  {
+   "observation": 294598634,
+   "sound": 1551526,
+   "url": "https://static.inaturalist.org/sounds/1551526.wav?1751467852",
+   "license": "cc-by",
+   "recordist": "Sam E",
+   "place": "Glenelm, Winnipeg, MB, Canada",
+   "start": 0.0,
+   "score": 0.931,
+   "clip": "clips/house-sparrow/1551526-0.mp3"
+  },
+  {
+   "observation": 294598634,
+   "sound": 1551526,
+   "url": "https://static.inaturalist.org/sounds/1551526.wav?1751467852",
+   "license": "cc-by",
+   "recordist": "Sam E",
+   "place": "Glenelm, Winnipeg, MB, Canada",
+   "start": 7.5,
+   "score": 0.851,
+   "clip": "clips/house-sparrow/1551526-75.mp3"
+  },
+  {
+   "observation": 218604014,
+   "sound": 1062998,
+   "url": "https://static.inaturalist.org/sounds/1062998.wav?1716805262",
+   "license": "cc-by",
+   "recordist": "Karim Haddad",
+   "place": "Constantine, DZ",
+   "start": 10.5,
+   "score": 0.863,
+   "clip": "clips/house-sparrow/1062998-105.mp3"
+  },
+  {
+   "observation": 218604014,
+   "sound": 1062998,
+   "url": "https://static.inaturalist.org/sounds/1062998.wav?1716805262",
+   "license": "cc-by",
+   "recordist": "Karim Haddad",
+   "place": "Constantine, DZ",
+   "start": 4.5,
+   "score": 0.763,
+   "clip": "clips/house-sparrow/1062998-45.mp3"
+  },
+  {
+   "observation": 417741294,
+   "sound": 2245462,
+   "url": "https://static.inaturalist.org/sounds/2245462.wav?1795985201",
+   "license": "cc-by",
+   "recordist": "Jose Gutierrez Higa",
+   "place": "Andrés Ibáñez, BO-SC, BO",
+   "start": 0.0,
+   "score": 0.527,
+   "clip": "clips/house-sparrow/2245462-0.mp3"
+  },
+  {
+   "observation": 337074619,
+   "sound": 1756237,
+   "url": "https://static.inaturalist.org/sounds/1756237.wav?1770025781",
+   "license": "cc-by",
+   "recordist": "Pierre Abbat",
+   "place": "Asheville, Carolina del Norte, EE. UU.",
+   "start": 73.5,
+   "score": 0.693,
+   "clip": "clips/house-sparrow/1756237-735.mp3"
+  }
+ ],
+ "Least Sandpiper": [
+  {
+   "observation": 59529662,
+   "sound": 136233,
+   "url": "https://static.inaturalist.org/sounds/136233.wav?1600045259",
+   "license": "cc-by",
+   "recordist": "Jeffrey Harris",
+   "place": "Stan Tabor Rd, Macon, MS 39341, USA",
+   "start": 10.5,
+   "score": 0.959,
+   "clip": "clips/least-sandpiper/136233-105.mp3"
+  },
+  {
+   "observation": 59529662,
+   "sound": 136233,
+   "url": "https://static.inaturalist.org/sounds/136233.wav?1600045259",
+   "license": "cc-by",
+   "recordist": "Jeffrey Harris",
+   "place": "Stan Tabor Rd, Macon, MS 39341, USA",
+   "start": 1.5,
+   "score": 0.944,
+   "clip": "clips/least-sandpiper/136233-15.mp3"
+  },
+  {
+   "observation": 118632993,
+   "sound": 450509,
+   "url": "https://static.inaturalist.org/sounds/450509.wav?1653478182",
+   "license": "cc-by",
+   "recordist": "Dan MacNeal",
+   "place": "Wellington County, ON, Canada",
+   "start": 10.5,
+   "score": 0.984,
+   "clip": "clips/least-sandpiper/450509-105.mp3"
+  },
+  {
+   "observation": 118632993,
+   "sound": 450509,
+   "url": "https://static.inaturalist.org/sounds/450509.wav?1653478182",
+   "license": "cc-by",
+   "recordist": "Dan MacNeal",
+   "place": "Wellington County, ON, Canada",
+   "start": 16.5,
+   "score": 0.967,
+   "clip": "clips/least-sandpiper/450509-165.mp3"
+  },
+  {
+   "observation": 282925511,
+   "sound": 1476156,
+   "url": "https://static.inaturalist.org/sounds/1476156.wav?1747846262",
+   "license": "cc-by",
+   "recordist": "Liren Varghese",
+   "place": "Boardwalk Observation Deck, Bluff Trl, Bloomington, MN 55425, USA",
+   "start": 4.5,
+   "score": 0.915,
+   "clip": "clips/least-sandpiper/1476156-45.mp3"
+  }
+ ],
+ "Lesser Yellowlegs": [
+  {
+   "observation": 314449388,
+   "sound": 1638576,
+   "url": "https://static.inaturalist.org/sounds/1638576.wav?1758036515",
+   "license": "cc-by",
+   "recordist": "Ken Clark",
+   "place": "Maryland City, MD 20724, USA",
+   "start": 3.0,
+   "score": 0.696,
+   "clip": "clips/lesser-yellowlegs/1638576-30.mp3"
+  },
+  {
+   "observation": 419968068,
+   "sound": 2259611,
+   "url": "https://static.inaturalist.org/sounds/2259611.mp3?1797139943",
+   "license": "cc-by",
+   "recordist": "Connor Haindfield",
+   "place": "Hennepin County, US-MN, US",
+   "start": 1.5,
+   "score": 0.935,
+   "clip": "clips/lesser-yellowlegs/2259611-15.mp3"
+  },
+  {
+   "observation": 419968068,
+   "sound": 2259611,
+   "url": "https://static.inaturalist.org/sounds/2259611.mp3?1797139943",
+   "license": "cc-by",
+   "recordist": "Connor Haindfield",
+   "place": "Hennepin County, US-MN, US",
+   "start": 9.0,
+   "score": 0.851,
+   "clip": "clips/lesser-yellowlegs/2259611-90.mp3"
+  },
+  {
+   "observation": 165801714,
+   "sound": 727041,
+   "url": "https://static.inaturalist.org/sounds/727041.wav?1686004489",
+   "license": "cc-by",
+   "recordist": "Bennett Grappone",
+   "place": "Chipman, AB T0B 0W0, Canada",
+   "start": 1.5,
+   "score": 0.985,
+   "clip": "clips/lesser-yellowlegs/727041-15.mp3"
+  },
+  {
+   "observation": 131571224,
+   "sound": 523515,
+   "url": "https://static.inaturalist.org/sounds/523515.m4a?1660999001",
+   "license": "cc-by",
+   "recordist": "River Ahlquist",
+   "place": "Austin, TX, US",
+   "start": 4.5,
+   "score": 0.932,
+   "clip": "clips/lesser-yellowlegs/523515-45.mp3"
+  },
+  {
+   "observation": 131571224,
+   "sound": 523515,
+   "url": "https://static.inaturalist.org/sounds/523515.m4a?1660999001",
+   "license": "cc-by",
+   "recordist": "River Ahlquist",
+   "place": "Austin, TX, US",
+   "start": 13.5,
+   "score": 0.849,
+   "clip": "clips/lesser-yellowlegs/523515-135.mp3"
+  }
+ ],
+ "Magnolia Warbler": [
+  {
+   "observation": 360257708,
+   "sound": 1948707,
+   "url": "https://static.inaturalist.org/sounds/1948707.wav?1778699353",
+   "license": "cc-by",
+   "recordist": "Liren Varghese",
+   "place": "Powderhorn Park, Minneapolis, MN 55407, USA",
+   "start": 21.0,
+   "score": 0.519,
+   "clip": "clips/magnolia-warbler/1948707-210.mp3"
+  },
+  {
+   "observation": 124006845,
+   "sound": 486085,
+   "url": "https://static.inaturalist.org/sounds/486085.m4a?1656530281",
+   "license": "cc-by",
+   "recordist": "Peter Boyer",
+   "place": "Grafton County, US-NH, US",
+   "start": 6.0,
+   "score": 0.844,
+   "clip": "clips/magnolia-warbler/486085-60.mp3"
+  },
+  {
+   "observation": 124006845,
+   "sound": 486087,
+   "url": "https://static.inaturalist.org/sounds/486087.m4a?1656530347",
+   "license": "cc-by",
+   "recordist": "Peter Boyer",
+   "place": "Grafton County, US-NH, US",
+   "start": 6.0,
+   "score": 0.844,
+   "clip": "clips/magnolia-warbler/486087-60.mp3"
+  },
+  {
+   "observation": 117391457,
+   "sound": 441378,
+   "url": "https://static.inaturalist.org/sounds/441378.mp3?1652749605",
+   "license": "cc0",
+   "recordist": "Chrissy McClarren and Andy Reago",
+   "place": "Carondelet Park, St. Louis, MO, USA",
+   "start": 1.5,
+   "score": 0.65,
+   "clip": "clips/magnolia-warbler/441378-15.mp3"
+  },
+  {
+   "observation": 117391457,
+   "sound": 441378,
+   "url": "https://static.inaturalist.org/sounds/441378.mp3?1652749605",
+   "license": "cc0",
+   "recordist": "Chrissy McClarren and Andy Reago",
+   "place": "Carondelet Park, St. Louis, MO, USA",
+   "start": 15.0,
+   "score": 0.618,
+   "clip": "clips/magnolia-warbler/441378-150.mp3"
+  },
+  {
+   "observation": 51120744,
+   "sound": 113162,
+   "url": "https://static.inaturalist.org/sounds/113162.m4a?1593279425",
+   "license": "cc-by",
+   "recordist": "Jonathan Layman",
+   "place": "Benton, NH, USA",
+   "start": 9.0,
+   "score": 0.902,
+   "clip": "clips/magnolia-warbler/113162-90.mp3"
+  }
+ ],
+ "Mourning Dove": [
+  {
+   "observation": 3339007,
+   "sound": 6924,
+   "url": "https://static.inaturalist.org/sounds/6924.wav?1502902277",
+   "license": "cc0",
+   "recordist": "Anne Parsons",
+   "place": "Sunnyvale, CA, US",
+   "start": 1.5,
+   "score": 0.953,
+   "clip": "clips/mourning-dove/6924-15.mp3"
+  },
+  {
+   "observation": 160564074,
+   "sound": 688022,
+   "url": "https://static.inaturalist.org/sounds/688022.wav?1683556050",
+   "license": "cc-by",
+   "recordist": "David Weisenbeck",
+   "place": "Eastland Rd, Delevan, NY, US",
+   "start": 1.5,
+   "score": 0.738,
+   "clip": "clips/mourning-dove/688022-15.mp3"
+  },
+  {
+   "observation": 145157812,
+   "sound": 577089,
+   "url": "https://static.inaturalist.org/sounds/577089.wav?1672115450",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "San Felipe, Morgan Hill, CA, USA",
+   "start": 1.5,
+   "score": 0.808,
+   "clip": "clips/mourning-dove/577089-15.mp3"
+  },
+  {
+   "observation": 113394056,
+   "sound": 408947,
+   "url": "https://static.inaturalist.org/sounds/408947.m4a?1651239469",
+   "license": "cc-by",
+   "recordist": "Jacqueline Raiford",
+   "place": "Fountain Rock Park & Nature Center, Walkersville, MD, US",
+   "start": 0.0,
+   "score": 0.633,
+   "clip": "clips/mourning-dove/408947-0.mp3"
+  },
+  {
+   "observation": 88375886,
+   "sound": 281196,
+   "url": "https://static.inaturalist.org/sounds/281196.m4a?1627128468",
+   "license": "cc0",
+   "recordist": "Alan Weakley",
+   "place": "Oak Island, Oak Island, NC, US",
+   "start": 31.5,
+   "score": 0.871,
+   "clip": "clips/mourning-dove/281196-315.mp3"
+  },
+  {
+   "observation": 355406591,
+   "sound": 1903195,
+   "url": "https://static.inaturalist.org/sounds/1903195.wav?1777303679",
+   "license": "cc-by",
+   "recordist": "Andrea Wallace",
+   "place": "Cherry Valley, IL 61016, USA",
+   "start": 15.0,
+   "score": 0.917,
+   "clip": "clips/mourning-dove/1903195-150.mp3"
+  }
+ ],
+ "Northern Cardinal": [
+  {
+   "observation": 359361273,
+   "sound": 1934199,
+   "url": "https://static.inaturalist.org/sounds/1934199.wav?1778195205",
+   "license": "cc-by",
+   "recordist": "Ken Clark",
+   "place": "Columbia, MD, USA",
+   "start": 30.0,
+   "score": 0.656,
+   "clip": "clips/northern-cardinal/1934199-300.mp3"
+  },
+  {
+   "observation": 359361273,
+   "sound": 1934199,
+   "url": "https://static.inaturalist.org/sounds/1934199.wav?1778195205",
+   "license": "cc-by",
+   "recordist": "Ken Clark",
+   "place": "Columbia, MD, USA",
+   "start": 49.5,
+   "score": 0.528,
+   "clip": "clips/northern-cardinal/1934199-495.mp3"
+  },
+  {
+   "observation": 204194147,
+   "sound": 942303,
+   "url": "https://static.inaturalist.org/sounds/942303.wav?1711575180",
+   "license": "cc-by",
+   "recordist": "dhasdf",
+   "place": "Texas, US",
+   "start": 0.0,
+   "score": 0.623,
+   "clip": "clips/northern-cardinal/942303-0.mp3"
+  },
+  {
+   "observation": 382288848,
+   "sound": 2075999,
+   "url": "https://static.inaturalist.org/sounds/2075999.m4a?1784300385",
+   "license": "cc0",
+   "recordist": "magpray",
+   "place": "McKeeth Dr, Galesville, WI, US",
+   "start": 0.0,
+   "score": 0.928,
+   "clip": "clips/northern-cardinal/2075999-0.mp3"
+  },
+  {
+   "observation": 71577658,
+   "sound": 174312,
+   "url": "https://static.inaturalist.org/sounds/174312.mp3?1616193605",
+   "license": "cc0",
+   "recordist": "Aleksandr Berdnikov",
+   "place": "Wellington-Harrington, Cambridge, MA, USA",
+   "start": 55.5,
+   "score": 0.981,
+   "clip": "clips/northern-cardinal/174312-555.mp3"
+  },
+  {
+   "observation": 71577658,
+   "sound": 174312,
+   "url": "https://static.inaturalist.org/sounds/174312.mp3?1616193605",
+   "license": "cc0",
+   "recordist": "Aleksandr Berdnikov",
+   "place": "Wellington-Harrington, Cambridge, MA, USA",
+   "start": 48.0,
+   "score": 0.965,
+   "clip": "clips/northern-cardinal/174312-480.mp3"
+  }
+ ],
+ "Northern Flicker": [
+  {
+   "observation": 105640364,
+   "sound": 350675,
+   "url": "https://static.inaturalist.org/sounds/350675.wav?1643244119",
+   "license": "cc-by",
+   "recordist": "Gavin Slater",
+   "place": "Washington, US",
+   "start": 7.5,
+   "score": 0.964,
+   "clip": "clips/northern-flicker/350675-75.mp3"
+  },
+  {
+   "observation": 105640364,
+   "sound": 350675,
+   "url": "https://static.inaturalist.org/sounds/350675.wav?1643244119",
+   "license": "cc-by",
+   "recordist": "Gavin Slater",
+   "place": "Washington, US",
+   "start": 15.0,
+   "score": 0.702,
+   "clip": "clips/northern-flicker/350675-150.mp3"
+  },
+  {
+   "observation": 76268044,
+   "sound": 202858,
+   "url": "https://static.inaturalist.org/sounds/202858.m4a?1619899961",
+   "license": "cc-by",
+   "recordist": "Sean Frey",
+   "place": "Onanole, MB R0J 1N0, Canada",
+   "start": 0.0,
+   "score": 0.86,
+   "clip": "clips/northern-flicker/202858-0.mp3"
+  },
+  {
+   "observation": 15865457,
+   "sound": 25333,
+   "url": "https://static.inaturalist.org/sounds/25333.m4a?1648690061",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "Huddart County Park",
+   "start": 6.0,
+   "score": 0.784,
+   "clip": "clips/northern-flicker/25333-60.mp3"
+  },
+  {
+   "observation": 112693523,
+   "sound": 403466,
+   "url": "https://static.inaturalist.org/sounds/403466.wav?1650819301",
+   "license": "cc-by",
+   "recordist": "jrsweet",
+   "place": "Mustoe, VA, USA",
+   "start": 0.0,
+   "score": 0.965,
+   "clip": "clips/northern-flicker/403466-0.mp3"
+  },
+  {
+   "observation": 409821967,
+   "sound": 2203937,
+   "url": "https://static.inaturalist.org/sounds/2203937.wav?1792557496",
+   "license": "cc-by",
+   "recordist": "Indio Brown",
+   "place": "San Juan County, US-NM, US",
+   "start": 13.5,
+   "score": 0.95,
+   "clip": "clips/northern-flicker/2203937-135.mp3"
+  }
+ ],
+ "Northern House Wren": [
+  {
+   "observation": 212207697,
+   "sound": 1007371,
+   "url": "https://static.inaturalist.org/sounds/1007371.m4a?1714475412",
+   "license": "cc-by",
+   "recordist": "Carrie Seltzer",
+   "place": "Maple Ave, Takoma Park, MD, US",
+   "start": 1.5,
+   "score": 0.989,
+   "clip": "clips/house-wren/1007371-15.mp3"
+  },
+  {
+   "observation": 347873360,
+   "sound": 1844334,
+   "url": "https://static.inaturalist.org/sounds/1844334.m4a?1775499503",
+   "license": "cc-by",
+   "recordist": "Noah Frade",
+   "place": "Miami, FL, US",
+   "start": 45.0,
+   "score": 0.987,
+   "clip": "clips/house-wren/1844334-450.mp3"
+  },
+  {
+   "observation": 347873360,
+   "sound": 1844334,
+   "url": "https://static.inaturalist.org/sounds/1844334.m4a?1775499503",
+   "license": "cc-by",
+   "recordist": "Noah Frade",
+   "place": "Miami, FL, US",
+   "start": 39.0,
+   "score": 0.983,
+   "clip": "clips/house-wren/1844334-390.mp3"
+  },
+  {
+   "observation": 356478214,
+   "sound": 1912041,
+   "url": "https://static.inaturalist.org/sounds/1912041.m4a?1777467073",
+   "license": "cc-by",
+   "recordist": "yellowblazer",
+   "place": "Penn State Bookstore, Mont Alto, PA, US",
+   "start": 10.5,
+   "score": 0.985,
+   "clip": "clips/house-wren/1912041-105.mp3"
+  },
+  {
+   "observation": 356478214,
+   "sound": 1912041,
+   "url": "https://static.inaturalist.org/sounds/1912041.m4a?1777467073",
+   "license": "cc-by",
+   "recordist": "yellowblazer",
+   "place": "Penn State Bookstore, Mont Alto, PA, US",
+   "start": 3.0,
+   "score": 0.945,
+   "clip": "clips/house-wren/1912041-30.mp3"
+  },
+  {
+   "observation": 278785789,
+   "sound": 1443084,
+   "url": "https://static.inaturalist.org/sounds/1443084.wav?1746467193",
+   "license": "cc-by",
+   "recordist": "Liren Varghese",
+   "place": "Rice County, MN, USA",
+   "start": 1.5,
+   "score": 0.869,
+   "clip": "clips/house-wren/1443084-15.mp3"
+  }
+ ],
+ "Osprey": [
+  {
+   "observation": 116517205,
+   "sound": 433774,
+   "url": "https://static.inaturalist.org/sounds/433774.wav?1652241426",
+   "license": "cc-by",
+   "recordist": "Peter Abrahamsen",
+   "place": "Green Lake, Seattle, WA, USA",
+   "start": 3.0,
+   "score": 0.987,
+   "clip": "clips/osprey/433774-30.mp3"
+  },
+  {
+   "observation": 98164308,
+   "sound": 316201,
+   "url": "https://static.inaturalist.org/sounds/316201.wav?1634179528",
+   "license": "cc-by",
+   "recordist": "Lyndsey",
+   "place": "Florida, US",
+   "start": 6.0,
+   "score": 0.996,
+   "clip": "clips/osprey/316201-60.mp3"
+  },
+  {
+   "observation": 98164308,
+   "sound": 316201,
+   "url": "https://static.inaturalist.org/sounds/316201.wav?1634179528",
+   "license": "cc-by",
+   "recordist": "Lyndsey",
+   "place": "Florida, US",
+   "start": 27.0,
+   "score": 0.968,
+   "clip": "clips/osprey/316201-270.mp3"
+  },
+  {
+   "observation": 46503571,
+   "sound": 91602,
+   "url": "https://static.inaturalist.org/sounds/91602.m4a?1589907485",
+   "license": "cc-by",
+   "recordist": "Quinten Wiegersma",
+   "place": "Killaly Meadows, London, ON, Canada",
+   "start": 7.5,
+   "score": 0.991,
+   "clip": "clips/osprey/91602-75.mp3"
+  },
+  {
+   "observation": 46503571,
+   "sound": 91602,
+   "url": "https://static.inaturalist.org/sounds/91602.m4a?1589907485",
+   "license": "cc-by",
+   "recordist": "Quinten Wiegersma",
+   "place": "Killaly Meadows, London, ON, Canada",
+   "start": 1.5,
+   "score": 0.988,
+   "clip": "clips/osprey/91602-15.mp3"
+  },
+  {
+   "observation": 176085414,
+   "sound": 783070,
+   "url": "https://static.inaturalist.org/sounds/783070.m4a?1690888119",
+   "license": "cc0",
+   "recordist": "Kristi Zoebelein",
+   "place": "Ragland, AL 35131, USA",
+   "start": 33.0,
+   "score": 0.712,
+   "clip": "clips/osprey/783070-330.mp3"
+  }
+ ],
+ "Palm Warbler": [
+  {
+   "observation": 335235661,
+   "sound": 1744855,
+   "url": "https://static.inaturalist.org/sounds/1744855.mp3?1768755546",
+   "license": "cc-by",
+   "recordist": "Guy Babineau",
+   "place": "Albemarle County, US-VA, US",
+   "start": 0.0,
+   "score": 0.968,
+   "clip": "clips/palm-warbler/1744855-0.mp3"
+  },
+  {
+   "observation": 254420184,
+   "sound": 1263779,
+   "url": "https://static.inaturalist.org/sounds/1263779.wav?1733594468",
+   "license": "cc0",
+   "recordist": "David Emmanuel",
+   "place": "Orange County, FL, USA",
+   "start": 1.5,
+   "score": 0.884,
+   "clip": "clips/palm-warbler/1263779-15.mp3"
+  },
+  {
+   "observation": 254420184,
+   "sound": 1263779,
+   "url": "https://static.inaturalist.org/sounds/1263779.wav?1733594468",
+   "license": "cc0",
+   "recordist": "David Emmanuel",
+   "place": "Orange County, FL, USA",
+   "start": 7.5,
+   "score": 0.529,
+   "clip": "clips/palm-warbler/1263779-75.mp3"
+  },
+  {
+   "observation": 213703103,
+   "sound": 1019482,
+   "url": "https://static.inaturalist.org/sounds/1019482.wav?1714921279",
+   "license": "cc0",
+   "recordist": "David Bird",
+   "place": "Niagara College Ponds, Niagara-on-the-Lake, ON, Canada",
+   "start": 22.5,
+   "score": 0.758,
+   "clip": "clips/palm-warbler/1019482-225.mp3"
+  },
+  {
+   "observation": 213703103,
+   "sound": 1019482,
+   "url": "https://static.inaturalist.org/sounds/1019482.wav?1714921279",
+   "license": "cc0",
+   "recordist": "David Bird",
+   "place": "Niagara College Ponds, Niagara-on-the-Lake, ON, Canada",
+   "start": 12.0,
+   "score": 0.551,
+   "clip": "clips/palm-warbler/1019482-120.mp3"
+  },
+  {
+   "observation": 329357362,
+   "sound": 1708509,
+   "url": "https://static.inaturalist.org/sounds/1708509.m4a?1764787519",
+   "license": "cc0",
+   "recordist": "Jill DeVito, PhD",
+   "place": "Key Largo, FL, US",
+   "start": 1.5,
+   "score": 0.999,
+   "clip": "clips/palm-warbler/1708509-15.mp3"
+  }
+ ],
+ "Pileated Woodpecker": [
+  {
+   "observation": 350338979,
+   "sound": 1863293,
+   "url": "https://static.inaturalist.org/sounds/1863293.mp3?1776367252",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Ashmore Heritage Preserve, Greenville County, SC, USA",
+   "start": 1.5,
+   "score": 0.967,
+   "clip": "clips/pileated-woodpecker/1863293-15.mp3"
+  },
+  {
+   "observation": 236894570,
+   "sound": 1168997,
+   "url": "https://static.inaturalist.org/sounds/1168997.wav?1724154747",
+   "license": "cc-by",
+   "recordist": "Justine Anderson",
+   "place": "Oxley Nature Center, 6700 Mohawk Blvd, Tulsa, OK 74115, USA",
+   "start": 85.5,
+   "score": 0.976,
+   "clip": "clips/pileated-woodpecker/1168997-855.mp3"
+  },
+  {
+   "observation": 236894570,
+   "sound": 1168997,
+   "url": "https://static.inaturalist.org/sounds/1168997.wav?1724154747",
+   "license": "cc-by",
+   "recordist": "Justine Anderson",
+   "place": "Oxley Nature Center, 6700 Mohawk Blvd, Tulsa, OK 74115, USA",
+   "start": 61.5,
+   "score": 0.975,
+   "clip": "clips/pileated-woodpecker/1168997-615.mp3"
+  },
+  {
+   "observation": 39842205,
+   "sound": 61133,
+   "url": "https://static.inaturalist.org/sounds/61133.mp3?1583943139",
+   "license": "cc-by",
+   "recordist": "Lyndsey",
+   "place": "Sebastian, FL, USA",
+   "start": 3.0,
+   "score": 0.984,
+   "clip": "clips/pileated-woodpecker/61133-30.mp3"
+  },
+  {
+   "observation": 350338985,
+   "sound": 1863296,
+   "url": "https://static.inaturalist.org/sounds/1863296.mp3?1776367253",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Ashmore Heritage Preserve, Greenville County, SC, USA",
+   "start": 10.5,
+   "score": 0.992,
+   "clip": "clips/pileated-woodpecker/1863296-105.mp3"
+  },
+  {
+   "observation": 350338985,
+   "sound": 1863296,
+   "url": "https://static.inaturalist.org/sounds/1863296.mp3?1776367253",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Ashmore Heritage Preserve, Greenville County, SC, USA",
+   "start": 34.5,
+   "score": 0.991,
+   "clip": "clips/pileated-woodpecker/1863296-345.mp3"
+  }
+ ],
+ "Pine Siskin": [
+  {
+   "observation": 266062075,
+   "sound": 1341346,
+   "url": "https://static.inaturalist.org/sounds/1341346.wav?1742452519",
+   "license": "cc-by",
+   "recordist": "Ingrid Hofer",
+   "place": "Parkland County, AB, Canada",
+   "start": 51.0,
+   "score": 0.977,
+   "clip": "clips/pine-siskin/1341346-510.mp3"
+  },
+  {
+   "observation": 266062075,
+   "sound": 1341346,
+   "url": "https://static.inaturalist.org/sounds/1341346.wav?1742452519",
+   "license": "cc-by",
+   "recordist": "Ingrid Hofer",
+   "place": "Parkland County, AB, Canada",
+   "start": 22.5,
+   "score": 0.962,
+   "clip": "clips/pine-siskin/1341346-225.mp3"
+  },
+  {
+   "observation": 275637401,
+   "sound": 1419251,
+   "url": "https://static.inaturalist.org/sounds/1419251.wav?1745847434",
+   "license": "cc0",
+   "recordist": "Kathlin Simpkins",
+   "place": "Saskatoon, SK S7N 0V2, Canada",
+   "start": 7.5,
+   "score": 0.946,
+   "clip": "clips/pine-siskin/1419251-75.mp3"
+  },
+  {
+   "observation": 334366308,
+   "sound": 1738788,
+   "url": "https://static.inaturalist.org/sounds/1738788.wav?1768149003",
+   "license": "cc0",
+   "recordist": "Tait Sougstad",
+   "place": "HXRF+W9 Sourdough/Bozeman Creek Trailhead, Bozeman, MT 59771, USA",
+   "start": 6.0,
+   "score": 0.921,
+   "clip": "clips/pine-siskin/1738788-60.mp3"
+  },
+  {
+   "observation": 334366308,
+   "sound": 1738788,
+   "url": "https://static.inaturalist.org/sounds/1738788.wav?1768149003",
+   "license": "cc0",
+   "recordist": "Tait Sougstad",
+   "place": "HXRF+W9 Sourdough/Bozeman Creek Trailhead, Bozeman, MT 59771, USA",
+   "start": 0.0,
+   "score": 0.722,
+   "clip": "clips/pine-siskin/1738788-0.mp3"
+  },
+  {
+   "observation": 335222967,
+   "sound": 1744603,
+   "url": "https://static.inaturalist.org/sounds/1744603.mp3?1768749919",
+   "license": "cc-by",
+   "recordist": "Guy Babineau",
+   "place": "Cook County, US-MN, US",
+   "start": 10.5,
+   "score": 0.976,
+   "clip": "clips/pine-siskin/1744603-105.mp3"
+  }
+ ],
+ "Purple Martin": [
+  {
+   "observation": 375091200,
+   "sound": 2041542,
+   "url": "https://static.inaturalist.org/sounds/2041542.wav?1782349377",
+   "license": "cc-by",
+   "recordist": "Scott Harris",
+   "place": "Seneca County, NY, USA",
+   "start": 3.0,
+   "score": 0.993,
+   "clip": "clips/purple-martin/2041542-30.mp3"
+  },
+  {
+   "observation": 234972804,
+   "sound": 1158039,
+   "url": "https://static.inaturalist.org/sounds/1158039.wav?1723325035",
+   "license": "cc-by",
+   "recordist": "Cole Wolf",
+   "place": "Tenney Park",
+   "start": 0.0,
+   "score": 0.855,
+   "clip": "clips/purple-martin/1158039-0.mp3"
+  },
+  {
+   "observation": 234972804,
+   "sound": 1158039,
+   "url": "https://static.inaturalist.org/sounds/1158039.wav?1723325035",
+   "license": "cc-by",
+   "recordist": "Cole Wolf",
+   "place": "Tenney Park",
+   "start": 37.5,
+   "score": 0.724,
+   "clip": "clips/purple-martin/1158039-375.mp3"
+  },
+  {
+   "observation": 118241415,
+   "sound": 447540,
+   "url": "https://static.inaturalist.org/sounds/447540.wav?1653246070",
+   "license": "cc-by",
+   "recordist": "Jeffrey Harris",
+   "place": "Louisville, MS 39339, USA",
+   "start": 36.0,
+   "score": 0.967,
+   "clip": "clips/purple-martin/447540-360.mp3"
+  },
+  {
+   "observation": 118241415,
+   "sound": 447540,
+   "url": "https://static.inaturalist.org/sounds/447540.wav?1653246070",
+   "license": "cc-by",
+   "recordist": "Jeffrey Harris",
+   "place": "Louisville, MS 39339, USA",
+   "start": 30.0,
+   "score": 0.965,
+   "clip": "clips/purple-martin/447540-300.mp3"
+  },
+  {
+   "observation": 224423873,
+   "sound": 1104759,
+   "url": "https://static.inaturalist.org/sounds/1104759.m4a?1719073514",
+   "license": "cc-by",
+   "recordist": "cynthia nocton",
+   "place": "Smiths Point Rd, Milford, CT, US",
+   "start": 18.0,
+   "score": 0.974,
+   "clip": "clips/purple-martin/1104759-180.mp3"
+  }
+ ],
+ "Red-bellied Woodpecker": [
+  {
+   "observation": 263478515,
+   "sound": 1319723,
+   "url": "https://static.inaturalist.org/sounds/1319723.wav?1740826738",
+   "license": "cc-by",
+   "recordist": "Scott Harris",
+   "place": "Concord, MA 01742, USA",
+   "start": 0.0,
+   "score": 0.665,
+   "clip": "clips/red-bellied-woodpecker/1319723-0.mp3"
+  },
+  {
+   "observation": 215379745,
+   "sound": 1035135,
+   "url": "https://static.inaturalist.org/sounds/1035135.m4a?1715555482",
+   "license": "cc-by",
+   "recordist": "Matthew Spoor",
+   "place": "Northside, Ann Arbor, MI, USA",
+   "start": 16.5,
+   "score": 0.757,
+   "clip": "clips/red-bellied-woodpecker/1035135-165.mp3"
+  },
+  {
+   "observation": 215379745,
+   "sound": 1035135,
+   "url": "https://static.inaturalist.org/sounds/1035135.m4a?1715555482",
+   "license": "cc-by",
+   "recordist": "Matthew Spoor",
+   "place": "Northside, Ann Arbor, MI, USA",
+   "start": 3.0,
+   "score": 0.731,
+   "clip": "clips/red-bellied-woodpecker/1035135-30.mp3"
+  },
+  {
+   "observation": 145578098,
+   "sound": 579441,
+   "url": "https://static.inaturalist.org/sounds/579441.m4a?1672582797",
+   "license": "cc0",
+   "recordist": "Alan Weakley",
+   "place": "North Carolina, US",
+   "start": 6.0,
+   "score": 0.629,
+   "clip": "clips/red-bellied-woodpecker/579441-60.mp3"
+  },
+  {
+   "observation": 73447264,
+   "sound": 184856,
+   "url": "https://static.inaturalist.org/sounds/184856.mp3?1618016585",
+   "license": "cc0",
+   "recordist": "Henggang Cui",
+   "place": "5200 Freeport Rd, Natrona Heights, PA 15065, USA",
+   "start": 7.5,
+   "score": 0.782,
+   "clip": "clips/red-bellied-woodpecker/184856-75.mp3"
+  },
+  {
+   "observation": 70327056,
+   "sound": 167564,
+   "url": "https://static.inaturalist.org/sounds/167564.m4a?1614529530",
+   "license": "cc-by",
+   "recordist": "Cole Shoemaker",
+   "place": "South Cleveland, TN, USA",
+   "start": 0.0,
+   "score": 0.658,
+   "clip": "clips/red-bellied-woodpecker/167564-0.mp3"
+  }
+ ],
+ "Red-breasted Nuthatch": [
+  {
+   "observation": 36663638,
+   "sound": 52836,
+   "url": "https://static.inaturalist.org/sounds/52836.m4a?1576386514",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "Huddart Park",
+   "start": 0.0,
+   "score": 0.519,
+   "clip": "clips/red-breasted-nuthatch/52836-0.mp3"
+  },
+  {
+   "observation": 196295764,
+   "sound": 873954,
+   "url": "https://static.inaturalist.org/sounds/873954.wav?1704915149",
+   "license": "cc0",
+   "recordist": "laurelthrone",
+   "place": "22430 Tijuana, Baja California, Mexico",
+   "start": 6.0,
+   "score": 0.751,
+   "clip": "clips/red-breasted-nuthatch/873954-60.mp3"
+  },
+  {
+   "observation": 175977030,
+   "sound": 782535,
+   "url": "https://static.inaturalist.org/sounds/782535.wav?1690829028",
+   "license": "cc0",
+   "recordist": "funnieanimals",
+   "place": "Victoria, BC V8P 4B1, Canada",
+   "start": 3.0,
+   "score": 0.818,
+   "clip": "clips/red-breasted-nuthatch/782535-30.mp3"
+  },
+  {
+   "observation": 359072250,
+   "sound": 1931905,
+   "url": "https://static.inaturalist.org/sounds/1931905.wav?1778112034",
+   "license": "cc-by",
+   "recordist": "Nick Kleinschmidt",
+   "place": "Springfield, NH, USA",
+   "start": 18.0,
+   "score": 0.917,
+   "clip": "clips/red-breasted-nuthatch/1931905-180.mp3"
+  },
+  {
+   "observation": 359072250,
+   "sound": 1931905,
+   "url": "https://static.inaturalist.org/sounds/1931905.wav?1778112034",
+   "license": "cc-by",
+   "recordist": "Nick Kleinschmidt",
+   "place": "Springfield, NH, USA",
+   "start": 10.5,
+   "score": 0.911,
+   "clip": "clips/red-breasted-nuthatch/1931905-105.mp3"
+  },
+  {
+   "observation": 392729380,
+   "sound": 2125796,
+   "url": "https://static.inaturalist.org/sounds/2125796.wav?1787160970",
+   "license": "cc-by",
+   "recordist": "Liam Steele",
+   "place": "Comox Valley, BC, Canada",
+   "start": 25.5,
+   "score": 0.551,
+   "clip": "clips/red-breasted-nuthatch/2125796-255.mp3"
+  }
+ ],
+ "Red-headed Woodpecker": [
+  {
+   "observation": 160434829,
+   "sound": 686896,
+   "url": "https://static.inaturalist.org/sounds/686896.wav?1683498495",
+   "license": "cc-by",
+   "recordist": "Scott Harris",
+   "place": "Sawmill Road",
+   "start": 4.5,
+   "score": 0.99,
+   "clip": "clips/red-headed-woodpecker/686896-45.mp3"
+  },
+  {
+   "observation": 160434829,
+   "sound": 686896,
+   "url": "https://static.inaturalist.org/sounds/686896.wav?1683498495",
+   "license": "cc-by",
+   "recordist": "Scott Harris",
+   "place": "Sawmill Road",
+   "start": 10.5,
+   "score": 0.75,
+   "clip": "clips/red-headed-woodpecker/686896-105.mp3"
+  },
+  {
+   "observation": 255331146,
+   "sound": 1268699,
+   "url": "https://static.inaturalist.org/sounds/1268699.m4a?1734386932",
+   "license": "cc-by",
+   "recordist": "Don Bright",
+   "place": "Oxley Nature Center, Tulsa, OK, US",
+   "start": 6.0,
+   "score": 0.992,
+   "clip": "clips/red-headed-woodpecker/1268699-60.mp3"
+  },
+  {
+   "observation": 255331146,
+   "sound": 1268699,
+   "url": "https://static.inaturalist.org/sounds/1268699.m4a?1734386932",
+   "license": "cc-by",
+   "recordist": "Don Bright",
+   "place": "Oxley Nature Center, Tulsa, OK, US",
+   "start": 0.0,
+   "score": 0.973,
+   "clip": "clips/red-headed-woodpecker/1268699-0.mp3"
+  },
+  {
+   "observation": 76508180,
+   "sound": 204717,
+   "url": "https://static.inaturalist.org/sounds/204717.m4a?1619958753",
+   "license": "cc0",
+   "recordist": "Morgan Freese",
+   "place": "Carolina Beach State Park, Carolina Beach, NC, US",
+   "start": 4.5,
+   "score": 0.883,
+   "clip": "clips/red-headed-woodpecker/204717-45.mp3"
+  },
+  {
+   "observation": 227120505,
+   "sound": 1120573,
+   "url": "https://static.inaturalist.org/sounds/1120573.m4a?1720110379",
+   "license": "cc0",
+   "recordist": "Cazody",
+   "place": "Indian Meadows Ln, Edwardsville, IL, US",
+   "start": 0.0,
+   "score": 0.834,
+   "clip": "clips/red-headed-woodpecker/1120573-0.mp3"
+  }
+ ],
+ "Red-shouldered Hawk": [
+  {
+   "observation": 151003510,
+   "sound": 613982,
+   "url": "https://static.inaturalist.org/sounds/613982.wav?1678676815",
+   "license": "cc-by",
+   "recordist": "Eric Schmidt",
+   "place": "Waukesha, Wisconsin, United States",
+   "start": 6.0,
+   "score": 0.951,
+   "clip": "clips/red-shouldered-hawk/613982-60.mp3"
+  },
+  {
+   "observation": 151003510,
+   "sound": 613982,
+   "url": "https://static.inaturalist.org/sounds/613982.wav?1678676815",
+   "license": "cc-by",
+   "recordist": "Eric Schmidt",
+   "place": "Waukesha, Wisconsin, United States",
+   "start": 0.0,
+   "score": 0.524,
+   "clip": "clips/red-shouldered-hawk/613982-0.mp3"
+  },
+  {
+   "observation": 145548405,
+   "sound": 579301,
+   "url": "https://static.inaturalist.org/sounds/579301.wav?1672539549",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "San Mateo County, CA, USA",
+   "start": 3.0,
+   "score": 0.988,
+   "clip": "clips/red-shouldered-hawk/579301-30.mp3"
+  },
+  {
+   "observation": 370815623,
+   "sound": 2016809,
+   "url": "https://static.inaturalist.org/sounds/2016809.wav?1781236273",
+   "license": "cc0",
+   "recordist": "Dan Horowitz",
+   "place": "Elysian Park, Los Angeles, CA, USA",
+   "start": 3.0,
+   "score": 0.927,
+   "clip": "clips/red-shouldered-hawk/2016809-30.mp3"
+  },
+  {
+   "observation": 264602528,
+   "sound": 1327102,
+   "url": "https://static.inaturalist.org/sounds/1327102.m4a?1741488391",
+   "license": "cc-by",
+   "recordist": "Eddie Long-Von Droch",
+   "place": "Charles City, VA 23030, USA",
+   "start": 7.5,
+   "score": 0.984,
+   "clip": "clips/red-shouldered-hawk/1327102-75.mp3"
+  },
+  {
+   "observation": 264602528,
+   "sound": 1327102,
+   "url": "https://static.inaturalist.org/sounds/1327102.m4a?1741488391",
+   "license": "cc-by",
+   "recordist": "Eddie Long-Von Droch",
+   "place": "Charles City, VA 23030, USA",
+   "start": 13.5,
+   "score": 0.969,
+   "clip": "clips/red-shouldered-hawk/1327102-135.mp3"
+  }
+ ],
+ "Red-tailed Hawk": [
+  {
+   "observation": 244314959,
+   "sound": 1215122,
+   "url": "https://static.inaturalist.org/sounds/1215122.wav?1727488371",
+   "license": "cc-by",
+   "recordist": "Mason Holum",
+   "place": "University of Wisconsin, Shorewood Hills, WI, US",
+   "start": 1.5,
+   "score": 0.953,
+   "clip": "clips/red-tailed-hawk/1215122-15.mp3"
+  },
+  {
+   "observation": 284540376,
+   "sound": 1488389,
+   "url": "https://static.inaturalist.org/sounds/1488389.m4a?1748365359",
+   "license": "cc-by",
+   "recordist": "Sinéad Tuttle-Lerner",
+   "place": "Mount Paul Memorial Park, Chester, NJ, US",
+   "start": 3.0,
+   "score": 0.987,
+   "clip": "clips/red-tailed-hawk/1488389-30.mp3"
+  },
+  {
+   "observation": 289189909,
+   "sound": 1521783,
+   "url": "https://static.inaturalist.org/sounds/1521783.wav?1749827606",
+   "license": "cc0",
+   "recordist": "Dan Horowitz",
+   "place": "Hidden Valley, CA 91361, USA",
+   "start": 7.5,
+   "score": 0.603,
+   "clip": "clips/red-tailed-hawk/1521783-75.mp3"
+  },
+  {
+   "observation": 283049585,
+   "sound": 1476917,
+   "url": "https://static.inaturalist.org/sounds/1476917.mp3?1747884263",
+   "license": "cc-by",
+   "recordist": "ayden",
+   "place": "Larimer County, CO, USA",
+   "start": 1.5,
+   "score": 0.986,
+   "clip": "clips/red-tailed-hawk/1476917-15.mp3"
+  },
+  {
+   "observation": 283049585,
+   "sound": 1476917,
+   "url": "https://static.inaturalist.org/sounds/1476917.mp3?1747884263",
+   "license": "cc-by",
+   "recordist": "ayden",
+   "place": "Larimer County, CO, USA",
+   "start": 7.5,
+   "score": 0.977,
+   "clip": "clips/red-tailed-hawk/1476917-75.mp3"
+  },
+  {
+   "observation": 249109911,
+   "sound": 1238085,
+   "url": "https://static.inaturalist.org/sounds/1238085.wav?1729910649",
+   "license": "cc-by",
+   "recordist": "Liam Steele",
+   "place": "Ladysmith, BC, Canada",
+   "start": 9.0,
+   "score": 0.977,
+   "clip": "clips/red-tailed-hawk/1238085-90.mp3"
+  }
+ ],
+ "Ring-billed Gull": [
+  {
+   "observation": 63891609,
+   "sound": 146225,
+   "url": "https://static.inaturalist.org/sounds/146225.m4a?1604197266",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "Stone Ridge Plaza, Rochester, NY, US",
+   "start": 0.0,
+   "score": 0.603,
+   "clip": "clips/ring-billed-gull/146225-0.mp3"
+  },
+  {
+   "observation": 277094231,
+   "sound": 1428982,
+   "url": "https://static.inaturalist.org/sounds/1428982.wav?1746035416",
+   "license": "cc-by",
+   "recordist": "Mary Krieger",
+   "place": "Rockwood, MB R0C, Canada",
+   "start": 6.0,
+   "score": 0.931,
+   "clip": "clips/ring-billed-gull/1428982-60.mp3"
+  },
+  {
+   "observation": 277094231,
+   "sound": 1428982,
+   "url": "https://static.inaturalist.org/sounds/1428982.wav?1746035416",
+   "license": "cc-by",
+   "recordist": "Mary Krieger",
+   "place": "Rockwood, MB R0C, Canada",
+   "start": 0.0,
+   "score": 0.904,
+   "clip": "clips/ring-billed-gull/1428982-0.mp3"
+  },
+  {
+   "observation": 261870414,
+   "sound": 1316333,
+   "url": "https://static.inaturalist.org/sounds/1316333.m4a?1740458288",
+   "license": "cc-by",
+   "recordist": "Chris Stahl",
+   "place": "Bernalillo County, US-NM, US",
+   "start": 24.0,
+   "score": 0.99,
+   "clip": "clips/ring-billed-gull/1316333-240.mp3"
+  },
+  {
+   "observation": 261870414,
+   "sound": 1316333,
+   "url": "https://static.inaturalist.org/sounds/1316333.m4a?1740458288",
+   "license": "cc-by",
+   "recordist": "Chris Stahl",
+   "place": "Bernalillo County, US-NM, US",
+   "start": 18.0,
+   "score": 0.952,
+   "clip": "clips/ring-billed-gull/1316333-180.mp3"
+  },
+  {
+   "observation": 353832698,
+   "sound": 1890488,
+   "url": "https://static.inaturalist.org/sounds/1890488.wav?1777147442",
+   "license": "cc-by",
+   "recordist": "Eric Schmidt",
+   "place": "Riverside Park, Milwaukee, WI, USA",
+   "start": 6.0,
+   "score": 0.534,
+   "clip": "clips/ring-billed-gull/1890488-60.mp3"
+  }
+ ],
+ "Rose-breasted Grosbeak": [
+  {
+   "observation": 14244413,
+   "sound": 24054,
+   "url": "https://static.inaturalist.org/sounds/24054.mp3?1531267178",
+   "license": "cc-by",
+   "recordist": "Thomas Koffel",
+   "place": "Kalamazoo County, MI, USA",
+   "start": 21.0,
+   "score": 0.992,
+   "clip": "clips/rose-breasted-grosbeak/24054-210.mp3"
+  },
+  {
+   "observation": 14244413,
+   "sound": 24054,
+   "url": "https://static.inaturalist.org/sounds/24054.mp3?1531267178",
+   "license": "cc-by",
+   "recordist": "Thomas Koffel",
+   "place": "Kalamazoo County, MI, USA",
+   "start": 15.0,
+   "score": 0.982,
+   "clip": "clips/rose-breasted-grosbeak/24054-150.mp3"
+  },
+  {
+   "observation": 287411135,
+   "sound": 1509043,
+   "url": "https://static.inaturalist.org/sounds/1509043.wav?1749243889",
+   "license": "cc-by",
+   "recordist": "Mary Krieger",
+   "place": "Brokenhead, MB R0E, Canada",
+   "start": 0.0,
+   "score": 0.757,
+   "clip": "clips/rose-breasted-grosbeak/1509043-0.mp3"
+  },
+  {
+   "observation": 168507125,
+   "sound": 745634,
+   "url": "https://static.inaturalist.org/sounds/745634.wav?1687278007",
+   "license": "cc-by",
+   "recordist": "Blake Ross",
+   "place": "Titusville, NB E5N 3T5, Canada",
+   "start": 0.0,
+   "score": 0.939,
+   "clip": "clips/rose-breasted-grosbeak/745634-0.mp3"
+  },
+  {
+   "observation": 357491893,
+   "sound": 1920263,
+   "url": "https://static.inaturalist.org/sounds/1920263.m4a?1777724834",
+   "license": "cc0",
+   "recordist": "Michelle Koskitalo",
+   "place": "Point Edward, ON N7V 1K8, Canada",
+   "start": 3.0,
+   "score": 0.637,
+   "clip": "clips/rose-breasted-grosbeak/1920263-30.mp3"
+  },
+  {
+   "observation": 356678599,
+   "sound": 1913432,
+   "url": "https://static.inaturalist.org/sounds/1913432.wav?1777506262",
+   "license": "cc0",
+   "recordist": "Jill DeVito, PhD",
+   "place": "Town of Rockingham, VT, USA",
+   "start": 10.5,
+   "score": 0.901,
+   "clip": "clips/rose-breasted-grosbeak/1913432-105.mp3"
+  }
+ ],
+ "Ruby-crowned Kinglet": [
+  {
+   "observation": 346369952,
+   "sound": 1832280,
+   "url": "https://static.inaturalist.org/sounds/1832280.wav?1774966259",
+   "license": "cc0",
+   "recordist": "Mark Connolly",
+   "place": "Headlaw, NC 27613, USA",
+   "start": 0.0,
+   "score": 0.937,
+   "clip": "clips/ruby-crowned-kinglet/1832280-0.mp3"
+  },
+  {
+   "observation": 111774893,
+   "sound": 396039,
+   "url": "https://static.inaturalist.org/sounds/396039.wav?1650201479",
+   "license": "cc-by",
+   "recordist": "Michael J. Papay",
+   "place": "North Carolina, US",
+   "start": 0.0,
+   "score": 0.99,
+   "clip": "clips/ruby-crowned-kinglet/396039-0.mp3"
+  },
+  {
+   "observation": 111774893,
+   "sound": 396039,
+   "url": "https://static.inaturalist.org/sounds/396039.wav?1650201479",
+   "license": "cc-by",
+   "recordist": "Michael J. Papay",
+   "place": "North Carolina, US",
+   "start": 6.0,
+   "score": 0.535,
+   "clip": "clips/ruby-crowned-kinglet/396039-60.mp3"
+  },
+  {
+   "observation": 411199583,
+   "sound": 2210964,
+   "url": "https://static.inaturalist.org/sounds/2210964.wav?1793121629",
+   "license": "cc-by",
+   "recordist": "Engers",
+   "place": "Midtown, Atlanta, GA, USA",
+   "start": 1.5,
+   "score": 0.731,
+   "clip": "clips/ruby-crowned-kinglet/2210964-15.mp3"
+  },
+  {
+   "observation": 284010144,
+   "sound": 1484377,
+   "url": "https://static.inaturalist.org/sounds/1484377.m4a?1748194368",
+   "license": "cc0",
+   "recordist": "Bob Lefebvre",
+   "place": "Highway 541, Kananaskis, AB, CA",
+   "start": 0.0,
+   "score": 0.975,
+   "clip": "clips/ruby-crowned-kinglet/1484377-0.mp3"
+  },
+  {
+   "observation": 349410123,
+   "sound": 1855954,
+   "url": "https://static.inaturalist.org/sounds/1855954.mp3?1776041245",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Tall Pines WMA, Greenville County, SC, USA",
+   "start": 0.0,
+   "score": 0.96,
+   "clip": "clips/ruby-crowned-kinglet/1855954-0.mp3"
+  }
+ ],
+ "Ruby-throated Hummingbird": [
+  {
+   "observation": 15563406,
+   "sound": 25131,
+   "url": "https://static.inaturalist.org/sounds/25131.mp3?1534510268",
+   "license": "cc-by",
+   "recordist": "Evan M. Raskin",
+   "place": "Old Clark Inn, Marlinton, WV",
+   "start": 27.0,
+   "score": 0.681,
+   "clip": "clips/ruby-throated-hummingbird/25131-270.mp3"
+  },
+  {
+   "observation": 15563406,
+   "sound": 25131,
+   "url": "https://static.inaturalist.org/sounds/25131.mp3?1534510268",
+   "license": "cc-by",
+   "recordist": "Evan M. Raskin",
+   "place": "Old Clark Inn, Marlinton, WV",
+   "start": 12.0,
+   "score": 0.662,
+   "clip": "clips/ruby-throated-hummingbird/25131-120.mp3"
+  },
+  {
+   "observation": 406985325,
+   "sound": 2190477,
+   "url": "https://static.inaturalist.org/sounds/2190477.wav?1791549939",
+   "license": "cc-by",
+   "recordist": "Ali Powell",
+   "place": "Millbrook, AL, USA",
+   "start": 3.0,
+   "score": 0.683,
+   "clip": "clips/ruby-throated-hummingbird/2190477-30.mp3"
+  },
+  {
+   "observation": 242583837,
+   "sound": 1204613,
+   "url": "https://static.inaturalist.org/sounds/1204613.m4a?1726702187",
+   "license": "cc-by",
+   "recordist": "Lillie",
+   "place": "Davis Rd, Petal, MS, US",
+   "start": 4.5,
+   "score": 0.99,
+   "clip": "clips/ruby-throated-hummingbird/1204613-45.mp3"
+  },
+  {
+   "observation": 242583837,
+   "sound": 1204613,
+   "url": "https://static.inaturalist.org/sounds/1204613.m4a?1726702187",
+   "license": "cc-by",
+   "recordist": "Lillie",
+   "place": "Davis Rd, Petal, MS, US",
+   "start": 12.0,
+   "score": 0.983,
+   "clip": "clips/ruby-throated-hummingbird/1204613-120.mp3"
+  },
+  {
+   "observation": 305776940,
+   "sound": 1601927,
+   "url": "https://static.inaturalist.org/sounds/1601927.m4a?1755008750",
+   "license": "cc-by",
+   "recordist": "John Abrams",
+   "place": "Windwept",
+   "start": 0.0,
+   "score": 0.63,
+   "clip": "clips/ruby-throated-hummingbird/1601927-0.mp3"
+  }
+ ],
+ "Sandhill Crane": [
+  {
+   "observation": 58643069,
+   "sound": 134586,
+   "url": "https://static.inaturalist.org/sounds/134586.m4a?1599337541",
+   "license": "cc0",
+   "recordist": "Hannah",
+   "place": "United States",
+   "start": 18.0,
+   "score": 0.789,
+   "clip": "clips/sandhill-crane/134586-180.mp3"
+  },
+  {
+   "observation": 58643069,
+   "sound": 134586,
+   "url": "https://static.inaturalist.org/sounds/134586.m4a?1599337541",
+   "license": "cc0",
+   "recordist": "Hannah",
+   "place": "United States",
+   "start": 0.0,
+   "score": 0.581,
+   "clip": "clips/sandhill-crane/134586-0.mp3"
+  },
+  {
+   "observation": 148659406,
+   "sound": 596899,
+   "url": "https://static.inaturalist.org/sounds/596899.mp3?1676253781",
+   "license": "cc-by",
+   "recordist": "Scott Harris",
+   "place": "Clark County, WA, USA",
+   "start": 4.5,
+   "score": 0.985,
+   "clip": "clips/sandhill-crane/596899-45.mp3"
+  },
+  {
+   "observation": 148659406,
+   "sound": 596899,
+   "url": "https://static.inaturalist.org/sounds/596899.mp3?1676253781",
+   "license": "cc-by",
+   "recordist": "Scott Harris",
+   "place": "Clark County, WA, USA",
+   "start": 16.5,
+   "score": 0.923,
+   "clip": "clips/sandhill-crane/596899-165.mp3"
+  },
+  {
+   "observation": 154638669,
+   "sound": 641300,
+   "url": "https://static.inaturalist.org/sounds/641300.wav?1681345834",
+   "license": "cc0",
+   "recordist": "Kalvin Chan",
+   "place": "Central Okanagan, British Columbia, Canada",
+   "start": 1.5,
+   "score": 0.66,
+   "clip": "clips/sandhill-crane/641300-15.mp3"
+  },
+  {
+   "observation": 264985742,
+   "sound": 1331595,
+   "url": "https://static.inaturalist.org/sounds/1331595.m4a?1741804555",
+   "license": "cc-by",
+   "recordist": "Mason Holum",
+   "place": "Lake Mendota, Madison, WI, US",
+   "start": 7.5,
+   "score": 0.763,
+   "clip": "clips/sandhill-crane/1331595-75.mp3"
+  }
+ ],
+ "Spotted Sandpiper": [
+  {
+   "observation": 406259489,
+   "sound": 2186676,
+   "url": "https://static.inaturalist.org/sounds/2186676.wav?1791264886",
+   "license": "cc-by",
+   "recordist": "Richard Littauer",
+   "place": "740 Ocean View Dr, Wellfleet, MA 02667, USA",
+   "start": 3.0,
+   "score": 0.703,
+   "clip": "clips/spotted-sandpiper/2186676-30.mp3"
+  },
+  {
+   "observation": 224061418,
+   "sound": 1102484,
+   "url": "https://static.inaturalist.org/sounds/1102484.wav?1718918665",
+   "license": "cc-by",
+   "recordist": "Jeffrey Lee (he/him/his)",
+   "place": "Oregon City, OR 97045, USA",
+   "start": 9.0,
+   "score": 0.988,
+   "clip": "clips/spotted-sandpiper/1102484-90.mp3"
+  },
+  {
+   "observation": 224061418,
+   "sound": 1102484,
+   "url": "https://static.inaturalist.org/sounds/1102484.wav?1718918665",
+   "license": "cc-by",
+   "recordist": "Jeffrey Lee (he/him/his)",
+   "place": "Oregon City, OR 97045, USA",
+   "start": 3.0,
+   "score": 0.939,
+   "clip": "clips/spotted-sandpiper/1102484-30.mp3"
+  },
+  {
+   "observation": 375272761,
+   "sound": 2042524,
+   "url": "https://static.inaturalist.org/sounds/2042524.wav?1782406908",
+   "license": "cc-by",
+   "recordist": "Whitney Brook Matson",
+   "place": "Yellowstone National Park, WY, US",
+   "start": 28.5,
+   "score": 0.883,
+   "clip": "clips/spotted-sandpiper/2042524-285.mp3"
+  },
+  {
+   "observation": 375272761,
+   "sound": 2042524,
+   "url": "https://static.inaturalist.org/sounds/2042524.wav?1782406908",
+   "license": "cc-by",
+   "recordist": "Whitney Brook Matson",
+   "place": "Yellowstone National Park, WY, US",
+   "start": 12.0,
+   "score": 0.855,
+   "clip": "clips/spotted-sandpiper/2042524-120.mp3"
+  },
+  {
+   "observation": 80191057,
+   "sound": 232498,
+   "url": "https://static.inaturalist.org/sounds/232498.m4a?1621907471",
+   "license": "cc-by",
+   "recordist": "emma reader-lee",
+   "place": "Carey Rd, Victoria, BC, CA",
+   "start": 0.0,
+   "score": 0.886,
+   "clip": "clips/spotted-sandpiper/232498-0.mp3"
+  }
+ ],
+ "Summer Tanager": [
+  {
+   "observation": 216321751,
+   "sound": 1042992,
+   "url": "https://static.inaturalist.org/sounds/1042992.wav?1715959526",
+   "license": "cc0",
+   "recordist": "Mark Connolly",
+   "place": "Springdale Estates, Raleigh, NC 27613, USA",
+   "start": 0.0,
+   "score": 0.524,
+   "clip": "clips/summer-tanager/1042992-0.mp3"
+  },
+  {
+   "observation": 285175921,
+   "sound": 1492695,
+   "url": "https://static.inaturalist.org/sounds/1492695.m4a?1748553843",
+   "license": "cc-by",
+   "recordist": "Matt Felperin",
+   "place": "Jug Bay Natural Area, Upper Marlboro, MD, US",
+   "start": 13.5,
+   "score": 0.969,
+   "clip": "clips/summer-tanager/1492695-135.mp3"
+  },
+  {
+   "observation": 285175921,
+   "sound": 1492695,
+   "url": "https://static.inaturalist.org/sounds/1492695.m4a?1748553843",
+   "license": "cc-by",
+   "recordist": "Matt Felperin",
+   "place": "Jug Bay Natural Area, Upper Marlboro, MD, US",
+   "start": 6.0,
+   "score": 0.966,
+   "clip": "clips/summer-tanager/1492695-60.mp3"
+  },
+  {
+   "observation": 205881750,
+   "sound": 956751,
+   "url": "https://static.inaturalist.org/sounds/956751.m4a?1712504840",
+   "license": "cc0",
+   "recordist": "Mark Wilson",
+   "place": "Lanier Ranch Rd, Driftwood, TX, US",
+   "start": 0.0,
+   "score": 0.908,
+   "clip": "clips/summer-tanager/956751-0.mp3"
+  },
+  {
+   "observation": 205881750,
+   "sound": 956751,
+   "url": "https://static.inaturalist.org/sounds/956751.m4a?1712504840",
+   "license": "cc0",
+   "recordist": "Mark Wilson",
+   "place": "Lanier Ranch Rd, Driftwood, TX, US",
+   "start": 16.5,
+   "score": 0.873,
+   "clip": "clips/summer-tanager/956751-165.mp3"
+  },
+  {
+   "observation": 392953637,
+   "sound": 2127208,
+   "url": "https://static.inaturalist.org/sounds/2127208.wav?1787241265",
+   "license": "cc-by",
+   "recordist": "Sean Feirstein",
+   "place": "West Columbia, SC 29033, USA",
+   "start": 12.0,
+   "score": 0.99,
+   "clip": "clips/summer-tanager/2127208-120.mp3"
+  }
+ ],
+ "Swainson's Thrush": [
+  {
+   "observation": 78260226,
+   "sound": 217566,
+   "url": "https://static.inaturalist.org/sounds/217566.m4a?1620674237",
+   "license": "cc-by",
+   "recordist": "Shawn Taylor",
+   "place": "Dekalb County, GA, USA",
+   "start": 0.0,
+   "score": 0.989,
+   "clip": "clips/swainson-s-thrush/217566-0.mp3"
+  },
+  {
+   "observation": 78260226,
+   "sound": 217566,
+   "url": "https://static.inaturalist.org/sounds/217566.m4a?1620674237",
+   "license": "cc-by",
+   "recordist": "Shawn Taylor",
+   "place": "Dekalb County, GA, USA",
+   "start": 13.5,
+   "score": 0.958,
+   "clip": "clips/swainson-s-thrush/217566-135.mp3"
+  },
+  {
+   "observation": 373969371,
+   "sound": 2034982,
+   "url": "https://static.inaturalist.org/sounds/2034982.wav?1782057611",
+   "license": "cc-by",
+   "recordist": "Caleb Catto",
+   "place": "Central Kootenay, BC, Canada",
+   "start": 0.0,
+   "score": 0.988,
+   "clip": "clips/swainson-s-thrush/2034982-0.mp3"
+  },
+  {
+   "observation": 373969371,
+   "sound": 2034982,
+   "url": "https://static.inaturalist.org/sounds/2034982.wav?1782057611",
+   "license": "cc-by",
+   "recordist": "Caleb Catto",
+   "place": "Central Kootenay, BC, Canada",
+   "start": 6.0,
+   "score": 0.93,
+   "clip": "clips/swainson-s-thrush/2034982-60.mp3"
+  },
+  {
+   "observation": 292356909,
+   "sound": 1539834,
+   "url": "https://static.inaturalist.org/sounds/1539834.wav?1750774287",
+   "license": "cc0",
+   "recordist": "robinlanark",
+   "place": "Lake Louise, AB T0L 1E0, Canada",
+   "start": 7.5,
+   "score": 0.989,
+   "clip": "clips/swainson-s-thrush/1539834-75.mp3"
+  },
+  {
+   "observation": 292356909,
+   "sound": 1539834,
+   "url": "https://static.inaturalist.org/sounds/1539834.wav?1750774287",
+   "license": "cc0",
+   "recordist": "robinlanark",
+   "place": "Lake Louise, AB T0L 1E0, Canada",
+   "start": 0.0,
+   "score": 0.984,
+   "clip": "clips/swainson-s-thrush/1539834-0.mp3"
+  }
+ ],
+ "Tennessee Warbler": [
+  {
+   "observation": 293420701,
+   "sound": 1545473,
+   "url": "https://static.inaturalist.org/sounds/1545473.wav?1751125823",
+   "license": "cc-by",
+   "recordist": "Donald Davesne",
+   "place": "Washtenaw County, MI, USA",
+   "start": 0.0,
+   "score": 0.99,
+   "clip": "clips/tennessee-warbler/1545473-0.mp3"
+  },
+  {
+   "observation": 293420701,
+   "sound": 1545473,
+   "url": "https://static.inaturalist.org/sounds/1545473.wav?1751125823",
+   "license": "cc-by",
+   "recordist": "Donald Davesne",
+   "place": "Washtenaw County, MI, USA",
+   "start": 9.0,
+   "score": 0.99,
+   "clip": "clips/tennessee-warbler/1545473-90.mp3"
+  },
+  {
+   "observation": 172463964,
+   "sound": 766704,
+   "url": "https://static.inaturalist.org/sounds/766704.wav?1689139919",
+   "license": "cc-by",
+   "recordist": "Sean Frey",
+   "place": "Grande Prairie County No. 1, AB, Canada",
+   "start": 0.0,
+   "score": 0.78,
+   "clip": "clips/tennessee-warbler/766704-0.mp3"
+  },
+  {
+   "observation": 216686563,
+   "sound": 1046048,
+   "url": "https://static.inaturalist.org/sounds/1046048.wav?1716084941",
+   "license": "cc0",
+   "recordist": "Kalvin Chan",
+   "place": "Greensborough, Markham, ON, Canada",
+   "start": 25.5,
+   "score": 0.993,
+   "clip": "clips/tennessee-warbler/1046048-255.mp3"
+  },
+  {
+   "observation": 216686563,
+   "sound": 1046048,
+   "url": "https://static.inaturalist.org/sounds/1046048.wav?1716084941",
+   "license": "cc0",
+   "recordist": "Kalvin Chan",
+   "place": "Greensborough, Markham, ON, Canada",
+   "start": 15.0,
+   "score": 0.989,
+   "clip": "clips/tennessee-warbler/1046048-150.mp3"
+  },
+  {
+   "observation": 280778632,
+   "sound": 1459573,
+   "url": "https://static.inaturalist.org/sounds/1459573.m4a?1747145007",
+   "license": "cc0",
+   "recordist": "kristinpiston",
+   "place": "Westminster, London, ON, CA",
+   "start": 12.0,
+   "score": 0.993,
+   "clip": "clips/tennessee-warbler/1459573-120.mp3"
+  }
+ ],
+ "Virginia Rail": [
+  {
+   "observation": 280165087,
+   "sound": 1454261,
+   "url": "https://static.inaturalist.org/sounds/1454261.wav?1746948414",
+   "license": "cc-by",
+   "recordist": "Tser",
+   "place": "Bethany, West Union, OR, USA",
+   "start": 1.5,
+   "score": 0.683,
+   "clip": "clips/virginia-rail/1454261-15.mp3"
+  },
+  {
+   "observation": 190081746,
+   "sound": 841873,
+   "url": "https://static.inaturalist.org/sounds/841873.wav?1699200074",
+   "license": "cc-by",
+   "recordist": "James Weaver",
+   "place": "Stafford, VA 22554, USA",
+   "start": 1.5,
+   "score": 0.996,
+   "clip": "clips/virginia-rail/841873-15.mp3"
+  },
+  {
+   "observation": 341733367,
+   "sound": 1795254,
+   "url": "https://static.inaturalist.org/sounds/1795254.m4a?1772912017",
+   "license": "cc-by",
+   "recordist": "Laura Gaudette",
+   "place": "Merced National Wldlife Refuge, Merced, CA, US",
+   "start": 57.0,
+   "score": 0.978,
+   "clip": "clips/virginia-rail/1795254-570.mp3"
+  },
+  {
+   "observation": 341733367,
+   "sound": 1795254,
+   "url": "https://static.inaturalist.org/sounds/1795254.m4a?1772912017",
+   "license": "cc-by",
+   "recordist": "Laura Gaudette",
+   "place": "Merced National Wldlife Refuge, Merced, CA, US",
+   "start": 39.0,
+   "score": 0.978,
+   "clip": "clips/virginia-rail/1795254-390.mp3"
+  },
+  {
+   "observation": 107914540,
+   "sound": 365476,
+   "url": "https://static.inaturalist.org/sounds/365476.wav?1646434262",
+   "license": "cc-by",
+   "recordist": "Zack Abbey",
+   "place": "Ventura County, CA, USA",
+   "start": 0.0,
+   "score": 0.963,
+   "clip": "clips/virginia-rail/365476-0.mp3"
+  },
+  {
+   "observation": 107914540,
+   "sound": 365476,
+   "url": "https://static.inaturalist.org/sounds/365476.wav?1646434262",
+   "license": "cc-by",
+   "recordist": "Zack Abbey",
+   "place": "Ventura County, CA, USA",
+   "start": 6.0,
+   "score": 0.941,
+   "clip": "clips/virginia-rail/365476-60.mp3"
+  }
+ ],
+ "White-breasted Nuthatch": [
+  {
+   "observation": 23303856,
+   "sound": 35947,
+   "url": "https://static.inaturalist.org/sounds/35947.wav?1556337379",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "Redwood City, CA 94063, USA",
+   "start": 1.5,
+   "score": 0.75,
+   "clip": "clips/white-breasted-nuthatch/35947-15.mp3"
+  },
+  {
+   "observation": 123166320,
+   "sound": 480470,
+   "url": "https://static.inaturalist.org/sounds/480470.mp3?1656034365",
+   "license": "cc-by",
+   "recordist": "John Schmidt",
+   "place": "West Chicago, IL 60185, USA",
+   "start": 3.0,
+   "score": 0.969,
+   "clip": "clips/white-breasted-nuthatch/480470-30.mp3"
+  },
+  {
+   "observation": 347971406,
+   "sound": 1845014,
+   "url": "https://static.inaturalist.org/sounds/1845014.mp3?1775526707",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Mountain Bridge Wilderness Area, SC, 29635",
+   "start": 4.5,
+   "score": 0.822,
+   "clip": "clips/white-breasted-nuthatch/1845014-45.mp3"
+  },
+  {
+   "observation": 347971406,
+   "sound": 1845014,
+   "url": "https://static.inaturalist.org/sounds/1845014.mp3?1775526707",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Mountain Bridge Wilderness Area, SC, 29635",
+   "start": 55.5,
+   "score": 0.67,
+   "clip": "clips/white-breasted-nuthatch/1845014-555.mp3"
+  },
+  {
+   "observation": 352944936,
+   "sound": 1882638,
+   "url": "https://static.inaturalist.org/sounds/1882638.m4a?1777055616",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "Hillside Ave, Rochester, NY, US",
+   "start": 3.0,
+   "score": 0.925,
+   "clip": "clips/white-breasted-nuthatch/1882638-30.mp3"
+  },
+  {
+   "observation": 72961079,
+   "sound": 182029,
+   "url": "https://static.inaturalist.org/sounds/182029.wav?1617583553",
+   "license": "cc0",
+   "recordist": "Steph Pereira",
+   "place": "Vaughan, ON L4H 2K9, Canada",
+   "start": 0.0,
+   "score": 0.92,
+   "clip": "clips/white-breasted-nuthatch/182029-0.mp3"
+  }
+ ],
+ "White-crowned Sparrow": [
+  {
+   "observation": 114540984,
+   "sound": 419061,
+   "url": "https://static.inaturalist.org/sounds/419061.wav?1651461912",
+   "license": "cc-by",
+   "recordist": "rdodhia",
+   "place": "Lawton Park, Seattle, WA 98199, USA",
+   "start": 0.0,
+   "score": 0.897,
+   "clip": "clips/white-crowned-sparrow/419061-0.mp3"
+  },
+  {
+   "observation": 355711827,
+   "sound": 1906347,
+   "url": "https://static.inaturalist.org/sounds/1906347.m4a?1777327331",
+   "license": "cc-by",
+   "recordist": "Jacqueline Raiford",
+   "place": "Maryland, US",
+   "start": 3.0,
+   "score": 0.543,
+   "clip": "clips/white-crowned-sparrow/1906347-30.mp3"
+  },
+  {
+   "observation": 152888025,
+   "sound": 627993,
+   "url": "https://static.inaturalist.org/sounds/627993.wav?1680224824",
+   "license": "cc-by",
+   "recordist": "Rachel Stringham",
+   "place": "Surprise, AZ 85388, USA",
+   "start": 4.5,
+   "score": 0.665,
+   "clip": "clips/white-crowned-sparrow/627993-45.mp3"
+  },
+  {
+   "observation": 99511490,
+   "sound": 321836,
+   "url": "https://static.inaturalist.org/sounds/321836.m4a?1635301624",
+   "license": "cc0",
+   "recordist": "Katrina Mccollough",
+   "place": "Alexander Rose Elementary School, Milpitas, CA, US",
+   "start": 0.0,
+   "score": 0.902,
+   "clip": "clips/white-crowned-sparrow/321836-0.mp3"
+  },
+  {
+   "observation": 99511490,
+   "sound": 321836,
+   "url": "https://static.inaturalist.org/sounds/321836.m4a?1635301624",
+   "license": "cc0",
+   "recordist": "Katrina Mccollough",
+   "place": "Alexander Rose Elementary School, Milpitas, CA, US",
+   "start": 6.0,
+   "score": 0.824,
+   "clip": "clips/white-crowned-sparrow/321836-60.mp3"
+  },
+  {
+   "observation": 65314963,
+   "sound": 149917,
+   "url": "https://static.inaturalist.org/sounds/149917.m4a?1605933385",
+   "license": "cc-by",
+   "recordist": "Chris Sulots",
+   "place": "Upper Market, San Francisco, CA, USA",
+   "start": 4.5,
+   "score": 0.783,
+   "clip": "clips/white-crowned-sparrow/149917-45.mp3"
+  }
+ ],
+ "White-throated Sparrow": [
+  {
+   "observation": 66834846,
+   "sound": 154459,
+   "url": "https://static.inaturalist.org/sounds/154459.wav?1608488025",
+   "license": "cc-by",
+   "recordist": "Dakota Parish",
+   "place": "Simpson County, MS, USA",
+   "start": 31.5,
+   "score": 0.664,
+   "clip": "clips/white-throated-sparrow/154459-315.mp3"
+  },
+  {
+   "observation": 73963110,
+   "sound": 187777,
+   "url": "https://static.inaturalist.org/sounds/187777.m4a?1618424433",
+   "license": "cc-by",
+   "recordist": "Sam Kieschnick",
+   "place": "Fresh Springs Rd, Fort Worth, TX, US",
+   "start": 12.0,
+   "score": 0.955,
+   "clip": "clips/white-throated-sparrow/187777-120.mp3"
+  },
+  {
+   "observation": 73963110,
+   "sound": 187777,
+   "url": "https://static.inaturalist.org/sounds/187777.m4a?1618424433",
+   "license": "cc-by",
+   "recordist": "Sam Kieschnick",
+   "place": "Fresh Springs Rd, Fort Worth, TX, US",
+   "start": 0.0,
+   "score": 0.926,
+   "clip": "clips/white-throated-sparrow/187777-0.mp3"
+  },
+  {
+   "observation": 282123903,
+   "sound": 1470507,
+   "url": "https://static.inaturalist.org/sounds/1470507.wav?1747587957",
+   "license": "cc-by",
+   "recordist": "Sam E",
+   "place": "FortWhyte Alive, Winnipeg, MB R3P 0S8, Canada ",
+   "start": 6.0,
+   "score": 0.838,
+   "clip": "clips/white-throated-sparrow/1470507-60.mp3"
+  },
+  {
+   "observation": 188917106,
+   "sound": 836843,
+   "url": "https://static.inaturalist.org/sounds/836843.wav?1698255871",
+   "license": "cc-by",
+   "recordist": "James M. Maley",
+   "place": "San Bernardino County, CA, USA",
+   "start": 3.0,
+   "score": 0.823,
+   "clip": "clips/white-throated-sparrow/836843-30.mp3"
+  },
+  {
+   "observation": 188917106,
+   "sound": 836843,
+   "url": "https://static.inaturalist.org/sounds/836843.wav?1698255871",
+   "license": "cc-by",
+   "recordist": "James M. Maley",
+   "place": "San Bernardino County, CA, USA",
+   "start": 12.0,
+   "score": 0.607,
+   "clip": "clips/white-throated-sparrow/836843-120.mp3"
+  }
+ ],
+ "Wild Turkey": [
+  {
+   "observation": 93649779,
+   "sound": 302318,
+   "url": "https://static.inaturalist.org/sounds/302318.wav?1630961856",
+   "license": "cc-by",
+   "recordist": "Eric Schmidt",
+   "place": "Merton, WI, USA",
+   "start": 13.5,
+   "score": 0.785,
+   "clip": "clips/wild-turkey/302318-135.mp3"
+  },
+  {
+   "observation": 93649779,
+   "sound": 302318,
+   "url": "https://static.inaturalist.org/sounds/302318.wav?1630961856",
+   "license": "cc-by",
+   "recordist": "Eric Schmidt",
+   "place": "Merton, WI, USA",
+   "start": 3.0,
+   "score": 0.734,
+   "clip": "clips/wild-turkey/302318-30.mp3"
+  },
+  {
+   "observation": 414260233,
+   "sound": 2226722,
+   "url": "https://static.inaturalist.org/sounds/2226722.m4a?1794445392",
+   "license": "cc0",
+   "recordist": "Elin Pierce",
+   "place": "Wilhaggin, Arden-Arcade, CA, US",
+   "start": 0.0,
+   "score": 0.877,
+   "clip": "clips/wild-turkey/2226722-0.mp3"
+  },
+  {
+   "observation": 414260233,
+   "sound": 2226722,
+   "url": "https://static.inaturalist.org/sounds/2226722.m4a?1794445392",
+   "license": "cc0",
+   "recordist": "Elin Pierce",
+   "place": "Wilhaggin, Arden-Arcade, CA, US",
+   "start": 9.0,
+   "score": 0.867,
+   "clip": "clips/wild-turkey/2226722-90.mp3"
+  },
+  {
+   "observation": 260087755,
+   "sound": 1296104,
+   "url": "https://static.inaturalist.org/sounds/1296104.m4a?1738268515",
+   "license": "cc0",
+   "recordist": "Michelle Lopez",
+   "place": "County Road 202, Cameron, TX, US",
+   "start": 10.5,
+   "score": 0.924,
+   "clip": "clips/wild-turkey/1296104-105.mp3"
+  },
+  {
+   "observation": 260087755,
+   "sound": 1296104,
+   "url": "https://static.inaturalist.org/sounds/1296104.m4a?1738268515",
+   "license": "cc0",
+   "recordist": "Michelle Lopez",
+   "place": "County Road 202, Cameron, TX, US",
+   "start": 3.0,
+   "score": 0.798,
+   "clip": "clips/wild-turkey/1296104-30.mp3"
+  }
+ ],
+ "Yellow-bellied Sapsucker": [
+  {
+   "observation": 216325443,
+   "sound": 1043022,
+   "url": "https://static.inaturalist.org/sounds/1043022.wav?1715960562",
+   "license": "cc0",
+   "recordist": "roy pilcher",
+   "place": "The Gables, Rutland, VT, USA",
+   "start": 37.5,
+   "score": 0.783,
+   "clip": "clips/yellow-bellied-sapsucker/1043022-375.mp3"
+  },
+  {
+   "observation": 216325443,
+   "sound": 1043022,
+   "url": "https://static.inaturalist.org/sounds/1043022.wav?1715960562",
+   "license": "cc0",
+   "recordist": "roy pilcher",
+   "place": "The Gables, Rutland, VT, USA",
+   "start": 0.0,
+   "score": 0.756,
+   "clip": "clips/yellow-bellied-sapsucker/1043022-0.mp3"
+  },
+  {
+   "observation": 211163944,
+   "sound": 999261,
+   "url": "https://static.inaturalist.org/sounds/999261.m4a?1714343348",
+   "license": "cc-by",
+   "recordist": "Jamie VanBuskirk",
+   "place": "Garden Rd, East Hants, NS, CA",
+   "start": 15.0,
+   "score": 0.696,
+   "clip": "clips/yellow-bellied-sapsucker/999261-150.mp3"
+  },
+  {
+   "observation": 211163944,
+   "sound": 999261,
+   "url": "https://static.inaturalist.org/sounds/999261.m4a?1714343348",
+   "license": "cc-by",
+   "recordist": "Jamie VanBuskirk",
+   "place": "Garden Rd, East Hants, NS, CA",
+   "start": 54.0,
+   "score": 0.666,
+   "clip": "clips/yellow-bellied-sapsucker/999261-540.mp3"
+  },
+  {
+   "observation": 343926331,
+   "sound": 1813840,
+   "url": "https://static.inaturalist.org/sounds/1813840.mp3?1773979541",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Mountain Bridge Wilderness Area, SC, 29635",
+   "start": 0.0,
+   "score": 0.622,
+   "clip": "clips/yellow-bellied-sapsucker/1813840-0.mp3"
+  },
+  {
+   "observation": 261267766,
+   "sound": 1304460,
+   "url": "https://static.inaturalist.org/sounds/1304460.wav?1739217093",
+   "license": "cc0",
+   "recordist": "Kristi Zoebelein",
+   "place": "Blount County, US-AL, US",
+   "start": 1.5,
+   "score": 0.773,
+   "clip": "clips/yellow-bellied-sapsucker/1304460-15.mp3"
+  }
+ ],
+ "Yellow-billed Cuckoo": [
+  {
+   "observation": 381706740,
+   "sound": 2073459,
+   "url": "https://static.inaturalist.org/sounds/2073459.wav?1784130569",
+   "license": "cc-by",
+   "recordist": "Kalvin Chan",
+   "place": "Uxbridge, ON, Canada",
+   "start": 15.0,
+   "score": 0.965,
+   "clip": "clips/yellow-billed-cuckoo/2073459-150.mp3"
+  },
+  {
+   "observation": 381706740,
+   "sound": 2073459,
+   "url": "https://static.inaturalist.org/sounds/2073459.wav?1784130569",
+   "license": "cc-by",
+   "recordist": "Kalvin Chan",
+   "place": "Uxbridge, ON, Canada",
+   "start": 4.5,
+   "score": 0.944,
+   "clip": "clips/yellow-billed-cuckoo/2073459-45.mp3"
+  },
+  {
+   "observation": 301969384,
+   "sound": 1585593,
+   "url": "https://static.inaturalist.org/sounds/1585593.mp3?1753748071",
+   "license": "cc0",
+   "recordist": "Chase Harris",
+   "place": "Greenville, SC 29605, USA",
+   "start": 0.0,
+   "score": 0.968,
+   "clip": "clips/yellow-billed-cuckoo/1585593-0.mp3"
+  },
+  {
+   "observation": 118864645,
+   "sound": 452102,
+   "url": "https://static.inaturalist.org/sounds/452102.m4a?1653610594",
+   "license": "cc-by",
+   "recordist": "Ryan Sorrells",
+   "place": "Illinois, US",
+   "start": 9.0,
+   "score": 0.78,
+   "clip": "clips/yellow-billed-cuckoo/452102-90.mp3"
+  },
+  {
+   "observation": 164648170,
+   "sound": 719124,
+   "url": "https://static.inaturalist.org/sounds/719124.m4a?1685462645",
+   "license": "cc0",
+   "recordist": "Alex Trouern-Trend",
+   "place": "Osborn Ave, New Haven, CT, US",
+   "start": 37.5,
+   "score": 0.989,
+   "clip": "clips/yellow-billed-cuckoo/719124-375.mp3"
+  },
+  {
+   "observation": 164648170,
+   "sound": 719124,
+   "url": "https://static.inaturalist.org/sounds/719124.m4a?1685462645",
+   "license": "cc0",
+   "recordist": "Alex Trouern-Trend",
+   "place": "Osborn Ave, New Haven, CT, US",
+   "start": 4.5,
+   "score": 0.962,
+   "clip": "clips/yellow-billed-cuckoo/719124-45.mp3"
+  }
+ ],
+ "Yellow-rumped Warbler": [
+  {
+   "observation": 104093105,
+   "sound": 342127,
+   "url": "https://static.inaturalist.org/sounds/342127.mp3?1641029924",
+   "license": "cc-by",
+   "recordist": "Kyle Eaton",
+   "place": "Orange County, CA, USA",
+   "start": 0.0,
+   "score": 0.743,
+   "clip": "clips/yellow-rumped-warbler/342127-0.mp3"
+  },
+  {
+   "observation": 136975841,
+   "sound": 542902,
+   "url": "https://static.inaturalist.org/sounds/542902.m4a?1664494800",
+   "license": "cc0",
+   "recordist": "Braden J. Judson",
+   "place": "Cariboo, BC, Canada",
+   "start": 0.0,
+   "score": 0.597,
+   "clip": "clips/yellow-rumped-warbler/542902-0.mp3"
+  },
+  {
+   "observation": 136975841,
+   "sound": 542902,
+   "url": "https://static.inaturalist.org/sounds/542902.m4a?1664494800",
+   "license": "cc0",
+   "recordist": "Braden J. Judson",
+   "place": "Cariboo, BC, Canada",
+   "start": 10.5,
+   "score": 0.523,
+   "clip": "clips/yellow-rumped-warbler/542902-105.mp3"
+  },
+  {
+   "observation": 87447271,
+   "sound": 276506,
+   "url": "https://static.inaturalist.org/sounds/276506.m4a?1626551250",
+   "license": "cc-by",
+   "recordist": "Erika Mitchell",
+   "place": "Washington County, US-VT, US",
+   "start": 0.0,
+   "score": 0.895,
+   "clip": "clips/yellow-rumped-warbler/276506-0.mp3"
+  },
+  {
+   "observation": 124079196,
+   "sound": 486506,
+   "url": "https://static.inaturalist.org/sounds/486506.m4a?1656575884",
+   "license": "cc0",
+   "recordist": "Ellyne Geurts",
+   "place": "Thompson-Nicola, BC, Canada",
+   "start": 3.0,
+   "score": 0.58,
+   "clip": "clips/yellow-rumped-warbler/486506-30.mp3"
+  },
+  {
+   "observation": 102783912,
+   "sound": 336374,
+   "url": "https://static.inaturalist.org/sounds/336374.wav?1639115785",
+   "license": "cc-by",
+   "recordist": "Jennifer Rycenga",
+   "place": "San Bruno Mountain State Park, Brisbane, CA, US",
+   "start": 7.5,
+   "score": 0.968,
+   "clip": "clips/yellow-rumped-warbler/336374-75.mp3"
+  }
+ ],
+ "Yellow-throated Vireo": [
+  {
+   "observation": 164526967,
+   "sound": 718306,
+   "url": "https://static.inaturalist.org/sounds/718306.wav?1685401976",
+   "license": "cc-by",
+   "recordist": "Mike Tilley",
+   "place": "Baton Rouge, LA 70817, USA",
+   "start": 3.0,
+   "score": 0.94,
+   "clip": "clips/yellow-throated-vireo/718306-30.mp3"
+  },
+  {
+   "observation": 213188249,
+   "sound": 1014719,
+   "url": "https://static.inaturalist.org/sounds/1014719.wav?1714755804",
+   "license": "cc-by",
+   "recordist": "Ali Powell",
+   "place": "S Main St & Harrison Ave, Burlington, IA 52601, USA",
+   "start": 10.5,
+   "score": 0.957,
+   "clip": "clips/yellow-throated-vireo/1014719-105.mp3"
+  },
+  {
+   "observation": 213188249,
+   "sound": 1014719,
+   "url": "https://static.inaturalist.org/sounds/1014719.wav?1714755804",
+   "license": "cc-by",
+   "recordist": "Ali Powell",
+   "place": "S Main St & Harrison Ave, Burlington, IA 52601, USA",
+   "start": 1.5,
+   "score": 0.891,
+   "clip": "clips/yellow-throated-vireo/1014719-15.mp3"
+  },
+  {
+   "observation": 165991113,
+   "sound": 728411,
+   "url": "https://static.inaturalist.org/sounds/728411.mp3?1686096626",
+   "license": "cc-by",
+   "recordist": "John Schmidt",
+   "place": "Palos Park, IL 60464, USA",
+   "start": 4.5,
+   "score": 0.988,
+   "clip": "clips/yellow-throated-vireo/728411-45.mp3"
+  },
+  {
+   "observation": 166330435,
+   "sound": 730993,
+   "url": "https://static.inaturalist.org/sounds/730993.wav?1686267288",
+   "license": "cc0",
+   "recordist": "peakaytea",
+   "place": "Poughquag, NY 12570, USA",
+   "start": 1.5,
+   "score": 0.975,
+   "clip": "clips/yellow-throated-vireo/730993-15.mp3"
+  },
+  {
+   "observation": 175101449,
+   "sound": 778875,
+   "url": "https://static.inaturalist.org/sounds/778875.wav?1690404804",
+   "license": "cc-by",
+   "recordist": "Steve Collins",
+   "place": "Santa Rosa County, US-FL, US",
+   "start": 1.5,
+   "score": 0.97,
+   "clip": "clips/yellow-throated-vireo/778875-15.mp3"
+  }
+ ]
+}

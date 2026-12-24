@@ -1,0 +1,6 @@
+# demo/build.py and demo/clips.py (Python 3.11+)
+numpy
+imageio-ffmpeg
+soundfile
+soxr
+ai-edge-litert

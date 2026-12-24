@@ -1,0 +1,8 @@
+**/node_modules
+**/.output
+**/.dev
+.git
+demo/.cache
+demo/.data
+demo/.dist
+station/dev/data

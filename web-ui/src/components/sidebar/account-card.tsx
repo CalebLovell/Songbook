@@ -8,11 +8,13 @@ import {
 import { useServerFn } from "@tanstack/react-start";
 import {
 	AlertTriangle,
+	ArrowUpRight,
 	ChevronRight,
 	LogIn,
 	LogOut,
 	type LucideIcon,
 	ShieldCheck,
+	Sparkles,
 	UserRound,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -29,6 +31,7 @@ export function AccountCard({ onNavigate }: { onNavigate?: () => void }) {
 	const { auth } = useRouteContext({ from: "__root__" });
 	const here = useRouterState({ select: (state) => state.location.href });
 
+	if (auth.demo) return <DemoCard />;
 	if (auth.unlocked) return <SignedInCard />;
 
 	if (auth.state !== "ready") {
@@ -68,6 +71,44 @@ export function AccountCard({ onNavigate }: { onNavigate?: () => void }) {
 			>
 				<LogIn aria-hidden="true" className="size-4.5" />
 			</Link>
+		</CardShell>
+	);
+}
+
+const WAITLIST_URL = "https://songbook.kit.com/71019f7efa";
+// The clips are other people's recordings, most under CC BY, which asks for credit.
+const CREDITS_URL =
+	"https://github.com/CalebLovell/Songbook/blob/main/demo/CREDITS.md";
+
+/** The public demo: everything is open and nothing can be changed, so the
+ * card says so and points at getting a station of your own. */
+function DemoCard() {
+	return (
+		<CardShell
+			icon={Sparkles}
+			tone="moss"
+			title="Demo station"
+			detail={
+				<a
+					href={CREDITS_URL}
+					target="_blank"
+					rel="noreferrer"
+					className="text-moss no-underline underline-offset-2 hover:text-ink hover:underline"
+				>
+					Recording credits
+				</a>
+			}
+		>
+			<a
+				href={WAITLIST_URL}
+				target="_blank"
+				rel="noreferrer"
+				className={ACTION_CLASS}
+				aria-label="Get a station of your own"
+				title="Get a station of your own"
+			>
+				<ArrowUpRight aria-hidden="true" className="size-4.5" />
+			</a>
 		</CardShell>
 	);
 }
@@ -130,7 +171,7 @@ function CardShell({
 	icon: LucideIcon;
 	tone: keyof typeof TONES;
 	title: string;
-	detail: string;
+	detail: ReactNode;
 	children: ReactNode;
 }) {
 	const colors = TONES[tone];

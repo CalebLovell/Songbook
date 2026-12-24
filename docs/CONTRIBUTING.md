@@ -10,6 +10,7 @@ change before you build it.
 | --- | --- |
 | [`web-ui/`](../web-ui/README.md) | The website, built with React and TanStack Start. Its design rules are in [`DESIGN.md`](../web-ui/DESIGN.md). |
 | `station/` | Everything that runs on the Pi. `station/songbook/` is the Python package (`python -m songbook run` records and analyses, `check` prints the station's status), `station/bin/` the updater (`songbook-update`), unit installer, model check, password and uninstall scripts, `station/system/` the systemd unit and sudoers templates, `station/tests/` the tests. |
+| [`demo/`](../demo/README.md) | The public demo station: sample data and freely licensed clips, packaged as a container. |
 | `displays/` | Firmware for small Wi-Fi screens that show the day's birds. The guide is [`DISPLAYS.md`](DISPLAYS.md). |
 | `docs/` | The setup guides and this file. |
 | `install.sh` | The one-line installer people run on a fresh Pi. |
