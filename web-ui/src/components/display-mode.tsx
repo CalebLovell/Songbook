@@ -157,7 +157,6 @@ export function DisplayMode({
 				variant="outline"
 				size="lg"
 				icon={X}
-				onClick={leaveFullScreen}
 				className={cn(
 					"absolute right-page bottom-page z-20 transition-opacity focus-visible:opacity-100",
 					active ? "opacity-100" : "pointer-events-none opacity-0",
@@ -330,13 +329,4 @@ function useRecentlyTouched() {
 		return () => clearTimeout(timer);
 	}, [touches]);
 	return { active, touches, wake: () => setTouches((count) => count + 1) };
-}
-
-/** Browsers only allow it from a click, so the Display button asks on its way here. */
-export function enterFullScreen() {
-	document.documentElement.requestFullscreen?.().catch(() => {});
-}
-
-function leaveFullScreen() {
-	if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }

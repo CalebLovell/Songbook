@@ -13,7 +13,6 @@ import {
 	CollageCard,
 	CollageCardSkeleton,
 } from "~/components/collage-card.tsx";
-import { DisplayLink } from "~/components/display-link.tsx";
 import {
 	HourBarsCard,
 	HourBarsCardSkeleton,
@@ -135,21 +134,15 @@ function Today() {
 
 	return (
 		<LiveLayout
-			actions={
-				<>
-					<InMenuBar>
-						<div className="flex items-center gap-page">
-							<DisplayLink shape="plain" className="max-sm:hidden" />
-							{!nothingHeard && (
-								<ShareButton input={shareInput} shape="plain" />
-							)}
-						</div>
-					</InMenuBar>
-					<div className="flex items-center gap-page self-center max-xl:hidden">
-						<DisplayLink />
-						{!nothingHeard && <ShareButton input={shareInput} />}
-					</div>
-				</>
+			share={
+				nothingHeard ? null : (
+					<>
+						<InMenuBar>
+							<ShareButton input={shareInput} shape="plain" />
+						</InMenuBar>
+						<ShareButton input={shareInput} className="max-xl:hidden" />
+					</>
+				)
 			}
 			feed={
 				snapshot ? (
@@ -218,12 +211,12 @@ function todayShareInput(
 }
 
 function LiveLayout({
-	actions,
+	share,
 	hours,
 	collage,
 	feed,
 }: {
-	actions: ReactNode;
+	share: ReactNode;
 	hours: ReactNode;
 	collage: ReactNode;
 	feed: ReactNode;
@@ -234,7 +227,7 @@ function LiveLayout({
 				icon={Sun}
 				title={PAGE_HEADERS.today.title}
 				description={PAGE_HEADERS.today.description}
-				action={actions}
+				action={share}
 			/>
 			<div className={BODY_GRID_CLASS}>
 				{collage}

@@ -115,8 +115,4 @@ function withGlyph(
 	);
 }
 
-/** An outline `lg` button in a page header card. */
-export const HEADER_PILL_CLASS =
-	"h-8 self-center rounded-full px-4 text-moss hover:border-hover-line hover:bg-icon-well hover:text-moss [&_svg]:size-5!";
-
 export { Button };

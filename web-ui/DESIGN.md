@@ -566,7 +566,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   Until today's first detection everything shows yesterday, so the page isn't
   blank overnight. Live carries no Highlights and no audio stream: Highlights
   belong to Timeline with its Share, and Listen is a Station card.
-- **Display** (`/display`, the Display button on Today) is for a screen on a wall, on
+- **Display** (`/display`, which nothing on the site links to) is for a screen on a wall, on
   bare `--paper` with no sidebar or cards, and it never links into the rest of the site.
   One header line: the wordmark on the left (tapping it goes back to the collage) and,
   on the collage only, the counts on the right ("Yesterday", when it is, then

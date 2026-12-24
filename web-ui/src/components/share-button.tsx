@@ -2,7 +2,7 @@ import { Share2, Star, Trophy, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import { ShareImagePanel } from "~/components/share-image-panel.tsx";
-import { Button, HEADER_PILL_CLASS } from "~/components/ui/button.tsx";
+import { Button } from "~/components/ui/button.tsx";
 import { CARD_CLASS } from "~/components/ui/card.tsx";
 import {
 	MODAL_BACKDROP_CLASS,
@@ -107,7 +107,11 @@ export function ShareButton({
 					size={shape === "pill" ? "lg" : "default"}
 					icon={Share2}
 					disabled={input === null}
-					className={cn(shape === "pill" && HEADER_PILL_CLASS, className)}
+					className={cn(
+						shape === "pill" &&
+							"h-8 self-center rounded-full px-4 text-moss hover:border-hover-line hover:bg-icon-well hover:text-moss [&_svg]:size-5!",
+						className,
+					)}
 				>
 					Share
 				</Button>

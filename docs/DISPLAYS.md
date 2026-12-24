@@ -14,8 +14,7 @@ There are two ways to show it:
 
 ## A screen with a browser
 
-Open **Today** on your station and choose **Display**, or go straight to
-`http://songbook.local/display`. It updates by itself. Touch the screen or move the mouse to bring
+Open `http://songbook.local/display`. Nothing on the site links to it, so bookmark it. It updates by itself. Touch the screen or move the mouse to bring
 up **Close**.
 
 Swipe sideways (or use the dots along the bottom) for a list of the day's birds and their day by hour.

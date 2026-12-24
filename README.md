@@ -53,7 +53,6 @@ No account, no subscription, no cloud.
 - **Timeline**: who came on any day, week, month or year.
 - **All Birds**: a page for every species, with its best recording.
 - **Learn**: a quiz on the calls your own station recorded.
-- **Display**: today's birds full screen, for a tablet on the wall or a small Wi-Fi screen.
 - **Verify Birds**: confirm or correct unsure detections of rare birds.
 - **All Detections**: every call heard, to play, download or delete.
 - **Station Health**: whether the microphone, storage and updates are working.
