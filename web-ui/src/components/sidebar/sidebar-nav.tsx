@@ -104,7 +104,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 					) : null}
 				</Link>
 				<Link
-					to="/species-filter"
+					to="/filters"
 					search={{ page: 1, sort: "species", direction: "asc" }}
 					activeOptions={{ includeSearch: false }}
 					{...linkProps}

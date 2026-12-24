@@ -80,7 +80,7 @@ export const SITE_PAGES: readonly SitePage[] = [
 	},
 	{
 		label: "Filters",
-		to: "/species-filter",
+		to: "/filters",
 		icon: SlidersHorizontal,
 		keywords: ["species filter"],
 		header: PAGE_HEADERS.speciesFilter,

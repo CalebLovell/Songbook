@@ -16,7 +16,7 @@ const PAGES = [
 	"/detections",
 	"/review",
 	"/settings",
-	"/species-filter",
+	"/filters",
 	"/station",
 ];
 

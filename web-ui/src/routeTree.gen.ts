@@ -9,11 +9,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DetectionsRouteImport } from './routes/detections'
+import { Route as FiltersRouteImport } from './routes/filters'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SpeciesFilterRouteImport } from './routes/species-filter'
 import { Route as StationRouteImport } from './routes/station'
 import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as TodayRouteImport } from './routes/today'
@@ -35,6 +35,11 @@ const DetectionsRoute = DetectionsRouteImport.update({
   path: '/detections',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FiltersRoute = FiltersRouteImport.update({
+  id: '/filters',
+  path: '/filters',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LearnRoute = LearnRouteImport.update({
   id: '/learn',
   path: '/learn',
@@ -53,11 +58,6 @@ const ReviewRoute = ReviewRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SpeciesFilterRoute = SpeciesFilterRouteImport.update({
-  id: '/species-filter',
-  path: '/species-filter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StationRoute = StationRouteImport.update({
@@ -115,11 +115,11 @@ const ApiAudioDateSpeciesAndFileRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/detections': typeof DetectionsRoute
+  '/filters': typeof FiltersRoute
   '/learn': typeof LearnRoute
   '/live': typeof LiveRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
-  '/species-filter': typeof SpeciesFilterRoute
   '/station': typeof StationRoute
   '/timeline': typeof TimelineRoute
   '/today': typeof TodayRoute
@@ -134,11 +134,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/detections': typeof DetectionsRoute
+  '/filters': typeof FiltersRoute
   '/learn': typeof LearnRoute
   '/live': typeof LiveRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
-  '/species-filter': typeof SpeciesFilterRoute
   '/station': typeof StationRoute
   '/timeline': typeof TimelineRoute
   '/today': typeof TodayRoute
@@ -154,11 +154,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/detections': typeof DetectionsRoute
+  '/filters': typeof FiltersRoute
   '/learn': typeof LearnRoute
   '/live': typeof LiveRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
-  '/species-filter': typeof SpeciesFilterRoute
   '/station': typeof StationRoute
   '/timeline': typeof TimelineRoute
   '/today': typeof TodayRoute
@@ -175,11 +175,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/detections'
+    | '/filters'
     | '/learn'
     | '/live'
     | '/review'
     | '/settings'
-    | '/species-filter'
     | '/station'
     | '/timeline'
     | '/today'
@@ -194,11 +194,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/detections'
+    | '/filters'
     | '/learn'
     | '/live'
     | '/review'
     | '/settings'
-    | '/species-filter'
     | '/station'
     | '/timeline'
     | '/today'
@@ -213,11 +213,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/detections'
+    | '/filters'
     | '/learn'
     | '/live'
     | '/review'
     | '/settings'
-    | '/species-filter'
     | '/station'
     | '/timeline'
     | '/today'
@@ -233,11 +233,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DetectionsRoute: typeof DetectionsRoute
+  FiltersRoute: typeof FiltersRoute
   LearnRoute: typeof LearnRoute
   LiveRoute: typeof LiveRoute
   ReviewRoute: typeof ReviewRoute
   SettingsRoute: typeof SettingsRoute
-  SpeciesFilterRoute: typeof SpeciesFilterRoute
   StationRoute: typeof StationRoute
   TimelineRoute: typeof TimelineRoute
   TodayRoute: typeof TodayRoute
@@ -266,6 +266,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DetectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/filters': {
+      id: '/filters'
+      path: '/filters'
+      fullPath: '/filters'
+      preLoaderRoute: typeof FiltersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/learn': {
       id: '/learn'
       path: '/learn'
@@ -292,13 +299,6 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/species-filter': {
-      id: '/species-filter'
-      path: '/species-filter'
-      fullPath: '/species-filter'
-      preLoaderRoute: typeof SpeciesFilterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/station': {
@@ -377,11 +377,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DetectionsRoute: DetectionsRoute,
+  FiltersRoute: FiltersRoute,
   LearnRoute: LearnRoute,
   LiveRoute: LiveRoute,
   ReviewRoute: ReviewRoute,
   SettingsRoute: SettingsRoute,
-  SpeciesFilterRoute: SpeciesFilterRoute,
   StationRoute: StationRoute,
   TimelineRoute: TimelineRoute,
   TodayRoute: TodayRoute,

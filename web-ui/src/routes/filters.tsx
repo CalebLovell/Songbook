@@ -17,7 +17,7 @@ const speciesFilterQuery = queryOptions({
 	queryFn: () => getSpeciesFilterPage(),
 });
 
-export const Route = createFileRoute("/species-filter")({
+export const Route = createFileRoute("/filters")({
 	head: () => pageHead("Filters"),
 	validateSearch: speciesFilterWorkspaceSearchSchema,
 	component: SpeciesFilterRoute,
