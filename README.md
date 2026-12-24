@@ -9,7 +9,7 @@
 
 *A record of every bird singing in your yard.*
 
-See one running at [birds.caleblovell.com](https://birds.caleblovell.com)
+See one running at [songbookbirds.com](https://songbookbirds.com)
 
 [![Latest release](https://img.shields.io/github/v/release/CalebLovell/Songbook?label=release&color=2F4A2C)](https://github.com/CalebLovell/Songbook/releases)
 [![Platform](https://img.shields.io/badge/Platform-Raspberry%20Pi-C51A4A?logo=raspberrypi&logoColor=white)](#what-you-need)
