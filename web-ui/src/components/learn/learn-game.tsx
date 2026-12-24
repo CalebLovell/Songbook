@@ -494,6 +494,9 @@ function RoundRail({
 
 				<ol
 					ref={list}
+					// biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, and before any answer nothing in it takes focus
+					tabIndex={0}
+					aria-label="This round"
 					className="relative -mx-page min-h-0 flex-1 divide-y overflow-y-auto"
 				>
 					{questions.map((question, position) => {

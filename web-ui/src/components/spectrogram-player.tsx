@@ -377,7 +377,8 @@ export function SpectrogramPlayer({
 	);
 }
 
-const MARK_ROW_REM = 1.375;
+// Each label is a 24px tap target around an 18px pill.
+const MARK_ROW_REM = 1.5;
 
 function ClipMarkLabel({
 	mark,
@@ -397,7 +398,7 @@ function ClipMarkLabel({
 			className={`absolute flex px-0.5 ${mark.labelSide === "left" ? "justify-start" : "justify-end"}`}
 			style={{
 				...edge,
-				top: `${0.25 + mark.row * MARK_ROW_REM}rem`,
+				top: `${0.0625 + mark.row * MARK_ROW_REM}rem`,
 				width: `${mark.labelReach * 100}%`,
 			}}
 		>
@@ -406,9 +407,13 @@ function ClipMarkLabel({
 				onClick={onPlay}
 				aria-label={`Play ${mark.comName} from ${spokenClock(mark.start)}`}
 				title={mark.comName}
-				className={`pointer-events-auto block min-w-0 max-w-full truncate rounded-full border px-1.5 font-medium text-[11px] leading-4 focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-1 ${mark.primary ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90" : "border-line bg-paper-raised/90 text-ink hover:bg-meadow"}`}
+				className="group pointer-events-auto flex h-6 min-w-6 max-w-full items-center focus-visible:outline-none"
 			>
-				{mark.comName}
+				<span
+					className={`block min-w-0 truncate rounded-full border px-1.5 font-medium text-[11px] leading-4 group-focus-visible:outline-2 group-focus-visible:outline-focus-ring group-focus-visible:outline-offset-1 ${mark.primary ? "border-primary bg-primary text-primary-foreground group-hover:bg-primary/90" : "border-line bg-paper-raised/90 text-ink group-hover:bg-meadow"}`}
+				>
+					{mark.comName}
+				</span>
 			</button>
 		</div>
 	);
