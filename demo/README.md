@@ -23,8 +23,13 @@ docker build -f demo/Dockerfile -t songbook-demo . # or the container, from a cl
 ## Hosting
 
 songbookbirds.com runs on Railway, which builds `demo/Dockerfile` from this
-repository (`demo/railway.json`) and redeploys when the demo or the web UI
-changes. Each build starts the data afresh from that day.
+repository. The service's settings there:
+
+- Variable `RAILWAY_DOCKERFILE_PATH=demo/Dockerfile`
+- Healthcheck path `/today`
+- Watch paths `/demo/**`, `/web-ui/**`, `/station/dev/**`, `/station/model/**`
+
+Each build starts the data afresh from that day.
 
 Rebuild after `clips.json` changes, or before the data runs out (400 days).
 
@@ -39,5 +44,5 @@ Rebuild after `clips.json` changes, or before the data runs out (400 days).
 | `songbook.conf` | The demo station's name and location |
 | `dev.mjs` | Runs the web UI's dev server in demo mode (`SONGBOOK_DEMO=1`) |
 | `package.mjs` | Builds `.dist/`: the production web UI and the data |
-| `Dockerfile`, `railway.json` | The container, and how Railway builds it |
+| `Dockerfile` | The container Railway builds and runs |
 | `.data/`, `.cache/`, `.dist/` | Generated, not committed |
