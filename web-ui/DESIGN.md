@@ -186,20 +186,15 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   while on (`aria-pressed`). Making play an outline toggle to match was considered and declined.
 - **Input**: focus is shown by a `--focus-ring` border, not the outline. Fields and checkboxes keep the
   site's light borders even though they fall short of 3:1 (WCAG 1.4.11): a darker line was tried and looked wrong.
-  The sign-in password has an eye button inside its right edge that shows or hides it;
-  submitting hides it again.
 - **Nav rows**: active is marked by fill alone (a step deeper than the meadow
-  hover), never bolder text. Gated pages stay listed with a lock icon.
+  hover), never bolder text.
 - **Sidebar**: logo, then site search (species, pages, filtered detections;
   `/` to focus), then two nav sections: Explore (Today, Timeline, All Birds, Detections,
-  Learn) for everyone, and Manage (Review, Station, Species Filter, Settings) right below it only
-  when signed in. Nothing else sits low in the sidebar except the foot: account card, theme switcher, then a full-bleed status bar under a hairline, in the sidebar and the phone drawer alike (the slot under the wordmark belongs to the site name). The bar shows station status on the left (a moss dot that pings while listening, a still grey dot when Offline or Unknown; signed in, it links to Station) and `Songbook <version>` on the right, linking to the GitHub repo; the version is the release tag baked in at build time (`VITE_SONGBOOK_VERSION`), so dev builds show just Songbook. It is the only place status shows; Live's Now header carries none. The foot keeps a fixed 1rem gap on every width, like the nav rows above it; `--page-gap` halving on phones is for page cards, not the drawer.
-- **Account card**: the sidebar's last item, never a nav row. One line of bold title and
-  one muted line beside a 36px round icon well, then a 34px borderless icon action:
-  sign out when signed in, a link to `/sign-in?next=` when not, a chevron to `/sign-in` when
-  the Pi has no usable password. On the public demo, the muted line links to
-  the clip recordists' credits and the action to the waitlist. Both lines truncate; they never wrap. `/sign-in` is only the
-  form; signing out lives on the card. Nothing in the app is centered on the page.
+  Learn) and Manage (Review, Station, Species Filter, Settings) right below it. Nothing else sits low in the sidebar except the foot: theme switcher, then a full-bleed status bar under a hairline, in the sidebar and the phone drawer alike (the slot under the wordmark belongs to the site name). The bar shows station status on the left (a moss dot that pings while listening, a still grey dot when Offline or Unknown; it links to Station) and `Songbook <version>` on the right, linking to the GitHub repo; the version is the release tag baked in at build time (`VITE_SONGBOOK_VERSION`), so dev builds show just Songbook. It is the only place status shows; Live's Now header carries none. The foot keeps a fixed 1rem gap on every width, like the nav rows above it; `--page-gap` halving on phones is for page cards, not the drawer.
+- **Demo card**: only on the public demo, above the theme switcher, never a nav row. One line of
+  bold title and one muted line, linking to the clip recordists' credits, beside a 36px round
+  icon well, then a 34px borderless icon action to the waitlist. Both lines truncate; they never wrap.
+- Nothing in the app is centered on the page.
 - **Descriptive copy**: titles, descriptions and body text say what a thing is, in a
   passive, general voice, never what to do there or how it came about ("The station has no
   name", not "Give the station a name"). Buttons carry the next step. Anything that needs
@@ -207,8 +202,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   plainly as possible, one per subject (a page's toolbar holds at most one). Page
   headers never carry an info icon. Outside a card header, an icon sits flush with the
   content's right edge, never in the gutter.
-- **Error and status copy**: short, generic and clear ("Incorrect password.", "Something went
-  wrong. Try again."), never chatty phrasing like "That password is not right". Public pages
+- **Error and status copy**: short, generic and clear ("Something went
+  wrong. Try again."), never chatty phrasing like "That didn't work". Pages
   never name Pi scripts, commands or logs; setup steps live in the README.
 - **Status pages** (`StatusPage`): a masthead, then one `PageStatus` card. Card titles
   stay generic ("Not found", "Error"), the body is one line that names what happened, and
@@ -218,10 +213,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   the closest page (`closestSitePage`) as its primary button when there is one.
 - **Empty states**: `EmptyNote`. The bird page's Best recording card instead keeps
   its plot: `QuietSpectrogram`, a faint noise floor with a muted icon and the message
-  centered, and no controls. It stays generic, never saying why a clip is missing,
-  except when a voice was heard in every clip a visitor could hear: then it says the
-  recordings were filtered, and an All Birds card swaps its Listen button for a muted
-  Filtered pill (`FilteredRecordingPill`) whose `Hint` says the same.
+  centered, and no controls. It stays generic, never saying why a clip is missing.
 - **Loading shells**: navigation is instant. Page data lives in React Query,
   never in loader promises: a loader only calls `prefetchInBrowser`, and each
   part that needs the data calls `useQuery` and renders its `…Skeleton` until
@@ -240,7 +232,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   Page queries spread `PAGE_QUERY`, or `FORM_QUERY` when a form seeds from the
   data once (no cached copy, so never an old revision). Neither refetches on
   focus. Data refreshes on navigation, after a change (`invalidateQueries`), and
-  on sign-in changes (`refreshAllData`). Pull to refresh clears the cache
+  when the station's name or artwork changes (`refreshAllData`). Pull to refresh clears the cache
   instead (`reloadAllData`), so every card shows its skeleton while it
   reloads, even when nothing changed. Loaders still `await`
   what `head` or `notFound` needs.
@@ -355,8 +347,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   once the toolbar stacks, that search row sits directly on the table with any
   other rows (date range, list tools stretched full width) above it. The
   binomial stacks under the common name, and the header strip holds only "Select
-  all" and, on the right, the total or the status tip, so signed-out visitors get
-  no strip at all. 36rem and 54rem each
+  all" and, on the right, the total or the status tip. 36rem and 54rem each
   bring columns back. Rows never scroll sideways: names truncate so the last
   column always sits inside the card. Only
   the selection column (2.5rem) and the last column are pinned; the rest share
@@ -371,8 +362,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   flips that whole range back. A row with a checkbox carries no links: a click
   anywhere on it, shift-click included, acts as a click on its box, except on its
   own buttons or while dragging to select text (`selectableRowProps`). Names and
-  dates there are plain text, not moss. Signed-out visitors get
-  neither checkboxes nor a Recording column, and their rows keep the links. On Detections
+  dates there are plain text, not moss. On Detections
   the Recording column holds Listen and, 8px (`gap-2`) to its right, an outline icon button
   that downloads that clip, named `<species> <date> <time>` (`clipDownloadName`) rather
   than BirdNET's file name. A skip link passes the rows to the
@@ -504,7 +494,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
 ## Behaviour
 
 - **Navigation never waits on the server.** `beforeLoad` uses the browser's last
-  unlock answer and refreshes it behind the click (`lib/unlock-status.ts`).
+  copy of the station's name and artwork and refreshes it behind the click (`lib/site-info.ts`).
 - **The URL holds the view**: search, sort, page, period, date. Typed filters
   debounce into it. The search parser is JSON, so any schema that can receive a
   numeric-looking string coerces it (`z.coerce.string()`). A page past the last
@@ -621,16 +611,16 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   A guess is spoken and leaves its choice focusable (`aria-disabled`); focus then
   follows the round: Next after a right answer, the clip after Next, the results at
   the end.
-- **Settings** (`/settings`, signed in) is one card with one Save: Show birds as, then Rare
+- **Settings** (`/settings`) is one card with one Save: Show birds as, then Rare
   and the other Highlights thresholds. Nothing in it
   restarts anything. Reset settings sits in the card's footer, asks first, and returns
   every value to its default; Save and Reset show as disabled when there is nothing to do. Artwork picks illustrations or photos for the whole
   station; `SpeciesImage` applies it, so data keeps naming the painting and no page
   has to know.
-- **Painting requests**: signed in, a bird page for a species without a painting
+- **Painting requests**: a bird page for a species without a painting
   (never a sound class) shows Request painting beside its eBird link. The station
   posts the bird, its station name and release to the maintainer's Google Form
-  (`lib/painting-requests.server.ts`), which needs no sign-in, so no secret ships to
+  (`lib/painting-requests.server.ts`), which needs no account, so no secret ships to
   stations. Duplicates are left in: they count as votes. The button reads
   Requested once sent, until the page reloads. Asking for all of them at once is
   kept out of the way, on the Station page's last card, Paintings: its figure is how
@@ -641,7 +631,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
 - **Station or Settings**: split by subject, not by "status vs config". Station is the
   station itself: its readings, its setup (name, location), how it listens (Detection), its
   upkeep (updates, backups and restores). Settings is how the site shows and judges birds,
-  for the owner and visitors. Nothing on Settings restarts BirdNET or affects whether the
+  for everyone. Nothing on Settings restarts BirdNET or affects whether the
   station works, and Settings never repeats a Station reading. A setting finds its page by
   what it is about: if it changes what the station hears or keeps, it is Station; if it changes
   what people see, it is Settings. Exporting detections is neither: it is the Download button on
@@ -658,7 +648,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   the config file, and the Species filter page's Always detect is the per-species override.
   A config value outside a card's range shows as that field's default instead of failing
   the page; the file keeps it until the card is saved.
-- **Station** (`/station`, signed in; code and checks still say health) shows no birds and no detection counts, except the Paintings card's count of
+- **Station** (`/station`; code and checks still say health) shows no birds and no detection counts, except the Paintings card's count of
   unpainted birds. The page has no summary of its own: one
   standard card per check, in a fixed order (Name, Location, Audio input, Power supply,
   BirdNET model, Storage, Updates, Backups), then Paintings. Cards carry no status pills: state shows in
@@ -733,21 +723,24 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   not sure is in doubt itself: its All Birds card takes the warning line as its
   border and as faint 135° hatching (sand 14%, 12px apart) over the card's own gradient, with the `?`
   chip top right. One confirmed or unreviewed detection clears it.
-- **The gate is on the server.** Route checks only decide what renders; every gated
-  server function chains `requireUnlocked`. Any failure to read auth means locked,
-  never open.
+- **No sign-in, home network only.** Everyone who can open a station can do everything, so it
+  refuses visits from the internet (`localOnly` in `start.ts`, `lib/visit-source.server.ts`): any
+  proxy header, a public name in `Host` (which also stops another site from pointing its name at
+  the station), or a client address outside the station's own networks. Nothing turns this off
+  on a station. The public demo skips it and refuses every change instead.
+- **Other websites can't command a station.** Server functions, and API routes that change
+  something, check that the request came from the station's own pages (`csrf` in `start.ts`).
 - **Zod checks every input.** Search params and server function inputs are Zod
   schemas, never hand-written checks. A bad search param falls back with `.catch()`
   rather than failing the page; shared params live in `lib/search-schema.ts`.
-- **Clips can carry voices.** Signed out, only each species' best recording plays,
-  enforced in `/api/audio`. Audio responses are `private, no-cache`, and fetched
-  clips are forgotten on sign-out.
-- **Public reads never carry `Lat` or `Lon`**: the coordinates are the owner's home.
-- **Passwords**: there is no default. The file is written temp-then-rename at 0600,
-  the CLI reads stdin and never argv, and an unreadable file is an error, not "unset".
+- **Clips can carry voices.** The analyzer drops audio when it hears a person, before a clip is
+  saved (Privacy threshold), but a faint voice can get through. Audio responses are
+  `private, no-cache`.
+- **Detection reads never carry `Lat` or `Lon`**: the coordinates are the owner's home, and
+  shared images and the public demo are made from the same reads.
 - **Backups** carry the database, the settings cards that describe the data, species
   lists and optionally clips, as a tar whose last entry holds every file's checksum,
-  so a cut-off download fails the check. Passwords, the Updates card and the config-only audio,
+  so a cut-off download fails the check. The Updates card and the config-only audio,
   recording, storage and `SF_THRESH` values never travel: they belong to the machine or stay at install defaults. Add to `backupSettingsSchema` only
   what a new station should inherit.
 - **Restores** never touch live data until a backup has passed every check and the
@@ -756,9 +749,6 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   safety copy is written first; a failure rolls back from it, and it stays until the
   owner undoes or deletes it, which a further restore waits on. Work files live in
   `Songbook-data` beside `Extracted`, so clips move by rename, on the same disk.
-- **Client addresses** come from proxy headers only under `WEB_UI_TRUSTED_PROXY`, and
-  then only `CF-Connecting-IP` or the last `X-Forwarded-For` hop. Only off-LAN
-  failures feed the global throttle, so a remote attacker can't lock the owner out.
 - **`birdnet.conf`**: write through a temp file beside the real file, which keeps the
   symlink a symlink. Leave every other line untouched and append a missing key.
 - **`systemctl`**: service names are validated against the known cards and its output

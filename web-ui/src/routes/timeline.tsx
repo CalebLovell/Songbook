@@ -271,13 +271,13 @@ function TimelineHeader({
 }) {
 	const body = data?.body.kind === "rows" ? data.body : null;
 	const toolbarData = data ?? staleData;
-	const { auth } = useRouteContext({ from: "__root__" });
+	const { site } = useRouteContext({ from: "__root__" });
 
 	const shareInput: ShareImageInput | null =
 		body && body.rows.length > 0
 			? {
 					heading: headerLines(period, anchor),
-					stationName: auth.siteName,
+					stationName: site.siteName,
 					...timelineTotals(body.rows),
 					birds: body.rows.map((row) => ({
 						comName: row.comName,

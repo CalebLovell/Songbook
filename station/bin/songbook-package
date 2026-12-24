@@ -3,8 +3,8 @@
 #
 #   songbook-package vX.Y.Z
 #
-# Writes dist/songbook-web-vX.Y.Z.tar.gz (one folder holding the web UI build, voice-check/ and
-# VERSION) and dist/release.json (version, commit, bundle, sha256), which the updater reads.
+# Writes dist/songbook-web-vX.Y.Z.tar.gz (one folder holding the web UI build and VERSION)
+# and dist/release.json (version, commit, bundle, sha256), which the updater reads.
 # The commit is $GITHUB_SHA, else `git rev-parse HEAD`.
 #
 # Override (tests): SONGBOOK_PACKAGE_SKIP_BUILD=1 packages the existing web-ui/.output as it is.
@@ -39,10 +39,7 @@ if [[ ${SONGBOOK_PACKAGE_SKIP_BUILD:-0} != 1 ]]; then
         VITE_SONGBOOK_VERSION=$TAG npm run build
     )
 fi
-for f in server/index.mjs cli/set-password.mjs; do
-    [[ -f $BUILD/$f ]] || die "the web UI build has no $f (looked in $BUILD)"
-done
-[[ -d $WEB_UI/voice-check ]] || die "$WEB_UI/voice-check is missing"
+[[ -f $BUILD/server/index.mjs ]] || die "the web UI build has no server/index.mjs (looked in $BUILD)"
 
 COMMIT=${GITHUB_SHA:-$(git rev-parse HEAD)}
 [[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || die "commit '$COMMIT' isn't a full SHA"
@@ -51,8 +48,6 @@ STAGE=$(mktemp -d)
 trap 'rm -rf -- "$STAGE"' EXIT
 mkdir -p "$STAGE/$NAME"
 cp -a "$BUILD/." "$STAGE/$NAME/"
-cp -a "$WEB_UI/voice-check" "$STAGE/$NAME/voice-check"
-find "$STAGE/$NAME/voice-check" -name __pycache__ -type d -prune -exec rm -rf {} +
 printf '%s\n' "$TAG" >"$STAGE/$NAME/VERSION"
 
 # semantic-release uploads everything in dist/, so it holds only this release's two files.

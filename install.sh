@@ -9,7 +9,7 @@
 # Environment:
 #   SONGBOOK_REPO  GitHub owner/name to install from (default CalebLovell/Songbook)
 #   SONGBOOK_REF   branch, tag or full commit SHA (default: the latest release, else main)
-#   SONGBOOK_CI=1  automated test run: skip the hostname, Wi-Fi, password and reboot steps
+#   SONGBOOK_CI=1  automated test run: skip the hostname, Wi-Fi and reboot steps
 set -Eeuo pipefail
 
 REPO=${SONGBOOK_REPO:-CalebLovell/Songbook}
@@ -429,7 +429,6 @@ web_ui_from_source() {
     rm -rf -- "$dest"
     mkdir -p "$dest"
     cp -a "$SRC/web-ui/.output/." "$dest/"
-    cp -a "$SRC/web-ui/voice-check" "$dest/voice-check"
     echo "$version" >"$dest/VERSION"
     activate_web_ui "$version" "$commit"
 }
@@ -447,23 +446,6 @@ web_ui() {
 }
 
 # 13 --------------------------------------------------------------------------------------------
-password() {
-    step "Web UI password"
-    local tries
-    if { : </dev/tty; } 2>/dev/null; then
-        for tries in 1 2 3; do
-            if "$SRC/station/bin/songbook-password"; then
-                return
-            fi
-            ((tries < 3)) && info "Let's try that again."
-        done
-        info "No password set. Set it later with: $SRC/station/bin/songbook-password"
-    else
-        info "No terminal attached. Set the password later with: $SRC/station/bin/songbook-password"
-    fi
-}
-
-# 14 --------------------------------------------------------------------------------------------
 finish() {
     step "Done"
     local name ip place
@@ -512,11 +494,6 @@ main() {
     services
     node_runtime
     web_ui
-    if ci; then
-        info "SONGBOOK_CI=1: skipping the password prompt"
-    else
-        password
-    fi
     finish
 }
 

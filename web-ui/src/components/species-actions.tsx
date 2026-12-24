@@ -1,14 +1,12 @@
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { FilteredRecordingPill } from "~/components/filtered-recording-pill.tsx";
 import { RecordingButton } from "~/components/recording-button.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import type { SpeciesLink } from "~/lib/species-link.ts";
 
 type SpeciesActionsProps = {
 	audioUrl?: string | null;
-	voiceFiltered?: boolean;
 	speciesLink: SpeciesLink | null;
 	comName: string;
 	size?: "compact" | "sm";
@@ -23,7 +21,6 @@ export const SPECIES_ACTION_BUTTON = {
 
 function SpeciesActions({
 	audioUrl,
-	voiceFiltered = false,
 	speciesLink,
 	comName,
 	size = "compact",
@@ -39,17 +36,13 @@ function SpeciesActions({
 					: "relative z-10 flex flex-wrap items-center gap-2"
 			}
 		>
-			{audioUrl === null && voiceFiltered ? (
-				<FilteredRecordingPill />
-			) : (
-				audioUrl !== undefined && (
-					<RecordingButton
-						audioUrl={audioUrl}
-						speciesName={comName}
-						variant="default"
-						{...sizing}
-					/>
-				)
+			{audioUrl !== undefined && (
+				<RecordingButton
+					audioUrl={audioUrl}
+					speciesName={comName}
+					variant="default"
+					{...sizing}
+				/>
 			)}
 			{speciesLink && (
 				<Button variant="outline" {...sizing} icon={ExternalLink} asChild>

@@ -23,7 +23,6 @@ const env = {
 	SONGBOOK_DEMO: "1",
 	SONGBOOK_DATA_DIR: data,
 	SONGBOOK_CONF: path.join(data, "songbook.conf"),
-	SONGBOOK_AUTH_CONF: path.join(data, "auth.conf"),
 	SONGBOOK_MODEL_DIR: path.join(root, "station", "model"),
 	SONGBOOK_SKIP_SYSTEM_ACTIONS: "1",
 };

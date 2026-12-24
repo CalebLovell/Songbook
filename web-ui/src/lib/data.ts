@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireUnlocked } from "./auth.ts";
 import { stationDataPaths } from "./data-backup.server.ts";
 import {
 	applyStagedRestore,
@@ -19,17 +18,14 @@ function withUserMessage<T>(work: () => Promise<T>, fallback: string) {
 	});
 }
 
-export const getDataSummaryFn = createServerFn({ method: "GET" })
-	.middleware([requireUnlocked])
-	.handler(() =>
-		withUserMessage(
-			() => readDataSummary(stationDataPaths()),
-			"The station's data couldn't be read.",
-		),
-	);
+export const getDataSummaryFn = createServerFn({ method: "GET" }).handler(() =>
+	withUserMessage(
+		() => readDataSummary(stationDataPaths()),
+		"The station's data couldn't be read.",
+	),
+);
 
 export const applyRestoreFn = createServerFn({ method: "POST" })
-	.middleware([requireUnlocked])
 	.validator(z.object({ id: z.uuid() }))
 	.handler(({ data }) =>
 		withUserMessage(
@@ -38,29 +34,25 @@ export const applyRestoreFn = createServerFn({ method: "POST" })
 		),
 	);
 
-export const undoRestoreFn = createServerFn({ method: "POST" })
-	.middleware([requireUnlocked])
-	.handler(() =>
-		withUserMessage(
-			() => undoLastRestore(stationDataPaths()),
-			"The undo didn't finish. The safety copy was kept.",
-		),
-	);
+export const undoRestoreFn = createServerFn({ method: "POST" }).handler(() =>
+	withUserMessage(
+		() => undoLastRestore(stationDataPaths()),
+		"The undo didn't finish. The safety copy was kept.",
+	),
+);
 
-export const deleteSafetyCopyFn = createServerFn({ method: "POST" })
-	.middleware([requireUnlocked])
-	.handler(() =>
+export const deleteSafetyCopyFn = createServerFn({ method: "POST" }).handler(
+	() =>
 		withUserMessage(
 			() => deleteSafetyCopy(stationDataPaths()),
 			"The safety copy couldn't be deleted.",
 		),
-	);
+);
 
-export const discardStagedBackupFn = createServerFn({ method: "POST" })
-	.middleware([requireUnlocked])
-	.handler(() =>
+export const discardStagedBackupFn = createServerFn({ method: "POST" }).handler(
+	() =>
 		withUserMessage(
 			() => discardStagedBackup(stationDataPaths()),
 			"The uploaded backup couldn't be discarded.",
 		),
-	);
+);

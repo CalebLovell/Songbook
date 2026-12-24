@@ -28,10 +28,6 @@ export function fetchAudioBlob(audioUrl: string): Promise<Blob> {
 	return pending;
 }
 
-export function forgetFetchedClips() {
-	clipCache.clear();
-}
-
 let playingClip: HTMLAudioElement | null = null;
 
 // iOS Safari only lets an element start sound inside a tap, and a slow clip arrives

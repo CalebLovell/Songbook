@@ -1,4 +1,4 @@
-import { Link, useRouteContext, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -11,8 +11,7 @@ import { returnFocusTo } from "~/lib/use-return-focus.ts";
 
 export function MobileNav() {
 	const [isOpen, setIsOpen] = useState(false);
-	const { auth } = useRouteContext({ from: "__root__" });
-	const healthMark = useHealthMark(auth.unlocked);
+	const healthMark = useHealthMark();
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
 	});

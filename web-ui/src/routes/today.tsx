@@ -126,10 +126,10 @@ function Today() {
 	const nothingHeard = hours
 		? hours.every((count) => count === 0)
 		: snapshot?.visits.length === 0;
-	const { auth } = useRouteContext({ from: "__root__" });
+	const { site } = useRouteContext({ from: "__root__" });
 	const shareInput = useMemo(
-		() => todayShareInput(snapshot, loadedDay, auth.siteName),
-		[snapshot, loadedDay, auth.siteName],
+		() => todayShareInput(snapshot, loadedDay, site.siteName),
+		[snapshot, loadedDay, site.siteName],
 	);
 
 	return (

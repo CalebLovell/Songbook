@@ -470,7 +470,6 @@ function SpeciesCard({ card }: { card: LifeListCard }) {
 				</div>
 				<SpeciesActions
 					audioUrl={card.audioUrl}
-					voiceFiltered={card.voiceFiltered}
 					speciesLink={card.speciesLink}
 					comName={card.comName}
 				/>

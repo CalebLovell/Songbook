@@ -10,9 +10,8 @@ The installer in step 5 (`install.sh`) needs a 64-bit OS with Python 3.11 or new
 
 ## Rules
 
-- **The person types every secret.** Wi-Fi password, their computer's sudo password and the web UI
-  password are typed by them, at a prompt in a terminal they can see. Never ask for a secret in chat,
-  put one in a command line, or type one yourself.
+- **The person types every secret.** Their Wi-Fi password and their computer's sudo password are
+  typed by them, at a prompt in a terminal they can see. Never ask for a secret in chat, put one in a command line, or type one yourself.
 - **The person handles the hardware.** Assembling, moving the card, plugging in and powering on.
   Tell them exactly what to do, then wait for them to say it's done.
 - **Confirm before erasing.** Show the card you found (name, size, contents) and get a yes before
@@ -94,15 +93,11 @@ ssh <user>@<hostname>.local 'uname -m; grep VERSION_CODENAME /etc/os-release; su
 
 ## 5. Install
 
-Run this **in a terminal the person can type into**, because it asks them for the web UI password:
+Run this:
 
 ```bash
 ssh -t <user>@<hostname>.local 'curl -fsSL https://raw.githubusercontent.com/CalebLovell/Songbook/main/install.sh | bash'
 ```
-
-Tell the person that near the end it asks for a password for the web UI's Station, Settings,
-Review and Species Filter pages, twice, that the prompt shows nothing as they type, and to check
-Caps Lock.
 
 The installer puts the code in `~/songbook` (with its Python environment in `~/songbook/.venv`),
 with the BirdNET+ V3.0 model in `~/songbook/station/model`, writes the settings to
@@ -121,13 +116,11 @@ saying what to fix; fix that and run the same command again.
 Wait for SSH again (step 3, with `<station>` in place of `<hostname>`), then give the services a minute:
 
 ```bash
-ssh <user>@<station>.local 'systemctl is-active songbook songbook-web; systemctl is-enabled songbook-update.timer; systemctl --failed --no-legend; test -f /etc/songbook/web-ui/auth.conf && echo password-set; grep -E "^(LATITUDE|LONGITUDE|SITE_NAME)=" /etc/songbook/songbook.conf; hostname -I'
+ssh <user>@<station>.local 'systemctl is-active songbook songbook-web; systemctl is-enabled songbook-update.timer; systemctl --failed --no-legend; grep -E "^(LATITUDE|LONGITUDE|SITE_NAME)=" /etc/songbook/songbook.conf; hostname -I'
 ```
 
 **Success:**
 - Two `active` lines, `enabled`, and no failed units.
-- `password-set`. If it's missing, see [The password was never asked
-  for](#the-password-was-never-asked-for).
 - A latitude and longitude that are not both 0.
 - The Pi's IP address, which you give the person along with the `.local` address.
 
@@ -160,9 +153,11 @@ Tell the person:
   `http://`.
 - On Android, use the IP address: Android often can't open `.local` names. On any phone, **Add to
   Home Screen** opens the station like an app.
-- Sign in and open **Station**. Every card should be plain, or yellow only for the default name
+- Open **Station**. Every card should be plain, or yellow only for the default name
   "Songbook Station", which they can change. **Audio input** should name the microphone and say
   it is hearing sound.
+- There is no password: anyone on their Wi-Fi can open the station and change it. It refuses visits
+  from the internet.
 - Check **Location** is right, since it decides which birds are expected.
 - A small Wi-Fi screen that shows today's birds is an optional extra: see
   [DISPLAYS.md](DISPLAYS.md). You can set one up with them using
@@ -188,9 +183,7 @@ ssh <user>@<station>.local 'sqlite3 ~/songbook-data/songbook.db "select Com_Name
 
 ### The station drops off the network now and then
 
-SSH and pings work only some of the time, or the public site shows Cloudflare 530 errors while
-`journalctl -u cloudflared` logs "no recent network activity". The Wi-Fi signal is weak where
-the Pi sits. Check it on the Pi:
+SSH and pings work only some of the time. The Wi-Fi signal is weak where the Pi sits. Check it on the Pi:
 
 ```bash
 nmcli -f IN-USE,CHAN,SIGNAL dev wifi list   # the * line; under about 50 is weak
@@ -215,20 +208,11 @@ A powerline adapter (a plug-in box with power, house and Ethernet lights and no 
 works as a pair, one by the router and one by the Pi, both in wall outlets rather than power
 strips.
 
-### The password was never asked for
+### The page says the station only opens on its own network
 
-The installer said "No terminal attached" or "No password set" at the "Web UI password" step
-(usually because `ssh` ran without `-t`). Have the person set it in a terminal they can type into:
-
-```bash
-ssh -t <user>@<station>.local '~/songbook/station/bin/songbook-password'
-```
-
-### The person can't sign in
-
-The web UI logs each wrong password: `journalctl -u songbook-web | grep "failed unlock"`. It
-reads the password file on every attempt, so a restart never helps. Have them set it again as
-above. After 20 wrong tries, sign-in makes them wait 30 seconds, doubling each time.
+The request came through a tunnel, a reverse proxy or a forwarded port, from an address outside the
+network, or by a public web address. Open the station from the same network, at
+`http://<station>.local` or the Pi's IP address.
 
 ### The browser can't find the station
 

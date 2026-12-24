@@ -13,7 +13,6 @@ import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SpeciesFilterRouteImport } from './routes/species-filter'
 import { Route as StationRouteImport } from './routes/station'
 import { Route as TimelineRouteImport } from './routes/timeline'
@@ -54,11 +53,6 @@ const ReviewRoute = ReviewRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignInRoute = SignInRouteImport.update({
-  id: '/sign-in',
-  path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SpeciesFilterRoute = SpeciesFilterRouteImport.update({
@@ -125,7 +119,6 @@ export interface FileRoutesByFullPath {
   '/live': typeof LiveRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
-  '/sign-in': typeof SignInRoute
   '/species-filter': typeof SpeciesFilterRoute
   '/station': typeof StationRoute
   '/timeline': typeof TimelineRoute
@@ -145,7 +138,6 @@ export interface FileRoutesByTo {
   '/live': typeof LiveRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
-  '/sign-in': typeof SignInRoute
   '/species-filter': typeof SpeciesFilterRoute
   '/station': typeof StationRoute
   '/timeline': typeof TimelineRoute
@@ -166,7 +158,6 @@ export interface FileRoutesById {
   '/live': typeof LiveRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
-  '/sign-in': typeof SignInRoute
   '/species-filter': typeof SpeciesFilterRoute
   '/station': typeof StationRoute
   '/timeline': typeof TimelineRoute
@@ -188,7 +179,6 @@ export interface FileRouteTypes {
     | '/live'
     | '/review'
     | '/settings'
-    | '/sign-in'
     | '/species-filter'
     | '/station'
     | '/timeline'
@@ -208,7 +198,6 @@ export interface FileRouteTypes {
     | '/live'
     | '/review'
     | '/settings'
-    | '/sign-in'
     | '/species-filter'
     | '/station'
     | '/timeline'
@@ -228,7 +217,6 @@ export interface FileRouteTypes {
     | '/live'
     | '/review'
     | '/settings'
-    | '/sign-in'
     | '/species-filter'
     | '/station'
     | '/timeline'
@@ -249,7 +237,6 @@ export interface RootRouteChildren {
   LiveRoute: typeof LiveRoute
   ReviewRoute: typeof ReviewRoute
   SettingsRoute: typeof SettingsRoute
-  SignInRoute: typeof SignInRoute
   SpeciesFilterRoute: typeof SpeciesFilterRoute
   StationRoute: typeof StationRoute
   TimelineRoute: typeof TimelineRoute
@@ -305,13 +292,6 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in': {
-      id: '/sign-in'
-      path: '/sign-in'
-      fullPath: '/sign-in'
-      preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/species-filter': {
@@ -401,7 +381,6 @@ const rootRouteChildren: RootRouteChildren = {
   LiveRoute: LiveRoute,
   ReviewRoute: ReviewRoute,
   SettingsRoute: SettingsRoute,
-  SignInRoute: SignInRoute,
   SpeciesFilterRoute: SpeciesFilterRoute,
   StationRoute: StationRoute,
   TimelineRoute: TimelineRoute,

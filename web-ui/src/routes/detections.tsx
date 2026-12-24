@@ -33,7 +33,6 @@ import { pageHead } from "~/lib/link-preview.ts";
 import { plural } from "~/lib/number-format.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
 import { PAGE_QUERY, prefetchInBrowser } from "~/lib/query-client.ts";
-import { requireUnlocked } from "~/lib/require-unlocked.ts";
 import { useSkeletonMinimum } from "~/lib/use-skeleton-minimum.ts";
 
 const detectionsQuery = (data: DetectionWorkspaceSearch) =>
@@ -50,8 +49,6 @@ export const Route = createFileRoute("/detections")({
 			"Every detection this station has logged, searchable, with recordings.",
 		),
 	validateSearch: detectionWorkspaceSearchSchema,
-	beforeLoad: ({ context, location }) =>
-		requireUnlocked(context.auth, location),
 	loaderDeps: ({ search }) => search,
 	loader: ({ context, deps }) => {
 		prefetchInBrowser(context.queryClient, detectionsQuery(deps));
@@ -209,8 +206,6 @@ function Detections() {
 						onRowSelectionChange={
 							page ? setRowSelection : IGNORE_SELECTION_CHANGE
 						}
-						canDelete
-						canListen
 						onDeleteSelected={openDeleteDialog}
 					/>
 				</Card>

@@ -2,7 +2,6 @@ import { Readable } from "node:stream";
 import type { ReadableStream as NodeWebStream } from "node:stream/web";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { isSignedIn } from "~/lib/auth.server.ts";
 import { stationDataPaths } from "~/lib/data-backup.server.ts";
 import { RestoreRefused, stageBackup } from "~/lib/data-restore.server.ts";
 
@@ -14,7 +13,6 @@ export const Route = createFileRoute("/api/data/restore")({
 	server: {
 		handlers: {
 			POST: async ({ request }) => {
-				if (!(await isSignedIn())) return refused("Sign in to restore.", 401);
 				if (!request.body) return refused("Choose a backup file.", 400);
 				const length = Number(request.headers.get("content-length"));
 				const source = Readable.fromWeb(request.body as NodeWebStream);

@@ -96,15 +96,15 @@ Optional: a [small Wi-Fi screen](docs/DISPLAYS.md) shows today's birds around th
    curl -fsSL https://raw.githubusercontent.com/CalebLovell/Songbook/main/install.sh | bash
    ```
 
-   It asks for a password for the website, then restarts the Pi.
-4. After about 10 minutes, open `http://songbook.local` on the same Wi-Fi and sign in.
+   It restarts the Pi when it finishes.
+4. After about 10 minutes, open `http://songbook.local` on the same Wi-Fi.
 5. On **Station Health**, check the location, give the station a name, and make sure the
    microphone hears sound.
 
 ## Guides
 
 - [Setup guide](docs/SETUP_MANUAL.md): step by step from a blank card, for first-timers.
-- [Running a station](docs/SETUP_MANUAL.md#running-the-station): updates, backups and sharing.
+- [Running a station](docs/SETUP_MANUAL.md#running-the-station): updates, backups and who can open it.
 - [Displays](docs/DISPLAYS.md): an optional small Wi-Fi screen that shows today's birds.
 - [Setup with an AI assistant](docs/SETUP_AGENT.md): the setup written for a coding assistant.
 - [Display setup with an AI assistant](docs/DISPLAYS_AGENT.md): putting the firmware on a Wi-Fi

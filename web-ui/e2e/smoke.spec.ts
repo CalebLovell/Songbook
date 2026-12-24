@@ -1,7 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { DEV_PASSWORD } from "../src/lib/dev-password.ts";
-
 /**
  * Every page loads in a real browser: no error boundary, no uncaught
  * exception, no console error, and a heading on screen. Run it after
@@ -10,16 +8,17 @@ import { DEV_PASSWORD } from "../src/lib/dev-password.ts";
  * against an installed station instead of the dev server.
  */
 
-const PUBLIC_PAGES = ["/today", "/timeline", "/birds", "/learn"];
-const GATED_PAGES = [
+const PAGES = [
+	"/today",
+	"/timeline",
+	"/birds",
+	"/learn",
 	"/detections",
 	"/review",
 	"/settings",
 	"/species-filter",
 	"/station",
 ];
-// The dev server's own password; set SMOKE_PASSWORD to test any other station.
-const PASSWORD = process.env.SMOKE_PASSWORD ?? DEV_PASSWORD;
 
 function collectErrors(page: Page) {
 	const errors: string[] = [];
@@ -52,7 +51,7 @@ async function expectPageLoads(page: Page, path: string) {
 	expect(errors, `${path} errors`).toEqual([]);
 }
 
-for (const path of PUBLIC_PAGES) {
+for (const path of PAGES) {
 	test(`${path} loads`, async ({ page }) => {
 		await expectPageLoads(page, path);
 	});
@@ -77,24 +76,18 @@ test("an unknown address gets the not-found card", async ({ page }) => {
 	await expect(page.locator('[data-status-page="missing"]')).toBeVisible();
 });
 
-test.describe("gated pages", () => {
-	test("redirect to /sign-in while locked", async ({ page }) => {
-		for (const path of GATED_PAGES) {
-			await page.goto(path);
-			await expect(page).toHaveURL(/\/sign-in/);
-		}
+test("a visit forwarded from the internet is refused", async ({ request }) => {
+	const forwarded = await request.get("/today", {
+		headers: { "x-forwarded-for": "203.0.113.9" },
 	});
+	expect(forwarded.status()).toBe(403);
+	expect((await request.get("/today")).status()).toBe(200);
+});
 
-	test("load once unlocked", async ({ page }) => {
-		await page.goto("/sign-in");
-		// Typing before hydration leaves the form's state empty.
-		await page.waitForLoadState("networkidle");
-		await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-		await page.getByRole("button", { name: "Sign in", exact: true }).click();
-		await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
-
-		for (const path of GATED_PAGES) {
-			await expectPageLoads(page, path);
-		}
+test("another website can't upload a backup to restore", async ({ request }) => {
+	const response = await request.post("/api/data/restore", {
+		headers: { origin: "http://evil.example" },
+		data: "not a backup",
 	});
+	expect(response.status()).toBe(403);
 });

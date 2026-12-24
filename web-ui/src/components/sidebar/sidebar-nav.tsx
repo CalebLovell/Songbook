@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useId } from "react";
 
-import { AccountCard } from "~/components/sidebar/account-card.tsx";
+import { DemoCard } from "~/components/sidebar/demo-card.tsx";
 import { EXPLORE_LINKS } from "~/components/sidebar/explore-links.ts";
 import { SidebarStatusBar } from "~/components/sidebar/sidebar-status-bar.tsx";
 import { useTabLink } from "~/components/sidebar/tab-spots.ts";
@@ -40,12 +40,11 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 		onClick: onNavigate,
 	};
 
-	const { auth } = useRouteContext({ from: "__root__" });
+	const { site } = useRouteContext({ from: "__root__" });
 	const id = useId();
-	const healthMark = useHealthMark(auth.unlocked);
+	const healthMark = useHealthMark();
 	const { data: reviewCount } = useQuery({
 		...reviewCountQuery,
-		enabled: auth.unlocked,
 		refetchInterval: REVIEW_COUNT_INTERVAL_MS,
 	});
 
@@ -61,68 +60,66 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 				))}
 			</nav>
 
-			{auth.unlocked ? (
-				<nav
-					className="mt-3 flex flex-col gap-0.5"
-					aria-labelledby={`${id}-manage`}
+			<nav
+				className="mt-3 flex flex-col gap-0.5"
+				aria-labelledby={`${id}-manage`}
+			>
+				<SectionLabel id={`${id}-manage`}>Manage</SectionLabel>
+				<Link
+					to="/review"
+					search={{ page: 1 }}
+					activeOptions={{ includeSearch: false }}
+					{...linkProps}
 				>
-					<SectionLabel id={`${id}-manage`}>Manage</SectionLabel>
-					<Link
-						to="/review"
-						search={{ page: 1 }}
-						activeOptions={{ includeSearch: false }}
-						{...linkProps}
-					>
-						<NavIcon icon={SearchCheck} />
-						Verify Birds
-						{reviewCount ? (
-							<NavCount
-								className="ml-auto"
-								count={reviewCount}
-								label={`${reviewCount} ${plural(reviewCount, "bird")} to verify`}
-								tone="neutral"
-							/>
-						) : null}
-					</Link>
-					<Link
-						to="/detections"
-						search={{ page: 1, sort: "recorded", direction: "desc" }}
-						activeOptions={{ includeSearch: false }}
-						{...linkProps}
-					>
-						<NavIcon icon={AudioWaveform} />
-						All Detections
-					</Link>
-					<Link to="/station" {...linkProps}>
-						<NavIcon icon={RadioTower} />
-						Station Health
-						{healthMark ? (
-							<NavCount
-								className="ml-auto"
-								count={healthMark.count}
-								label={healthMark.label}
-								tone={healthMark.broken ? "broken" : "warning"}
-							/>
-						) : null}
-					</Link>
-					<Link
-						to="/species-filter"
-						search={{ page: 1, sort: "species", direction: "asc" }}
-						activeOptions={{ includeSearch: false }}
-						{...linkProps}
-					>
-						<NavIcon icon={SlidersHorizontal} />
-						Species Filter
-					</Link>
-					<Link to="/settings" {...linkProps}>
-						<NavIcon icon={Settings} />
-						Settings
-					</Link>
-				</nav>
-			) : null}
+					<NavIcon icon={SearchCheck} />
+					Verify Birds
+					{reviewCount ? (
+						<NavCount
+							className="ml-auto"
+							count={reviewCount}
+							label={`${reviewCount} ${plural(reviewCount, "bird")} to verify`}
+							tone="neutral"
+						/>
+					) : null}
+				</Link>
+				<Link
+					to="/detections"
+					search={{ page: 1, sort: "recorded", direction: "desc" }}
+					activeOptions={{ includeSearch: false }}
+					{...linkProps}
+				>
+					<NavIcon icon={AudioWaveform} />
+					All Detections
+				</Link>
+				<Link to="/station" {...linkProps}>
+					<NavIcon icon={RadioTower} />
+					Station Health
+					{healthMark ? (
+						<NavCount
+							className="ml-auto"
+							count={healthMark.count}
+							label={healthMark.label}
+							tone={healthMark.broken ? "broken" : "warning"}
+						/>
+					) : null}
+				</Link>
+				<Link
+					to="/species-filter"
+					search={{ page: 1, sort: "species", direction: "asc" }}
+					activeOptions={{ includeSearch: false }}
+					{...linkProps}
+				>
+					<NavIcon icon={SlidersHorizontal} />
+					Species Filter
+				</Link>
+				<Link to="/settings" {...linkProps}>
+					<NavIcon icon={Settings} />
+					Settings
+				</Link>
+			</nav>
 
 			<div className="mt-auto flex flex-col gap-4 pt-4">
-				<AccountCard onNavigate={onNavigate} />
+				{site.demo ? <DemoCard /> : null}
 				<ThemeSwitcher />
 				<SidebarStatusBar className="-mx-3 px-6" />
 			</div>

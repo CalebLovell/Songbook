@@ -27,7 +27,6 @@ On a station:
 | Code checkout and venv | `~/songbook`, `~/songbook/.venv` |
 | Models | `~/songbook/station/model/` (V3 classifier in git, checked by `station/bin/songbook-models`) |
 | Settings | `/etc/songbook/songbook.conf` (a real file owned by the station user) |
-| Web UI password | `/etc/songbook/web-ui/auth.conf` |
 | Data | `~/songbook-data`: `songbook.db`, `clips/By_Date/`, `lists/`, `backups/`, `incoming/` (tmpfs) |
 | Web UI and Node | `~/songbook-web/releases/<version>`, `~/songbook-web/current`, `/opt/songbook-node` |
 | Units | `songbook.service` (records and analyses), `songbook-web.service`, `songbook-update.timer` and the `songbook-update*.service`s, the `incoming` mount; sudoers `/etc/sudoers.d/songbook` |
@@ -37,6 +36,9 @@ On a station:
   unit or sudoers templates (`station/system/`) or where data lives must keep
   updating from the current release working and keep rollback working.
   Simulate the release → new-release update locally first.
+- The web UI has no sign-in, so it refuses visits from outside the station's network
+  (`web-ui/src/lib/visit-source.server.ts`). Stations updated from before that keep
+  `/etc/songbook/web-ui/auth.conf`: leave it, a rollback needs it.
 - Never move or put at risk `~/songbook-data` (`songbook.db`, clips, species
   lists) or `/etc/songbook/songbook.conf`.
 - `/etc/songbook/songbook.conf` is a plain file in a folder the station user
@@ -87,4 +89,4 @@ On a station:
   Linux: `fuser -k 5199/tcp`), then `preview_start`.
 - Dev mode reads the dev data folder `station/dev/data` (`songbook.db`, `clips/`),
   seeded by `npm run db:reset`, not the path in `.env.local`. Its config is
-  `web-ui/.dev/songbook.conf` and its password `songbook-dev-password`.
+  `web-ui/.dev/songbook.conf`.

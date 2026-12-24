@@ -5,8 +5,7 @@ import { db, openWritableDetectionsDb, sqlite } from "~/db/index.ts";
 import { type Detection, detections } from "~/db/schema.ts";
 import { clipsDir } from "~/lib/audio.server.ts";
 import { audioUrlFor } from "~/lib/audio.ts";
-import { requireUnlocked } from "~/lib/auth.ts";
-import { hearableClips } from "~/lib/clip-access.server.ts";
+import { bestRecordings } from "~/lib/best-recording.server.ts";
 import {
 	type DetectionClipIdentity,
 	removeClipFile,
@@ -87,7 +86,6 @@ function detectionOrder(
 }
 
 export const getDetectionsPage = createServerFn({ method: "GET" })
-	.middleware([requireUnlocked])
 	.validator(detectionWorkspaceSearchSchema)
 	.handler(async ({ data }): Promise<DetectionPage> => {
 		const filters = await detectionFilters(data);
@@ -212,7 +210,6 @@ async function deleteUnreferencedClips(
 }
 
 export const deleteDetections = createServerFn({ method: "POST" })
-	.middleware([requireUnlocked])
 	.validator(
 		z
 			.object({ rowIds: z.array(z.number()).max(10_000) })
@@ -242,7 +239,6 @@ export type LifeListCard = {
 	hourCounts: number[];
 	lastDetected: string;
 	audioUrl: string | null;
-	voiceFiltered: boolean;
 	unsure: boolean;
 	imageUrl: string | null;
 	speciesLink: SpeciesLink | null;
@@ -265,7 +261,7 @@ export const getLifeListCards = createServerFn({ method: "GET" }).handler(
 				sql`substr(${detections.Time}, 1, 2)`,
 			);
 
-		const { recordings: best, voiceFiltered } = await hearableClips();
+		const best = bestRecordings(sqlite, clipsDir());
 		const unsureCounts = unsureCountsBySpecies(sqlite);
 
 		const cards = new Map<string, LifeListCard>();
@@ -279,7 +275,6 @@ export const getLifeListCards = createServerFn({ method: "GET" }).handler(
 					hourCounts: new Array(24).fill(0),
 					lastDetected: "",
 					audioUrl: null,
-					voiceFiltered: false,
 					unsure: false,
 					imageUrl: illustrationUrlFor(group.sciName),
 					speciesLink: speciesLinkFor(group.sciName),
@@ -301,7 +296,6 @@ export const getLifeListCards = createServerFn({ method: "GET" }).handler(
 				audioUrl: clip
 					? audioUrlFor(clip.date, card.comName, clip.fileName)
 					: null,
-				voiceFiltered: voiceFiltered.has(card.comName),
 				unsure: unsureCounts.get(card.comName) === card.allTimeCount,
 			};
 		});

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useRouteContext } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -67,18 +67,12 @@ export function SiteSearch({ onNavigate }: { onNavigate?: () => void }) {
 	const [focused, setFocused] = useState(false);
 	const [active, setActive] = useState(0);
 	const { species, load } = useSearchSpecies();
-	const { auth } = useRouteContext({ from: "__root__" });
 	useSlashShortcut(input);
 
 	const results = useMemo<Result[]>(() => {
 		const trimmed = query.trim();
 		if (trimmed === "") return [];
-		const found = searchSite(
-			trimmed,
-			species,
-			auth.unlocked ? SITE_PAGES : SITE_PAGES.filter((page) => !page.gated),
-			auth.unlocked ? SETTINGS_INDEX : [],
-		);
+		const found = searchSite(trimmed, species, SITE_PAGES, SETTINGS_INDEX);
 		return [
 			...found.species.map((item) => ({
 				kind: "species" as const,
@@ -90,7 +84,7 @@ export function SiteSearch({ onNavigate }: { onNavigate?: () => void }) {
 				...match,
 			})),
 		];
-	}, [query, species, auth.unlocked]);
+	}, [query, species]);
 
 	const open = focused && results.length > 0;
 	useAnnounceChange(

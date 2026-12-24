@@ -41,6 +41,7 @@ data runs out (400 days).
 | --- | --- |
 | `build.py` | Builds `.data/`: `songbook.db`, `clips/pool/`, `songbook.conf` and `location_weeks.json` |
 | `clips.py` | Picks, downloads and cuts the clips; writes `clips.json` and `CREDITS.md` |
+| `voice-check/` | YAMNet, which `clips.py` uses to leave out clips with a voice in them |
 | `clips.json` | The recordings each species' clips come from |
 | `CREDITS.md` | Recordists and licences |
 | `songbook.conf` | The demo station's name and location |

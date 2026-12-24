@@ -13,8 +13,6 @@ const html = renderToStaticMarkup(
 		onSearchChange={() => {}}
 		rowSelection={{ "1": true }}
 		onRowSelectionChange={() => {}}
-		canDelete
-		canListen={false}
 		onDeleteSelected={() => {}}
 	/>,
 );
@@ -49,7 +47,7 @@ test("the footer stays on one line", () => {
 	assert.doesNotMatch(footer, /flex-wrap/);
 });
 
-test("signed in, rows carry no links", () => {
+test("names and dates carry no links", () => {
 	const row = {
 		rowId: 1,
 		Date: "2026-11-20",
@@ -59,22 +57,20 @@ test("signed in, rows carry no links", () => {
 		Confidence: 0.71,
 		File_Name: "hairy.mp3",
 	} as DetectionTableRow;
-	const signedIn = renderToStaticMarkup(
+	const table = renderToStaticMarkup(
 		<DetectionsTable
 			page={{ rows: [row], total: 1 }}
 			search={{ page: 1, sort: "recorded", direction: "desc" }}
 			onSearchChange={() => {}}
 			rowSelection={{}}
 			onRowSelectionChange={() => {}}
-			canDelete
-			canListen={false}
 			onDeleteSelected={() => {}}
 		/>,
 	);
-	const body = signedIn.match(/<tbody[\s\S]*<\/tbody>/)?.[0];
+	const body = table.match(/<tbody[\s\S]*<\/tbody>/)?.[0];
 	assert.ok(body);
 	assert.match(body, /Hairy Woodpecker/);
-	assert.doesNotMatch(body, /<a\s/);
+	assert.doesNotMatch(body, /href="\/(birds|timeline)/);
 });
 
 test("each recording can be downloaded under a readable name", () => {
@@ -94,8 +90,6 @@ test("each recording can be downloaded under a readable name", () => {
 			onSearchChange={() => {}}
 			rowSelection={{}}
 			onRowSelectionChange={() => {}}
-			canDelete
-			canListen
 			onDeleteSelected={() => {}}
 		/>,
 	);

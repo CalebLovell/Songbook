@@ -8,7 +8,7 @@ station/model) scans the recording in 3-second windows, and the windows where
 it hears that species most surely become detections, padded 1.5 s each side
 like a station's own clips. Any clip with a human voice in it
 is dropped: BirdNET's own human class must stay near zero, and YAMNet
-(web-ui/voice-check) must not hear speech louder than it hears birds. (YAMNet
+(demo/voice-check) must not hear speech louder than it hears birds. (YAMNet
 alone calls an owl's hoot speech, so it only gets a say when no bird
 outscores the voice.)
 
@@ -48,7 +48,7 @@ SOURCES = CACHE / 'sources'
 CLIPS = CACHE / 'clips'
 PINS = DEMO / 'clips.json'
 MODEL_DIR = ROOT / 'station' / 'model'
-VOICE_CHECK = ROOT / 'web-ui' / 'voice-check'
+VOICE_CHECK = DEMO / 'voice-check'
 
 API = 'https://api.inaturalist.org/v1/observations'
 USER_AGENT = 'songbook-demo-clips/1.0'

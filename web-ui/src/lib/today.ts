@@ -4,7 +4,6 @@ import { eq, sql } from "drizzle-orm";
 import { dataVersion, db } from "~/db/index.ts";
 import { detections } from "~/db/schema.ts";
 import { audioUrlFor } from "~/lib/audio.ts";
-import { canHearEveryClip } from "~/lib/clip-access.server.ts";
 import { illustrationUrlFor } from "~/lib/illustrations.ts";
 import { shareRead } from "~/lib/shared-read.ts";
 import { comNameToSlug } from "~/lib/species-slug.ts";
@@ -32,7 +31,7 @@ export type DayVisit = {
 	ageMs: number;
 	detections: number;
 	confidence: number | null;
-	audioUrl: string | null;
+	audioUrl: string;
 };
 
 export type TodaySnapshot = {
@@ -51,10 +50,7 @@ const detectionColumns = {
 	fileName: detections.File_Name,
 };
 
-async function visitsOn(
-	date: string,
-	withAudio: boolean,
-): Promise<Omit<DayVisit, "ageMs">[]> {
+async function visitsOn(date: string): Promise<Omit<DayVisit, "ageMs">[]> {
 	const rows = await db
 		.select(detectionColumns)
 		.from(detections)
@@ -79,20 +75,18 @@ async function visitsOn(
 			lastAt: last.detectedAt,
 			detections: visit.moments.length,
 			confidence: best.confidence,
-			audioUrl: withAudio
-				? audioUrlFor(best.date, best.comName, best.fileName)
-				: null,
+			audioUrl: audioUrlFor(best.date, best.comName, best.fileName),
 		};
 	});
 }
 
-async function loadNowData(withAudio: boolean) {
+async function loadNowData() {
 	const today = stationToday();
-	const heardToday = await visitsOn(today, withAudio);
+	const heardToday = await visitsOn(today);
 	if (heardToday.length > 0)
 		return { day: "today" as const, date: today, visits: heardToday };
 	const yesterday = addDays(today, -1);
-	const heardYesterday = await visitsOn(yesterday, withAudio);
+	const heardYesterday = await visitsOn(yesterday);
 	if (heardYesterday.length > 0)
 		return {
 			day: "yesterday" as const,
@@ -104,24 +98,15 @@ async function loadNowData(withAudio: boolean) {
 
 const NOW_DATA_MAX_AGE_MS = 60_000;
 
-const nowDataReads = new Map<boolean, () => ReturnType<typeof loadNowData>>();
-
-function readNowData(withAudio: boolean) {
-	let read = nowDataReads.get(withAudio);
-	if (!read) {
-		read = shareRead(() => loadNowData(withAudio), {
-			maxAgeMs: NOW_DATA_MAX_AGE_MS,
-			version: dataVersion,
-		});
-		nowDataReads.set(withAudio, read);
-	}
-	return read();
-}
+const readNowData = shareRead(loadNowData, {
+	maxAgeMs: NOW_DATA_MAX_AGE_MS,
+	version: dataVersion,
+});
 
 export const getTodaySnapshot = createServerFn({ method: "GET" }).handler(
 	async (): Promise<TodaySnapshot> => {
 		const generatedAtDate = new Date();
-		const { visits, ...rest } = await readNowData(await canHearEveryClip());
+		const { visits, ...rest } = await readNowData();
 		const ageOf = (timestamp: string) =>
 			generatedAtDate.getTime() - timestampToMillis(timestamp);
 

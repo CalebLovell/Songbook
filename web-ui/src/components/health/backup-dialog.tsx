@@ -50,8 +50,8 @@ function BackupDialog({ onClose }: { onClose: () => void }) {
 		<ModalDialog title="Backup" className="max-w-lg" onClose={onClose}>
 			<p className="m-0 text-muted-foreground text-sm leading-relaxed">
 				A copy of this station to keep somewhere safe, or to start a new station
-				from. Recording keeps running while it downloads. Your sign-in password
-				and audio input stay out, because they belong to the machine.
+				from. Recording keeps running while it downloads. The audio input stays
+				out, because it belongs to the machine.
 			</p>
 			<div className="flex flex-col gap-1.5">
 				<span className="font-semibold text-sm">What to include</span>

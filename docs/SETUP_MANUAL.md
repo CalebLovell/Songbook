@@ -71,9 +71,7 @@ curl -fsSL https://raw.githubusercontent.com/CalebLovell/Songbook/main/install.s
 
 1. Wait about 10 minutes. It installs Songbook and the BirdNET+ V3.0 model into `~/songbook`,
    and keeps your recordings and detections in `~/songbook-data`.
-2. When asked, choose a password for the Songbook website. Nothing shows as you type. Type it
-   twice.
-3. It prints the station's address and restarts the Pi. Note the address.
+2. It prints the station's address and restarts the Pi. Note the address.
 
 **You should see** `http://songbook.local`, or `http://songbook-2.local` if you already have a
 station.
@@ -82,11 +80,12 @@ station.
 
 1. Wait 2 minutes for the Pi to restart.
 2. In a browser, open the address from step 4. Type the `http://`.
-3. Sign in with your Songbook password and open **Station**.
+3. Open **Station**.
 4. Fix anything yellow or red. Each card says how. In particular:
    - **Location:** the installer guesses it from your internet connection. Press
      **Change location**, correct it if needed, and save. It decides which birds count.
-   - **Name:** press **Change name** and pick one. Visitors see it, so don't use your address.
+   - **Name:** press **Change name** and pick one. It shows on the pictures you share, so don't
+     use your address.
 
 **You should see** **Audio input** naming your microphone and "Hearing sound".
 
@@ -149,14 +148,9 @@ The line marked `*` is the Pi's connection. A signal under about 50 is weak. In 
 **Audio input says no microphone, or silence.** Unplug the microphone, plug it into another USB
 port, then press **Check again**.
 
-**The password doesn't work.** Set a new one. Log in to the Pi as in step 3 (using its new name)
-and run:
-
-```bash
-~/songbook/station/bin/songbook-password
-```
-
-After 20 wrong tries, sign-in makes you wait.
+**The page says the station only opens on its own network.** Open it from a device on the same
+Wi-Fi as the Pi, at `http://songbook.local` or the Pi's IP address. See
+[Who can open the station](#who-can-open-the-station).
 
 **No birds after a day.** Check **Station → Audio input**, then repeat step 6.
 
@@ -193,31 +187,14 @@ This removes the services, settings and website, and keeps your recordings, clip
 (`~/songbook-data`) and the code (`~/songbook`). Add `--purge-data` to delete those too; it asks
 before deleting.
 
-### Making a station public
+### Who can open the station
 
-> [!CAUTION]
-> **A public station is a public microphone.**
-> - Visitors can play one clip per species, real audio from wherever your mic is. Every other
->   recording needs sign-in.
-> - Each public clip is checked for a human voice first, but a faint voice can get through: in
->   testing the check caught every voice 10 dB quieter than the bird, about 60% at 20 dB quieter,
->   and few at 30 dB quieter. It listens only for voices.
-> - The recording filter drops audio when BirdNET hears a human sound among its top guesses.
->   **Privacy threshold** (**Station → BirdNET model → Tune detection**, 0–3) makes it stricter.
-> - Recording laws vary by place. Check yours. This is not legal advice.
-> - Public pages never show your coordinates, but they do show the station name.
+Anyone on your Wi-Fi. There is no password: they can play every recording, change settings, delete
+detections and shut down the Pi, so keep the station on a network of people you trust.
 
-The station serves port 80 on your network. To put it on the internet, run a tunnel or reverse
-proxy on the Pi itself, such as `cloudflared`, then let the web UI trust it:
+The station is not for the internet. It refuses visits that come through a tunnel, a reverse proxy
+or a forwarded router port, and visits to a public web address that points at it.
 
-```bash
-sudo systemctl edit songbook-web.service
-```
-
-```ini
-[Service]
-Environment=WEB_UI_TRUSTED_PROXY=1
-```
-
-Then restart it with `sudo systemctl restart songbook-web.service`. Install and updates leave
-this setting alone.
+The recording filter drops audio when BirdNET hears a human sound among its top guesses, before
+anything is saved. **Privacy threshold** (**Station → BirdNET model → Tune detection**, 0–3) makes
+it stricter.

@@ -15,7 +15,6 @@ import { EMPTY } from "~/lib/empty-messages.ts";
 import { formatClockRange, formatTimeAgo } from "~/lib/time-ago.ts";
 import type { DayVisit } from "~/lib/today.ts";
 import { useAgeOffset } from "~/lib/use-age-offset.ts";
-import { useCanListen } from "~/lib/use-can-listen.ts";
 import { useRowsBelow } from "~/lib/use-rows-below.ts";
 
 const TITLE = "Visit log";
@@ -62,7 +61,6 @@ function VisitOrderButton({
 }
 
 export function VisitsCardSkeleton() {
-	const canListen = useCanListen();
 	return (
 		<Card
 			as="section"
@@ -102,11 +100,9 @@ export function VisitsCardSkeleton() {
 						<ShellSized className="rounded-full">
 							<ConfidencePill confidence={0.9} className="shrink-0" />
 						</ShellSized>
-						{canListen ? (
-							<ShellSized className="rounded-md">
-								<RecordingButton audioUrl={null} {...ROW_BUTTON} />
-							</ShellSized>
-						) : null}
+						<ShellSized className="rounded-md">
+							<RecordingButton audioUrl={null} {...ROW_BUTTON} />
+						</ShellSized>
 					</li>
 				))}
 			</ul>
@@ -125,7 +121,6 @@ export function VisitsCard({
 	generatedAt: string;
 	freshKeys: Set<string>;
 }) {
-	const canListen = useCanListen();
 	const offsetMs = useAgeOffset(generatedAt);
 	const [order, setOrder] = useState<VisitOrder>("newest");
 	const listRef = useRef<HTMLUListElement>(null);
@@ -225,13 +220,11 @@ export function VisitsCard({
 										confidence={visit.confidence}
 										className="shrink-0"
 									/>
-									{canListen ? (
-										<RecordingButton
-											audioUrl={visit.audioUrl}
-											speciesName={visit.comName}
-											{...ROW_BUTTON}
-										/>
-									) : null}
+									<RecordingButton
+										audioUrl={visit.audioUrl}
+										speciesName={visit.comName}
+										{...ROW_BUTTON}
+									/>
 								</li>
 							);
 						})}

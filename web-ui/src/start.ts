@@ -4,8 +4,8 @@ import {
 	createMiddleware,
 	createStart,
 } from "@tanstack/react-start";
+import { getRequestIP } from "@tanstack/react-start/server";
 import { toast } from "~/components/ui/toaster.tsx";
-import { isUnauthorizedError } from "~/lib/auth.ts";
 import {
 	contentSecurityPolicy,
 	PERMISSIONS_POLICY,
@@ -17,6 +17,8 @@ import {
 	isDemoRefusal,
 	noteDemoRefusal,
 } from "~/lib/demo.ts";
+import { behindTrustedProxy } from "~/lib/station-origin.ts";
+import { isLocalVisit } from "~/lib/visit-source.server.ts";
 
 const securityHeaders = createMiddleware({ type: "request" }).server(
 	async ({ request, next }) => {
@@ -48,10 +50,36 @@ const securityHeaders = createMiddleware({ type: "request" }).server(
 	},
 );
 
+const NOT_LOCAL_MESSAGE =
+	"This station only opens on its own network, at http://songbook.local or its IP address.\n";
+
+// Nothing on a station asks for a password, so it never answers the internet.
+// The demo is public on purpose, and read-only.
+const localOnly = createMiddleware({ type: "request" }).server(
+	async ({ request, next }) => {
+		if (!isDemo() && !isLocalVisit(request.headers, getRequestIP())) {
+			return new Response(NOT_LOCAL_MESSAGE, {
+				status: 403,
+				headers: {
+					"Content-Type": "text/plain; charset=utf-8",
+					"Cache-Control": "no-store",
+				},
+			});
+		}
+		return next();
+	},
+);
+
+const isRead = (request: Request) =>
+	request.method === "GET" || request.method === "HEAD";
+
+// Other websites can't send the station commands: every server function, and
+// every API route that changes something, only answers the station's own pages.
 const csrf = createCsrfMiddleware({
-	filter: (ctx) => ctx.handlerType === "serverFn",
+	filter: ({ handlerType, request }) =>
+		handlerType === "serverFn" || !isRead(request),
 	origin: (origin, { request }) =>
-		isStationOrigin(origin, request, Boolean(process.env.WEB_UI_TRUSTED_PROXY)),
+		isStationOrigin(origin, request, behindTrustedProxy()),
 });
 
 const logFailures = createMiddleware({ type: "function" }).server(
@@ -59,11 +87,7 @@ const logFailures = createMiddleware({ type: "function" }).server(
 		try {
 			return await next();
 		} catch (error) {
-			if (
-				!isUnauthorizedError(error) &&
-				!isRedirect(error) &&
-				!isNotFound(error)
-			) {
+			if (!isRedirect(error) && !isNotFound(error)) {
 				console.error("[server] a server function failed:", error);
 			}
 			throw error;
@@ -95,8 +119,7 @@ const demoReadOnlyRoutes = createMiddleware({ type: "request" }).server(
 	async ({ request, handlerType, next }) => {
 		if (isDemo() && handlerType === "router") {
 			const { pathname } = new URL(request.url);
-			const reading = request.method === "GET" || request.method === "HEAD";
-			if (!reading || pathname.startsWith("/api/data/backup")) {
+			if (!isRead(request) || pathname.startsWith("/api/data/backup")) {
 				return new Response(DEMO_READ_ONLY_MESSAGE, { status: 403 });
 			}
 		}
@@ -105,6 +128,6 @@ const demoReadOnlyRoutes = createMiddleware({ type: "request" }).server(
 );
 
 export const startInstance = createStart(() => ({
-	requestMiddleware: [securityHeaders, csrf, demoReadOnlyRoutes],
+	requestMiddleware: [securityHeaders, localOnly, csrf, demoReadOnlyRoutes],
 	functionMiddleware: [demoReadOnly, logFailures],
 }));

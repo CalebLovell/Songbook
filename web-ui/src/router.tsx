@@ -7,7 +7,7 @@ import {
 } from "./components/sidebar/tab-spots.ts";
 import { createQueryClient } from "./lib/query-client.ts";
 import { parseSearch, stringifySearch } from "./lib/search-params.ts";
-import { registerUnlockStatusRouter } from "./lib/unlock-status.ts";
+import { registerSiteInfoRouter } from "./lib/site-info.ts";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -28,7 +28,7 @@ export function getRouter() {
 		defaultPendingMinMs: 0,
 		ssr: { nonce: getGlobalStartContext()?.cspNonce },
 	});
-	registerUnlockStatusRouter(router);
+	registerSiteInfoRouter(router);
 	if (!router.isServer) rememberTabSpots(router);
 
 	return router;

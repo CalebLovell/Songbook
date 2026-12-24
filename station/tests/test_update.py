@@ -66,7 +66,7 @@ def free_port() -> int:
 
 def make_bundle(path: Path, tag: str, with_server: bool = True) -> str:
     """Write a release tarball (one top folder, as songbook-package makes) and return its sha256."""
-    files = {"cli/set-password.mjs": "// cli\n", "voice-check/voice_check.py": "# vc\n", "VERSION": f"{tag}\n"}
+    files = {"VERSION": f"{tag}\n"}
     if with_server:
         files["server/index.mjs"] = f"// server {tag}\n"
     buf = io.BytesIO()
@@ -815,14 +815,8 @@ def test_package_builds_bundle_and_manifest(tmp_path):
     build = repo / "web-ui" / ".output"
     (build / "server").mkdir(parents=True)
     (build / "server" / "index.mjs").write_text("// server\n")
-    (build / "cli").mkdir()
-    (build / "cli" / "set-password.mjs").write_text("// cli\n")
     (build / "public").mkdir()
     (build / "public" / "a.txt").write_text("a\n")
-    vc = repo / "web-ui" / "voice-check"
-    (vc / "__pycache__").mkdir(parents=True)
-    (vc / "voice_check.py").write_text("# vc\n")
-    (vc / "__pycache__" / "x.pyc").write_bytes(b"\0")
     (repo / "dist").mkdir()
     (repo / "dist" / "stale.txt").write_text("old\n")
 
@@ -845,22 +839,18 @@ def test_package_builds_bundle_and_manifest(tmp_path):
         names = {n.rstrip("/") for n in tar.getnames()}
         version = tar.extractfile("songbook-web-v2.3.4/VERSION").read().decode()
     top = "songbook-web-v2.3.4"
-    assert {f"{top}/server/index.mjs", f"{top}/cli/set-password.mjs", f"{top}/public/a.txt",
-            f"{top}/voice-check/voice_check.py", f"{top}/VERSION"} <= names
-    assert not any("__pycache__" in n for n in names)
+    assert {f"{top}/server/index.mjs", f"{top}/public/a.txt", f"{top}/VERSION"} <= names
     assert version == "v2.3.4\n"
 
 
 def test_package_refuses_incomplete_build(tmp_path):
     repo = tmp_path / "repo"
-    (repo / "web-ui" / ".output" / "server").mkdir(parents=True)
-    (repo / "web-ui" / ".output" / "server" / "index.mjs").write_text("// server\n")
-    (repo / "web-ui" / "voice-check").mkdir()
+    (repo / "web-ui" / ".output" / "public").mkdir(parents=True)
     result = subprocess.run(
         [BASH, posix(PACKAGE), "v2.3.4"], capture_output=True, text=True, cwd=repo,
         env=bash_env({"SONGBOOK_PACKAGE_SKIP_BUILD": "1", "GITHUB_SHA": "f" * 40}), timeout=60)
     assert result.returncode != 0
-    assert "cli/set-password.mjs" in result.stderr
+    assert "server/index.mjs" in result.stderr
     assert not (repo / "dist" / "release.json").exists()
 
 

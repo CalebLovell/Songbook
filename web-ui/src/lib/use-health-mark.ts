@@ -10,17 +10,15 @@ import { updateStateQuery } from "./updates.ts";
 
 const INTERVAL_MS = 60_000;
 
-export function useHealthMark(enabled: boolean): HealthAttention | null {
+export function useHealthMark(): HealthAttention | null {
 	const { data: health } = useQuery({
 		...stationHealthQuery,
-		enabled,
 		refetchInterval: INTERVAL_MS,
 	});
 	const { data: updates } = useQuery({
 		...updateStateQuery,
-		enabled,
 		refetchInterval: INTERVAL_MS,
 	});
-	if (!enabled || !health) return null;
+	if (!health) return null;
 	return healthAttention(healthCards(health, updates ?? null));
 }

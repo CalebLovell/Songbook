@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import {
 	type ColumnDef,
 	type OnChangeFn,
@@ -68,7 +67,6 @@ import {
 import type { DetectionPage, DetectionTableRow } from "~/lib/detections.ts";
 import { plural } from "~/lib/number-format.ts";
 import { useShiftClickRange } from "~/lib/shift-click-range.ts";
-import { comNameToSlug } from "~/lib/species-slug.ts";
 import { useAnnounceChange } from "~/lib/use-announce-change.ts";
 import { cn } from "~/lib/utils.ts";
 
@@ -82,8 +80,6 @@ type DetectionsTableProps = {
 	onSearchChange: (search: DetectionWorkspaceSearch) => void;
 	rowSelection: RowSelectionState;
 	onRowSelectionChange: OnChangeFn<RowSelectionState>;
-	canDelete: boolean;
-	canListen: boolean;
 	onDeleteSelected: () => void;
 };
 
@@ -97,10 +93,6 @@ const SEARCH_COMMIT_DELAY_MS = 1000;
 const FIRST_COLUMN_CLASSES = "pl-page";
 const CELL_GAP = "px-cell";
 const AUDIO_EDGE = "pr-page-end";
-const LAST_EDGE_WITHOUT_AUDIO: Record<string, string> = {
-	recorded: `${AUDIO_EDGE} @xl:pr-cell`,
-	confidence: AUDIO_EDGE,
-};
 const COLUMN_VISIBILITY: Record<string, string> = {
 	scientificName: "hidden @min-[54rem]:block",
 	confidence: "hidden @xl:block",
@@ -122,16 +114,13 @@ const GRID_ROW = "col-span-full grid grid-cols-subgrid items-center";
 const SPECIES_NAME_CLASS =
 	"@max-xl:block @max-xl:truncate font-medium @max-xl:leading-tight";
 
-function gridColumns(canDelete: boolean, canListen: boolean): CSSProperties {
-	const lead = canDelete ? "max-content max-content " : "max-content ";
-	const audio = canListen ? " max-content" : "";
-	const fill = "minmax(max-content, 1fr)";
-	return {
-		"--cols-sm": `${lead}minmax(0, 1fr) max-content${audio}`,
-		"--cols-md": `${lead}minmax(0, 1fr) ${fill} ${fill}${audio}`,
-		"--cols-lg": `${lead}repeat(4, ${fill})${audio}`,
-	} as CSSProperties;
-}
+const LEAD_COLUMNS = "max-content max-content";
+const FILL_COLUMN = "minmax(max-content, 1fr)";
+const GRID_COLUMNS = {
+	"--cols-sm": `${LEAD_COLUMNS} minmax(0, 1fr) max-content max-content`,
+	"--cols-md": `${LEAD_COLUMNS} minmax(0, 1fr) ${FILL_COLUMN} ${FILL_COLUMN} max-content`,
+	"--cols-lg": `${LEAD_COLUMNS} repeat(4, ${FILL_COLUMN}) max-content`,
+} as CSSProperties;
 
 const LISTEN_LABEL = "hidden @xl:inline";
 const LISTEN_SQUARE = "@max-xl:w-7 @max-xl:px-0";
@@ -442,8 +431,6 @@ export const DetectionsTable = memo(function DetectionsTable({
 	onSearchChange,
 	rowSelection,
 	onRowSelectionChange,
-	canDelete,
-	canListen,
 	onDeleteSelected,
 }: DetectionsTableProps) {
 	const selectedCount = Object.values(rowSelection).filter(Boolean).length;
@@ -561,7 +548,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 	};
 
 	const columns: DetectionColumn[] = [
-		...(canDelete ? [selectColumn] : []),
+		selectColumn,
 		indexColumn,
 		{
 			accessorKey: "Com_Name",
@@ -578,23 +565,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 			cell: ({ row }) => (
 				<>
 					<span className="flex min-w-0 items-center gap-2">
-						{canDelete ? (
-							<span className={SPECIES_NAME_CLASS}>
-								{row.original.Com_Name}
-							</span>
-						) : (
-							<Link
-								to="/birds/$comName"
-								preload={false}
-								params={{ comName: comNameToSlug(row.original.Com_Name) }}
-								className={cn(
-									SPECIES_NAME_CLASS,
-									"no-underline hover:underline",
-								)}
-							>
-								{row.original.Com_Name}
-							</Link>
-						)}
+						<span className={SPECIES_NAME_CLASS}>{row.original.Com_Name}</span>
 						{row.original.unsure ? <UnsureMark /> : null}
 					</span>
 					<em className="block @xl:hidden truncate text-bark text-xs leading-tight">
@@ -644,18 +615,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 						</span>
 					</>
 				);
-				return canDelete ? (
-					<span className="text-sm tabular-nums">{recorded}</span>
-				) : (
-					<Link
-						to="/timeline"
-						preload={false}
-						search={{ period: "day", date: row.original.Date }}
-						className="text-sm tabular-nums no-underline hover:underline"
-					>
-						{recorded}
-					</Link>
-				);
+				return <span className="text-sm tabular-nums">{recorded}</span>;
 			},
 		},
 		{
@@ -682,7 +642,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 				</div>
 			),
 		},
-		...(canListen ? [audioColumn] : []),
+		audioColumn,
 	];
 
 	const skeleton = page === null;
@@ -718,7 +678,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 		setLastPageCount(loadedPageCount);
 	}
 	const pageCount = loadedPageCount ?? lastPageCount;
-	const selectionShown = canDelete && selectedCount > 0;
+	const selectionShown = selectedCount > 0;
 	useAnnounceChange(
 		selectedCount > 0
 			? `${selectedCount} selected. Press Enter to reach the actions.`
@@ -737,19 +697,13 @@ export const DetectionsTable = memo(function DetectionsTable({
 			<Table
 				role="table"
 				aria-label="Detections"
-				className={cn(
-					"grid h-full min-w-min @min-[54rem]:grid-cols-(--cols-lg) @xl:grid-cols-(--cols-md) grid-cols-(--cols-sm) grid-rows-[auto_minmax(0,1fr)]",
-					!canDelete && "@max-xl:grid-rows-[minmax(0,1fr)]",
-				)}
-				style={gridColumns(canDelete, canListen)}
+				className="grid h-full min-w-min @min-[54rem]:grid-cols-(--cols-lg) @xl:grid-cols-(--cols-md) grid-cols-(--cols-sm) grid-rows-[auto_minmax(0,1fr)]"
+				style={GRID_COLUMNS}
 				containerClassName="-ml-page -mr-card-edge -mt-page min-h-0 flex-1 overflow-x-auto overflow-y-hidden pr-0 pl-0"
 			>
 				<TableHeader
 					role="rowgroup"
-					className={cn(
-						"scrollbar-gutter-stable col-span-full grid grid-cols-subgrid overflow-hidden border-b bg-surface-strong [&_th]:h-auto [&_th]:py-0 [&_th]:leading-none [&_th_button]:leading-none [&_tr]:h-11 [&_tr]:border-none",
-						!canDelete && "@max-xl:hidden",
-					)}
+					className="scrollbar-gutter-stable col-span-full grid grid-cols-subgrid overflow-hidden border-b bg-surface-strong [&_th]:h-auto [&_th]:py-0 [&_th]:leading-none [&_th_button]:leading-none [&_tr]:h-11 [&_tr]:border-none"
 				>
 					{table.getHeaderGroups().map((headerGroup) => (
 						<TableRow key={headerGroup.id} role="row" className={GRID_ROW}>
@@ -762,7 +716,6 @@ export const DetectionsTable = memo(function DetectionsTable({
 										"font-semibold",
 										CELL_GAP,
 										HEADER_CLASSES[header.column.id],
-										!canListen && LAST_EDGE_WITHOUT_AUDIO[header.column.id],
 										header.column.id === "select"
 											? undefined
 											: (COLUMN_VISIBILITY[header.column.id] ??
@@ -778,29 +731,27 @@ export const DetectionsTable = memo(function DetectionsTable({
 											)}
 								</TableHead>
 							))}
-							{canDelete ? (
-								<TableHead
-									role="columnheader"
-									className={cn(
-										"col-[2/-1] flex @xl:hidden items-center justify-between gap-page font-normal",
-										CELL_GAP,
-										AUDIO_EDGE,
-									)}
+							<TableHead
+								role="columnheader"
+								className={cn(
+									"col-[2/-1] flex @xl:hidden items-center justify-between gap-page font-normal",
+									CELL_GAP,
+									AUDIO_EDGE,
+								)}
+							>
+								<label
+									htmlFor={selectAllId}
+									className="cursor-pointer text-muted-foreground"
 								>
-									<label
-										htmlFor={selectAllId}
-										className="cursor-pointer text-muted-foreground"
-									>
-										Select all
-									</label>
-									{page ? (
-										<span className="text-muted-foreground tabular-nums">
-											{page.total.toLocaleString()}{" "}
-											{plural(page.total, "detection")}
-										</span>
-									) : null}
-								</TableHead>
-							) : null}
+									Select all
+								</label>
+								{page ? (
+									<span className="text-muted-foreground tabular-nums">
+										{page.total.toLocaleString()}{" "}
+										{plural(page.total, "detection")}
+									</span>
+								) : null}
+							</TableHead>
 						</TableRow>
 					))}
 				</TableHeader>
@@ -816,20 +767,18 @@ export const DetectionsTable = memo(function DetectionsTable({
 							key={row.id}
 							role="row"
 							data-state={row.getIsSelected() && "selected"}
-							{...(canDelete
-								? selectableRowProps((event) =>
-										toggleRow(
-											table.getRowModel().rows.map(({ id }) => id),
-											row.id,
-											!row.getIsSelected(),
-											event,
-										),
-									)
-								: {})}
+							{...selectableRowProps((event) =>
+								toggleRow(
+									table.getRowModel().rows.map(({ id }) => id),
+									row.id,
+									!row.getIsSelected(),
+									event,
+								),
+							)}
 							className={cn(
 								GRID_ROW,
 								"h-auto min-h-10.25",
-								canDelete && SELECTABLE_ROW_CLASS,
+								SELECTABLE_ROW_CLASS,
 								row.getIsSelected() ? "bg-row-selected" : "bg-card",
 							)}
 						>
@@ -841,7 +790,6 @@ export const DetectionsTable = memo(function DetectionsTable({
 										CELL_GAP,
 										"@max-xl:py-2.5",
 										CELL_CLASSES[cell.column.id],
-										!canListen && LAST_EDGE_WITHOUT_AUDIO[cell.column.id],
 										COLUMN_VISIBILITY[cell.column.id],
 										index === 0 && FIRST_COLUMN_CLASSES,
 									)}

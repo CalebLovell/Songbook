@@ -691,7 +691,6 @@ web_ui_from_source() {
         rm -rf -- "$dest"
         mkdir -p "$dest"
         cp -a .output/. "$dest/"
-        cp -a voice-check "$dest/voice-check"
         echo "$version" >"$dest/VERSION"
     ' bash "$SRC" "$WEB" "$VERSION" "$NODE_DIR"
     activate_web_ui "$VERSION"

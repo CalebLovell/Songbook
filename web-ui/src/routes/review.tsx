@@ -14,7 +14,6 @@ import { toast } from "~/components/ui/toaster.tsx";
 import { pageHead } from "~/lib/link-preview.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
 import { PAGE_QUERY, prefetchInBrowser } from "~/lib/query-client.ts";
-import { requireUnlocked } from "~/lib/require-unlocked.ts";
 import {
 	confirmReviewDetection,
 	deleteReviewDetection,
@@ -48,8 +47,6 @@ const reviewSpeciesQuery = queryOptions({
 export const Route = createFileRoute("/review")({
 	head: () => pageHead("Verify birds"),
 	validateSearch: reviewSearchSchema,
-	beforeLoad: ({ context, location }) =>
-		requireUnlocked(context.auth, location),
 	loaderDeps: ({ search }) => search,
 	loader: ({ context, deps }) => {
 		prefetchInBrowser(context.queryClient, reviewQuery(deps));

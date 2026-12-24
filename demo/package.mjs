@@ -38,7 +38,6 @@ function serverEnv(base) {
 		SONGBOOK_DEMO: "1",
 		SONGBOOK_DATA_DIR: data,
 		SONGBOOK_CONF: `${data}/songbook.conf`,
-		SONGBOOK_AUTH_CONF: `${data}/auth.conf`,
 		SONGBOOK_MODEL_DIR: path.posix.join(base, "model"),
 		SONGBOOK_SKIP_SYSTEM_ACTIONS: "1",
 	};

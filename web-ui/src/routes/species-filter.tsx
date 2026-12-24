@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { SpeciesFilterPage } from "~/components/species-filter/species-filter-page.tsx";
 import { pageHead } from "~/lib/link-preview.ts";
 import { FORM_QUERY } from "~/lib/query-client.ts";
-import { requireUnlocked } from "~/lib/require-unlocked.ts";
 import {
 	getSpeciesFilterPage,
 	saveSpeciesFilter,
@@ -21,8 +20,6 @@ const speciesFilterQuery = queryOptions({
 export const Route = createFileRoute("/species-filter")({
 	head: () => pageHead("Species Filter"),
 	validateSearch: speciesFilterWorkspaceSearchSchema,
-	beforeLoad: ({ context, location }) =>
-		requireUnlocked(context.auth, location),
 	component: SpeciesFilterRoute,
 });
 

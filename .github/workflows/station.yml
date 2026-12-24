@@ -2,14 +2,14 @@ name: Station
 
 # A real station on a clean 64-bit ARM machine (like a Pi), installed fresh at this commit with
 # install.sh, the way a new station is set up. It checks the units and sudoers grant the
-# installer wrote, turns a recording into a detection and a clip, and loads every page, signed
-# in and out. release.yml runs it before every release.
+# installer wrote, turns a recording into a detection and a clip, and loads every
+# page. release.yml runs it before every release.
 #
 # Not covered on a GitHub runner:
 #   - Recording: the runner has no sound card, so songbook.service's recorder keeps logging
 #     that it can't start arecord and retrying. Everything else in the service still runs, and
 #     the test recording below is dropped into the incoming folder by hand instead.
-#   - The hostname, Wi-Fi, password-prompt and reboot steps: SONGBOOK_CI=1 skips them
+#   - The hostname, Wi-Fi and reboot steps: SONGBOOK_CI=1 skips them
 #     (a reboot is replaced by starting the units below).
 on:
   workflow_call:
@@ -25,8 +25,6 @@ jobs:
     name: fresh install
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
-    env:
-      SMOKE_PASSWORD: station-ci-password
     steps:
       - uses: actions/checkout@v7
 
@@ -109,14 +107,8 @@ jobs:
           cache: npm
           cache-dependency-path: web-ui/package-lock.json
 
-      - name: Every page loads, signed in and out
+      - name: Every page loads
         run: |
-          # station/bin/songbook-password asks on a terminal, so hand the password straight to
-          # the web UI's bundled CLI the way it does.
-          sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 700 /etc/songbook/web-ui
-          printf '%s\n' "$SMOKE_PASSWORD" |
-            SONGBOOK_AUTH_CONF=/etc/songbook/web-ui/auth.conf \
-            /opt/songbook-node/bin/node "$HOME/songbook-web/current/cli/set-password.mjs"
           cd web-ui
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium

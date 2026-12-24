@@ -4,9 +4,9 @@ import { z } from "zod";
 
 import { db, sqlite } from "~/db/index.ts";
 import { detections } from "~/db/schema.ts";
+import { clipsDir } from "~/lib/audio.server.ts";
 import { audioUrlFor } from "~/lib/audio.ts";
-import { clipWindows } from "~/lib/best-recording.server.ts";
-import { canHearEveryClip, hearableClips } from "~/lib/clip-access.server.ts";
+import { bestRecordings, clipWindows } from "~/lib/best-recording.server.ts";
 import type { ClipWindow } from "~/lib/clip-marks.ts";
 import { illustrationUrlFor } from "~/lib/illustrations.ts";
 import { clipKey, unsureClipKeys } from "~/lib/review.server.ts";
@@ -56,7 +56,6 @@ export type SpeciesDetail = {
 	detectionTrend: TrendPoint[];
 	hourActivity: HourActivity[];
 	bestRecording: BestRecording | null;
-	bestRecordingVoiceFiltered: boolean;
 	recentVisits: RecentVisit[];
 	generatedAt: string;
 	visitLog: VisitPage;
@@ -104,7 +103,6 @@ async function getVisitPage(
 	page: number,
 	now: Date,
 ): Promise<RecentVisit[]> {
-	const withAudio = await canHearEveryClip();
 	const rows = await db
 		.select({
 			date: detections.Date,
@@ -125,9 +123,7 @@ async function getVisitPage(
 		date: visit.date,
 		time: visit.time,
 		confidence: visit.confidence,
-		audioUrl: withAudio
-			? audioUrlFor(visit.date, comName, visit.fileName)
-			: null,
+		audioUrl: audioUrlFor(visit.date, comName, visit.fileName),
 		ageMs: now.getTime() - timestampToMillis(`${visit.date} ${visit.time}`),
 	}));
 }
@@ -242,8 +238,7 @@ export const getSpeciesDetail = createServerFn({ method: "GET" })
 				return missToResult(comNameSlug);
 			}
 			const comName = totals.comName;
-			const clips = await hearableClips(comName);
-			const best = clips.recordings.get(comName);
+			const best = bestRecordings(sqlite, clipsDir(), comName).get(comName);
 			const extractionSeconds = await readExtractionSeconds();
 			const logPage = Math.min(
 				toPageNumber(visitsPage),
@@ -308,7 +303,6 @@ export const getSpeciesDetail = createServerFn({ method: "GET" })
 							windows: clipWindows(sqlite, best, extractionSeconds),
 						}
 					: null,
-				bestRecordingVoiceFiltered: clips.voiceFiltered.has(comName),
 				recentVisits,
 				generatedAt,
 				visitLog: {

@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import {
 	existsSync,
 	mkdirSync,
@@ -13,40 +12,7 @@ import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig, type Plugin } from "vite";
 
-import { DEV_PASSWORD } from "./src/lib/dev-password.ts";
 import { DEFAULT_SITE_NAME } from "./src/lib/health-data.ts";
-
-/**
- * Gives `npm run dev` a station password of its own: a file inside the
- * project (`.dev/`, gitignored), holding `DEV_PASSWORD`, created on start if
- * it's missing -- so delete it to test the "no password yet" screen, and
- * restart to get it back. `apply: "serve"` keeps this out of the production
- * build entirely; a real station still has no default password.
- */
-function devStationPassword(): Plugin {
-	return {
-		name: "songbook-dev-station-password",
-		apply: "serve",
-		config() {
-			const file = path.resolve(".dev/auth.conf");
-			process.env.SONGBOOK_AUTH_CONF ??= file;
-			if (process.env.SONGBOOK_AUTH_CONF !== file || existsSync(file)) return;
-			mkdirSync(path.dirname(file), { recursive: true });
-			// The same tool the Pi sets its password with, rather than importing
-			// the app's auth code here: Vite loads this file before the app's
-			// import aliases exist.
-			execFileSync(
-				process.execPath,
-				["--import", "tsx", "src/lib/set-password-cli.ts"],
-				{
-					input: DEV_PASSWORD,
-					env: process.env,
-					stdio: ["pipe", "ignore", "inherit"],
-				},
-			);
-		},
-	};
-}
 
 const DEV_STATION_LOCATION = {
 	LATITUDE: "42.4440",
@@ -140,10 +106,8 @@ const config = defineConfig({
 	// Lets the server carry its WebP decoder inside its own code (`?inline`).
 	assetsInclude: ["**/webp_dec.wasm"],
 	plugins: [
-		devStationPassword(),
 		devStationConfig(),
 		nitro({
-			plugins: ["./src/server-plugins/voice-check.ts"],
 			rollupConfig: { external: [/^@sentry\//] },
 			compressPublicAssets: { gzip: true, brotli: true },
 			routeRules: {

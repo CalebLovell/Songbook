@@ -10,7 +10,6 @@ import {
 	prefetchInBrowser,
 	refreshAllData,
 } from "~/lib/query-client.ts";
-import { requireUnlocked } from "~/lib/require-unlocked.ts";
 import {
 	getSettingsPage,
 	restartStationFn,
@@ -58,8 +57,6 @@ const stationSettingsQuery = queryOptions({
 
 export const Route = createFileRoute("/station")({
 	head: () => pageHead("Station"),
-	beforeLoad: ({ context, location }) =>
-		requireUnlocked(context.auth, location),
 	loader: ({ context }) => {
 		prefetchInBrowser(context.queryClient, healthQuery);
 		prefetchInBrowser(context.queryClient, polledUpdateStateQuery);

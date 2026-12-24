@@ -17,7 +17,6 @@ export type SitePage = {
 	label: string;
 	to: string;
 	icon: LucideIcon;
-	gated?: boolean;
 	keywords?: string[];
 	header: { title: string; description: string };
 };
@@ -52,7 +51,6 @@ export const SITE_PAGES: readonly SitePage[] = [
 		label: "Verify Birds",
 		to: "/review",
 		icon: SearchCheck,
-		gated: true,
 		keywords: ["review", "confirm", "correct", "rare", "unsure"],
 		header: PAGE_HEADERS.review,
 	},
@@ -60,14 +58,12 @@ export const SITE_PAGES: readonly SitePage[] = [
 		label: "All Detections",
 		to: "/detections",
 		icon: AudioWaveform,
-		gated: true,
 		header: PAGE_HEADERS.detections,
 	},
 	{
 		label: "Station Health",
 		to: "/station",
 		icon: RadioTower,
-		gated: true,
 		keywords: [
 			"updates",
 			"automatic updates",
@@ -85,14 +81,12 @@ export const SITE_PAGES: readonly SitePage[] = [
 		label: "Species Filter",
 		to: "/species-filter",
 		icon: SlidersHorizontal,
-		gated: true,
 		header: PAGE_HEADERS.speciesFilter,
 	},
 	{
 		label: "Settings",
 		to: "/settings",
 		icon: Settings,
-		gated: true,
 		keywords: ["preferences", "options"],
 		header: PAGE_HEADERS.settings,
 	},

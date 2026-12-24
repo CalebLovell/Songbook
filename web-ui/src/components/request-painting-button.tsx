@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import { useRouteContext } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Paintbrush } from "lucide-react";
 
@@ -15,7 +14,6 @@ export function RequestPaintingButton({
 	comName: string;
 	sciName: string | null;
 }) {
-	const { unlocked } = useRouteContext({ from: "__root__" }).auth;
 	const requestPainting = useServerFn(requestPaintingFn);
 	const request = useMutation({
 		mutationFn: (species: { comName: string; sciName: string }) =>
@@ -26,7 +24,7 @@ export function RequestPaintingButton({
 			toast.error("Something went wrong. Try again.");
 		},
 	});
-	if (!unlocked || !sciName || !canRequestPainting(sciName)) return null;
+	if (!sciName || !canRequestPainting(sciName)) return null;
 	if (request.isSuccess) {
 		return (
 			<Button variant="outline" size="sm" icon={Check} disabled>

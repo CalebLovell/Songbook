@@ -28,7 +28,6 @@ ENV NODE_ENV=production \
     SONGBOOK_DEMO=1 \
     SONGBOOK_DATA_DIR=/srv/data \
     SONGBOOK_CONF=/srv/data/songbook.conf \
-    SONGBOOK_AUTH_CONF=/srv/data/auth.conf \
     SONGBOOK_MODEL_DIR=/srv/model \
     SONGBOOK_SKIP_SYSTEM_ACTIONS=1
 COPY --from=build /src/demo/.dist /srv

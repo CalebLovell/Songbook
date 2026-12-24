@@ -24,6 +24,7 @@ import {
 } from "~/lib/link-preview.ts";
 import { MAIN_CONTENT_ID } from "~/lib/main-content.ts";
 import { pageTitle, SITE_NAME } from "~/lib/page-title.ts";
+import { siteInfoForNavigation } from "~/lib/site-info.ts";
 import { stationOrigin } from "~/lib/station-origin.ts";
 import { stationTimeZoneScript } from "~/lib/station-time.ts";
 import {
@@ -31,7 +32,6 @@ import {
 	themeScript,
 	useKeepTheme,
 } from "~/lib/theme.ts";
-import { unlockStatusForNavigation } from "~/lib/unlock-status.ts";
 import { useFollowRelease } from "~/lib/use-follow-release.ts";
 import { useSettledFlag } from "~/lib/use-settled-flag.ts";
 import appCss from "../styles.css?url";
@@ -39,7 +39,7 @@ import appCss from "../styles.css?url";
 export const Route = createRootRouteWithContext<{
 	queryClient: QueryClient;
 }>()({
-	beforeLoad: async () => ({ auth: await unlockStatusForNavigation() }),
+	beforeLoad: async () => ({ site: await siteInfoForNavigation() }),
 	head: ({ match }) => ({
 		meta: [
 			{
@@ -57,7 +57,7 @@ export const Route = createRootRouteWithContext<{
 			{ property: "og:type", content: "website" },
 			{
 				property: "og:site_name",
-				content: match.context.auth.siteName || SITE_NAME,
+				content: match.context.site.siteName || SITE_NAME,
 			},
 			...previewImageMeta(defaultPreviewImage(stationOrigin())),
 		],
@@ -98,7 +98,7 @@ const SCROLLBAR_PROBE = `(() => {
 })()`;
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-	const { auth } = Route.useRouteContext();
+	const { site } = Route.useRouteContext();
 	useKeepTheme();
 	useSettledFlag(MAIN_CONTENT_ID);
 	useFollowRelease();
@@ -114,7 +114,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<SkipLink targetId={MAIN_CONTENT_ID} className="fixed top-2 left-2">
 					Skip to main content
 				</SkipLink>
-				<ArtworkPreferenceContext.Provider value={auth.artwork}>
+				<ArtworkPreferenceContext.Provider value={site.artwork}>
 					<div className="fixed inset-0 flex overflow-hidden">
 						<SiteSidebar />
 						<div className="flex min-h-0 min-w-0 flex-1 flex-col">

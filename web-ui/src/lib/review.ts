@@ -3,7 +3,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { openWritableDetectionsDb, sqlite } from "~/db/index.ts";
 import { clipsDir } from "~/lib/audio.server.ts";
-import { requireUnlocked } from "~/lib/auth.ts";
 import {
 	correctDetection,
 	countReviewQueue,
@@ -19,7 +18,6 @@ import { readHighlightThresholds } from "~/lib/settings-config.server.ts";
 const rowIdSchema = z.object({ rowId: z.number().int().positive() });
 
 export const getReviewPage = createServerFn({ method: "GET" })
-	.middleware([requireUnlocked])
 	.validator(reviewSearchSchema)
 	.handler(async ({ data }) =>
 		loadReviewPage(
@@ -29,16 +27,14 @@ export const getReviewPage = createServerFn({ method: "GET" })
 			(await readHighlightThresholds()).rareMax,
 		),
 	);
-export const getReviewCount = createServerFn({ method: "GET" })
-	.middleware([requireUnlocked])
-	.handler(async () =>
+export const getReviewCount = createServerFn({ method: "GET" }).handler(
+	async () =>
 		countReviewQueue(sqlite, (await readHighlightThresholds()).rareMax),
-	);
-export const getReviewSpecies = createServerFn({ method: "GET" })
-	.middleware([requireUnlocked])
-	.handler(() => loadSpeciesCatalog());
+);
+export const getReviewSpecies = createServerFn({ method: "GET" }).handler(() =>
+	loadSpeciesCatalog(),
+);
 export const confirmReviewDetection = createServerFn({ method: "POST" })
-	.middleware([requireUnlocked])
 	.validator(rowIdSchema)
 	.handler(({ data }) => {
 		const writable = openWritableDetectionsDb();
@@ -50,7 +46,6 @@ export const confirmReviewDetection = createServerFn({ method: "POST" })
 		}
 	});
 export const markReviewDetectionUnsure = createServerFn({ method: "POST" })
-	.middleware([requireUnlocked])
 	.validator(rowIdSchema)
 	.handler(({ data }) => {
 		const writable = openWritableDetectionsDb();
@@ -62,7 +57,6 @@ export const markReviewDetectionUnsure = createServerFn({ method: "POST" })
 		}
 	});
 export const recategorizeReviewDetection = createServerFn({ method: "POST" })
-	.middleware([requireUnlocked])
 	.validator(
 		rowIdSchema.extend({
 			sciName: z.string().max(200),
@@ -84,7 +78,6 @@ export const recategorizeReviewDetection = createServerFn({ method: "POST" })
 		}
 	});
 export const deleteReviewDetection = createServerFn({ method: "POST" })
-	.middleware([requireUnlocked])
 	.validator(rowIdSchema)
 	.handler(async ({ data }) => {
 		const writable = openWritableDetectionsDb();

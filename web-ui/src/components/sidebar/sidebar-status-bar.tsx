@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useRouteContext } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { ShellSized } from "~/components/ui/shell.tsx";
@@ -43,14 +43,12 @@ function HealthLink({
 
 export function SidebarStatusBar({ className = "" }: { className?: string }) {
 	const status = useQuery(stationStatusQuery).data;
-	const { auth } = useRouteContext({ from: "__root__" });
 	const isLive = status === "live";
-	const StatusTag = auth.unlocked ? HealthLink : "p";
 	return (
 		<div
 			className={`flex items-center gap-1.5 border-line border-t py-2.5 text-xs ${className}`}
 		>
-			<StatusTag
+			<HealthLink
 				className="m-0 flex items-center gap-1.5"
 				title={status ? STATUS_HINT[status] : undefined}
 			>
@@ -83,7 +81,7 @@ export function SidebarStatusBar({ className = "" }: { className?: string }) {
 						</ShellSized>
 					</>
 				)}
-			</StatusTag>
+			</HealthLink>
 			<a
 				href={REPO_URL}
 				target="_blank"

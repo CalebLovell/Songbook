@@ -5,8 +5,6 @@ import {
 } from "@tanstack/react-query";
 import type { AnyRouter } from "@tanstack/react-router";
 
-import { isUnauthorizedError } from "~/lib/auth.ts";
-
 export function createQueryClient() {
 	return new QueryClient({
 		defaultOptions: {
@@ -23,8 +21,8 @@ export const PAGE_QUERY = {
 	staleTime: 10_000,
 	refetchOnWindowFocus: false,
 	refetchOnReconnect: false,
-	throwOnError: (error: Error, query: { state: { data: unknown } }) =>
-		query.state.data === undefined || isUnauthorizedError(error),
+	throwOnError: (_error: Error, query: { state: { data: unknown } }) =>
+		query.state.data === undefined,
 };
 
 // For pages whose forms seed from the data once: a cached copy would seed them

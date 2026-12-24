@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { sqlite } from "~/db/index.ts";
-import { hearableRecordings } from "~/lib/clip-access.server.ts";
+import { clipsDir } from "~/lib/audio.server.ts";
+import { bestRecordings } from "~/lib/best-recording.server.ts";
 import { illustrationUrlFor } from "~/lib/illustrations.ts";
 import {
 	commonMinimum,
@@ -50,8 +51,8 @@ function inPool(
 	);
 }
 
-async function playableSpecies(): Promise<PoolSpecies[]> {
-	return [...(await hearableRecordings()).values()]
+function playableSpecies(): PoolSpecies[] {
+	return [...bestRecordings(sqlite, clipsDir()).values()]
 		.filter((clip) => (clip.confidence ?? 0) >= MINIMUM_CLIP_CONFIDENCE)
 		.map((clip) => ({
 			comName: clip.comName,
@@ -118,7 +119,7 @@ export type LearnRoundData = {
 export const getLearnRound = createServerFn({ method: "GET" })
 	.validator(z.enum(LEARN_POOLS).nullable())
 	.handler(async ({ data: chosenPool }): Promise<LearnRoundData> => {
-		const playable = await playableSpecies();
+		const playable = playableSpecies();
 		const detections = allTimeDetections();
 		const { rareMax } = await readHighlightThresholds();
 		const thresholds: PoolThresholds = {

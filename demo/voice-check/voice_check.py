@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Scores audio clips for human voice with YAMNet, so a voice can keep a clip private.
+"""Scores audio clips for human voice with YAMNet, so a voice can keep a clip out of the demo.
 
 Reads one clip path per line on stdin and writes one JSON line per clip on stdout:
 {"path": "...", "score": 0.04}. The score is YAMNet's highest confidence in any
 human voice class, in any part of the clip. A clip that can't be read scores 1.0,
-so it counts as a voice and stays private.
+so it counts as a voice.
 
 Usage:
     python voice_check.py < paths.txt

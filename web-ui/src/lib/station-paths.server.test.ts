@@ -11,7 +11,6 @@ import {
 	labelsPath,
 	listsDir,
 	modelDir,
-	pythonPath,
 	skipSystemActions,
 	stationDatabasePath,
 	stationDataDir,
@@ -20,14 +19,12 @@ import {
 
 const VARIABLES = [
 	"SONGBOOK_CONF",
-	"SONGBOOK_AUTH_CONF",
 	"SONGBOOK_DATA_DIR",
 	"SONGBOOK_DB_PATH",
 	"SONGBOOK_MODEL_DIR",
 	"SONGBOOK_LABELS_PATH",
 	"SONGBOOK_LISTS_DIR",
 	"SONGBOOK_UPDATE_DIR",
-	"SONGBOOK_PYTHON",
 	"SONGBOOK_SKIP_SYSTEM_ACTIONS",
 ] as const;
 
@@ -55,10 +52,6 @@ test("unset, the station's files sit where an install puts them", (t) => {
 	assert.equal(listsDir(), path.join(data, "lists"));
 	assert.equal(modelDir(), path.resolve("../station/model"));
 	assert.equal(labelsPath(), path.resolve("../station/model/labels.txt"));
-	assert.equal(
-		pythonPath(),
-		path.join(homedir(), "songbook", ".venv", "bin", "python"),
-	);
 	assert.equal(updateDir(), undefined);
 	assert.equal(skipSystemActions(), false);
 });
@@ -82,13 +75,11 @@ test("the service's own variables win over the derived paths", (t) => {
 	process.env.SONGBOOK_DB_PATH = path.resolve("elsewhere", "songbook.db");
 	process.env.SONGBOOK_LABELS_PATH = path.resolve("elsewhere", "labels.txt");
 	process.env.SONGBOOK_LISTS_DIR = path.resolve("elsewhere", "lists");
-	process.env.SONGBOOK_PYTHON = "/opt/python";
 	process.env.SONGBOOK_UPDATE_DIR = "/home/pi/songbook-web";
 	process.env.SONGBOOK_SKIP_SYSTEM_ACTIONS = "1";
 	assert.equal(stationDatabasePath(), path.resolve("elsewhere", "songbook.db"));
 	assert.equal(labelsPath(), path.resolve("elsewhere", "labels.txt"));
 	assert.equal(listsDir(), path.resolve("elsewhere", "lists"));
-	assert.equal(pythonPath(), "/opt/python");
 	assert.equal(updateDir(), "/home/pi/songbook-web");
 	assert.equal(skipSystemActions(), true);
 });

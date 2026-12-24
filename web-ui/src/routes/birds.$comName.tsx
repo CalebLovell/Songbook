@@ -89,7 +89,6 @@ import { stationToday } from "~/lib/station-time.ts";
 import { formatTimeAgo } from "~/lib/time-ago.ts";
 import type { TrendPoint } from "~/lib/trend.ts";
 import { useAgeOffset } from "~/lib/use-age-offset.ts";
-import { useCanListen } from "~/lib/use-can-listen.ts";
 import { useSkeletonMinimum } from "~/lib/use-skeleton-minimum.ts";
 
 const CURRENT_YEAR = Number(stationToday().slice(0, 4));
@@ -368,7 +367,6 @@ function weeksInYear(year: number): number {
 }
 
 function VisitLogSkeleton() {
-	const canListen = useCanListen();
 	return (
 		<section
 			aria-busy="true"
@@ -396,11 +394,9 @@ function VisitLogSkeleton() {
 							<ShellSized className="rounded-full">
 								<ConfidencePill confidence={0.9} className="shrink-0" />
 							</ShellSized>
-							{canListen ? (
-								<ShellSized className="rounded-md">
-									<RecordingButton audioUrl={null} {...VISIT_ROW_BUTTON} />
-								</ShellSized>
-							) : null}
+							<ShellSized className="rounded-md">
+								<RecordingButton audioUrl={null} {...VISIT_ROW_BUTTON} />
+							</ShellSized>
 						</li>
 					))}
 				</RowWell>
@@ -589,7 +585,6 @@ function SpeciesDetailView({ detail }: { detail: SpeciesDetail }) {
 
 					<BestRecordingCard
 						recording={detail.bestRecording}
-						voiceFiltered={detail.bestRecordingVoiceFiltered}
 						speciesName={detail.comName}
 					/>
 
@@ -840,7 +835,6 @@ function VisitLogCard({
 	page: number;
 	onPageChange: (page: number) => void;
 }) {
-	const canListen = useCanListen();
 	const fetchVisits = useServerFn(getSpeciesVisits);
 	const pageCount = visitPageCount(totalVisits);
 	const page = Math.min(requestedPage, pageCount);
@@ -914,13 +908,11 @@ function VisitLogCard({
 										confidence={visit.confidence}
 										className="shrink-0"
 									/>
-									{canListen ? (
-										<RecordingButton
-											audioUrl={visit.audioUrl ?? null}
-											speciesName={comName}
-											{...VISIT_ROW_BUTTON}
-										/>
-									) : null}
+									<RecordingButton
+										audioUrl={visit.audioUrl ?? null}
+										speciesName={comName}
+										{...VISIT_ROW_BUTTON}
+									/>
 								</li>
 							);
 						})}

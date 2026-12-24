@@ -52,13 +52,6 @@ export function speciesGroupsPath(): string {
 	return path.join(modelDir(), "species_groups.json");
 }
 
-export function pythonPath(): string {
-	return (
-		process.env.SONGBOOK_PYTHON ??
-		path.join(homedir(), "songbook", ".venv", "bin", "python")
-	);
-}
-
 /** The updater's folder, or undefined when this web UI isn't managed by it. */
 export function updateDir(): string | undefined {
 	return process.env.SONGBOOK_UPDATE_DIR || undefined;

@@ -1,7 +1,6 @@
 import { Readable } from "node:stream";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { isSignedIn } from "~/lib/auth.server.ts";
 import { stationDataPaths } from "~/lib/data-backup.server.ts";
 import { detectionExportQuerySchema } from "~/lib/data-backup-format.ts";
 import {
@@ -14,8 +13,6 @@ export const Route = createFileRoute("/api/data/export")({
 	server: {
 		handlers: {
 			GET: async ({ request }) => {
-				if (!(await isSignedIn()))
-					return new Response("Locked", { status: 401 });
 				const params = new URL(request.url).searchParams;
 				const query = detectionExportQuerySchema.parse({
 					from: params.get("from") ?? undefined,

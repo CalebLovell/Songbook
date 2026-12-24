@@ -1,13 +1,10 @@
 import { existsSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 
-import { commonNameSafe } from "~/lib/audio.ts";
 import { type ClipWindow, clipReachSeconds } from "~/lib/clip-marks.ts";
 import { resolveDetectionClipPath } from "~/lib/detection-file-path.server.ts";
 
 const CANDIDATE_CLIPS_PER_SPECIES = 10;
-
-export const VOICE_SCORE_LIMIT = 0.1;
 
 export type BestRecording = {
 	comName: string;
@@ -17,21 +14,6 @@ export type BestRecording = {
 	confidence: number | null;
 	fileName: string;
 };
-
-type PublicCandidate = BestRecording & { voiceScore: number | null };
-
-export type PublicRecordings = {
-	recordings: Map<string, BestRecording>;
-	unchecked: BestRecording[];
-};
-
-const CREATE_VOICE_CHECKS_TABLE = `CREATE TABLE IF NOT EXISTS voice_checks (
-  Date TEXT NOT NULL,
-  File_Name TEXT NOT NULL,
-  voice_score REAL NOT NULL,
-  checked_at TEXT NOT NULL,
-  PRIMARY KEY (Date, File_Name)
-)`;
 
 function candidateClips(
 	database: DatabaseSync,
@@ -144,183 +126,4 @@ function clockOf(seconds: number): string {
 	]
 		.map((part) => String(part).padStart(2, "0"))
 		.join(":");
-}
-
-function voiceChecksTableExists(database: DatabaseSync): boolean {
-	return (
-		database
-			.prepare(
-				"SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='voice_checks'",
-			)
-			.get() !== undefined
-	);
-}
-
-function publicCandidates(
-	database: DatabaseSync,
-	comName?: string,
-): PublicCandidate[] {
-	if (!voiceChecksTableExists(database)) {
-		return candidateClips(database, comName).map((clip) => ({
-			...clip,
-			voiceScore: null,
-		}));
-	}
-	// The unary + drops d.Date's DATE affinity, which otherwise stops this join
-	// using voice_checks' primary key and rescans that table for every detection.
-	const checkedDetections = `
-		detections d
-		LEFT JOIN voice_checks v ON v.Date = +d.Date AND v.File_Name = d.File_Name
-		WHERE (v.voice_score IS NULL OR v.voice_score <= ?)
-	`;
-	if (comName !== undefined) {
-		return database
-			.prepare(`
-				SELECT
-					d.Com_Name AS comName,
-					d.Sci_Name AS sciName,
-					d.Date AS date,
-					d.Time AS time,
-					d.Confidence AS confidence,
-					d.File_Name AS fileName,
-					v.voice_score AS voiceScore
-				FROM ${checkedDetections}
-				AND d.Com_Name = ?
-				ORDER BY d.Confidence DESC, d.Date DESC, d.Time DESC
-				LIMIT ?
-			`)
-			.all(
-				VOICE_SCORE_LIMIT,
-				comName,
-				CANDIDATE_CLIPS_PER_SPECIES,
-			) as PublicCandidate[];
-	}
-	return database
-		.prepare(`
-			SELECT comName, sciName, date, time, confidence, fileName, voiceScore
-			FROM (
-				SELECT
-					d.Com_Name AS comName,
-					d.Sci_Name AS sciName,
-					d.Date AS date,
-					d.Time AS time,
-					d.Confidence AS confidence,
-					d.File_Name AS fileName,
-					v.voice_score AS voiceScore,
-					ROW_NUMBER() OVER (PARTITION BY d.Com_Name ORDER BY d.Confidence DESC, d.Date DESC, d.Time DESC) AS rn
-				FROM ${checkedDetections}
-			)
-			WHERE rn <= ?
-			ORDER BY comName, rn
-		`)
-		.all(VOICE_SCORE_LIMIT, CANDIDATE_CLIPS_PER_SPECIES) as PublicCandidate[];
-}
-
-export function publicRecordings(
-	database: DatabaseSync,
-	clipsRoot: string,
-	comName?: string,
-): PublicRecordings {
-	const recordings = new Map<string, BestRecording>();
-	const nextToCheck = new Map<string, BestRecording>();
-	for (const { voiceScore, ...clip } of publicCandidates(database, comName)) {
-		if (recordings.has(clip.comName)) continue;
-		if (!isOnDisk(clipsRoot, clip)) continue;
-		if (voiceScore !== null) {
-			recordings.set(clip.comName, clip);
-		} else if (!nextToCheck.has(clip.comName)) {
-			nextToCheck.set(clip.comName, clip);
-		}
-	}
-	return { recordings, unchecked: [...nextToCheck.values()] };
-}
-
-export function voiceFilteredSpecies(
-	database: DatabaseSync,
-	clipsRoot: string,
-	{ recordings, unchecked }: PublicRecordings,
-	comName?: string,
-): Set<string> {
-	if (!voiceChecksTableExists(database)) return new Set();
-	const waiting = new Set(unchecked.map((clip) => clip.comName));
-	const speciesFilter = comName === undefined ? "" : "AND d.Com_Name = ?";
-	const voiced = database
-		.prepare(`
-			SELECT
-				d.Com_Name AS comName,
-				d.Sci_Name AS sciName,
-				d.Date AS date,
-				d.Time AS time,
-				d.Confidence AS confidence,
-				d.File_Name AS fileName
-			FROM detections d
-			JOIN voice_checks v ON v.Date = +d.Date AND v.File_Name = d.File_Name
-			WHERE v.voice_score > ? ${speciesFilter}
-		`)
-		.all(
-			...(comName === undefined
-				? [VOICE_SCORE_LIMIT]
-				: [VOICE_SCORE_LIMIT, comName]),
-		) as BestRecording[];
-	const filtered = new Set<string>();
-	for (const clip of voiced) {
-		if (filtered.has(clip.comName)) continue;
-		if (recordings.has(clip.comName) || waiting.has(clip.comName)) continue;
-		if (isOnDisk(clipsRoot, clip)) filtered.add(clip.comName);
-	}
-	return filtered;
-}
-
-export function isPublicRecording(
-	database: DatabaseSync,
-	clipsRoot: string,
-	clip: { date: string; speciesDir: string; fileName: string },
-): boolean {
-	const rows = database
-		.prepare(
-			"SELECT DISTINCT Com_Name AS comName FROM detections WHERE Date = ? AND File_Name = ?",
-		)
-		.all(clip.date, clip.fileName) as { comName: string }[];
-	return rows.some(({ comName }) => {
-		if (commonNameSafe(comName) !== clip.speciesDir) return false;
-		const { recordings } = publicRecordings(database, clipsRoot, comName);
-		const recording = recordings.get(comName);
-		return (
-			recording?.date === clip.date && recording.fileName === clip.fileName
-		);
-	});
-}
-
-export function saveVoiceCheck(
-	database: DatabaseSync,
-	clip: Pick<BestRecording, "date" | "fileName">,
-	voiceScore: number,
-	checkedAt: string,
-): void {
-	database.exec(CREATE_VOICE_CHECKS_TABLE);
-	database
-		.prepare(
-			"INSERT OR REPLACE INTO voice_checks (Date, File_Name, voice_score, checked_at) VALUES (?, ?, ?, ?)",
-		)
-		.run(clip.date, clip.fileName, voiceScore, checkedAt);
-}
-
-export async function checkUncheckedRecordings(
-	database: DatabaseSync,
-	clipsRoot: string,
-	scoreClip: (clip: BestRecording) => Promise<number>,
-	firstUnchecked: BestRecording[] = publicRecordings(
-		database,
-		clipsRoot,
-	).unchecked,
-	now: () => Date = () => new Date(),
-): Promise<void> {
-	let unchecked = firstUnchecked;
-	while (unchecked.length > 0) {
-		for (const clip of unchecked) {
-			const voiceScore = await scoreClip(clip);
-			saveVoiceCheck(database, clip, voiceScore, now().toISOString());
-		}
-		unchecked = publicRecordings(database, clipsRoot).unchecked;
-	}
 }

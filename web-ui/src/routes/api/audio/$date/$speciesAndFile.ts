@@ -1,11 +1,8 @@
 import { readFile, stat } from "node:fs/promises";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { sqlite } from "~/db/index.ts";
 import { clipsDir, mimeTypeFor, resolveClipFile } from "~/lib/audio.server.ts";
 import { splitSpeciesAndFile } from "~/lib/audio.ts";
-import { isPublicRecording } from "~/lib/best-recording.server.ts";
-import { canHearEveryClip } from "~/lib/clip-access.server.ts";
 import { isDemo } from "~/lib/demo.server.ts";
 import { demoPoolClip } from "~/lib/demo-clips.server.ts";
 
@@ -20,16 +17,6 @@ export const Route = createFileRoute("/api/audio/$date/$speciesAndFile")({
 				if (!resolved) {
 					return new Response("Not found", { status: 404 });
 				}
-
-				const signedIn = await canHearEveryClip();
-				const allowed =
-					signedIn ||
-					isPublicRecording(sqlite, clipsDir(), {
-						date: params.date,
-						speciesDir: species,
-						fileName: file,
-					});
-				if (!allowed) return new Response("Locked", { status: 401 });
 
 				try {
 					const info = await stat(resolved);

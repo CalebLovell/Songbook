@@ -12,7 +12,7 @@ export function SidebarBody({
 	onNavigate?: () => void;
 	withTitle?: boolean;
 }) {
-	const { auth } = useRouteContext({ from: "__root__" });
+	const { site } = useRouteContext({ from: "__root__" });
 	return (
 		<div className={`flex min-h-full flex-col ${withTitle ? "" : "pt-3"}`}>
 			{withTitle ? (
@@ -24,9 +24,9 @@ export function SidebarBody({
 							className="flex flex-1 flex-col items-start rounded-sm px-3.5 pt-2 no-underline"
 						>
 							<SongbookWordmark className="shrink-0 text-[24px] text-moss" />
-							{auth.siteName ? (
+							{site.siteName ? (
 								<span className="mt-0.5 text-muted-foreground text-xs leading-4">
-									{auth.siteName}
+									{site.siteName}
 								</span>
 							) : null}
 						</Link>

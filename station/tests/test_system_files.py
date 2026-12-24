@@ -151,14 +151,12 @@ def test_web_service(rendered):
         "PORT": "80",
         "HOST": "::",
         "SONGBOOK_CONF": "/etc/songbook/songbook.conf",
-        "SONGBOOK_AUTH_CONF": "/etc/songbook/web-ui/auth.conf",
         "SONGBOOK_DATA_DIR": "/home/pi/songbook-data",
         "SONGBOOK_DB_PATH": "/home/pi/songbook-data/songbook.db",
         "SONGBOOK_MODEL_DIR": "/home/pi/songbook/station/model",
         "SONGBOOK_LABELS_PATH": "/home/pi/songbook/station/model/labels.txt",
         "SONGBOOK_LISTS_DIR": "/home/pi/songbook-data/lists",
         "SONGBOOK_UPDATE_DIR": "/home/pi/songbook-web",
-        "SONGBOOK_PYTHON": "/home/pi/songbook/.venv/bin/python",
     }
     assert one(u, "Service", "AmbientCapabilities") == "CAP_NET_BIND_SERVICE"
     assert one(u, "Service", "Restart") == "always"

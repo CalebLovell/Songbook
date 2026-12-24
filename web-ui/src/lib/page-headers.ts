@@ -52,8 +52,4 @@ export const PAGE_HEADERS = {
 		title: "Settings",
 		description: "How birds look, sound and get called out across the site.",
 	},
-	signIn: {
-		title: "Sign in",
-		description: "Sign in to manage your station.",
-	},
 } as const;

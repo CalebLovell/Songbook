@@ -1,7 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
 	type ErrorComponentProps,
-	useNavigate,
 	useRouter,
 	useRouterState,
 } from "@tanstack/react-router";
@@ -13,12 +12,10 @@ import { Button } from "~/components/ui/button.tsx";
 import { ButtonLink } from "~/components/ui/button-link.tsx";
 import { toast } from "~/components/ui/toaster.tsx";
 import { announce } from "~/lib/announce.ts";
-import { isUnauthorizedError } from "~/lib/auth.ts";
 import { copyText } from "~/lib/copy-text.ts";
 import { pageTitle } from "~/lib/page-title.ts";
 import { refreshAllData } from "~/lib/query-client.ts";
 import { closestSitePage, sitePageFor } from "~/lib/site-pages.ts";
-import { forgetUnlockStatus } from "~/lib/unlock-status.ts";
 
 function useStatusTitle(title: string) {
 	useEffect(() => {
@@ -115,22 +112,10 @@ function ErrorDetails({ text }: { text: string }) {
 export function RouteError({ error }: ErrorComponentProps) {
 	const router = useRouter();
 	const queryClient = useQueryClient();
-	const navigate = useNavigate();
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
 	});
-	const signedOut = isUnauthorizedError(error);
-	useStatusTitle(signedOut ? "Sign in" : "Error");
-
-	useEffect(() => {
-		if (!signedOut) return;
-		const { href: next, pathname } = router.state.location;
-		if (pathname === "/sign-in") return;
-		forgetUnlockStatus();
-		void navigate({ to: "/sign-in", search: { next }, replace: true });
-	}, [signedOut, navigate, router]);
-
-	if (signedOut) return null;
+	useStatusTitle("Error");
 
 	const { icon, header } = sitePageFor(pathname) ?? UNKNOWN_SECTION;
 	const details = errorDetails(error, pathname);

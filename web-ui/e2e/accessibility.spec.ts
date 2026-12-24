@@ -1,36 +1,23 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-import { DEV_PASSWORD } from "../src/lib/dev-password.ts";
-
-const PASSWORD = process.env.SMOKE_PASSWORD ?? DEV_PASSWORD;
-const PUBLIC_PAGES = [
+const PAGES = [
 	"/today",
 	"/timeline",
 	"/birds",
 	"/learn",
-	"/sign-in",
-	"/no-such-page",
-];
-const GATED_PAGES = [
 	"/detections",
 	"/review",
 	"/settings",
 	"/species-filter",
 	"/species-filter?tab=species",
+	"/no-such-page",
 ];
 
 async function settle(page: Page, path: string) {
 	await page.goto(path);
 	await page.waitForLoadState("networkidle");
 	await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
-}
-
-async function signIn(page: Page) {
-	await settle(page, "/sign-in");
-	await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-	await page.getByRole("button", { name: "Sign in", exact: true }).click();
-	await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
 }
 
 async function birdProfilePath(page: Page) {
@@ -58,7 +45,7 @@ const focusIsOnBody = (page: Page) =>
 	page.evaluate(() => document.activeElement === document.body);
 
 test.describe("axe", () => {
-	for (const path of PUBLIC_PAGES) {
+	for (const path of PAGES) {
 		test(`${path} has no violations`, async ({ page }) => {
 			await expectNoAxeViolations(page, path);
 		});
@@ -66,11 +53,6 @@ test.describe("axe", () => {
 
 	test("a bird profile has no violations", async ({ page }) => {
 		await expectNoAxeViolations(page, await birdProfilePath(page));
-	});
-
-	test("gated pages have no violations", async ({ page }) => {
-		await signIn(page);
-		for (const path of GATED_PAGES) await expectNoAxeViolations(page, path);
 	});
 });
 
@@ -115,7 +97,6 @@ test.describe("page navigation", () => {
 
 test.describe("confirmation dialogs", () => {
 	test("hold focus, then give it back", async ({ page }) => {
-		await signIn(page);
 		await settle(page, "/station");
 		const opener = page.getByRole("button", { name: /restart the pi/i });
 		await opener.focus();
@@ -156,9 +137,6 @@ test.describe("mobile menu", () => {
 });
 
 test.describe("Learn quiz", () => {
-	// Guests only hear voice-checked clips, which a machine without BirdNET's Python never has.
-	test.beforeEach(({ page }) => signIn(page));
-
 	const choices = (page: Page) =>
 		page.locator("main fieldset").nth(1).locator("button");
 	const nextControl = (page: Page) =>
@@ -229,7 +207,6 @@ test.describe("Learn quiz", () => {
 
 test.describe("tables", () => {
 	test("headers report the sort, and rows can be skipped", async ({ page }) => {
-		await signIn(page);
 		await settle(page, "/detections");
 		await expect(page.getByRole("table", { name: "Detections" })).toBeVisible();
 		await expect(
@@ -247,7 +224,6 @@ test.describe("tables", () => {
 	test("ticking a row announces the count and Enter reaches the actions", async ({
 		page,
 	}) => {
-		await signIn(page);
 		await settle(page, "/detections");
 		const box = page.locator("tbody input[type=checkbox]").first();
 		await box.focus();
@@ -265,7 +241,6 @@ test.describe("focus visibility", () => {
 	test.use({ viewport: { width: 390, height: 844 } });
 
 	test("narrow sort menu and list tools show the ring", async ({ page }) => {
-		await signIn(page);
 		await settle(page, "/species-filter?tab=species");
 		await page.keyboard.press("Tab");
 		for (const control of [

@@ -14,7 +14,6 @@ export const EMPTY = {
 		collageUnpainted: "No paintings yet for the birds in this window.",
 		birdVisits: "No visits recorded yet.",
 		birdRecording: "No recording to play yet.",
-		birdRecordingFiltered: "Recordings filtered: a human voice was heard.",
 	},
 
 	filter: {
