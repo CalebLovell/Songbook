@@ -1,13 +1,12 @@
 #!/usr/bin/env node
-// Builds the demo station into demo/.dist/, a folder any container host can
-// build and run: the web UI's production build, the demo data, the model's
-// label files and a Dockerfile.
+// Builds the demo station into demo/.dist/: the web UI's production build, the
+// demo data and the model's label files. demo/Dockerfile packs it as a container.
 //
 //   node demo/package.mjs          # build demo/.dist
 //   node demo/package.mjs --run    # build it, then run it here on port 8080
 //   node demo/package.mjs --run --no-build
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,7 +27,7 @@ const MODEL_FILES = [
 	"species_groups.json",
 ];
 
-/** The server's environment, with paths under `base` (/srv in the container). */
+/** The server's environment for --run; demo/Dockerfile has the container's. */
 function serverEnv(base) {
 	const data = path.posix.join(base, "data");
 	return {
@@ -56,8 +55,6 @@ function build() {
 	rmSync(dist, { recursive: true, force: true });
 	mkdirSync(dist, { recursive: true });
 	cpSync(path.join(root, "web-ui", ".output"), path.join(dist, "app"), { recursive: true });
-	// Railway never uploads a node_modules folder, so the server's goes as a tar.
-	run("tar", ["-cf", "node_modules.tar", "-C", "app/server", "node_modules"], { cwd: dist });
 	const data = path.join(demo, ".data");
 	for (const name of ["songbook.db", "songbook.conf", "location_weeks.json"]) {
 		cpSync(path.join(data, name), path.join(dist, "data", name));
@@ -68,30 +65,6 @@ function build() {
 	for (const name of MODEL_FILES) {
 		cpSync(path.join(root, "station", "model", name), path.join(dist, "model", name));
 	}
-
-	const env = Object.entries(serverEnv("/srv"))
-		.map(([key, value]) => `ENV ${key}=${value}`)
-		.join("\n");
-	writeFileSync(
-		path.join(dist, "Dockerfile"),
-		`FROM node:22-slim
-# SQLite's 'localtime' (the detections view) needs the system's zone files, and
-# the Station page reads the time zone from /etc/timezone.
-RUN apt-get update && apt-get install -y --no-install-recommends tzdata \\
- && rm -rf /var/lib/apt/lists/* \\
- && echo ${TIME_ZONE} > /etc/timezone
-${env}
-COPY app /srv/app
-ADD node_modules.tar /srv/app/server/
-COPY data /srv/data
-COPY model /srv/model
-USER node
-EXPOSE ${PORT}
-CMD ["node", "/srv/app/server/index.mjs"]
-`,
-	);
-	// gcloud reads .gitignore when there's no .gcloudignore; send everything.
-	writeFileSync(path.join(dist, ".gcloudignore"), "# Upload everything\n");
 	console.log(`Packaged the demo into ${dist}`);
 }
 

@@ -24,6 +24,7 @@ Usage:
     python demo/clips.py                 # fill in species with no clips yet
     python demo/clips.py --species "Barred Owl"
     python demo/clips.py --refresh       # pick every species again
+    python demo/clips.py --restore       # only recut what's pinned (a fresh checkout)
 """
 
 import argparse
@@ -359,7 +360,20 @@ def main():
                         help="The demo's songbook.db, for its species")
     parser.add_argument('--species', action='append', help='Only this species (common name); repeatable')
     parser.add_argument('--refresh', action='store_true', help='Pick clips again even for pinned species')
+    parser.add_argument('--restore', action='store_true',
+                        help='Only recut the pinned clips; needs no database. Fails if any is missing')
     args = parser.parse_args()
+
+    if args.restore:
+        pins = load_pins()
+        for common, entries in pins.items():
+            restore(common, entries)
+        missing = [entry['clip'] for entries in pins.values() for entry in entries
+                   if not (CACHE / entry['clip']).exists()]
+        if missing:
+            sys.exit(f'Could not restore {len(missing)} clips: {", ".join(missing)}')
+        print(f'{sum(map(len, pins.values()))} pinned clips ready')
+        return
 
     species = roster(Path(args.db))
     if args.species:

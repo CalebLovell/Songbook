@@ -8,29 +8,25 @@ shows detections up to the current minute.
 
 ```sh
 python -m pip install -r demo/requirements.txt
-python demo/clips.py      # downloads and cuts the clips
-python demo/build.py      # builds demo/.data
-node demo/dev.mjs         # serves it on http://localhost:5299
+python demo/clips.py --restore   # downloads and cuts the clips
+python demo/build.py             # builds demo/.data
+node demo/dev.mjs                # serves it on http://localhost:5299
 ```
 
 ## Package it
 
 ```sh
-node demo/package.mjs         # builds demo/.dist: a container image's folder with its Dockerfile
-node demo/package.mjs --run   # builds it and serves it here on http://localhost:8080
+node demo/package.mjs --run                        # builds demo/.dist and serves it on http://localhost:8080
+docker build -f demo/Dockerfile -t songbook-demo . # or the container, from a clean checkout
 ```
 
-## Put it on Railway
+## Hosting
 
-With the [Railway CLI](https://docs.railway.com/cli/up) signed in and linked to the demo's service:
+songbookbirds.com runs on Railway, which builds `demo/Dockerfile` from this
+repository (`demo/railway.json`) and redeploys when the demo or the web UI
+changes. Each build starts the data afresh from that day.
 
-```sh
-railway up demo/.dist --path-as-root --no-gitignore
-```
-
-`.dist/` is gitignored, hence `--no-gitignore`. Point the service's domain at port 8080.
-
-Rerun `build.py` after `clips.json` changes, or before the data runs out.
+Rebuild after `clips.json` changes, or before the data runs out (400 days).
 
 ## Files
 
@@ -42,5 +38,6 @@ Rerun `build.py` after `clips.json` changes, or before the data runs out.
 | `CREDITS.md` | Recordists and licences |
 | `songbook.conf` | The demo station's name and location |
 | `dev.mjs` | Runs the web UI's dev server in demo mode (`SONGBOOK_DEMO=1`) |
-| `package.mjs` | Builds `.dist/`: the production web UI, the data and a Dockerfile |
+| `package.mjs` | Builds `.dist/`: the production web UI and the data |
+| `Dockerfile`, `railway.json` | The container, and how Railway builds it |
 | `.data/`, `.cache/`, `.dist/` | Generated, not committed |

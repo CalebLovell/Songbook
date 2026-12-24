@@ -1,0 +1,11 @@
+{
+	"$schema": "https://railway.com/railway.schema.json",
+	"build": {
+		"builder": "DOCKERFILE",
+		"dockerfilePath": "demo/Dockerfile",
+		"watchPatterns": ["demo/**", "web-ui/**", "station/dev/**", "station/model/**"]
+	},
+	"deploy": {
+		"healthcheckPath": "/"
+	}
+}
