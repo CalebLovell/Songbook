@@ -114,7 +114,8 @@ export function DisplayMode({
 					)}
 				</p>
 			</header>
-			<main className="relative min-h-0 flex-1">
+			<div className="relative min-h-0 flex-1">
+				{empty ? null : <h1 className="sr-only">Today's birds</h1>}
 				{empty ? (
 					<NoBirdsYet />
 				) : day ? (
@@ -146,7 +147,7 @@ export function DisplayMode({
 						) : null}
 					</>
 				) : null}
-			</main>
+			</div>
 			{/* As tall as the header, dots or not, so every view gets the same room. */}
 			<footer className="flex h-[2.7em] shrink-0 items-center justify-center">
 				{dots ? <ViewDots view={view} onChange={setView} /> : null}
