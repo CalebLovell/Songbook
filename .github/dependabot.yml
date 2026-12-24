@@ -4,17 +4,22 @@ updates:
     directory: /web-ui
     schedule:
       interval: weekly
+    # chore, not fix: an update alone never starts a release; it ships with the next fix or feat.
     commit-message:
-      prefix: fix
+      prefix: chore
       include: scope
+    # Minor and patch updates share one pull request, which web-ui.yml merges once its checks
+    # pass. A major version gets a pull request of its own and waits for a person.
     groups:
       web-ui:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
     # Held on purpose: retest these by hand before bumping.
     ignore:
       - dependency-name: "@biomejs/biome"
       - dependency-name: nitro
 
+  # Merged by hand: a workflow's own token may not change workflow files.
   - package-ecosystem: github-actions
     directory: /
     schedule:

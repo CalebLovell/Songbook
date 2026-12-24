@@ -137,6 +137,8 @@ const config = defineConfig({
 		watch: { ignored: ["**/tools/**"] },
 	},
 	resolve: { tsconfigPaths: true },
+	// Lets the server carry its WebP decoder inside its own code (`?inline`).
+	assetsInclude: ["**/webp_dec.wasm"],
 	plugins: [
 		devStationPassword(),
 		devStationConfig(),

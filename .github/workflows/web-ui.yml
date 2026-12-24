@@ -32,3 +32,44 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm test
       - run: npm run build
+
+  # Merges Dependabot's minor and patch updates once this workflow's check and Python CI pass.
+  # A merge made with GITHUB_TOKEN doesn't start release.yml, and Dependabot's commits are
+  # chore(deps) (.github/dependabot.yml), so stations get these with the next fix or feat.
+  merge-dependabot:
+    needs: check
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+      checks: read
+    steps:
+      # Fails unless Dependabot wrote every commit.
+      - uses: dependabot/fetch-metadata@v3
+        id: update
+
+      - name: Merge
+        if: >-
+          steps.update.outputs.update-type == 'version-update:semver-minor' ||
+          steps.update.outputs.update-type == 'version-update:semver-patch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for _ in $(seq 1 30); do
+            run=$(gh run list --workflow python-ci.yml --event pull_request --commit "$HEAD_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [[ -n $run ]] && break
+            sleep 10
+          done
+          [[ -n $run ]] || { echo "::error::no Python CI run for $HEAD_SHA"; exit 1; }
+          gh run watch "$run" --exit-status --interval 20 > /dev/null
+          gh pr merge "$NUMBER" --squash --match-head-commit "$HEAD_SHA" --subject "$TITLE (#$NUMBER)" --body ""

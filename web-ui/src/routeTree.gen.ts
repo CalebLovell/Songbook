@@ -18,6 +18,7 @@ import { Route as SpeciesFilterRouteImport } from './routes/species-filter'
 import { Route as StationRouteImport } from './routes/station'
 import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as TodayRouteImport } from './routes/today'
+import { Route as ApiDisplayRouteImport } from './routes/api/display'
 import { Route as BirdsIndexRouteImport } from './routes/birds.index'
 import { Route as BirdsComNameRouteImport } from './routes/birds.$comName'
 import { Route as ApiDataBackupRouteImport } from './routes/api/data/backup'
@@ -80,6 +81,11 @@ const TodayRoute = TodayRouteImport.update({
   path: '/today',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDisplayRoute = ApiDisplayRouteImport.update({
+  id: '/api/display',
+  path: '/api/display',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BirdsIndexRoute = BirdsIndexRouteImport.update({
   id: '/birds/',
   path: '/birds/',
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/station': typeof StationRoute
   '/timeline': typeof TimelineRoute
   '/today': typeof TodayRoute
+  '/api/display': typeof ApiDisplayRoute
   '/birds/$comName': typeof BirdsComNameRoute
   '/birds/': typeof BirdsIndexRoute
   '/api/data/backup': typeof ApiDataBackupRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/station': typeof StationRoute
   '/timeline': typeof TimelineRoute
   '/today': typeof TodayRoute
+  '/api/display': typeof ApiDisplayRoute
   '/birds/$comName': typeof BirdsComNameRoute
   '/birds': typeof BirdsIndexRoute
   '/api/data/backup': typeof ApiDataBackupRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/station': typeof StationRoute
   '/timeline': typeof TimelineRoute
   '/today': typeof TodayRoute
+  '/api/display': typeof ApiDisplayRoute
   '/birds/$comName': typeof BirdsComNameRoute
   '/birds/': typeof BirdsIndexRoute
   '/api/data/backup': typeof ApiDataBackupRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/station'
     | '/timeline'
     | '/today'
+    | '/api/display'
     | '/birds/$comName'
     | '/birds/'
     | '/api/data/backup'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/station'
     | '/timeline'
     | '/today'
+    | '/api/display'
     | '/birds/$comName'
     | '/birds'
     | '/api/data/backup'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/station'
     | '/timeline'
     | '/today'
+    | '/api/display'
     | '/birds/$comName'
     | '/birds/'
     | '/api/data/backup'
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   StationRoute: typeof StationRoute
   TimelineRoute: typeof TimelineRoute
   TodayRoute: typeof TodayRoute
+  ApiDisplayRoute: typeof ApiDisplayRoute
   BirdsComNameRoute: typeof BirdsComNameRoute
   BirdsIndexRoute: typeof BirdsIndexRoute
   ApiDataBackupRoute: typeof ApiDataBackupRoute
@@ -329,6 +342,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TodayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/display': {
+      id: '/api/display'
+      path: '/api/display'
+      fullPath: '/api/display'
+      preLoaderRoute: typeof ApiDisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/birds/': {
       id: '/birds/'
       path: '/birds'
@@ -386,6 +406,7 @@ const rootRouteChildren: RootRouteChildren = {
   StationRoute: StationRoute,
   TimelineRoute: TimelineRoute,
   TodayRoute: TodayRoute,
+  ApiDisplayRoute: ApiDisplayRoute,
   BirdsComNameRoute: BirdsComNameRoute,
   BirdsIndexRoute: BirdsIndexRoute,
   ApiDataBackupRoute: ApiDataBackupRoute,

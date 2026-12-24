@@ -20,6 +20,8 @@
 !/docs/SETUP_MANUAL.md
 !/docs/SETUP_AGENT.md
 !/docs/CONTRIBUTING.md
+!/docs/DISPLAYS.md
+!/docs/DISPLAYS_AGENT.md
 .playwright-mcp/
 .worktrees/
 
