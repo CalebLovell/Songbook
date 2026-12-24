@@ -23,6 +23,16 @@ export type ShownCollageBird =
 	| (ShownBase & CollagePainting & { kind: "painting" })
 	| (ShownBase & { kind: "photo"; imageUrl: string | null });
 
+/** One mix for a whole day, so a screen that redraws keeps its fliers. */
+export function daySeed(date: string): number {
+	let hash = 0x811c9dc5;
+	for (const char of date) {
+		hash ^= char.charCodeAt(0);
+		hash = Math.imul(hash, 0x01000193);
+	}
+	return hash >>> 0;
+}
+
 export function randomMixSeed(): number {
 	return Math.floor(Math.random() * 0x100000000);
 }

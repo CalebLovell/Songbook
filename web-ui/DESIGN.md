@@ -566,6 +566,38 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   Until today's first detection everything shows yesterday, so the page isn't
   blank overnight. Live carries no Highlights and no audio stream: Highlights
   belong to Timeline with its Share, and Listen is a Station card.
+- **Displays** are optional small Wi-Fi screens, and no page of the site shows or links to
+  them. Each asks `/api/display` for a picture at its own size (`lib/display-image.ts`,
+  wordmark from `scripts/render-display-wordmark.ts`) on bare `--paper`, with no sidebar
+  or cards.
+  One header line: the wordmark on the left (tapping it goes back to the collage) and,
+  on the collage only, the counts on the right ("Yesterday", when it is, then
+  detections and species, as the Timeline summary sets them). List and Activity put a
+  muted title there instead ("Most heard", "Hour by hour"); a bird's page has Back,
+  drawn as the site's buttons draw it (lucide's chevron in a box 8/7 of the type, 4/7
+  before the word), and nothing on the right. Three dots (Birds, List, Activity) sit
+  centred in a footer as tall as the header, which every view keeps, dots or not; each
+  view's content sits centred between the two, a full page of rows setting where a
+  short last page sits. Activity's hours hang from one
+  line: a hairline through the night, a sand stretch from sunrise to sunset with the
+  two times over its ends in the sunrise and sunset tokens, and the hours every three
+  centred under ticks.
+  A touch board passes each tap and swipe to the station and gets the screen it leads to
+  (`lib/display-screens.ts`); buttons step through every page. The views are the collage
+  (a quarter of the birds flying, as on the site, the same ones all day), a list of every
+  bird busiest first (two columns where they fit, zebra rows, "Last heard" under the name)
+  and the day by hour on the house heat ramp, square cells and names that truncate. List
+  and Activity page by swipes rather than scroll. Tapping a bird in any of them opens its
+  page: its flying painting (perched where it has none), moss name over the bark binomial,
+  Detections, First heard and Last heard as kicker and figure, and its hours as bars;
+  Back returns to the view. A minute untouched goes back to the collage. It shows
+  today, or yesterday while today is empty, exactly as Today does; only a station that
+  heard nothing either day gets the empty nest over "No birds yet" and a note, with
+  nowhere to swipe. A board carries its own Connecting, Set up and Station offline
+  pictures (`scripts/render-display-messages.ts`), each one bird over a bold line and
+  muted notes, since it shows them without a station. Type and margins scale with the
+  picture's size. In black and white the paintings are dithered and outlined.
+  `docs/DISPLAYS.md` is the owner's guide.
 - **Highlights**: the rules are pure and belong to Timeline
   (`lib/highlights-data.ts`), with thresholds and their guide together in
   `lib/highlight-thresholds.ts`. A day with no recordings means the station was
