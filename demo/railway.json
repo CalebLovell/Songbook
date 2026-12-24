@@ -6,6 +6,6 @@
 		"watchPatterns": ["demo/**", "web-ui/**", "station/dev/**", "station/model/**"]
 	},
 	"deploy": {
-		"healthcheckPath": "/"
+		"healthcheckPath": "/today"
 	}
 }
