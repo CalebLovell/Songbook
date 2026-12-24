@@ -1,35 +1,13 @@
 # Put today's birds on a display
 
-Display mode fills a screen with the birds your station heard today, each drawn larger the more
-often it was heard. It needs a [Songbook station](SETUP_MANUAL.md) on the same Wi-Fi.
+A small Wi-Fi screen can show the birds your station heard today, each drawn larger the more often
+it was heard. It's an optional extra: your station works the same without one. The screen runs the
+Songbook display firmware and asks your [Songbook station](SETUP_MANUAL.md) for pictures, so both
+need to be on the same Wi-Fi.
 
 If an AI assistant is helping you, point it at [DISPLAYS_AGENT.md](DISPLAYS_AGENT.md).
 
-There are two ways to show it:
-
-| Your screen | What it does |
-| --- | --- |
-| [Has a browser](#a-screen-with-a-browser): a tablet, an old phone, a computer, a Raspberry Pi with a monitor | Opens a page of your station |
-| [Is a small Wi-Fi board](#a-small-wi-fi-screen): the Waveshare 4.3" or the reTerminal E1001 | Runs the Songbook display firmware and asks your station for a picture |
-
-## A screen with a browser
-
-Open `http://songbook.local/display`. Nothing on the site links to it, so bookmark it. It updates by itself. Touch the screen or move the mouse to bring
-up **Close**.
-
-Swipe sideways (or use the dots along the bottom) for a list of the day's birds and their day by hour.
-Tap any bird to see its page. Left alone for a minute, it goes back to the birds.
-
-- **Keep the screen on:** set the device never to sleep. The page can only ask for that itself when
-  the station is opened over `https://`.
-- **iPhone and iPad:** in Safari, open `/display`, then **Share → Add to Home Screen**. Opening it
-  from there hides Safari's bars.
-- **Raspberry Pi with a monitor:** on Raspberry Pi OS with desktop, have it start with
-  `chromium --kiosk http://songbook.local/display`.
-
-## A small Wi-Fi screen
-
-### What you need
+## What you need
 
 | Part | What we use |
 | --- | --- |
@@ -43,7 +21,7 @@ Tap any bird to see its page. Left alone for a minute, it goes back to the birds
 | Waveshare ESP32-S3-Touch-LCD-4.3B | `waveshare-4-3` | 4.3", 800 × 480 color, with touch. Checks for new birds every minute. Needs power all the time: the picture disappears when it's unplugged and comes back a few seconds after it's plugged in. |
 | Seeed reTerminal E1001 | `reterminal-e1001` | 7.5", 800 × 480 e-ink in four grays, with a battery and three buttons. Checks for new birds every 10 minutes and is off in between, still showing its picture. The screen flashes when the picture changes. |
 
-### Put the firmware on
+## Put the firmware on
 
 1. Install [PlatformIO](https://platformio.org/install/cli) and [Git](https://git-scm.com/downloads).
 2. Get the code:
@@ -65,7 +43,7 @@ Tap any bird to see its page. Left alone for a minute, it goes back to the birds
 On Windows, use PowerShell; the compiler won't install from Git Bash. If it stops on a path that
 is too long, run `$env:PLATFORMIO_CORE_DIR = 'C:\pio'` first.
 
-### Connect it
+## Connect it
 
 This part is the same for a display you made and one that came ready-made.
 
@@ -86,9 +64,9 @@ hold the left and right buttons together for 2 seconds instead.
 
 Each time it starts it says **Connecting** until the first picture arrives, usually a few seconds.
 
-### Use it
+## Use it
 
-**Touch screen:** it works like display mode in a browser. Swipe sideways for the list of the day's birds and their
+**Touch screen:** swipe sideways for the list of the day's birds and their
 day by hour, swipe up or down to scroll those, and tap a bird to open it. **Back**, or a sideways
 swipe, returns. Swiping between the three views is instant; opening a bird or scrolling takes a
 moment while the station draws it. Left alone for a minute, it goes back to the birds.
@@ -99,7 +77,7 @@ green button goes back to the birds and checks for new ones. Stepping past the l
 from the birds. Each takes a few seconds: the display
 has to wake, reach the station and redraw. Left alone, it goes back to the birds at its next check.
 
-### If something's wrong
+## If something's wrong
 
 - **It says Station offline:** the display is on but can't get a picture. Check that the station
   opens on your phone. If it does, the address may be wrong: try the station's number, like

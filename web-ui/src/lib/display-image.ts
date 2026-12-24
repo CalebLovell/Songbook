@@ -492,7 +492,7 @@ type Frame = {
 	picture: Picture;
 	palette: Palette;
 	unit: number;
-	/** One em of the browser display at this size. */
+	/** One em of type at this size. */
 	em: number;
 	area: Area;
 	hits: Hit[];

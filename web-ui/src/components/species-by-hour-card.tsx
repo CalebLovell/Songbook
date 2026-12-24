@@ -11,12 +11,7 @@ import { Hint } from "~/components/ui/hint.tsx";
 import { Kicker } from "~/components/ui/kicker.tsx";
 import { ShellBar, ShellFigure, ShellText } from "~/components/ui/shell.tsx";
 import { TooltipProvider } from "~/components/ui/tooltip.tsx";
-import {
-	EMPTY_HEAT_CELL,
-	heatColor,
-	heatInk,
-	heatMaximum,
-} from "~/lib/heatmap.ts";
+import { heatColor, heatInk, heatMaximum } from "~/lib/heatmap.ts";
 import type { VocalJump } from "~/lib/highlights-data.ts";
 import { compactCount } from "~/lib/number-format.ts";
 import { comNameToSlug } from "~/lib/species-slug.ts";
@@ -54,6 +49,9 @@ const BIRD_BOX_CLASS =
 const HOURS_LAYOUT = "hidden flex-none @min-[56rem]/card:block";
 
 const HOUR_GRID_COLUMNS = "repeat(24, 1.75rem)";
+
+const EMPTY_CELL_COLOR =
+	"color-mix(in oklab, var(--moss) 4%, var(--paper-raised))";
 
 function hourTickParts(hour: number): { number: string; meridiem: string } {
 	if (hour === 0) return { number: "12", meridiem: "a" };
@@ -426,7 +424,7 @@ function HeatRow({ row, heatMax }: { row: SpeciesHourRow; heatMax: number }) {
 						className="mx-0.5 my-1 flex h-6 items-center justify-center overflow-hidden rounded-[3px] text-[10px] tabular-nums leading-none"
 						style={{
 							backgroundColor:
-								count > 0 ? heatColor(count, heatMax, theme) : EMPTY_HEAT_CELL,
+								count > 0 ? heatColor(count, heatMax, theme) : EMPTY_CELL_COLOR,
 							color: heatInk(count, heatMax, theme),
 						}}
 					>

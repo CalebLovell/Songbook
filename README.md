@@ -82,8 +82,7 @@ Plus Wi-Fi or an Ethernet cable, and a computer to set it up from that can read 
 cards come with an SD adapter for a full-size SD slot, and if your computer has no slot, a USB
 card reader is about $10. A Pi 3B+ works too.
 
-To keep today's birds on a screen around the house, add a tablet you already have or a
-[small Wi-Fi screen](docs/DISPLAYS.md#a-small-wi-fi-screen).
+Optional: a [small Wi-Fi screen](docs/DISPLAYS.md) shows today's birds around the house.
 
 ## Quick start
 
@@ -106,7 +105,7 @@ To keep today's birds on a screen around the house, add a tablet you already hav
 
 - [Setup guide](docs/SETUP_MANUAL.md): step by step from a blank card, for first-timers.
 - [Running a station](docs/SETUP_MANUAL.md#running-the-station): updates, backups and sharing.
-- [Displays](docs/DISPLAYS.md): today's birds on a tablet, a monitor or a small Wi-Fi screen.
+- [Displays](docs/DISPLAYS.md): an optional small Wi-Fi screen that shows today's birds.
 - [Setup with an AI assistant](docs/SETUP_AGENT.md): the setup written for a coding assistant.
 - [Display setup with an AI assistant](docs/DISPLAYS_AGENT.md): putting the firmware on a Wi-Fi
   screen and connecting it, written for a coding assistant.

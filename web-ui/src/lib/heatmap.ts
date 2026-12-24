@@ -2,10 +2,6 @@ import type { Theme } from "~/lib/theme.ts";
 
 const RAMP_FLOOR = 12;
 
-/** An hour with no detections in a heat map. */
-export const EMPTY_HEAT_CELL =
-	"color-mix(in oklab, var(--moss) 4%, var(--paper-raised))";
-
 // Between these mixes neither digit colour reaches 4.5:1, so the ramp steps over them.
 const DIGIT_GAP: Record<
 	Theme,

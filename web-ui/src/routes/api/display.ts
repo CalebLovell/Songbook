@@ -23,7 +23,7 @@ const busy = () =>
 	});
 
 /**
- * Display mode as a picture, for screens with no browser of their own. The
+ * The day's birds as a picture, for small Wi-Fi screens. The
  * screen says how big it is and gets the day's birds drawn to fit:
  * `/api/display?width=800&height=480&colors=ink&format=raw`. `raw` is bare
  * pixels for a board to copy to its screen; `deflate` is the same, raw-deflated,

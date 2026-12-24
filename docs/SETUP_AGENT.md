@@ -164,8 +164,9 @@ Tell the person:
   "Songbook Station", which they can change. **Audio input** should name the microphone and say
   it is hearing sound.
 - Check **Location** is right, since it decides which birds are expected.
-- To show today's birds on a screen around the house, see [DISPLAYS.md](DISPLAYS.md); for a small
-  Wi-Fi screen, you can set it up with them using [DISPLAYS_AGENT.md](DISPLAYS_AGENT.md).
+- A small Wi-Fi screen that shows today's birds is an optional extra: see
+  [DISPLAYS.md](DISPLAYS.md). You can set one up with them using
+  [DISPLAYS_AGENT.md](DISPLAYS_AGENT.md).
 - To test detection, play a recording of a bird that lives nearby from a phone, about 30 cm from
   the mic, for 30 seconds in a quiet room. You can watch for it:
 

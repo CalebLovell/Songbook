@@ -31,14 +31,15 @@ import {
 } from "~/lib/collage-birds.ts";
 import {
 	type CollageLayout,
+	type CollageMask,
 	type CollagePlacement,
 	layoutCollage,
 	ownerAt,
 } from "~/lib/collage-layout.ts";
+import { maskForBird } from "~/lib/collage-masks.ts";
 import { EMPTY } from "~/lib/empty-messages.ts";
 import { plural } from "~/lib/number-format.ts";
 import { comNameToSlug } from "~/lib/species-slug.ts";
-import { useElementSize, useMasks } from "~/lib/use-collage.ts";
 import { cn } from "~/lib/utils.ts";
 
 const COLLAGE_CARD_CLASS = "flex flex-col";
@@ -50,6 +51,7 @@ const NAME_LIST_CLASS =
 	"-my-page -ms-page hidden w-64 shrink-0 overflow-y-auto border-line border-e py-2 md:block";
 const NAME_ROW_CLASS = "flex h-8 items-center gap-2 px-3";
 const NAME_THUMB_CLASS = "flex size-6 shrink-0 items-center justify-center";
+const RESIZE_SETTLE_MS = 150;
 const POP_SPREAD_MS = 1200;
 
 function CollageHeader({
@@ -562,4 +564,56 @@ function PopupLabel({ bird }: { bird: ShownCollageBird }) {
 			{` — ${bird.count.toLocaleString()} ${plural(bird.count, "detection")}`}
 		</span>
 	);
+}
+
+function useElementSize(ref: React.RefObject<HTMLElement | null>) {
+	const [size, setSize] = useState<{ width: number; height: number } | null>(
+		null,
+	);
+	useEffect(() => {
+		const element = ref.current;
+		if (!element) return;
+		let settle: ReturnType<typeof setTimeout> | undefined;
+		let measured = false;
+		const observer = new ResizeObserver(([entry]) => {
+			const width = Math.floor(entry.contentRect.width);
+			const height = Math.floor(entry.contentRect.height);
+			const apply = () =>
+				setSize((previous) =>
+					previous?.width === width && previous.height === height
+						? previous
+						: { width, height },
+				);
+			clearTimeout(settle);
+			if (measured) settle = setTimeout(apply, RESIZE_SETTLE_MS);
+			else apply();
+			measured = true;
+		});
+		observer.observe(element);
+		return () => {
+			clearTimeout(settle);
+			observer.disconnect();
+		};
+	}, [ref]);
+	return size;
+}
+
+function useMasks(birds: ShownCollageBird[]): {
+	birds: ShownCollageBird[];
+	masks: CollageMask[];
+} | null {
+	const [masks, setMasks] = useState<{
+		birds: ShownCollageBird[];
+		masks: CollageMask[];
+	} | null>(null);
+	useEffect(() => {
+		let cancelled = false;
+		Promise.all(birds.map(maskForBird)).then((loaded) => {
+			if (!cancelled) setMasks({ birds, masks: loaded });
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [birds]);
+	return masks;
 }

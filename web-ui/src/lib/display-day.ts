@@ -1,7 +1,4 @@
-import { createServerFn } from "@tanstack/react-start";
-
 import type { CollageSource } from "~/lib/collage-birds.ts";
-import { readDisplayDay } from "~/lib/display-day.server.ts";
 import type { ShownDay } from "~/lib/today.ts";
 
 export type DisplayDay = {
@@ -30,7 +27,3 @@ export type DisplayDayDetail = {
 	/** Null with no station location, or a day the sun doesn't rise and set. */
 	sun?: DisplaySun | null;
 };
-
-export const getDisplayDay = createServerFn({ method: "GET" }).handler(() =>
-	readDisplayDay(),
-);

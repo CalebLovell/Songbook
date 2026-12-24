@@ -4,7 +4,6 @@ import {
 	HeadContent,
 	ScriptOnce,
 	Scripts,
-	useMatch,
 } from "@tanstack/react-router";
 import { LiveAnnouncer } from "~/components/live-announcer.tsx";
 import { MainFocus } from "~/components/main-focus.tsx";
@@ -100,9 +99,6 @@ const SCROLLBAR_PROBE = `(() => {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const { auth } = Route.useRouteContext();
-	// A display shows its birds and none of the app around them.
-	const isDisplay =
-		useMatch({ from: "/display", shouldThrow: false }) !== undefined;
 	useKeepTheme();
 	useSettledFlag(MAIN_CONTENT_ID);
 	useFollowRelease();
@@ -119,32 +115,22 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					Skip to main content
 				</SkipLink>
 				<ArtworkPreferenceContext.Provider value={auth.artwork}>
-					{isDisplay ? (
-						<main
-							id={MAIN_CONTENT_ID}
-							tabIndex={-1}
-							className="outline-none focus-visible:outline-none"
-						>
-							{children}
-						</main>
-					) : (
-						<div className="fixed inset-0 flex overflow-hidden">
-							<SiteSidebar />
-							<div className="flex min-h-0 min-w-0 flex-1 flex-col">
-								<MobileNav />
-								<PullToRefresh>
-									<main
-										id={MAIN_CONTENT_ID}
-										tabIndex={-1}
-										className="scrollbar-gutter-stable min-h-0 flex-1 overflow-y-auto overscroll-y-contain outline-none focus-visible:outline-none"
-									>
-										{children}
-									</main>
-								</PullToRefresh>
-								<BottomTabBar />
-							</div>
+					<div className="fixed inset-0 flex overflow-hidden">
+						<SiteSidebar />
+						<div className="flex min-h-0 min-w-0 flex-1 flex-col">
+							<MobileNav />
+							<PullToRefresh>
+								<main
+									id={MAIN_CONTENT_ID}
+									tabIndex={-1}
+									className="scrollbar-gutter-stable min-h-0 flex-1 overflow-y-auto overscroll-y-contain outline-none focus-visible:outline-none"
+								>
+									{children}
+								</main>
+							</PullToRefresh>
+							<BottomTabBar />
 						</div>
-					)}
+					</div>
 				</ArtworkPreferenceContext.Provider>
 				<MainFocus />
 				<LiveAnnouncer />
