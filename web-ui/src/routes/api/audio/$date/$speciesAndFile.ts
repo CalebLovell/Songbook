@@ -6,14 +6,17 @@ import { clipsDir, mimeTypeFor, resolveClipFile } from "~/lib/audio.server.ts";
 import { splitSpeciesAndFile } from "~/lib/audio.ts";
 import { isPublicRecording } from "~/lib/best-recording.server.ts";
 import { canHearEveryClip } from "~/lib/clip-access.server.ts";
+import { isDemo } from "~/lib/demo.server.ts";
+import { demoPoolClip } from "~/lib/demo-clips.server.ts";
 
 export const Route = createFileRoute("/api/audio/$date/$speciesAndFile")({
 	server: {
 		handlers: {
 			GET: async ({ params, request }) => {
 				const [species, file] = splitSpeciesAndFile(params.speciesAndFile);
-				const relativePath = `By_Date/${params.date}/${species}/${file}`;
-				const resolved = resolveClipFile(relativePath);
+				const resolved = isDemo()
+					? demoPoolClip(clipsDir(), species, file)
+					: resolveClipFile(`By_Date/${params.date}/${species}/${file}`);
 				if (!resolved) {
 					return new Response("Not found", { status: 404 });
 				}

@@ -11,6 +11,7 @@ import { clipsDir } from "~/lib/audio.server.ts";
 import { readMicrophones, readSoundPeak } from "~/lib/audio-input.server.ts";
 import { readLastBackupMs } from "~/lib/backup-log.server.ts";
 import { stationDataPaths } from "~/lib/data-backup.server.ts";
+import { isDemo } from "~/lib/demo.server.ts";
 import {
 	audioProblem,
 	checkAnalyzer,
@@ -133,6 +134,51 @@ function analyzerRunningSeconds(
 	);
 }
 
+async function readStationHardware() {
+	const [disk, audioChangedMs, microphones, soundPeak, analyzer, pi, backupMs] =
+		await Promise.all([
+			readDisk(),
+			incomingChangedMs(),
+			readMicrophones(),
+			readSoundPeak(incomingDir()),
+			readAnalyzerState(),
+			readPiReadings(),
+			lastBackupMs(),
+		]);
+	return {
+		disk,
+		audioChangedMs,
+		microphones,
+		soundPeak,
+		analyzer,
+		pi,
+		backupMs,
+	};
+}
+
+const DEMO_UPTIME_SECONDS = 9 * 86_400 + 4 * 3_600;
+
+/** The demo station has no Pi behind it, so it shows a healthy one: a USB
+ * microphone that's listening, BirdNET running since boot, steady power,
+ * room on the card and a backup from a few days ago. */
+function demoStationReadings(
+	nowMs: number,
+): Awaited<ReturnType<typeof readStationHardware>> {
+	return {
+		disk: { usedPercent: 23, freeBytes: 88_000_000_000 },
+		audioChangedMs: nowMs - 4_000,
+		microphones: [{ card: 1, id: "Device", name: "USB PnP Sound Device" }],
+		soundPeak: 0.12,
+		analyzer: {
+			loadState: "loaded",
+			activeState: "active",
+			activeEnterMonotonicUs: 40 * 1_000_000,
+		},
+		pi: { underVoltage: { now: false, sinceBoot: false } },
+		backupMs: nowMs - 3 * 86_400_000,
+	};
+}
+
 export async function loadStationHealth({
 	uptimeSeconds = uptime(),
 	nowMs = Date.now(),
@@ -141,7 +187,12 @@ export async function loadStationHealth({
 	nowMs?: number;
 } = {}): Promise<StationHealth> {
 	const config = await readConfig();
-	const [
+	const [historyDays, timezone] = await Promise.all([
+		detectionHistoryDays(),
+		readTimezone(),
+	]);
+	if (isDemo()) uptimeSeconds = DEMO_UPTIME_SECONDS;
+	const {
 		disk,
 		audioChangedMs,
 		microphones,
@@ -149,19 +200,7 @@ export async function loadStationHealth({
 		analyzer,
 		pi,
 		backupMs,
-		historyDays,
-		timezone,
-	] = await Promise.all([
-		readDisk(),
-		incomingChangedMs(),
-		readMicrophones(),
-		readSoundPeak(incomingDir()),
-		readAnalyzerState(),
-		readPiReadings(),
-		lastBackupMs(),
-		detectionHistoryDays(),
-		readTimezone(),
-	]);
+	} = isDemo() ? demoStationReadings(nowMs) : await readStationHardware();
 	const readings: StationReadings = {
 		nowMs,
 		uptimeSeconds,

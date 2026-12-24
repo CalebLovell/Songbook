@@ -2,6 +2,7 @@ import "@tanstack/react-start/server-only";
 
 import { spawn } from "node:child_process";
 
+import { isDemo } from "./demo.server.ts";
 import type { ServiceState } from "./health-data.ts";
 import { STATION_SERVICE } from "./settings-system.server.ts";
 import { shareRead } from "./shared-read.ts";
@@ -76,6 +77,7 @@ export async function readAnalyzerState(): Promise<ServiceState | null> {
 }
 
 async function queryStationStatus(): Promise<StationStatus> {
+	if (isDemo()) return "live";
 	const result = await runSystemctl(STATION_STATUS_COMMAND);
 	if (!result) return "unknown";
 	return result.code === 0 ? "live" : "offline";

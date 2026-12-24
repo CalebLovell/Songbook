@@ -7,6 +7,7 @@ import {
 	readUnlockStatus,
 	type UnlockStatus,
 } from "./auth.server.ts";
+import { isDemo } from "./demo.server.ts";
 import {
 	readArtworkPreference,
 	readSiteName,
@@ -49,6 +50,7 @@ export const getUnlockStatusFn = createServerFn({ method: "GET" }).handler(
 		}
 		return {
 			...status,
+			demo: isDemo(),
 			siteName: await readSiteName(),
 			artwork: await readArtworkPreference(),
 		};

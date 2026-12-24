@@ -125,6 +125,10 @@ process.chdir(realpathSync.native(process.cwd()));
 
 const config = defineConfig({
 	root: process.cwd(),
+	// The demo station (demo/dev.mjs) runs beside the main dev server; its own
+	// dependency cache keeps the two from re-optimizing over each other.
+	cacheDir:
+		process.env.SONGBOOK_DEMO === "1" ? "node_modules/.vite-demo" : undefined,
 	// PORT lets a harness hand the dev server a free port when 3000 is taken;
 	// plain `npm run dev` still lands on 3000, which is what the launch config
 	// and every bookmarked localhost URL expect.

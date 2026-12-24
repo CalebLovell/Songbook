@@ -4,6 +4,8 @@ import { rm } from "node:fs/promises";
 import path from "node:path";
 
 import { commonNameSafe } from "~/lib/audio.ts";
+import { isDemo } from "~/lib/demo.server.ts";
+import { demoPoolClip } from "~/lib/demo-clips.server.ts";
 
 export type DetectionClipIdentity = {
 	date: string;
@@ -27,6 +29,7 @@ export function resolveDetectionClipPath(
 ): string | null {
 	const resolvedRoot = path.resolve(root);
 	const commonName = commonNameSafe(clip.commonName);
+	if (isDemo()) return demoPoolClip(resolvedRoot, commonName, clip.fileName);
 	if (![clip.date, commonName, clip.fileName].every(isSafePathSegment)) {
 		return null;
 	}
@@ -45,6 +48,8 @@ export async function removeClipFile(
 	root: string,
 	clip: DetectionClipIdentity,
 ): Promise<"deleted" | "missing" | "failed"> {
+	// A demo clip is shared by many detections; the demo never deletes.
+	if (isDemo()) return "failed";
 	const filePath = resolveDetectionClipPath(root, clip);
 	if (!filePath) return "failed";
 	try {

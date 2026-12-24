@@ -5,11 +5,21 @@ import {
 	Info,
 	LoaderCircle,
 } from "lucide-react";
-import { Toaster as Sonner, toast } from "sonner";
+import { Toaster as Sonner, toast as sonnerToast } from "sonner";
 import { CARD_CLASS } from "~/components/ui/card.tsx";
+import { demoJustRefused } from "~/lib/demo.ts";
 import { cn } from "~/lib/utils.ts";
 
-export { toast };
+// On the demo station a refused change already shows its own notice
+// (start.ts), so the action's generic error toast is held back.
+export const toast = Object.assign(
+	(...args: Parameters<typeof sonnerToast>) => sonnerToast(...args),
+	sonnerToast,
+	{
+		error: (...args: Parameters<typeof sonnerToast.error>) =>
+			demoJustRefused() ? 0 : sonnerToast.error(...args),
+	},
+);
 
 export function Toaster() {
 	return (
