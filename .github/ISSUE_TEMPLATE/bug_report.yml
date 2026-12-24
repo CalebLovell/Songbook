@@ -47,8 +47,8 @@ body:
   - type: textarea
     id: health
     attributes:
-      label: Station Health
-      description: If the website opens, a screenshot of the Station Health page helps a lot.
+      label: Station
+      description: If the website opens, a screenshot of the Station page helps a lot.
   - type: textarea
     id: output
     attributes:

@@ -33,7 +33,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
 
-      # A station writes the species names when it starts; Review and Species Filter need them.
+      # A station writes the species names when it starts; Review and Filters need them.
       - name: Species names
         working-directory: station
         run: python -m songbook labels

@@ -24,7 +24,7 @@ DOMESTIC = {
     "Ovis aries", "Sus scrofa",
 }
 
-# Order is the order the species filter page shows them in: the first half (rounded up) down its left
+# Order is the order the Filters page shows them in: the first half (rounded up) down its left
 # column, the rest down its right. Keep the count even so the columns match. `default` is whether a station that never
 # chose records the group: birds and wild mammals start on.
 GROUPS = [

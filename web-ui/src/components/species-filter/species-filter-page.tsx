@@ -227,8 +227,8 @@ function dialogContent(dialog: ProposedDialog): {
 				confirmLabel: "Reset everything",
 				clearSelection: true,
 				messages: {
-					success: "Reset the species filter.",
-					failure: "The species filter could not be reset.",
+					success: "Reset the filters.",
+					failure: "The filters could not be reset.",
 					destructive: true,
 				},
 			};
@@ -948,7 +948,7 @@ export function SpeciesFilterTabs({
 		<ToggleGroup
 			type="single"
 			variant="outline"
-			aria-label="Species Filter view"
+			aria-label="Filters view"
 			className="@max-[38rem]:w-full shrink-0"
 			value={tab}
 			onValueChange={(value) => {

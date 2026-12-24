@@ -190,7 +190,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   hover), never bolder text.
 - **Sidebar**: logo, then site search (species, pages, filtered detections;
   `/` to focus), then two nav sections: Explore (Today, Timeline, All Birds, Detections,
-  Learn) and Manage (Review, Station, Species Filter, Settings) right below it. Nothing else sits low in the sidebar except the foot: theme switcher, then a full-bleed status bar under a hairline, in the sidebar and the phone drawer alike (the slot under the wordmark belongs to the site name). The bar shows station status on the left (a moss dot that pings while listening, a still grey dot when Offline or Unknown; it links to Station) and `Songbook <version>` on the right, linking to the GitHub repo; the version is the release tag baked in at build time (`VITE_SONGBOOK_VERSION`), so dev builds show just Songbook. It is the only place status shows; Live's Now header carries none. The foot keeps a fixed 1rem gap on every width, like the nav rows above it; `--page-gap` halving on phones is for page cards, not the drawer.
+  Learn) and Manage (Review, Station, Filters, Settings) right below it. Nothing else sits low in the sidebar except the foot: theme switcher, then a full-bleed status bar under a hairline, in the sidebar and the phone drawer alike (the slot under the wordmark belongs to the site name). The bar shows station status on the left (a moss dot that pings while listening, a still grey dot when Offline or Unknown; it links to Station) and `Songbook <version>` on the right, linking to the GitHub repo; the version is the release tag baked in at build time (`VITE_SONGBOOK_VERSION`), so dev builds show just Songbook. It is the only place status shows; Live's Now header carries none. The foot keeps a fixed 1rem gap on every width, like the nav rows above it; `--page-gap` halving on phones is for page cards, not the drawer.
 - **Demo card**: only on the public demo, above the theme switcher, never a nav row. One line of
   bold title and one muted line, linking to the clip recordists' credits, beside a 36px round
   icon well, then a 34px borderless icon action to the waitlist. Both lines truncate; they never wrap.
@@ -340,7 +340,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   species row is one link to the bird, from the card's edge up to the hours
   (the name's link stretches over the row); flag pills and hour cells sit above
   it, so only the hours stay out of the link.
-- **Tables** (Detections, Species Filter): one grid with the header, body and
+- **Tables** (Detections, Filters): one grid with the header, body and
   rows as subgrids, so only the rows scroll and the columns still align. Header,
   rows and footer stand the same height. Width follows the card: under 36rem the
   headings give way to one sort menu beside the search box (as on All Birds), and
@@ -645,7 +645,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   `PURGE_THRESHOLD`, `PURGE_KEEP_PER_SPECIES` and `MAX_FILES_SPECIES` live only in the config
   file; no save, reset or restore touches them. Storage shows only on Station.
   Detection has no species-frequency threshold either: `SF_THRESH` stays at 0.03 in
-  the config file, and the Species filter page's Always detect is the per-species override.
+  the config file, and the Filters page's Always detect is the per-species override.
   A config value outside a card's range shows as that field's default instead of failing
   the page; the file keeps it until the card is saved.
 - **Station** (`/station`; code and checks still say health) shows no birds and no detection counts, except the Paintings card's count of

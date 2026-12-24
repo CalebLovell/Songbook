@@ -93,7 +93,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 				</Link>
 				<Link to="/station" {...linkProps}>
 					<NavIcon icon={RadioTower} />
-					Station Health
+					Station
 					{healthMark ? (
 						<NavCount
 							className="ml-auto"
@@ -110,7 +110,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 					{...linkProps}
 				>
 					<NavIcon icon={SlidersHorizontal} />
-					Species Filter
+					Filters
 				</Link>
 				<Link to="/settings" {...linkProps}>
 					<NavIcon icon={Settings} />

@@ -41,7 +41,7 @@ export const PAGE_HEADERS = {
 		description: "A listening quiz built from this station's own recordings.",
 	},
 	speciesFilter: {
-		title: "Species Filter",
+		title: "Filters",
 		description: "Decide which installed species BirdNET may detect.",
 	},
 	station: {

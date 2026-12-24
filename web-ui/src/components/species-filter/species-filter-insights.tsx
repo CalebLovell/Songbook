@@ -101,7 +101,7 @@ function NotReady({ week }: { week: SpeciesFilterWeek }) {
 		<Card as="section" aria-label="This week" className="shrink-0">
 			<p className={NOTE_CLASS}>
 				{week.state === "unknown"
-					? "Set the station's location on Station Health to see which species live here."
+					? "Set the station's location on the Station page to see which species live here."
 					: "This week's species for the station's location aren't worked out yet. The station does that when it starts."}
 			</p>
 		</Card>

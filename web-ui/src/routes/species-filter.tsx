@@ -18,7 +18,7 @@ const speciesFilterQuery = queryOptions({
 });
 
 export const Route = createFileRoute("/species-filter")({
-	head: () => pageHead("Species Filter"),
+	head: () => pageHead("Filters"),
 	validateSearch: speciesFilterWorkspaceSearchSchema,
 	component: SpeciesFilterRoute,
 });

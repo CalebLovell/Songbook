@@ -55,7 +55,7 @@ No account, no subscription, no cloud.
 - **Learn**: a quiz on the calls your own station recorded.
 - **Verify Birds**: confirm or correct unsure detections of rare birds.
 - **All Detections**: every call heard, to play, download or delete.
-- **Station Health**: whether the microphone, storage and updates are working.
+- **Station**: whether the microphone, storage and updates are working.
 
 ## Share your day
 
@@ -98,7 +98,7 @@ Optional: a [small Wi-Fi screen](docs/DISPLAYS.md) shows today's birds around th
 
    It restarts the Pi when it finishes.
 4. After about 10 minutes, open `http://songbook.local` on the same Wi-Fi.
-5. On **Station Health**, check the location, give the station a name, and make sure the
+5. On **Station**, check the location, give the station a name, and make sure the
    microphone hears sound.
 
 ## Guides

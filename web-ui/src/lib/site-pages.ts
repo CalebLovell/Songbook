@@ -61,10 +61,11 @@ export const SITE_PAGES: readonly SitePage[] = [
 		header: PAGE_HEADERS.detections,
 	},
 	{
-		label: "Station Health",
+		label: "Station",
 		to: "/station",
 		icon: RadioTower,
 		keywords: [
+			"health",
 			"updates",
 			"automatic updates",
 			"version",
@@ -78,9 +79,10 @@ export const SITE_PAGES: readonly SitePage[] = [
 		header: PAGE_HEADERS.station,
 	},
 	{
-		label: "Species Filter",
+		label: "Filters",
 		to: "/species-filter",
 		icon: SlidersHorizontal,
+		keywords: ["species filter"],
 		header: PAGE_HEADERS.speciesFilter,
 	},
 	{

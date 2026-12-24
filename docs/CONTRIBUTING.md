@@ -31,7 +31,7 @@ database with a year of sample detections, ending today, and sample recordings t
 `npm run db:reset:empty` gives a brand-new station instead, and `npm run db:reset:5y` five years
 of history.
 
-The Review and Species Filter pages also need the model's species names, which a station writes
+The Review and Filters pages also need the model's species names, which a station writes
 when it starts. Write them once with `python3 -m songbook labels`, run from `station/`.
 
 The dev server makes its own config at a sample location, so every page works with no setup. Its

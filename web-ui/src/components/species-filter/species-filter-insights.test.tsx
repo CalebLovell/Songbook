@@ -164,7 +164,7 @@ test("without a location the tabs say how to set one", () => {
 			onShowSpecies={() => {}}
 		/>,
 	);
-	assert.match(page, /Set the station&#x27;s location on Station Health/);
+	assert.match(page, /Set the station&#x27;s location on the Station page/);
 	assert.match(
 		html(
 			<RareInsights

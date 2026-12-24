@@ -24,6 +24,6 @@ test("a short slug tolerates fewer typos than a long one", () => {
 test("an error page wears the header of the section it happened in", () => {
 	assert.equal(sitePageFor("/")?.to, "/today");
 	assert.equal(sitePageFor("/birds/northern-cardinal")?.to, "/birds");
-	assert.equal(sitePageFor("/species-filter")?.header.title, "Species Filter");
+	assert.equal(sitePageFor("/species-filter")?.header.title, "Filters");
 	assert.equal(sitePageFor("/no-such-page"), undefined);
 });
