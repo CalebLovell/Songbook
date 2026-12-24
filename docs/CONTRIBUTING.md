@@ -31,6 +31,9 @@ database with a year of sample detections, ending today, and sample recordings t
 `npm run db:reset:empty` gives a brand-new station instead, and `npm run db:reset:5y` five years
 of history.
 
+The Review and Species Filter pages also need the model's species names, which a station writes
+when it starts. Write them once with `python3 -m songbook labels`, run from `station/`.
+
 The dev server makes its own password, **`songbook-dev-password`**, and its own config at a
 sample location, so every page works with no setup. Its data (database and clips) lives in
 `station/dev/data`. The Account page has a **Dev sign-in**
