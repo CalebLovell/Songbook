@@ -58,6 +58,9 @@ On a station:
 - Versions come only from semantic-release (`.releaserc.json`, `vX.Y.Z`).
   Never hand-label a build or station release (no `v1.43.1-health`); to try
   unreleased code on a station, ask how to label it first.
+- Dependabot's minor and patch web UI updates merge themselves once checks pass
+  (`web-ui.yml`), as `chore(deps)` so they ship only with the next `fix` or
+  `feat`. Major versions and GitHub Actions updates are merged by hand.
 - The pre-push hook needs Node 22 (`source ~/.nvm/nvm.sh && nvm use 22`); its
   tests don't run on the default Node 20.
 
