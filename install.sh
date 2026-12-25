@@ -458,9 +458,9 @@ finish() {
     [[ -n $ip ]] && echo "    http://$ip"
     echo
     if [[ -n $place ]]; then
-        echo "Location: $place. If that's wrong, correct it in the web UI under Settings."
+        echo "Location: $place. If that's wrong, correct it on the Station page."
     else
-        echo "Location: unknown. Set it in the web UI under Settings so the right species are expected."
+        echo "Location: unknown. Set it on the Station page so the right species are expected."
     fi
     if ci; then
         echo "(SONGBOOK_CI=1: not rebooting)"
