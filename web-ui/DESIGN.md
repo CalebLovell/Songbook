@@ -75,7 +75,7 @@ digit colour reaches 4.5:1.
 One dark theme, a warm neutral charcoal, set by `data-theme="dark"` on
 `<html>`. The choice is Light, Dark or System (`lib/theme.ts`), made in the
 `ThemeSwitcher`: a full-width segmented control (icon and label per segment)
-directly below the account card, the last thing in the sidebar and phone drawer.
+directly above the status bar at the foot of the sidebar and phone drawer.
 It is never a nav row and never in the wordmark band or drawer header. Light and
 Dark are saved; System clears the save and follows the device live. A
 `ScriptOnce` in the root sets the attribute before first paint, so pages never

@@ -41,7 +41,8 @@ Android phones and desktop browsers.
    - **Storage:** the memory card. It will be erased.
 4. When it offers customisation, fill in every setting:
    - **Hostname:** leave it as `raspberrypi`. Songbook renames it later.
-   - **Username and password:** your choice. You use them in step 3.
+   - **Username and password:** your choice. They log you in to the Pi itself in step 3; Songbook
+     has no password of its own.
    - **Wi-Fi:** network name, password and country. A Pi 3B+ can only use 2.4 GHz Wi-Fi.
    - **Time zone:** yours.
    - **SSH:** on, with password login.
@@ -83,7 +84,7 @@ station.
 3. Open **Station**.
 4. Fix anything yellow or red. Each card says how. In particular:
    - **Location:** the installer guesses it from your internet connection. Press
-     **Change location**, correct it if needed, and save. It decides which birds count.
+     **Check location**, correct it if needed, and save. It decides which birds count.
    - **Name:** press **Change name** and pick one. It shows on the pictures you share, so don't
      use your address.
 

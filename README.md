@@ -89,7 +89,7 @@ Optional: a [small Wi-Fi screen](docs/DISPLAYS.md) shows today's birds around th
 1. Put the Pi in its case and plug in the microphone.
 2. Write **Raspberry Pi OS Lite (64-bit)** to the card with
    [Raspberry Pi Imager](https://www.raspberrypi.com/software/). Leave the hostname as
-   `raspberrypi`, and turn on Wi-Fi and SSH.
+   `raspberrypi`, choose a username and password for the Pi, and turn on Wi-Fi and SSH.
 3. Put the card in the Pi, power it on, log in with `ssh <username>@raspberrypi.local` and run:
 
    ```bash
