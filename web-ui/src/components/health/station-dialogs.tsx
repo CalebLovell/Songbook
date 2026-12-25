@@ -14,7 +14,6 @@ import type {
 import { modernTimezone } from "~/lib/timezones.ts";
 import { useClientValue } from "~/lib/use-client-value.ts";
 import { errorMessage } from "~/lib/utils.ts";
-import { StationLocation } from "./station-location.tsx";
 
 export type StationSaver = (
 	values: StationSettings,
@@ -122,7 +121,7 @@ export function StationNameDialog({
 				<Field
 					id={id}
 					label="Station name"
-					hint="Shown to visitors at the top of every page."
+					hint="Shown at the top of every page."
 				>
 					<Input
 						id={id}
@@ -195,7 +194,7 @@ export function LocationDialog({
 				<p className="m-0 text-muted-foreground text-sm leading-relaxed">
 					BirdNET uses where the station is to decide which birds live nearby.
 					{guessed
-						? " These were guessed from your internet connection when the station was installed. Use your location or enter it by hand, then save to confirm."
+						? " These were guessed from your internet connection when the station was installed. Correct them if they're off, then save to confirm."
 						: null}
 				</p>
 				<div className="grid grid-cols-2 gap-page">
@@ -224,16 +223,6 @@ export function LocationDialog({
 						/>
 					</Field>
 				</div>
-				<StationLocation
-					saved={{
-						latitude: editing.values.latitude,
-						longitude: editing.values.longitude,
-					}}
-					onApply={(coordinates) => {
-						setLatitude(String(coordinates.latitude));
-						setLongitude(String(coordinates.longitude));
-					}}
-				/>
 				<Field
 					id={`${id}-tz`}
 					label="Time zone"

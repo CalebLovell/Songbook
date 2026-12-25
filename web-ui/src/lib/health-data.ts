@@ -440,7 +440,7 @@ export function describeToDo(toDo: StationToDo): ToDoCopy {
 		case "name":
 			return {
 				title: "The station has no name",
-				detail: "Visitors see the station's name at the top of every page.",
+				detail: "The station's name shows at the top of every page.",
 			};
 		case "audio":
 			return describeAudioProblem(toDo.problem);

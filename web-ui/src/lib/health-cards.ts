@@ -208,7 +208,7 @@ function nameCard(health: StationHealth): HealthCardView {
 		details:
 			name.state === "unknown"
 				? ["The settings file couldn't be read."]
-				: ["Shown to visitors at the top of every page."],
+				: ["Shown at the top of every page."],
 		problem: failing
 			? copyFor({ kind: "name" })
 			: isDefault

@@ -43,14 +43,11 @@ test("reference photos and in-memory clips still load", () => {
 	assert.match(policy.get("media-src") ?? "", /blob:/);
 });
 
-test("the Cloudflare Web Analytics beacon is the only outside script allowed", () => {
+test("no outside script is allowed", () => {
 	const policy = directives(
 		contentSecurityPolicy({ nonce: "abc", dev: false }),
 	);
-	assert.equal(
-		policy.get("script-src"),
-		"'self' 'nonce-abc' https://static.cloudflareinsights.com",
-	);
+	assert.equal(policy.get("script-src"), "'self' 'nonce-abc'");
 });
 
 test("the dev server keeps its inline scripts and hot reload connection", () => {

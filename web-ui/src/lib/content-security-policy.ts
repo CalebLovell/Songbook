@@ -1,5 +1,4 @@
 const REFERENCE_PHOTO_ORIGIN = "https://inaturalist-open-data.s3.amazonaws.com";
-const WEB_ANALYTICS_BEACON_ORIGIN = "https://static.cloudflareinsights.com";
 
 const ALWAYS = [
 	"object-src 'none'",
@@ -18,7 +17,7 @@ export function contentSecurityPolicy({
 	if (dev) return ALWAYS.join("; ");
 	return [
 		"default-src 'self'",
-		`script-src 'self' 'nonce-${nonce}' ${WEB_ANALYTICS_BEACON_ORIGIN}`,
+		`script-src 'self' 'nonce-${nonce}'`,
 		"style-src 'self' 'unsafe-inline'",
 		`img-src 'self' data: blob: ${REFERENCE_PHOTO_ORIGIN}`,
 		"media-src 'self' blob:",
@@ -28,4 +27,4 @@ export function contentSecurityPolicy({
 }
 
 export const PERMISSIONS_POLICY =
-	"camera=(), microphone=(), payment=(), usb=(), geolocation=(self)";
+	"camera=(), microphone=(), payment=(), usb=(), geolocation=()";
