@@ -1,4 +1,3 @@
-import { Bird } from "lucide-react";
 import { createContext, useContext, useState } from "react";
 
 import {
@@ -8,6 +7,7 @@ import {
 	paintedBoundsFor,
 	photoInPlaceOfPainting,
 } from "~/lib/illustrations.ts";
+import { speciesIcon } from "~/lib/species-icons.ts";
 import { cn } from "~/lib/utils.ts";
 
 export const ArtworkPreferenceContext = createContext<ArtworkPreference>(
@@ -17,6 +17,7 @@ export const ArtworkPreferenceContext = createContext<ArtworkPreference>(
 export function SpeciesImage({
 	imageUrl: requestedUrl,
 	alt,
+	sciName,
 	glyphClassName,
 	title,
 	loading,
@@ -24,6 +25,8 @@ export function SpeciesImage({
 }: {
 	imageUrl: string | null;
 	alt: string;
+	/** Picks the icon shown when there is no picture. */
+	sciName: string;
 	glyphClassName: string;
 	title?: string;
 	loading?: "lazy" | "eager";
@@ -80,8 +83,9 @@ export function SpeciesImage({
 			/>
 		);
 	}
+	const Glyph = speciesIcon(sciName);
 	return (
-		<Bird
+		<Glyph
 			role={alt ? "img" : undefined}
 			aria-label={alt || undefined}
 			aria-hidden={alt ? undefined : true}

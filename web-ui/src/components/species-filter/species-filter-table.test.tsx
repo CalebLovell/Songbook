@@ -266,3 +266,9 @@ test("the groups section is left out without groups and keeps its rows while loa
 	assert.match(loading, /Species groups/);
 	assert.equal(loading.match(/<li/g)?.length, 8);
 });
+
+test("a mammal without a picture shows a paw, not a bird", () => {
+	const html = tableWith([viewRow({ sciName: "Castor canadensis" })]);
+	assert.match(html, /lucide-paw-print/);
+	assert.doesNotMatch(html, /lucide-bird/);
+});

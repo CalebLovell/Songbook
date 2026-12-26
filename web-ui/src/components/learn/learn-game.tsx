@@ -743,6 +743,7 @@ function ChoiceThumbnail({
 		>
 			<SpeciesImage
 				imageUrl={choice.imageUrl}
+				sciName={choice.sciName}
 				alt=""
 				glyphClassName={GLYPH_SIZES[size]}
 			/>

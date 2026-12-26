@@ -22,6 +22,7 @@ import { cn } from "~/lib/utils.ts";
 
 export type SpeciesHourRow = {
 	comName: string;
+	sciName: string;
 	imageUrl: string | null;
 	hourCounts: number[];
 	totalDetections: number;
@@ -365,6 +366,7 @@ function SpeciesHourRowView({
 					<div className={BIRD_BOX_CLASS}>
 						<SpeciesImage
 							imageUrl={row.imageUrl}
+							sciName={row.sciName}
 							alt=""
 							title={row.comName}
 							glyphClassName="size-3.5"

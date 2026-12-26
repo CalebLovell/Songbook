@@ -1,15 +1,3 @@
-import {
-	Bird,
-	Bug,
-	Dog,
-	Droplets,
-	Fish,
-	type LucideIcon,
-	PawPrint,
-	Siren,
-	Squirrel,
-	Turtle,
-} from "lucide-react";
 import { useId } from "react";
 
 import { SpeciesImage } from "~/components/species-image.tsx";
@@ -17,6 +5,7 @@ import { Card } from "~/components/ui/card.tsx";
 import { Count } from "~/components/ui/count.tsx";
 import { ShellSized, ShellText } from "~/components/ui/shell.tsx";
 import type { SpeciesGroupState } from "~/lib/species-filter-data.ts";
+import { groupIcon } from "~/lib/species-icons.ts";
 import { cn } from "~/lib/utils.ts";
 import { OnOffSwitch, SWITCH_ROW_CLASS } from "./species-filter-steps.tsx";
 
@@ -34,18 +23,6 @@ const PICTURES_SHOWN = 3;
 const PICTURES_CLASS = "hidden @md:flex w-24 shrink-0 items-center";
 const PICTURE_CLASS =
 	"flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-surface [&+&]:-ml-3";
-
-// Groups without paintings show a plain icon in the same circle.
-const GROUP_ICONS: Record<string, LucideIcon> = {
-	birds: Bird,
-	wild_mammals: Squirrel,
-	domestic: Dog,
-	human_nature: Siren,
-	insects: Bug,
-	frogs_toads: Droplets,
-	reptiles: Turtle,
-	fish: Fish,
-};
 
 export type GroupPicture = {
 	sciName: string;
@@ -148,7 +125,7 @@ function GroupPictures({
 	pictures: readonly GroupPicture[];
 }) {
 	const shown = pictures.slice(0, PICTURES_SHOWN);
-	const Icon = GROUP_ICONS[groupKey] ?? PawPrint;
+	const Icon = groupIcon(groupKey);
 	return (
 		<div aria-hidden="true" className={PICTURES_CLASS}>
 			{shown.length === 0 ? (
@@ -160,6 +137,7 @@ function GroupPictures({
 					<span key={picture.sciName} className={PICTURE_CLASS}>
 						<SpeciesImage
 							imageUrl={picture.imageUrl}
+							sciName={picture.sciName}
 							alt=""
 							title={picture.comName}
 							glyphClassName="size-5"

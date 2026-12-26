@@ -175,6 +175,7 @@ export function VisitsCard({
 									>
 										<SpeciesThumbnail
 											imageUrl={visit.imageUrl}
+											sciName={visit.sciName}
 											comName={visit.comName}
 										/>
 									</Link>

@@ -103,7 +103,11 @@ function SpeciesGridCell({ item }: { item: SpeciesGridItem }) {
 		<li className={cn(CELL_CLASS, LINKED_CELL_CLASS)}>
 			<div className={UPPER_CLASS}>
 				<div className="shrink-0">
-					<SpeciesThumbnail imageUrl={item.imageUrl} comName={item.comName} />
+					<SpeciesThumbnail
+						imageUrl={item.imageUrl}
+						sciName={item.sciName}
+						comName={item.comName}
+					/>
 				</div>
 
 				<div className="min-w-0 flex-1">

@@ -15,6 +15,8 @@ from pathlib import Path
 MODEL_DIR = Path(__file__).resolve().parent.parent / "model"
 LABELS_CSV = MODEL_DIR / "BirdNET+_V3.0_Global_12K_Labels.csv"
 OUTPUT = MODEL_DIR / "species_groups.json"
+# The web UI picks a species' icon from its genus, so every page can without asking the station.
+GENERA_OUTPUT = MODEL_DIR.parent.parent / "web-ui" / "src" / "lib" / "species-group-genera.json"
 
 NEVER = {"Homo sapiens"}
 
@@ -121,11 +123,20 @@ def build(labels_csv: Path = LABELS_CSV) -> dict:
     return {"groups": [{**g, "species": sorted(members[g["key"]])} for g in GROUPS]}
 
 
+def genera(data: dict) -> dict[str, list[str]]:
+    """Each non-bird group's genera (whole names for sounds, which have none)."""
+    return {
+        g["key"]: sorted({name if g.get("unit") == "sounds" else name.split()[0] for name in g["species"]})
+        for g in data["groups"] if g["key"] != "birds"
+    }
+
+
 def render(data: dict) -> str:
     return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
 
 
 if __name__ == "__main__":
     OUTPUT.write_text(render(build()), encoding="utf-8")
+    GENERA_OUTPUT.write_text(render(genera(build())), encoding="utf-8")
     counts = {g["key"]: len(g["species"]) for g in build()["groups"]}
     print(f"wrote {OUTPUT.name}: {counts}", file=sys.stderr)

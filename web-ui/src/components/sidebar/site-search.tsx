@@ -268,6 +268,7 @@ function ResultBody({ result }: { result: Result }) {
 			<>
 				<SpeciesThumbnail
 					imageUrl={illustrationUrlFor(sciName)}
+					sciName={sciName}
 					comName={comName}
 				/>
 				<span className="min-w-0 flex-1">

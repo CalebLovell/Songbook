@@ -25,6 +25,14 @@ def test_groups_json_matches_the_builder():
         "species_groups.json is stale: run python tools/build_species_groups.py"
 
 
+def test_web_ui_genera_match_the_builder():
+    builder = _builder()
+    # Compared as data: Biome formats the file with the rest of the web UI.
+    committed = json.loads(builder.GENERA_OUTPUT.read_text(encoding="utf-8"))
+    assert committed == builder.genera(builder.build(MODEL_DIR / LABELS_CSV)), \
+        "species-group-genera.json is stale: run python tools/build_species_groups.py"
+
+
 def test_every_non_human_class_is_in_exactly_one_group():
     with open(MODEL_DIR / LABELS_CSV, encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))

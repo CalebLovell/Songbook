@@ -437,6 +437,7 @@ function UndetectedSpecies({
 				<div className="flex h-36 items-center justify-center overflow-hidden p-4 pb-0 sm:h-44 sm:pb-4">
 					<SpeciesImage
 						imageUrl={illustrationUrlFor(sciName)}
+						sciName={sciName}
 						alt={comName}
 						glyphClassName="size-16"
 						cropToPainting

@@ -346,6 +346,7 @@ function CollageArea({
 											>
 												<SpeciesImage
 													imageUrl={bird.imageUrl}
+													sciName={bird.sciName}
 													alt=""
 													glyphClassName="size-1/2"
 												/>
@@ -442,6 +443,7 @@ function NameThumb({ bird }: { bird: ShownCollageBird }) {
 			) : (
 				<SpeciesImage
 					imageUrl={bird.imageUrl}
+					sciName={bird.sciName}
 					alt=""
 					glyphClassName="size-3.5"
 					loading="lazy"

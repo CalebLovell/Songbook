@@ -456,6 +456,7 @@ function SpeciesCard({ card }: { card: LifeListCard }) {
 				<div className="absolute inset-0 flex items-center justify-center overflow-hidden">
 					<SpeciesImage
 						imageUrl={card.imageUrl}
+						sciName={card.sciName}
 						alt={card.comName}
 						glyphClassName="size-16"
 						loading="lazy"

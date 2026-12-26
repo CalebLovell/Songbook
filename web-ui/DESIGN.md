@@ -20,8 +20,9 @@ on claude.ai.
   species without a painting shows its reference photo
   (`reference-photos.ts`), square-cropped to fill the slot with the 4px
   radius, and no tag or tone. With no photo, or when the photo can't load, it
-  shows the plain muted bird glyph (`SpeciesImage`), never initials or a
-  tinted box.
+  shows its group's plain muted glyph (`SpeciesImage`), never initials or a
+  tinted box: a bird, or a paw for any mammal. Each group has one glyph, the
+  same on every page (`lib/species-icons.ts`).
 - **One instrument.** Every figure is the same size, face and weight
   (kicker label + 20px semibold tabular value).
   Where a row of figure cards gets too narrow, the whole row steps down to
@@ -337,7 +338,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   (`CARD_HEADER_TEXT_BUTTON_CLASS`). A station that prefers photos gets a photo mosaic instead:
   every bird in the window as its photo, a rounded square (the photos aren't
   cutouts, so they can't nest), sized and packed the same way, with the muted
-  bird glyph where there's no photo. No bird flies and there is no Reshuffle.
+  group glyph where there's no photo. No bird flies and there is no Reshuffle.
 - **Heat map text**: the timeline's hours are hidden from assistive tech, and a hidden
   table gives every species by hour at any width. A narrow card drops the hours for
   sighted users; that is a known gap against reflow, kept on purpose. Each

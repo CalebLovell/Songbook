@@ -367,6 +367,7 @@ export function ReviewWorkflow({
 									<div className={PORTRAIT_CLASS}>
 										<SpeciesImage
 											imageUrl={row.imageUrl}
+											sciName={row.sciName}
 											alt={row.comName}
 											glyphClassName="size-10"
 										/>
@@ -526,6 +527,7 @@ export function ReviewWorkflow({
 												<IndexDot index={queueNumber(item)} widest={widest} />
 												<SpeciesThumbnail
 													imageUrl={item.imageUrl}
+													sciName={item.sciName}
 													comName={item.comName}
 												/>
 												<span className="min-w-0 flex-1">

@@ -52,7 +52,7 @@ import {
 import { speciesFuse } from "~/lib/species-fuse.ts";
 import { useAnnounceChange } from "~/lib/use-announce-change.ts";
 import { errorMessage } from "~/lib/utils.ts";
-import { UnmatchedEntriesInfo } from "./species-filter-info.tsx";
+import { FiltersInfo, UnmatchedEntriesInfo } from "./species-filter-info.tsx";
 import { LocationInsights, RareInsights } from "./species-filter-insights.tsx";
 import {
 	CHECK_TITLES,
@@ -736,13 +736,16 @@ export function SpeciesFilterPage({
 				/>
 
 				<div data-layout="species-filter-toolbar" className={TOOLBAR_CLASS}>
-					<SpeciesFilterTabs
-						tab={search.tab}
-						onTabChange={(tab) => {
-							setSelected(new Set());
-							onSearchChange({ ...search, tab });
-						}}
-					/>
+					<div className="flex min-w-0 items-center gap-page">
+						<SpeciesFilterTabs
+							tab={search.tab}
+							onTabChange={(tab) => {
+								setSelected(new Set());
+								onSearchChange({ ...search, tab });
+							}}
+						/>
+						<FiltersInfo />
+					</div>
 					<ListTools
 						lists={onExceptions}
 						loading={loading}
@@ -960,7 +963,7 @@ export function SpeciesFilterTabs({
 			type="single"
 			variant="outline"
 			aria-label="Filters view"
-			className="@max-[38rem]:w-full shrink-0"
+			className="@max-[38rem]:min-w-0 @max-[38rem]:flex-1 shrink-0"
 			value={tab}
 			onValueChange={(value) => {
 				if (value && value !== tab) onTabChange(value as SpeciesFilterTab);

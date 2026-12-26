@@ -486,6 +486,7 @@ export function SpeciesFilterTable({
 											<SpeciesThumbnail
 												imageUrl={illustrationUrlFor(row.sciName)}
 												comName={row.comName}
+												sciName={row.sciName}
 											/>
 										</span>
 										<span className="truncate">{row.comName}</span>

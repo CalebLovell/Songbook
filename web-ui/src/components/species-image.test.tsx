@@ -13,6 +13,7 @@ const render = (imageUrl: string | null, cropToPainting = false) =>
 	renderToStaticMarkup(
 		<SpeciesImage
 			imageUrl={imageUrl}
+			sciName="Turdus migratorius"
 			alt="Robin"
 			glyphClassName="size-5"
 			cropToPainting={cropToPainting}
@@ -44,7 +45,12 @@ test("a photo ignores cropToPainting", () => {
 const renderPreferring = (preference: ArtworkPreference, imageUrl: string) =>
 	renderToStaticMarkup(
 		<ArtworkPreferenceContext.Provider value={preference}>
-			<SpeciesImage imageUrl={imageUrl} alt="Robin" glyphClassName="size-5" />
+			<SpeciesImage
+				imageUrl={imageUrl}
+				sciName="Turdus migratorius"
+				alt="Robin"
+				glyphClassName="size-5"
+			/>
 		</ArtworkPreferenceContext.Provider>,
 	);
 

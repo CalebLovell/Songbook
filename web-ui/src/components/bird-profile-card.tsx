@@ -46,7 +46,7 @@ export function BirdProfileCard({
 }: {
 	imageUrl: string | null;
 	comName: string;
-	sciName: ReactNode;
+	sciName: string;
 	line: ReactNode;
 	actions: ReactNode;
 	className?: string;
@@ -57,6 +57,7 @@ export function BirdProfileCard({
 			portrait={
 				<SpeciesImage
 					imageUrl={imageUrl}
+					sciName={sciName}
 					alt={comName}
 					glyphClassName="size-16"
 					cropToPainting
