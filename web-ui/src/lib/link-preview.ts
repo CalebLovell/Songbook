@@ -2,6 +2,7 @@ import { APP_VERSION } from "~/lib/app-version.ts";
 import {
 	illustrationUrlFor,
 	isPhotoUrl,
+	linkedPhotoFor,
 	paintingStem,
 	releaseQuery,
 } from "~/lib/illustrations.ts";
@@ -37,7 +38,10 @@ export function speciesPreviewImage(
 ): PreviewImage | null {
 	const url = illustrationUrlFor(sciName);
 	if (!url) return null;
-	if (isPhotoUrl(url)) return { url, alt: comName, card: "summary" };
+	if (isPhotoUrl(url)) {
+		const photo = linkedPhotoFor(sciName) ?? new URL(url, origin).href;
+		return { url: photo, alt: comName, card: "summary" };
+	}
 	return {
 		url: `${origin}/illustrations/previews/${paintingStem(url)}.jpg${releaseQuery(APP_VERSION)}`,
 		alt: comName,

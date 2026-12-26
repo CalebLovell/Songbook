@@ -11,6 +11,45 @@
       0.68
     ]
   },
+  "accipiter-striatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/481377868/large.jpg",
+    "page": "https://www.inaturalist.org/photos/481377868",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.338,
+      0.514,
+      0.174,
+      0.928
+    ],
+    "pad": 1.19
+  },
+  "acridotheres-tristis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/262220647/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/262220647",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.522,
+      0.713,
+      0.311,
+      0.813
+    ],
+    "pad": 1.2
+  },
+  "actitis-hypoleucos": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/464672402/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/464672402",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.527,
+      0.684,
+      0.495,
+      0.67
+    ],
+    "pad": 1.2
+  },
   "actitis-macularius": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Spotted_sandpiper_%2852102107387%29.jpg/1280px-Spotted_sandpiper_%2852102107387%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Spotted_sandpiper_(52102107387).jpg",
@@ -22,6 +61,71 @@
       0.42,
       0.77
     ]
+  },
+  "aechmophorus-clarkii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/766154245/large.jpg",
+    "page": "https://www.inaturalist.org/photos/766154245",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.045,
+      0.964,
+      0.271,
+      0.711
+    ],
+    "pad": 1.07
+  },
+  "aethia-cristatella": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/674807976/large.jpg",
+    "page": "https://www.inaturalist.org/photos/674807976",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.528,
+      0.904,
+      0.204,
+      0.801
+    ],
+    "pad": 1.2
+  },
+  "aethia-psittacula": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/403303035/original.jpg",
+    "page": "https://www.inaturalist.org/photos/403303035",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.249,
+      0.399,
+      0.36,
+      0.497
+    ],
+    "pad": 1.2
+  },
+  "aethia-pusilla": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/674793817/original.jpg",
+    "page": "https://www.inaturalist.org/photos/674793817",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.289,
+      0.626,
+      0.214,
+      0.795
+    ],
+    "pad": 1.2
+  },
+  "agapornis-roseicollis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/330572148/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/330572148",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.23,
+      0.66,
+      0.095,
+      0.77
+    ],
+    "pad": 1.15
   },
   "agelaius-phoeniceus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/31553950/original.jpg",
@@ -35,6 +139,201 @@
       0.82
     ]
   },
+  "agelaius-tricolor": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/150390632/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/150390632",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.251,
+      0.832,
+      0.287,
+      0.894
+    ],
+    "pad": 1.04
+  },
+  "aix-galericulata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/110324247/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/110324247",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.29,
+      0.642,
+      0.321,
+      0.809
+    ],
+    "pad": 1.2
+  },
+  "alauda-arvensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/207659234/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/207659234",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.293,
+      0.752,
+      0.377,
+      0.682
+    ],
+    "pad": 1.2
+  },
+  "alcedo-atthis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/750395169/large.jpg",
+    "page": "https://www.inaturalist.org/photos/750395169",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.294,
+      0.875,
+      0.181,
+      0.718
+    ],
+    "pad": 1.2
+  },
+  "alectoris-chukar": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/278352595/large.jpg",
+    "page": "https://www.inaturalist.org/photos/278352595",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.463,
+      0.873,
+      0.178,
+      0.934
+    ],
+    "pad": 1.17
+  },
+  "alle-alle": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/616560565/large.jpg",
+    "page": "https://www.inaturalist.org/photos/616560565",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.273,
+      0.758,
+      0.331,
+      0.607
+    ],
+    "pad": 1.2
+  },
+  "alopochen-aegyptiaca": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/412455297/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/412455297",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.076,
+      0.941,
+      0.199,
+      0.86
+    ],
+    "pad": 1.12
+  },
+  "amazilia-yucatanensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/349890549/large.jpg",
+    "page": "https://www.inaturalist.org/photos/349890549",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.074,
+      0.65,
+      0.107,
+      0.813
+    ],
+    "pad": 1.07
+  },
+  "amazona-albifrons": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/552118761/large.jpg",
+    "page": "https://www.inaturalist.org/photos/552118761",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.33,
+      0.562,
+      0.116,
+      0.938
+    ],
+    "pad": 1.15
+  },
+  "amazona-amazonica": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/318442209/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/318442209",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.227,
+      0.612,
+      0.145,
+      0.839
+    ],
+    "pad": 1.2
+  },
+  "amazona-autumnalis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/543629146/large.jpg",
+    "page": "https://www.inaturalist.org/photos/543629146",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.271,
+      0.674,
+      0.095,
+      0.962
+    ],
+    "pad": 1.09
+  },
+  "amazona-finschi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/641174579/large.jpg",
+    "page": "https://www.inaturalist.org/photos/641174579",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.341,
+      0.736,
+      0.205,
+      0.678
+    ],
+    "pad": 1.2
+  },
+  "amazona-oratrix": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/626264959/large.jpg",
+    "page": "https://www.inaturalist.org/photos/626264959",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.448,
+      0.617,
+      0.293,
+      0.826
+    ],
+    "pad": 1.2
+  },
+  "amazona-viridigenalis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/18764613/original.jpg",
+    "page": "https://www.inaturalist.org/photos/18764613",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.416,
+      0.66,
+      0.386,
+      0.678
+    ],
+    "pad": 1.2
+  },
+  "ammospiza-caudacuta": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/108936768/original.jpg",
+    "page": "https://www.inaturalist.org/photos/108936768",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.423,
+      0.532,
+      0.413,
+      0.561
+    ],
+    "pad": 1.2
+  },
   "ammospiza-leconteii": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339593504/original.jpg",
     "page": "https://www.inaturalist.org/photos/339593504",
@@ -46,6 +345,71 @@
       0.28,
       0.75
     ]
+  },
+  "ammospiza-maritima": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/367440489/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/367440489",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.407,
+      0.59,
+      0.306,
+      0.738
+    ],
+    "pad": 1.2
+  },
+  "amphispizopsis-quinquestriata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/454821965/large.jpg",
+    "page": "https://www.inaturalist.org/photos/454821965",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.281,
+      0.577,
+      0.21,
+      0.941
+    ],
+    "pad": 1.16
+  },
+  "anarhynchus-mongolus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/661240721/large.jpg",
+    "page": "https://www.inaturalist.org/photos/661240721",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.471,
+      0.866,
+      0.149,
+      0.768
+    ],
+    "pad": 1.2
+  },
+  "anarhynchus-montanus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/763991483/original.jpg",
+    "page": "https://www.inaturalist.org/photos/763991483",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.296,
+      0.629,
+      0.326,
+      0.7
+    ],
+    "pad": 1.2
+  },
+  "anarhynchus-wilsonia": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/626952877/large.jpg",
+    "page": "https://www.inaturalist.org/photos/626952877",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.408,
+      0.81,
+      0.253,
+      0.862
+    ],
+    "pad": 1.2
   },
   "anas-acuta": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/250677147/original.jpeg",
@@ -59,6 +423,19 @@
       0.6
     ]
   },
+  "anas-bahamensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/165330310/original.jpg",
+    "page": "https://www.inaturalist.org/photos/165330310",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.176,
+      0.669,
+      0.231,
+      0.838
+    ],
+    "pad": 1.06
+  },
   "anas-crecca": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/108186568/original.jpeg",
     "page": "https://www.inaturalist.org/photos/108186568",
@@ -70,6 +447,19 @@
       0.28,
       0.68
     ]
+  },
+  "anas-diazi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/111762312/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/111762312",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.348,
+      0.978,
+      0.259,
+      0.89
+    ],
+    "pad": 1.2
   },
   "anas-platyrhynchos": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/753480309/original.jpg",
@@ -83,6 +473,19 @@
       0.7
     ]
   },
+  "anous-stolidus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/736871940/original.jpg",
+    "page": "https://www.inaturalist.org/photos/736871940",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.425,
+      0.765,
+      0.343,
+      0.626
+    ],
+    "pad": 1.2
+  },
   "anser-albifrons": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/747536144/original.jpg",
     "page": "https://www.inaturalist.org/photos/747536144",
@@ -94,6 +497,32 @@
       0.14,
       0.86
     ]
+  },
+  "anser-anser": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/39505737/large.jpg",
+    "page": "https://www.inaturalist.org/photos/39505737",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.02,
+      0.969,
+      0.106,
+      0.798
+    ],
+    "pad": 1.04
+  },
+  "anser-brachyrhynchus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/431720116/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/431720116",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.335,
+      0.794,
+      0.265,
+      0.834
+    ],
+    "pad": 1.2
   },
   "anser-caerulescens": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/100142192/original.jpeg",
@@ -107,6 +536,58 @@
       0.6
     ]
   },
+  "anser-canagicus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/258214520/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/258214520",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.531,
+      0.651,
+      0.46,
+      0.651
+    ],
+    "pad": 1.2
+  },
+  "anser-cygnoides": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/776795106/large.jpg",
+    "page": "https://www.inaturalist.org/photos/776795106",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.231,
+      0.769,
+      0.372,
+      0.64
+    ],
+    "pad": 1.2
+  },
+  "anthus-cervinus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/167706782/large.jpg",
+    "page": "https://www.inaturalist.org/photos/167706782",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.228,
+      0.844,
+      0.231,
+      0.791
+    ],
+    "pad": 1.2
+  },
+  "anthus-spragueii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/410885561/large.jpg",
+    "page": "https://www.inaturalist.org/photos/410885561",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.094,
+      0.78,
+      0.254,
+      0.807
+    ],
+    "pad": 1.04
+  },
   "antigone-canadensis": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Mississippi_Sandhill_crane_%2832386970198%29.jpg/1280px-Mississippi_Sandhill_crane_%2832386970198%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Mississippi_Sandhill_crane_(32386970198).jpg",
@@ -119,6 +600,136 @@
       0.85
     ]
   },
+  "antrostomus-arizonae": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/164584442/large.jpg",
+    "page": "https://www.inaturalist.org/photos/164584442",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.149,
+      0.656,
+      0.244,
+      0.773
+    ],
+    "pad": 1.2
+  },
+  "antrostomus-carolinensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/6520700/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/6520700",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.179,
+      0.683,
+      0.334,
+      0.767
+    ],
+    "pad": 1.2
+  },
+  "antrostomus-ridgwayi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/532664431/large.jpg",
+    "page": "https://www.inaturalist.org/photos/532664431",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.377,
+      0.857,
+      0.2,
+      0.954
+    ],
+    "pad": 1.12
+  },
+  "antrostomus-vociferus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/127863654/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/127863654",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.313,
+      0.558,
+      0.354,
+      0.731
+    ],
+    "pad": 1.2
+  },
+  "aphelocoma-coerulescens": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/573047726/large.jpg",
+    "page": "https://www.inaturalist.org/photos/573047726",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.259,
+      0.645,
+      0.228,
+      0.753
+    ],
+    "pad": 1.2
+  },
+  "aquila-chrysaetos": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/122564002/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/122564002",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.37,
+      0.79,
+      0.195,
+      0.606
+    ],
+    "pad": 1.2
+  },
+  "ara-severus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/247675664/original.jpg",
+    "page": "https://www.inaturalist.org/photos/247675664",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.185,
+      0.665,
+      0.166,
+      0.476
+    ],
+    "pad": 1.2
+  },
+  "aramus-guarauna": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/753361655/large.jpg",
+    "page": "https://www.inaturalist.org/photos/753361655",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.27,
+      0.69,
+      0.284,
+      0.772
+    ],
+    "pad": 1.2
+  },
+  "aratinga-nenday": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/765609139/large.jpg",
+    "page": "https://www.inaturalist.org/photos/765609139",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.239,
+      0.786,
+      0.058,
+      0.947
+    ],
+    "pad": 1.1
+  },
+  "archilochus-alexandri": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/371300405/original.jpg",
+    "page": "https://www.inaturalist.org/photos/371300405",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.33,
+      0.594,
+      0.263,
+      0.666
+    ],
+    "pad": 1.2
+  },
   "archilochus-colubris": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Ruby-throated_hummingbird_%2853727355041%29.jpg/1280px-Ruby-throated_hummingbird_%2853727355041%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Ruby-throated_hummingbird_(53727355041).jpg",
@@ -130,6 +741,19 @@
       0.25,
       0.92
     ]
+  },
+  "ardea-cinerea": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/547582080/large.jpg",
+    "page": "https://www.inaturalist.org/photos/547582080",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.133,
+      0.464,
+      0.085,
+      0.931
+    ],
+    "pad": 1.05
   },
   "ardea-herodias": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Great_Blue_Heron_Bear_River_MBR_%2852101378695%29.jpg/1280px-Great_Blue_Heron_Bear_River_MBR_%2852101378695%29.jpg",
@@ -144,6 +768,58 @@
     ],
     "pad": 1.0
   },
+  "ardea-ibis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/498342167/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/498342167",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.615,
+      0.715,
+      0.227,
+      0.545
+    ],
+    "pad": 1.2
+  },
+  "ardenna-carneipes": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/469253096/original.jpg",
+    "page": "https://www.inaturalist.org/photos/469253096",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.319,
+      0.869,
+      0.352,
+      0.667
+    ],
+    "pad": 1.2
+  },
+  "ardenna-gravis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/277768489/large.jpg",
+    "page": "https://www.inaturalist.org/photos/277768489",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.134,
+      0.807,
+      0.198,
+      0.624
+    ],
+    "pad": 1.04
+  },
+  "ardenna-tenuirostris": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/154060347/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/154060347",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.343,
+      0.614,
+      0.409,
+      0.558
+    ],
+    "pad": 1.2
+  },
   "arenaria-interpres": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/307931609/original.jpeg",
     "page": "https://www.inaturalist.org/photos/307931609",
@@ -156,6 +832,71 @@
       0.79
     ]
   },
+  "arenaria-melanocephala": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/258582332/large.jpg",
+    "page": "https://www.inaturalist.org/photos/258582332",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.14,
+      0.827,
+      0.159,
+      0.731
+    ],
+    "pad": 1.08
+  },
+  "arremonops-rufivirgatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/478208302/large.jpg",
+    "page": "https://www.inaturalist.org/photos/478208302",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.099,
+      0.662,
+      0.17,
+      0.89
+    ],
+    "pad": 1.11
+  },
+  "artemisiospiza-belli": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/744458152/large.jpg",
+    "page": "https://www.inaturalist.org/photos/744458152",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.323,
+      0.921,
+      0.25,
+      0.749
+    ],
+    "pad": 1.11
+  },
+  "artemisiospiza-nevadensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/261219061/original.jpg",
+    "page": "https://www.inaturalist.org/photos/261219061",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.393,
+      0.712,
+      0.32,
+      0.634
+    ],
+    "pad": 1.2
+  },
+  "astur-atricapillus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/770767568/original.jpg",
+    "page": "https://www.inaturalist.org/photos/770767568",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.463,
+      0.621,
+      0.338,
+      0.779
+    ],
+    "pad": 1.2
+  },
   "aythya-collaris": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/111757286/original.jpeg",
     "page": "https://www.inaturalist.org/photos/111757286",
@@ -167,6 +908,19 @@
       0.18,
       0.73
     ]
+  },
+  "aythya-fuligula": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/468945106/large.jpg",
+    "page": "https://www.inaturalist.org/photos/468945106",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.226,
+      0.683,
+      0.107,
+      0.864
+    ],
+    "pad": 1.2
   },
   "baeolophus-bicolor": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/352667410/original.jpeg",
@@ -181,6 +935,84 @@
     ],
     "pad": 1.0
   },
+  "baeolophus-inornatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/323211976/original.jpg",
+    "page": "https://www.inaturalist.org/photos/323211976",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.066,
+      0.814,
+      0.112,
+      0.815
+    ],
+    "pad": 1.17
+  },
+  "baeolophus-ridgwayi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/61746135/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/61746135",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.095,
+      0.769,
+      0.224,
+      0.822
+    ],
+    "pad": 1.04
+  },
+  "baeolophus-wollweberi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/177083947/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/177083947",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.429,
+      0.696,
+      0.318,
+      0.699
+    ],
+    "pad": 1.2
+  },
+  "basileuterus-culicivorus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/752963986/original.jpg",
+    "page": "https://www.inaturalist.org/photos/752963986",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.29,
+      0.624,
+      0.296,
+      0.829
+    ],
+    "pad": 1.2
+  },
+  "basileuterus-rufifrons": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/408788464/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/408788464",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.317,
+      0.785,
+      0.317,
+      0.713
+    ],
+    "pad": 1.2
+  },
+  "basilinna-leucotis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/550064812/original.jpg",
+    "page": "https://www.inaturalist.org/photos/550064812",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.397,
+      0.609,
+      0.374,
+      0.65
+    ],
+    "pad": 1.2
+  },
   "bombycilla-cedrorum": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/656371391/original.jpg",
     "page": "https://www.inaturalist.org/photos/656371391",
@@ -194,6 +1026,45 @@
     ],
     "pad": 1.0
   },
+  "botaurus-exilis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/335137623/original.jpg",
+    "page": "https://www.inaturalist.org/photos/335137623",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.404,
+      0.621,
+      0.301,
+      0.844
+    ],
+    "pad": 1.2
+  },
+  "brachyramphus-brevirostris": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/43860345/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/43860345",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.283,
+      0.516,
+      0.383,
+      0.552
+    ],
+    "pad": 1.2
+  },
+  "brachyramphus-marmoratus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/539227352/original.jpg",
+    "page": "https://www.inaturalist.org/photos/539227352",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.371,
+      0.669,
+      0.476,
+      0.69
+    ],
+    "pad": 1.2
+  },
   "branta-canadensis": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Branta_canadensis_-_22_March_2026.jpg/1280px-Branta_canadensis_-_22_March_2026.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Branta_canadensis_-_22_March_2026.jpg",
@@ -206,6 +1077,45 @@
       1
     ],
     "pad": 1.0
+  },
+  "branta-hutchinsii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/175141633/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/175141633",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.195,
+      0.695,
+      0.397,
+      0.663
+    ],
+    "pad": 1.2
+  },
+  "branta-leucopsis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/769371547/original.jpg",
+    "page": "https://www.inaturalist.org/photos/769371547",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.507,
+      0.792,
+      0.207,
+      0.587
+    ],
+    "pad": 1.2
+  },
+  "brotogeris-versicolurus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/338457945/original.jpg",
+    "page": "https://www.inaturalist.org/photos/338457945",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.316,
+      0.628,
+      0.365,
+      0.633
+    ],
+    "pad": 1.2
   },
   "bubo-virginianus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/58192599/original.jpeg",
@@ -245,6 +1155,19 @@
     ],
     "pad": 1.0
   },
+  "buteo-brachyurus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/444633850/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/444633850",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.228,
+      0.718,
+      0.223,
+      0.617
+    ],
+    "pad": 1.04
+  },
   "buteo-jamaicensis": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Red_tailed_hawk_on_Seedskadee_National_Wildlife_Refuge_%2841349835681%29.jpg/1280px-Red_tailed_hawk_on_Seedskadee_National_Wildlife_Refuge_%2841349835681%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Red_tailed_hawk_on_Seedskadee_National_Wildlife_Refuge_(41349835681).jpg",
@@ -281,6 +1204,58 @@
       0.79
     ]
   },
+  "buteo-swainsoni": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/81305786/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/81305786",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.523,
+      0.714,
+      0.272,
+      0.846
+    ],
+    "pad": 1.2
+  },
+  "buteogallus-anthracinus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/154540076/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/154540076",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.332,
+      0.57,
+      0.3,
+      0.853
+    ],
+    "pad": 1.2
+  },
+  "butorides-striata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/561999556/original.jpg",
+    "page": "https://www.inaturalist.org/photos/561999556",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.595,
+      0.781,
+      0.181,
+      0.297
+    ],
+    "pad": 1.2
+  },
+  "cairina-moschata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/177073142/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/177073142",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.138,
+      0.709,
+      0.162,
+      0.965
+    ],
+    "pad": 1.09
+  },
   "calcarius-lapponicus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/588143117/original.jpg",
     "page": "https://www.inaturalist.org/photos/588143117",
@@ -292,6 +1267,45 @@
       0.23,
       0.76
     ]
+  },
+  "calcarius-ornatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/212323238/original.jpg",
+    "page": "https://www.inaturalist.org/photos/212323238",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.388,
+      0.817,
+      0.439,
+      0.806
+    ],
+    "pad": 1.2
+  },
+  "calcarius-pictus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/665001716/original.jpg",
+    "page": "https://www.inaturalist.org/photos/665001716",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.215,
+      0.382,
+      0.549,
+      0.829
+    ],
+    "pad": 1.2
+  },
+  "calidris-acuminata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/606537389/large.jpg",
+    "page": "https://www.inaturalist.org/photos/606537389",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.401,
+      0.789,
+      0.229,
+      0.844
+    ],
+    "pad": 1.2
   },
   "calidris-alpina": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/463856197/original.jpg",
@@ -306,6 +1320,19 @@
     ],
     "pad": 1.0
   },
+  "calidris-ferruginea": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339618830/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339618830",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.197,
+      0.552,
+      0.297,
+      0.698
+    ],
+    "pad": 1.2
+  },
   "calidris-minutilla": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Least_Sandpiper_Huron_Wetland_Management_District_South_Dakota_%2853426767905%29.jpg/1280px-Least_Sandpiper_Huron_Wetland_Management_District_South_Dakota_%2853426767905%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Least_Sandpiper_Huron_Wetland_Management_District_South_Dakota_(53426767905).jpg",
@@ -317,6 +1344,110 @@
       0.37,
       0.8
     ]
+  },
+  "calidris-ptilocnemis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/306075582/large.jpg",
+    "page": "https://www.inaturalist.org/photos/306075582",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.21,
+      0.712,
+      0.238,
+      0.795
+    ],
+    "pad": 1.2
+  },
+  "calidris-pugnax": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/572505257/original.jpg",
+    "page": "https://www.inaturalist.org/photos/572505257",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.334,
+      0.583,
+      0.397,
+      0.602
+    ],
+    "pad": 1.2
+  },
+  "calidris-pusilla": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/434588908/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/434588908",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.083,
+      0.37,
+      0.409,
+      0.783
+    ],
+    "pad": 1.2
+  },
+  "calidris-ruficollis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/252379492/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/252379492",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.066,
+      0.465,
+      0.214,
+      0.805
+    ],
+    "pad": 1.2
+  },
+  "calonectris-borealis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/292445169/original.jpg",
+    "page": "https://www.inaturalist.org/photos/292445169",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.367,
+      0.571,
+      0.367,
+      0.663
+    ],
+    "pad": 1.2
+  },
+  "calonectris-diomedea": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/462690726/original.jpg",
+    "page": "https://www.inaturalist.org/photos/462690726",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.196,
+      0.403,
+      0.213,
+      0.78
+    ],
+    "pad": 1.2
+  },
+  "calothorax-lucifer": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/224797620/large.jpg",
+    "page": "https://www.inaturalist.org/photos/224797620",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.388,
+      0.762,
+      0.074,
+      0.962
+    ],
+    "pad": 1.09
+  },
+  "camptostoma-imberbe": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/215387956/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/215387956",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.438,
+      0.891,
+      0.185,
+      0.827
+    ],
+    "pad": 1.2
   },
   "canis-latrans": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Coyote_Tule_Lake_CA.jpg/1280px-Coyote_Tule_Lake_CA.jpg",
@@ -342,6 +1473,19 @@
       0.84
     ]
   },
+  "cardellina-rubrifrons": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/198016205/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/198016205",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.383,
+      0.633,
+      0.316,
+      0.552
+    ],
+    "pad": 1.2
+  },
   "cardinalis-cardinalis": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/172603807/original.jpeg",
     "page": "https://www.inaturalist.org/photos/172603807",
@@ -355,6 +1499,19 @@
     ],
     "pad": 1.0
   },
+  "carduelis-carduelis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/234000864/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/234000864",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.14,
+      0.649,
+      0.244,
+      0.812
+    ],
+    "pad": 1.2
+  },
   "cathartes-aura": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/545082383/original.jpg",
     "page": "https://www.inaturalist.org/photos/545082383",
@@ -366,6 +1523,19 @@
       0.12,
       0.95
     ]
+  },
+  "catharus-bicknelli": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/198081110/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/198081110",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.4,
+      0.731,
+      0.185,
+      0.632
+    ],
+    "pad": 1.2
   },
   "catharus-guttatus": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Hermit_Thrush_%2830679275847%29.jpg/1280px-Hermit_Thrush_%2830679275847%29.jpg",
@@ -391,6 +1561,45 @@
       0.75
     ]
   },
+  "cecropis-cucullata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/772567314/large.jpg",
+    "page": "https://www.inaturalist.org/photos/772567314",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.192,
+      0.82,
+      0.213,
+      0.735
+    ],
+    "pad": 1.2
+  },
+  "centrocercus-urophasianus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/453889133/large.jpg",
+    "page": "https://www.inaturalist.org/photos/453889133",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.28,
+      0.885,
+      0.22,
+      0.91
+    ],
+    "pad": 1.2
+  },
+  "centronyx-bairdii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/85512123/original.jpg",
+    "page": "https://www.inaturalist.org/photos/85512123",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.133,
+      0.389,
+      0.119,
+      0.404
+    ],
+    "pad": 1.2
+  },
   "centronyx-henslowii": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/186909207/original.jpg",
     "page": "https://www.inaturalist.org/photos/186909207",
@@ -402,6 +1611,32 @@
       0.13,
       0.9
     ]
+  },
+  "cepphus-grylle": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/504937594/original.jpg",
+    "page": "https://www.inaturalist.org/photos/504937594",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.369,
+      0.444,
+      0.556,
+      0.619
+    ],
+    "pad": 1.2
+  },
+  "cerorhinca-monocerata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/729398736/large.jpg",
+    "page": "https://www.inaturalist.org/photos/729398736",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.053,
+      0.953,
+      0.232,
+      0.671
+    ],
+    "pad": 1.04
   },
   "certhia-americana": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Brown_creeper_%28Certhia_americana%29_searching_for_food_%2854268706856%29.jpg/1280px-Brown_creeper_%28Certhia_americana%29_searching_for_food_%2854268706856%29.jpg",
@@ -427,6 +1662,45 @@
       0.97
     ]
   },
+  "chaetura-vauxi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/229005812/original.jpg",
+    "page": "https://www.inaturalist.org/photos/229005812",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.458,
+      0.577,
+      0.311,
+      0.676
+    ],
+    "pad": 1.2
+  },
+  "charadrius-hiaticula": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/220241751/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/220241751",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.156,
+      0.455,
+      0.124,
+      0.755
+    ],
+    "pad": 1.2
+  },
+  "charadrius-melodus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/292974524/original.jpg",
+    "page": "https://www.inaturalist.org/photos/292974524",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.096,
+      0.84,
+      0.183,
+      0.811
+    ],
+    "pad": 1.04
+  },
   "charadrius-vociferus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/280146909/original.jpeg",
     "page": "https://www.inaturalist.org/photos/280146909",
@@ -438,6 +1712,19 @@
       0.29,
       0.87
     ]
+  },
+  "chondrohierax-uncinatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/600518911/large.jpg",
+    "page": "https://www.inaturalist.org/photos/600518911",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.408,
+      0.739,
+      0.03,
+      0.88
+    ],
+    "pad": 1.07
   },
   "chordeiles-minor": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/214805404/original.jpeg",
@@ -451,6 +1738,32 @@
       0.8668
     ],
     "pad": 1.0
+  },
+  "chroicocephalus-ridibundus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/194385763/large.png",
+    "page": "https://www.inaturalist.org/photos/194385763",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.068,
+      0.72,
+      0.155,
+      0.865
+    ],
+    "pad": 1.09
+  },
+  "circus-approximans": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/383836530/original.jpg",
+    "page": "https://www.inaturalist.org/photos/383836530",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.516,
+      0.712,
+      0.32,
+      0.727
+    ],
+    "pad": 1.2
   },
   "coccyzus-americanus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/538749396/original.jpg",
@@ -476,6 +1789,58 @@
       0.35,
       0.68
     ]
+  },
+  "colaptes-chrysoides": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/622612360/original.jpg",
+    "page": "https://www.inaturalist.org/photos/622612360",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.327,
+      0.554,
+      0.384,
+      0.562
+    ],
+    "pad": 1.2
+  },
+  "colibri-thalassinus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/343695081/original.jpg",
+    "page": "https://www.inaturalist.org/photos/343695081",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.321,
+      0.517,
+      0.342,
+      0.762
+    ],
+    "pad": 1.2
+  },
+  "columbina-talpacoti": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/597524607/large.jpg",
+    "page": "https://www.inaturalist.org/photos/597524607",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.222,
+      0.82,
+      0.396,
+      0.789
+    ],
+    "pad": 1.04
+  },
+  "contopus-pertinax": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339615211/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339615211",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.54,
+      0.684,
+      0.221,
+      0.867
+    ],
+    "pad": 1.2
   },
   "contopus-virens": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Eastern_Wood-pewee_%2848935532662%29.jpg/1280px-Eastern_Wood-pewee_%2848935532662%29.jpg",
@@ -551,6 +1916,45 @@
       0.81
     ]
   },
+  "coturnicops-noveboracensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/752055740/large.jpg",
+    "page": "https://www.inaturalist.org/photos/752055740",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.023,
+      0.629,
+      0.169,
+      0.6
+    ],
+    "pad": 1.08
+  },
+  "crotophaga-sulcirostris": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/259747609/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/259747609",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.44,
+      0.743,
+      0.117,
+      0.938
+    ],
+    "pad": 1.04
+  },
+  "cyanerpes-cyaneus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/353782248/large.jpg",
+    "page": "https://www.inaturalist.org/photos/353782248",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.164,
+      0.585,
+      0.298,
+      0.727
+    ],
+    "pad": 1.2
+  },
   "cyanocitta-cristata": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/275667341/original.jpeg",
     "page": "https://www.inaturalist.org/photos/275667341",
@@ -563,6 +1967,58 @@
       1
     ],
     "pad": 1.0
+  },
+  "cyanocompsa-parellina": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/483654964/large.jpg",
+    "page": "https://www.inaturalist.org/photos/483654964",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.298,
+      0.938,
+      0.303,
+      0.702
+    ],
+    "pad": 1.19
+  },
+  "cyanocorax-colliei": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/222728/large.jpg",
+    "page": "https://www.inaturalist.org/photos/222728",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.341,
+      0.745,
+      0.158,
+      0.673
+    ],
+    "pad": 1.2
+  },
+  "cyanocorax-morio": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/248765933/original.jpg",
+    "page": "https://www.inaturalist.org/photos/248765933",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.389,
+      0.636,
+      0.593,
+      0.808
+    ],
+    "pad": 1.2
+  },
+  "cygnus-atratus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/520630124/large.jpg",
+    "page": "https://www.inaturalist.org/photos/520630124",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.147,
+      0.505,
+      0.166,
+      0.936
+    ],
+    "pad": 1.17
   },
   "cygnus-buccinator": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/234762138/original.jpeg",
@@ -587,6 +2043,97 @@
       0.18,
       0.97
     ]
+  },
+  "cygnus-cygnus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/772297459/large.jpg",
+    "page": "https://www.inaturalist.org/photos/772297459",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.183,
+      0.86,
+      0.084,
+      0.877
+    ],
+    "pad": 1.2
+  },
+  "cygnus-olor": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/456025125/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/456025125",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.103,
+      0.651,
+      0.268,
+      0.762
+    ],
+    "pad": 1.18
+  },
+  "cynanthus-latirostris": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/432750166/large.jpg",
+    "page": "https://www.inaturalist.org/photos/432750166",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.316,
+      0.912,
+      0.255,
+      0.946
+    ],
+    "pad": 1.06
+  },
+  "cypseloides-niger": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339543283/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339543283",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.381,
+      0.523,
+      0.279,
+      0.716
+    ],
+    "pad": 1.2
+  },
+  "cyrtonyx-montezumae": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/186634125/original.jpg",
+    "page": "https://www.inaturalist.org/photos/186634125",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.259,
+      0.597,
+      0.305,
+      0.821
+    ],
+    "pad": 1.2
+  },
+  "dendragapus-fuliginosus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/102683839/original.jpg",
+    "page": "https://www.inaturalist.org/photos/102683839",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.45,
+      0.626,
+      0.433,
+      0.61
+    ],
+    "pad": 1.2
+  },
+  "dendrocygna-bicolor": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/652491169/original.jpg",
+    "page": "https://www.inaturalist.org/photos/652491169",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.325,
+      0.44,
+      0.475,
+      0.649
+    ],
+    "pad": 1.2
   },
   "dog": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Feral_Dog.jpg/1280px-Feral_Dog.jpg",
@@ -651,6 +2198,45 @@
     ],
     "pad": 1.1
   },
+  "egretta-garzetta": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/446839558/large.jpg",
+    "page": "https://www.inaturalist.org/photos/446839558",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.19,
+      0.77,
+      0.047,
+      0.887
+    ],
+    "pad": 1.11
+  },
+  "elanoides-forficatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/587943520/large.jpg",
+    "page": "https://www.inaturalist.org/photos/587943520",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.23,
+      0.781,
+      0.143,
+      0.808
+    ],
+    "pad": 1.2
+  },
+  "empidonax-fulvifrons": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/94539011/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/94539011",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.612,
+      0.787,
+      0.398,
+      0.92
+    ],
+    "pad": 1.2
+  },
   "empidonax-minimus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/108960720/original.jpeg",
     "page": "https://www.inaturalist.org/photos/108960720",
@@ -674,6 +2260,19 @@
       0.2,
       0.55
     ]
+  },
+  "eugenes-fulgens": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/753528604/original.jpg",
+    "page": "https://www.inaturalist.org/photos/753528604",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.312,
+      0.718,
+      0.208,
+      0.958
+    ],
+    "pad": 1.11
   },
   "euphagus-carolinus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/633258694/original.jpg",
@@ -699,6 +2298,19 @@
       0.62
     ]
   },
+  "falco-femoralis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/244859709/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/244859709",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.28,
+      0.722,
+      0.194,
+      0.679
+    ],
+    "pad": 1.2
+  },
   "falco-sparverius": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/American_Kestrel_%28f8e587ca-155d-451f-6732-536e54c5c2f0%29.jpg/1280px-American_Kestrel_%28f8e587ca-155d-451f-6732-536e54c5c2f0%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:American_Kestrel_(f8e587ca-155d-451f-6732-536e54c5c2f0).jpg",
@@ -712,6 +2324,45 @@
     ],
     "pad": 1.0
   },
+  "fratercula-cirrhata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/562552727/original.jpg",
+    "page": "https://www.inaturalist.org/photos/562552727",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.206,
+      0.569,
+      0.289,
+      0.567
+    ],
+    "pad": 1.2
+  },
+  "fratercula-corniculata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/395005675/large.jpg",
+    "page": "https://www.inaturalist.org/photos/395005675",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.27,
+      0.579,
+      0.161,
+      0.909
+    ],
+    "pad": 1.2
+  },
+  "fringilla-montifringilla": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/758444716/original.jpg",
+    "page": "https://www.inaturalist.org/photos/758444716",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.366,
+      0.627,
+      0.279,
+      0.777
+    ],
+    "pad": 1.2
+  },
   "fulica-americana": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/190784696/original.jpg",
     "page": "https://www.inaturalist.org/photos/190784696",
@@ -724,6 +2375,71 @@
       0.57
     ]
   },
+  "fulica-atra": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/622528152/large.jpg",
+    "page": "https://www.inaturalist.org/photos/622528152",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.076,
+      0.648,
+      0.379,
+      0.631
+    ],
+    "pad": 1.2
+  },
+  "gallinago-gallinago": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/340279627/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/340279627",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.208,
+      0.553,
+      0.411,
+      0.677
+    ],
+    "pad": 1.2
+  },
+  "gallus-gallus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/349091024/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/349091024",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.331,
+      0.854,
+      0.109,
+      0.832
+    ],
+    "pad": 1.2
+  },
+  "gavia-adamsii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339608190/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339608190",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.333,
+      0.941,
+      0.22,
+      0.698
+    ],
+    "pad": 1.04
+  },
+  "gavia-arctica": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/4204749/large.JPG",
+    "page": "https://www.inaturalist.org/photos/4204749",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.112,
+      0.854,
+      0.292,
+      0.582
+    ],
+    "pad": 1.04
+  },
   "gavia-immer": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Gavia_immer_1.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Gavia_immer_1.jpg",
@@ -735,6 +2451,136 @@
       0.38,
       0.8
     ]
+  },
+  "gavia-pacifica": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/634567847/original.jpg",
+    "page": "https://www.inaturalist.org/photos/634567847",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.357,
+      0.589,
+      0.43,
+      0.58
+    ],
+    "pad": 1.2
+  },
+  "gelochelidon-nilotica": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/277341937/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/277341937",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.502,
+      0.781,
+      0.482,
+      0.719
+    ],
+    "pad": 1.2
+  },
+  "geothlypis-formosa": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/596764134/large.jpg",
+    "page": "https://www.inaturalist.org/photos/596764134",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.303,
+      0.917,
+      0.262,
+      0.822
+    ],
+    "pad": 1.04
+  },
+  "geranoaetus-albicaudatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/29869645/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/29869645",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.381,
+      0.642,
+      0.18,
+      0.749
+    ],
+    "pad": 1.2
+  },
+  "geranospiza-caerulescens": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/467174442/large.jpg",
+    "page": "https://www.inaturalist.org/photos/467174442",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.47,
+      0.723,
+      0.337,
+      0.852
+    ],
+    "pad": 1.2
+  },
+  "glaucidium-brasilianum": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/328527136/original.jpg",
+    "page": "https://www.inaturalist.org/photos/328527136",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.377,
+      0.542,
+      0.197,
+      0.89
+    ],
+    "pad": 1.2
+  },
+  "grus-americana": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/13923928/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/13923928",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.582,
+      0.833,
+      0.263,
+      0.694
+    ],
+    "pad": 1.2
+  },
+  "gymnogyps-californianus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/479116147/large.jpg",
+    "page": "https://www.inaturalist.org/photos/479116147",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.223,
+      0.831,
+      0.069,
+      0.906
+    ],
+    "pad": 1.16
+  },
+  "gymnorhinus-cyanocephalus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/741747384/original.jpg",
+    "page": "https://www.inaturalist.org/photos/741747384",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.403,
+      0.623,
+      0.194,
+      0.66
+    ],
+    "pad": 1.2
+  },
+  "haematopus-ostralegus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/300809637/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/300809637",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.366,
+      0.783,
+      0.084,
+      0.663
+    ],
+    "pad": 1.04
   },
   "haemorhous-mexicanus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/72470599/original.jpeg",
@@ -761,6 +2607,19 @@
       0.74
     ]
   },
+  "haliaeetus-albicilla": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/140120658/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/140120658",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.384,
+      0.758,
+      0.137,
+      0.892
+    ],
+    "pad": 1.2
+  },
   "haliaeetus-leucocephalus": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/An_Adult_Bald_Eagle_%285657711575%29.jpg/1280px-An_Adult_Bald_Eagle_%285657711575%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:An_Adult_Bald_Eagle_(5657711575).jpg",
@@ -772,6 +2631,45 @@
       0.12,
       0.92
     ]
+  },
+  "heliomaster-constantii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/675604937/large.jpg",
+    "page": "https://www.inaturalist.org/photos/675604937",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.133,
+      0.613,
+      0.156,
+      0.684
+    ],
+    "pad": 1.16
+  },
+  "helmitheros-vermivorum": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/502080331/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/502080331",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.047,
+      0.63,
+      0.34,
+      0.856
+    ],
+    "pad": 1.04
+  },
+  "herpetotheres-cachinnans": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/170224496/large.jpg",
+    "page": "https://www.inaturalist.org/photos/170224496",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.397,
+      0.807,
+      0.33,
+      0.911
+    ],
+    "pad": 1.2
   },
   "hirundo-rustica": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Barn_Swallow_%2834706316542%29.jpg/1280px-Barn_Swallow_%2834706316542%29.jpg",
@@ -786,6 +2684,84 @@
     ],
     "pad": 1.1
   },
+  "histrionicus-histrionicus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/757702918/large.jpg",
+    "page": "https://www.inaturalist.org/photos/757702918",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.033,
+      0.944,
+      0.108,
+      0.893
+    ],
+    "pad": 1.07
+  },
+  "hydrobates-furcatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/231302379/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/231302379",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.391,
+      0.715,
+      0.419,
+      0.721
+    ],
+    "pad": 1.2
+  },
+  "hydrobates-homochroa": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/562550515/original.jpg",
+    "page": "https://www.inaturalist.org/photos/562550515",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.281,
+      0.588,
+      0.3,
+      0.658
+    ],
+    "pad": 1.2
+  },
+  "hydrobates-leucorhous": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/301380938/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/301380938",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.369,
+      0.546,
+      0.425,
+      0.733
+    ],
+    "pad": 1.2
+  },
+  "hydrobates-melania": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/562551932/original.jpg",
+    "page": "https://www.inaturalist.org/photos/562551932",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.516,
+      0.691,
+      0.358,
+      0.626
+    ],
+    "pad": 1.2
+  },
+  "hydrocoloeus-minutus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/752680373/original.jpg",
+    "page": "https://www.inaturalist.org/photos/752680373",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.155,
+      0.428,
+      0.181,
+      0.735
+    ],
+    "pad": 1.2
+  },
   "hydroprogne-caspia": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Two_Caspian_terns_standing_in_the_sand_at_Waikanae_Beach.jpg/1280px-Two_Caspian_terns_standing_in_the_sand_at_Waikanae_Beach.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Two_Caspian_terns_standing_in_the_sand_at_Waikanae_Beach.jpg",
@@ -799,6 +2775,84 @@
     ],
     "pad": 1.1
   },
+  "icterus-graduacauda": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/145444270/large.jpg",
+    "page": "https://www.inaturalist.org/photos/145444270",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.287,
+      0.984,
+      0.267,
+      0.722
+    ],
+    "pad": 1.04
+  },
+  "icterus-gularis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/145443887/original.jpg",
+    "page": "https://www.inaturalist.org/photos/145443887",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.158,
+      0.5,
+      0.334,
+      0.728
+    ],
+    "pad": 1.2
+  },
+  "icterus-pectoralis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/764010266/large.jpg",
+    "page": "https://www.inaturalist.org/photos/764010266",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.221,
+      0.904,
+      0.202,
+      0.903
+    ],
+    "pad": 1.2
+  },
+  "icterus-pustulatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/663339042/large.jpg",
+    "page": "https://www.inaturalist.org/photos/663339042",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.49,
+      0.792,
+      0.15,
+      0.903
+    ],
+    "pad": 1.14
+  },
+  "icterus-wagleri": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/179319409/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/179319409",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.302,
+      0.481,
+      0.518,
+      0.724
+    ],
+    "pad": 1.2
+  },
+  "jacana-spinosa": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/467382643/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/467382643",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.33,
+      0.605,
+      0.415,
+      0.75
+    ],
+    "pad": 1.2
+  },
   "junco-hyemalis": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/243303909/original.jpeg",
     "page": "https://www.inaturalist.org/photos/243303909",
@@ -810,6 +2864,58 @@
       0.25,
       0.75
     ]
+  },
+  "junco-phaeonotus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/498405830/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/498405830",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.34,
+      0.808,
+      0.185,
+      0.824
+    ],
+    "pad": 1.2
+  },
+  "lagopus-lagopus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/451634038/original.jpg",
+    "page": "https://www.inaturalist.org/photos/451634038",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.372,
+      0.651,
+      0.37,
+      0.656
+    ],
+    "pad": 1.2
+  },
+  "lampornis-clemenciae": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339582428/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339582428",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.502,
+      0.777,
+      0.239,
+      0.892
+    ],
+    "pad": 1.2
+  },
+  "larus-canus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/178982578/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/178982578",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.137,
+      0.836,
+      0.331,
+      0.705
+    ],
+    "pad": 1.04
   },
   "larus-delawarensis": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Ring-billed_gull%2C_2023-04-22.jpg/1280px-Ring-billed_gull%2C_2023-04-22.jpg",
@@ -823,6 +2929,58 @@
       0.75
     ]
   },
+  "larus-schistisagus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/213880737/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/213880737",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.454,
+      0.959,
+      0.156,
+      0.866
+    ],
+    "pad": 1.09
+  },
+  "larus-vegae": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/255236101/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/255236101",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.327,
+      0.852,
+      0.11,
+      0.834
+    ],
+    "pad": 1.2
+  },
+  "laterallus-jamaicensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/246159637/large.jpg",
+    "page": "https://www.inaturalist.org/photos/246159637",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.361,
+      0.758,
+      0.363,
+      0.844
+    ],
+    "pad": 1.2
+  },
+  "leiothlypis-luciae": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/532135248/large.jpg",
+    "page": "https://www.inaturalist.org/photos/532135248",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.147,
+      0.577,
+      0.235,
+      0.734
+    ],
+    "pad": 1.2
+  },
   "leiothlypis-peregrina": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Tennessee_warbler_%2852869977024%29.jpg/1280px-Tennessee_warbler_%2852869977024%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Tennessee_warbler_(52869977024).jpg",
@@ -835,6 +2993,162 @@
       0.73
     ]
   },
+  "leiothlypis-virginiae": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/356709905/original.jpg",
+    "page": "https://www.inaturalist.org/photos/356709905",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.322,
+      0.683,
+      0.372,
+      0.684
+    ],
+    "pad": 1.2
+  },
+  "leuconotopicus-albolarvatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/98670430/large.jpg",
+    "page": "https://www.inaturalist.org/photos/98670430",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.309,
+      0.753,
+      0.105,
+      0.767
+    ],
+    "pad": 1.18
+  },
+  "leuconotopicus-arizonae": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/227026216/large.jpg",
+    "page": "https://www.inaturalist.org/photos/227026216",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.198,
+      0.816,
+      0.285,
+      0.909
+    ],
+    "pad": 1.2
+  },
+  "leuconotopicus-borealis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/455470969/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/455470969",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.444,
+      0.572,
+      0.288,
+      0.813
+    ],
+    "pad": 1.2
+  },
+  "leucophaeus-atricilla": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/58354417/large.jpg",
+    "page": "https://www.inaturalist.org/photos/58354417",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.01,
+      0.792,
+      0.403,
+      0.802
+    ],
+    "pad": 1.04
+  },
+  "leucosticte-atrata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339619021/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339619021",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.186,
+      0.488,
+      0.308,
+      0.716
+    ],
+    "pad": 1.2
+  },
+  "leucosticte-australis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339619509/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339619509",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.08,
+      0.569,
+      0.224,
+      0.892
+    ],
+    "pad": 1.2
+  },
+  "limnothlypis-swainsonii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/145194161/original.jpg",
+    "page": "https://www.inaturalist.org/photos/145194161",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.348,
+      0.593,
+      0.145,
+      0.642
+    ],
+    "pad": 1.2
+  },
+  "limosa-lapponica": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/606083955/large.jpg",
+    "page": "https://www.inaturalist.org/photos/606083955",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.246,
+      0.853,
+      0.306,
+      0.776
+    ],
+    "pad": 1.2
+  },
+  "limosa-limosa": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/645533341/original.jpg",
+    "page": "https://www.inaturalist.org/photos/645533341",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.359,
+      0.59,
+      0.379,
+      0.659
+    ],
+    "pad": 1.2
+  },
+  "lonchura-malacca": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/763511790/original.jpg",
+    "page": "https://www.inaturalist.org/photos/763511790",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.345,
+      0.687,
+      0.35,
+      0.669
+    ],
+    "pad": 1.2
+  },
+  "lonchura-punctulata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/82599657/large.jpg",
+    "page": "https://www.inaturalist.org/photos/82599657",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.008,
+      0.493,
+      0.273,
+      0.595
+    ],
+    "pad": 1.04
+  },
   "lophodytes-cucullatus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/176410807/original.jpg",
     "page": "https://www.inaturalist.org/photos/176410807",
@@ -846,6 +3160,19 @@
       0.2,
       0.61
     ]
+  },
+  "luscinia-svecica": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/121347270/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/121347270",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.235,
+      0.691,
+      0.16,
+      0.915
+    ],
+    "pad": 1.2
   },
   "mareca-penelope": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/176717873/original.jpeg",
@@ -884,6 +3211,19 @@
     ],
     "pad": 1.15
   },
+  "megaceryle-torquata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/474751816/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/474751816",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.285,
+      0.716,
+      0.153,
+      0.94
+    ],
+    "pad": 1.15
+  },
   "megascops-asio": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339597314/original.jpg",
     "page": "https://www.inaturalist.org/photos/339597314",
@@ -895,6 +3235,32 @@
       0.18,
       0.8
     ]
+  },
+  "megascops-kennicottii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/340029811/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/340029811",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.393,
+      0.576,
+      0.286,
+      0.712
+    ],
+    "pad": 1.2
+  },
+  "megascops-trichopsis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339582500/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339582500",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.18,
+      0.535,
+      0.282,
+      0.973
+    ],
+    "pad": 1.08
   },
   "melanerpes-carolinus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/270452252/original.jpg",
@@ -922,6 +3288,58 @@
     ],
     "pad": 1.1
   },
+  "melanerpes-lewis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/313283790/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/313283790",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.276,
+      0.663,
+      0.214,
+      0.881
+    ],
+    "pad": 1.2
+  },
+  "melanitta-deglandi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/467908975/original.jpg",
+    "page": "https://www.inaturalist.org/photos/467908975",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.406,
+      0.742,
+      0.425,
+      0.626
+    ],
+    "pad": 1.2
+  },
+  "melanitta-fusca": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/175165841/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/175165841",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.263,
+      0.647,
+      0.413,
+      0.729
+    ],
+    "pad": 1.2
+  },
+  "melanitta-nigra": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/244771110/original.jpg",
+    "page": "https://www.inaturalist.org/photos/244771110",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.18,
+      0.732,
+      0.317,
+      0.624
+    ],
+    "pad": 1.04
+  },
   "meleagris-gallopavo": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Wild_turkey_-_DPLA_-_bae145b8faaf083f0fc4e0a96e8fcb14.jpg/1280px-Wild_turkey_-_DPLA_-_bae145b8faaf083f0fc4e0a96e8fcb14.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Wild_turkey_-_DPLA_-_bae145b8faaf083f0fc4e0a96e8fcb14.jpg",
@@ -934,6 +3352,19 @@
       0.8
     ],
     "pad": 1.15
+  },
+  "melopsittacus-undulatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/774458195/original.jpg",
+    "page": "https://www.inaturalist.org/photos/774458195",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.307,
+      0.58,
+      0.269,
+      0.69
+    ],
+    "pad": 1.2
   },
   "melospiza-georgiana": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/501635130/original.jpeg",
@@ -960,6 +3391,32 @@
       0.72
     ]
   },
+  "melozone-aberti": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/13697663/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/13697663",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.282,
+      0.654,
+      0.193,
+      0.877
+    ],
+    "pad": 1.04
+  },
+  "micrathene-whitneyi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/690489788/original.jpg",
+    "page": "https://www.inaturalist.org/photos/690489788",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.422,
+      0.609,
+      0.232,
+      0.808
+    ],
+    "pad": 1.2
+  },
   "mimus-polyglottos": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/182670681/original.jpg",
     "page": "https://www.inaturalist.org/photos/182670681",
@@ -984,6 +3441,32 @@
       0.78
     ]
   },
+  "molothrus-bonariensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/268370623/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/268370623",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.342,
+      0.785,
+      0.185,
+      0.797
+    ],
+    "pad": 1.2
+  },
+  "motacilla-alba": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/190840828/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/190840828",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.212,
+      0.89,
+      0.233,
+      0.68
+    ],
+    "pad": 1.04
+  },
   "myiarchus-crinitus": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Great_Crested_Flycatcher_%2854309127293%29.jpg/1280px-Great_Crested_Flycatcher_%2854309127293%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Great_Crested_Flycatcher_(54309127293).jpg",
@@ -996,6 +3479,71 @@
       0.92
     ],
     "pad": 1.15
+  },
+  "myiarchus-nuttingi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339621228/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339621228",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.171,
+      0.548,
+      0.314,
+      0.827
+    ],
+    "pad": 1.2
+  },
+  "myioborus-miniatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/420965702/large.jpg",
+    "page": "https://www.inaturalist.org/photos/420965702",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.109,
+      0.599,
+      0.3,
+      0.769
+    ],
+    "pad": 1.2
+  },
+  "myioborus-pictus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/94542544/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/94542544",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.283,
+      0.797,
+      0.281,
+      0.698
+    ],
+    "pad": 1.2
+  },
+  "myiodynastes-luteiventris": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339622883/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339622883",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.557,
+      0.661,
+      0.386,
+      0.729
+    ],
+    "pad": 1.2
+  },
+  "myiozetetes-similis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/101263024/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/101263024",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.493,
+      0.81,
+      0.392,
+      0.778
+    ],
+    "pad": 1.2
   },
   "nannopterum-auritum": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/554554405/original.jpg",
@@ -1010,6 +3558,84 @@
     ],
     "pad": 1.0
   },
+  "nomonyx-dominicus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/527789212/original.jpg",
+    "page": "https://www.inaturalist.org/photos/527789212",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.404,
+      0.596,
+      0.428,
+      0.544
+    ],
+    "pad": 1.2
+  },
+  "numenius-hudsonicus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/612783309/original.jpg",
+    "page": "https://www.inaturalist.org/photos/612783309",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.363,
+      0.628,
+      0.48,
+      0.66
+    ],
+    "pad": 1.2
+  },
+  "numenius-phaeopus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/189473340/large.jpg",
+    "page": "https://www.inaturalist.org/photos/189473340",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.27,
+      0.818,
+      0.351,
+      0.678
+    ],
+    "pad": 1.2
+  },
+  "numenius-tahitiensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/120752322/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/120752322",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.234,
+      0.828,
+      0.16,
+      0.803
+    ],
+    "pad": 1.13
+  },
+  "numida-meleagris": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/206086927/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/206086927",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.133,
+      0.576,
+      0.15,
+      0.809
+    ],
+    "pad": 1.2
+  },
+  "nyctanassa-violacea": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/529878093/original.jpg",
+    "page": "https://www.inaturalist.org/photos/529878093",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.384,
+      0.647,
+      0.377,
+      0.797
+    ],
+    "pad": 1.2
+  },
   "nycticorax-nycticorax": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/49357930/original.jpg",
     "page": "https://www.inaturalist.org/photos/49357930",
@@ -1021,6 +3647,175 @@
       0.06,
       0.95
     ]
+  },
+  "nyctidromus-albicollis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/255389621/large.jpg",
+    "page": "https://www.inaturalist.org/photos/255389621",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.501,
+      0.897,
+      0.253,
+      0.69
+    ],
+    "pad": 1.2
+  },
+  "nymphicus-hollandicus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/245956877/large.jpg",
+    "page": "https://www.inaturalist.org/photos/245956877",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.337,
+      0.811,
+      0.286,
+      0.819
+    ],
+    "pad": 1.07
+  },
+  "oceanites-oceanicus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/454445992/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/454445992",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.414,
+      0.811,
+      0.157,
+      0.664
+    ],
+    "pad": 1.16
+  },
+  "onychoprion-aleuticus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/687043818/large.jpg",
+    "page": "https://www.inaturalist.org/photos/687043818",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.201,
+      0.596,
+      0.301,
+      0.773
+    ],
+    "pad": 1.2
+  },
+  "onychoprion-anaethetus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/708685156/large.jpg",
+    "page": "https://www.inaturalist.org/photos/708685156",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.145,
+      0.594,
+      0.309,
+      0.83
+    ],
+    "pad": 1.2
+  },
+  "onychoprion-fuscatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/702646903/original.jpg",
+    "page": "https://www.inaturalist.org/photos/702646903",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.491,
+      0.717,
+      0.364,
+      0.611
+    ],
+    "pad": 1.2
+  },
+  "oreortyx-pictus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/32762909/large.jpg",
+    "page": "https://www.inaturalist.org/photos/32762909",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.289,
+      0.621,
+      0.193,
+      0.823
+    ],
+    "pad": 1.2
+  },
+  "oreoscoptes-montanus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/350938112/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/350938112",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.385,
+      0.818,
+      0.153,
+      0.757
+    ],
+    "pad": 1.2
+  },
+  "oreothlypis-superciliosa": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/498688978/original.jpg",
+    "page": "https://www.inaturalist.org/photos/498688978",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.388,
+      0.799,
+      0.339,
+      0.51
+    ],
+    "pad": 1.2
+  },
+  "ortalis-vetula": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/12684718/original.jpg",
+    "page": "https://www.inaturalist.org/photos/12684718",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.403,
+      0.551,
+      0.408,
+      0.654
+    ],
+    "pad": 1.2
+  },
+  "oxyura-jamaicensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/268208385/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/268208385",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.364,
+      0.77,
+      0.348,
+      0.651
+    ],
+    "pad": 1.2
+  },
+  "pachyramphus-aglaiae": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/655964919/original.jpg",
+    "page": "https://www.inaturalist.org/photos/655964919",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.303,
+      0.602,
+      0.163,
+      0.547
+    ],
+    "pad": 1.2
+  },
+  "pagophila-eburnea": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/30102549/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/30102549",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.39,
+      0.552,
+      0.41,
+      0.587
+    ],
+    "pad": 1.2
   },
   "pandion-haliaetus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/350948679/original.jpg",
@@ -1034,6 +3829,32 @@
       0.92
     ],
     "pad": 1.05
+  },
+  "parkesia-motacilla": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339618568/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339618568",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.195,
+      0.601,
+      0.287,
+      0.692
+    ],
+    "pad": 1.2
+  },
+  "parus-major": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/764669909/large.jpg",
+    "page": "https://www.inaturalist.org/photos/764669909",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.284,
+      0.796,
+      0.202,
+      0.877
+    ],
+    "pad": 1.2
   },
   "passer-domesticus": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/A_Sparrow_in_Park.jpg/1280px-A_Sparrow_in_Park.jpg",
@@ -1085,6 +3906,175 @@
       0.96
     ]
   },
+  "passerina-versicolor": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/486100795/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/486100795",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.42,
+      0.622,
+      0.271,
+      0.585
+    ],
+    "pad": 1.2
+  },
+  "patagioenas-flavirostris": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/101279811/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/101279811",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.341,
+      0.691,
+      0.033,
+      0.721
+    ],
+    "pad": 1.1
+  },
+  "pavo-cristatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/4013340/large.jpg",
+    "page": "https://www.inaturalist.org/photos/4013340",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.05,
+      0.93,
+      0.22,
+      0.74
+    ],
+    "pad": 1.13
+  },
+  "perdix-perdix": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/292709283/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/292709283",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.43,
+      0.601,
+      0.258,
+      0.681
+    ],
+    "pad": 1.2
+  },
+  "petrochelidon-pyrrhonota": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/279832844/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/279832844",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.246,
+      0.767,
+      0.209,
+      0.956
+    ],
+    "pad": 1.12
+  },
+  "peucaea-aestivalis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339601256/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339601256",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.314,
+      0.504,
+      0.272,
+      0.894
+    ],
+    "pad": 1.2
+  },
+  "peucaea-botterii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/659931347/original.jpg",
+    "page": "https://www.inaturalist.org/photos/659931347",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.33,
+      0.573,
+      0.347,
+      0.668
+    ],
+    "pad": 1.2
+  },
+  "peucaea-carpalis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/177169922/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/177169922",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.314,
+      0.861,
+      0.171,
+      0.817
+    ],
+    "pad": 1.2
+  },
+  "peucaea-cassinii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/217219471/large.png",
+    "page": "https://www.inaturalist.org/photos/217219471",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.136,
+      0.838,
+      0.262,
+      0.779
+    ],
+    "pad": 1.15
+  },
+  "peucedramus-taeniatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/453676636/original.jpg",
+    "page": "https://www.inaturalist.org/photos/453676636",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.208,
+      0.836,
+      0.331,
+      0.794
+    ],
+    "pad": 1.06
+  },
+  "phaethon-lepturus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/186708997/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/186708997",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.173,
+      0.729,
+      0.221,
+      0.658
+    ],
+    "pad": 1.05
+  },
+  "phaetusa-simplex": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/610534599/large.jpg",
+    "page": "https://www.inaturalist.org/photos/610534599",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.121,
+      0.9,
+      0.347,
+      0.679
+    ],
+    "pad": 1.2
+  },
+  "phalacrocorax-carbo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/346942451/large.jpg",
+    "page": "https://www.inaturalist.org/photos/346942451",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.243,
+      0.628,
+      0.182,
+      0.972
+    ],
+    "pad": 1.07
+  },
   "phasianus-colchicus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/608086465/original.jpg",
     "page": "https://www.inaturalist.org/photos/608086465",
@@ -1097,6 +4087,19 @@
       0.9981
     ],
     "pad": 1.0
+  },
+  "pheucticus-chrysopeplus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339622896/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339622896",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.455,
+      0.822,
+      0.315,
+      0.745
+    ],
+    "pad": 1.2
   },
   "pheucticus-ludovicianus": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Rose-breasted_grosbeak_%2853718114321%29.jpg/1280px-Rose-breasted_grosbeak_%2853718114321%29.jpg",
@@ -1111,6 +4114,32 @@
     ],
     "pad": 1.2
   },
+  "pica-hudsonia": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/512830483/original.jpg",
+    "page": "https://www.inaturalist.org/photos/512830483",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.405,
+      0.623,
+      0.473,
+      0.638
+    ],
+    "pad": 1.2
+  },
+  "pica-nuttallii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/360224309/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/360224309",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.096,
+      0.662,
+      0.083,
+      0.965
+    ],
+    "pad": 1.08
+  },
   "pipilo-erythrophthalmus": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/171863792/original.jpeg",
     "page": "https://www.inaturalist.org/photos/171863792",
@@ -1122,6 +4151,45 @@
       0.31,
       0.9
     ]
+  },
+  "piranga-bidentata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/588007259/large.jpg",
+    "page": "https://www.inaturalist.org/photos/588007259",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.214,
+      0.945,
+      0.264,
+      0.679
+    ],
+    "pad": 1.15
+  },
+  "piranga-flava": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/169414364/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/169414364",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.415,
+      0.904,
+      0.177,
+      0.915
+    ],
+    "pad": 1.2
+  },
+  "piranga-olivacea": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/272858782/large.jpg",
+    "page": "https://www.inaturalist.org/photos/272858782",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.123,
+      0.756,
+      0.219,
+      0.855
+    ],
+    "pad": 1.1
   },
   "piranga-rubra": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Summer_Tanager_%2851177620670%29.jpg/1280px-Summer_Tanager_%2851177620670%29.jpg",
@@ -1136,6 +4204,58 @@
     ],
     "pad": 1.05
   },
+  "plectrophenax-hyperboreus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/721098787/original.jpg",
+    "page": "https://www.inaturalist.org/photos/721098787",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.356,
+      0.584,
+      0.213,
+      0.399
+    ],
+    "pad": 1.2
+  },
+  "plegadis-falcinellus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/264695221/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/264695221",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.294,
+      0.772,
+      0.186,
+      0.802
+    ],
+    "pad": 1.2
+  },
+  "pluvialis-apricaria": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/78271573/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/78271573",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.456,
+      0.593,
+      0.443,
+      0.653
+    ],
+    "pad": 1.2
+  },
+  "pluvialis-fulva": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/731763148/large.jpg",
+    "page": "https://www.inaturalist.org/photos/731763148",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.263,
+      0.886,
+      0.241,
+      0.646
+    ],
+    "pad": 1.2
+  },
   "pluvialis-squatarola": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/449678785/original.jpeg",
     "page": "https://www.inaturalist.org/photos/449678785",
@@ -1147,6 +4267,19 @@
       0.37,
       0.83
     ]
+  },
+  "podiceps-cristatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/37588638/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/37588638",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.056,
+      0.384,
+      0.163,
+      0.534
+    ],
+    "pad": 1.2
   },
   "podilymbus-podiceps": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/107317671/original.jpeg",
@@ -1185,6 +4318,84 @@
       0.8
     ]
   },
+  "poecile-cinctus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/403698571/large.jpg",
+    "page": "https://www.inaturalist.org/photos/403698571",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.134,
+      0.677,
+      0.305,
+      0.716
+    ],
+    "pad": 1.2
+  },
+  "poecile-sclateri": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/531489040/large.jpg",
+    "page": "https://www.inaturalist.org/photos/531489040",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.258,
+      0.591,
+      0.167,
+      0.78
+    ],
+    "pad": 1.2
+  },
+  "polioptila-nigriceps": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339581875/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339581875",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.132,
+      0.693,
+      0.215,
+      0.641
+    ],
+    "pad": 1.04
+  },
+  "polysticta-stelleri": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/750326268/original.jpg",
+    "page": "https://www.inaturalist.org/photos/750326268",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.437,
+      0.728,
+      0.425,
+      0.625
+    ],
+    "pad": 1.2
+  },
+  "pooecetes-gramineus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/409120702/large.jpg",
+    "page": "https://www.inaturalist.org/photos/409120702",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.277,
+      0.699,
+      0.223,
+      0.87
+    ],
+    "pad": 1.2
+  },
+  "porphyrio-martinica": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/192683395/large.jpg",
+    "page": "https://www.inaturalist.org/photos/192683395",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.3,
+      0.76,
+      0.202,
+      0.843
+    ],
+    "pad": 1.2
+  },
   "progne-subis": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Progne_subis%2C_Atascadero%2C_San_Luis_Obispo%2C_California_3.jpg/1280px-Progne_subis%2C_Atascadero%2C_San_Luis_Obispo%2C_California_3.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Progne_subis,_Atascadero,_San_Luis_Obispo,_California_3.jpg",
@@ -1197,6 +4408,149 @@
       0.85
     ]
   },
+  "psiloscops-flammeolus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339534195/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339534195",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.091,
+      0.806,
+      0.227,
+      0.682
+    ],
+    "pad": 1.2
+  },
+  "psittacara-erythrogenys": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/183221016/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/183221016",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.441,
+      0.646,
+      0.294,
+      0.946
+    ],
+    "pad": 1.17
+  },
+  "psittacara-holochlorus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/103550537/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/103550537",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.427,
+      0.53,
+      0.475,
+      0.806
+    ],
+    "pad": 1.2
+  },
+  "psittacara-leucophthalmus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/92811268/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/92811268",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.444,
+      0.605,
+      0.253,
+      0.642
+    ],
+    "pad": 1.2
+  },
+  "psittacara-mitratus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/420509698/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/420509698",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.19,
+      0.64,
+      0.222,
+      0.772
+    ],
+    "pad": 1.2
+  },
+  "psittacula-krameri": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/174677298/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/174677298",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.389,
+      0.549,
+      0.466,
+      0.673
+    ],
+    "pad": 1.2
+  },
+  "ptychoramphus-aleuticus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/344308675/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/344308675",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.378,
+      0.771,
+      0.506,
+      0.703
+    ],
+    "pad": 1.2
+  },
+  "puffinus-lherminieri": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/442442651/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/442442651",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.374,
+      0.89,
+      0.339,
+      0.705
+    ],
+    "pad": 1.04
+  },
+  "puffinus-opisthomelas": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/580222516/original.jpg",
+    "page": "https://www.inaturalist.org/photos/580222516",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.384,
+      0.69,
+      0.376,
+      0.721
+    ],
+    "pad": 1.2
+  },
+  "puffinus-puffinus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/601177502/large.jpg",
+    "page": "https://www.inaturalist.org/photos/601177502",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.26,
+      0.731,
+      0.314,
+      0.535
+    ],
+    "pad": 1.19
+  },
+  "pyrrhula-pyrrhula": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/62726036/large.jpg",
+    "page": "https://www.inaturalist.org/photos/62726036",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.081,
+      0.872,
+      0.356,
+      0.63
+    ],
+    "pad": 1.2
+  },
   "quiscalus-quiscula": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Common_grackle_%2850009111612%29.jpg/1280px-Common_grackle_%2850009111612%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Common_grackle_(50009111612).jpg",
@@ -1208,6 +4562,19 @@
       0.3,
       0.78
     ]
+  },
+  "rallus-elegans": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/648993847/large.jpg",
+    "page": "https://www.inaturalist.org/photos/648993847",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.315,
+      0.741,
+      0.201,
+      0.883
+    ],
+    "pad": 1.2
   },
   "rallus-limicola": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/38779146/original.jpeg",
@@ -1222,6 +4589,19 @@
     ],
     "pad": 1.0
   },
+  "ramosomyia-violiceps": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339585905/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339585905",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.326,
+      0.617,
+      0.248,
+      0.835
+    ],
+    "pad": 1.2
+  },
   "regulus-satrapa": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Golden-crowned_Kinglet_in_cedar.jpg/1280px-Golden-crowned_Kinglet_in_cedar.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Golden-crowned_Kinglet_in_cedar.jpg",
@@ -1233,6 +4613,71 @@
       0.37,
       0.72
     ]
+  },
+  "rhodostethia-rosea": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/652905528/large.jpg",
+    "page": "https://www.inaturalist.org/photos/652905528",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.291,
+      0.793,
+      0.402,
+      0.66
+    ],
+    "pad": 1.2
+  },
+  "rhynchophanes-mccownii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/674317560/original.jpg",
+    "page": "https://www.inaturalist.org/photos/674317560",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.371,
+      0.579,
+      0.34,
+      0.889
+    ],
+    "pad": 1.2
+  },
+  "rostrhamus-sociabilis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/586370758/large.jpg",
+    "page": "https://www.inaturalist.org/photos/586370758",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.152,
+      0.71,
+      0.399,
+      0.721
+    ],
+    "pad": 1.2
+  },
+  "rupornis-magnirostris": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/70091993/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/70091993",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.367,
+      0.735,
+      0.149,
+      0.793
+    ],
+    "pad": 1.05
+  },
+  "saucerottia-beryllina": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/141428150/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/141428150",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.0,
+      0.632,
+      0.232,
+      0.868
+    ],
+    "pad": 1.04
   },
   "sayornis-phoebe": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Eastern_Phoebe_%2840519945623%29.jpg/1280px-Eastern_Phoebe_%2840519945623%29.jpg",
@@ -1270,6 +4715,84 @@
       0.84
     ]
   },
+  "selasphorus-calliope": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/436294843/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/436294843",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.384,
+      0.601,
+      0.294,
+      0.756
+    ],
+    "pad": 1.2
+  },
+  "selasphorus-sasin": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/460503487/large.jpg",
+    "page": "https://www.inaturalist.org/photos/460503487",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.358,
+      0.856,
+      0.209,
+      0.924
+    ],
+    "pad": 1.16
+  },
+  "setophaga-aestiva": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339455453/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339455453",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.435,
+      0.883,
+      0.238,
+      0.876
+    ],
+    "pad": 1.2
+  },
+  "setophaga-cerulea": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/510432458/original.jpg",
+    "page": "https://www.inaturalist.org/photos/510432458",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.238,
+      0.628,
+      0.404,
+      0.793
+    ],
+    "pad": 1.2
+  },
+  "setophaga-chrysoparia": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/116696430/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/116696430",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.026,
+      0.653,
+      0.103,
+      0.807
+    ],
+    "pad": 1.04
+  },
+  "setophaga-citrina": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339621550/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339621550",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.46,
+      0.774,
+      0.299,
+      0.785
+    ],
+    "pad": 1.2
+  },
   "setophaga-coronata": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Myrtle_yellow-rumped_Warbler_Seedskadee_NWR_%2817565663621%29.jpg/1280px-Myrtle_yellow-rumped_Warbler_Seedskadee_NWR_%2817565663621%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Myrtle_yellow-rumped_Warbler_Seedskadee_NWR_(17565663621).jpg",
@@ -1282,6 +4805,32 @@
       0.8
     ]
   },
+  "setophaga-graciae": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/447443955/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/447443955",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.366,
+      0.715,
+      0.359,
+      0.708
+    ],
+    "pad": 1.2
+  },
+  "setophaga-kirtlandii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339608286/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339608286",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.174,
+      0.542,
+      0.268,
+      0.727
+    ],
+    "pad": 1.2
+  },
   "setophaga-magnolia": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Magnolia_Warbler_%2814070422201%29.jpg/1280px-Magnolia_Warbler_%2814070422201%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Magnolia_Warbler_(14070422201).jpg",
@@ -1293,6 +4842,19 @@
       0.32,
       0.75
     ]
+  },
+  "setophaga-occidentalis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/501977377/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/501977377",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.409,
+      0.714,
+      0.379,
+      0.695
+    ],
+    "pad": 1.2
   },
   "setophaga-palmarum": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Palm_Warbler_%2841957288602%29.jpg/1280px-Palm_Warbler_%2841957288602%29.jpg",
@@ -1317,6 +4879,19 @@
       0.25,
       0.71
     ]
+  },
+  "setophaga-pitiayumi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/100019553/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/100019553",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.122,
+      0.552,
+      0.059,
+      0.929
+    ],
+    "pad": 1.14
   },
   "setophaga-virens": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Black-throated_Green_Warbler_%2813887015608%29.jpg/1280px-Black-throated_Green_Warbler_%2813887015608%29.jpg",
@@ -1382,6 +4957,32 @@
     ],
     "pad": 1.6
   },
+  "somateria-fischeri": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/230366473/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/230366473",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.71,
+      0.936,
+      0.291,
+      0.439
+    ],
+    "pad": 1.2
+  },
+  "somateria-spectabilis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/521407880/large.jpg",
+    "page": "https://www.inaturalist.org/photos/521407880",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.162,
+      0.605,
+      0.218,
+      0.588
+    ],
+    "pad": 1.2
+  },
   "spatula-discors": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/255182582/original.jpg",
     "page": "https://www.inaturalist.org/photos/255182582",
@@ -1394,6 +4995,32 @@
       0.57
     ]
   },
+  "sphyrapicus-ruber": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/460340330/large.jpg",
+    "page": "https://www.inaturalist.org/photos/460340330",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.515,
+      0.696,
+      0.197,
+      0.963
+    ],
+    "pad": 1.1
+  },
+  "sphyrapicus-thyroideus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/207903479/large.jpg",
+    "page": "https://www.inaturalist.org/photos/207903479",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.363,
+      0.68,
+      0.123,
+      0.917
+    ],
+    "pad": 1.2
+  },
   "sphyrapicus-varius": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Yellow-bellied_sapsucker_%2853752103302%29.jpg/1280px-Yellow-bellied_sapsucker_%2853752103302%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Yellow-bellied_sapsucker_(53752103302).jpg",
@@ -1405,6 +5032,32 @@
       0.25,
       0.95
     ]
+  },
+  "spilopelia-chinensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/470197334/large.jpg",
+    "page": "https://www.inaturalist.org/photos/470197334",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.233,
+      0.6,
+      0.223,
+      0.882
+    ],
+    "pad": 1.2
+  },
+  "spinus-lawrencei": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/201779948/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/201779948",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.167,
+      0.669,
+      0.467,
+      0.887
+    ],
+    "pad": 1.04
   },
   "spinus-pinus": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Pine_Siskin_%2831764407888%29.jpg/1280px-Pine_Siskin_%2831764407888%29.jpg",
@@ -1429,6 +5082,19 @@
       0.17,
       0.85
     ]
+  },
+  "spizella-atrogularis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/503622222/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/503622222",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.275,
+      0.586,
+      0.319,
+      0.79
+    ],
+    "pad": 1.2
   },
   "spizella-passerina": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339456083/original.jpg",
@@ -1466,6 +5132,58 @@
       0.85
     ]
   },
+  "sporophila-morelleti": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/252853584/original.jpg",
+    "page": "https://www.inaturalist.org/photos/252853584",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.262,
+      0.637,
+      0.246,
+      0.774
+    ],
+    "pad": 1.2
+  },
+  "stercorarius-maccormicki": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/436638469/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/436638469",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.37,
+      0.566,
+      0.471,
+      0.8
+    ],
+    "pad": 1.2
+  },
+  "stercorarius-skua": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/296059876/original.jpg",
+    "page": "https://www.inaturalist.org/photos/296059876",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.289,
+      0.495,
+      0.517,
+      0.693
+    ],
+    "pad": 1.2
+  },
+  "sterna-dougallii": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/708670733/large.jpg",
+    "page": "https://www.inaturalist.org/photos/708670733",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.478,
+      0.734,
+      0.15,
+      0.769
+    ],
+    "pad": 1.2
+  },
   "streptopelia-decaocto": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Collared_dove_%2817840270935%29.jpg/1280px-Collared_dove_%2817840270935%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Collared_dove_(17840270935).jpg",
@@ -1479,6 +5197,45 @@
     ],
     "pad": 1.05
   },
+  "streptopelia-roseogrisea": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/105973968/original.jpg",
+    "page": "https://www.inaturalist.org/photos/105973968",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.385,
+      0.733,
+      0.299,
+      0.736
+    ],
+    "pad": 1.2
+  },
+  "streptoprocne-zonaris": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/588750978/original.jpg",
+    "page": "https://www.inaturalist.org/photos/588750978",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.153,
+      0.59,
+      0.305,
+      0.476
+    ],
+    "pad": 1.2
+  },
+  "strix-occidentalis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339612871/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339612871",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.413,
+      0.619,
+      0.375,
+      0.878
+    ],
+    "pad": 1.2
+  },
   "strix-varia": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Barred_Owl_NPSPhoto%2C_R_Cammauf_%282%29_%289099324521%29.jpg/1280px-Barred_Owl_NPSPhoto%2C_R_Cammauf_%282%29_%289099324521%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Barred_Owl_NPSPhoto,_R_Cammauf_(2)_(9099324521).jpg",
@@ -1490,6 +5247,32 @@
       0.22,
       0.68
     ]
+  },
+  "strix-virgata": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/431712123/original.jpg",
+    "page": "https://www.inaturalist.org/photos/431712123",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.419,
+      0.581,
+      0.265,
+      0.904
+    ],
+    "pad": 1.2
+  },
+  "sturnella-lilianae": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/394960801/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/394960801",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.329,
+      0.63,
+      0.198,
+      0.82
+    ],
+    "pad": 1.2
   },
   "sturnella-magna": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Eastern_Meadowlark_Sturnella_magna_02.jpg/1280px-Eastern_Meadowlark_Sturnella_magna_02.jpg",
@@ -1515,6 +5298,71 @@
       0.79
     ]
   },
+  "sula-brewsteri": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/268677777/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/268677777",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.25,
+      0.593,
+      0.233,
+      0.77
+    ],
+    "pad": 1.2
+  },
+  "sula-dactylatra": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/234615277/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/234615277",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.313,
+      0.701,
+      0.204,
+      0.763
+    ],
+    "pad": 1.2
+  },
+  "synthliboramphus-antiquus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/337907825/large.jpg",
+    "page": "https://www.inaturalist.org/photos/337907825",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.282,
+      0.693,
+      0.393,
+      0.55
+    ],
+    "pad": 1.2
+  },
+  "synthliboramphus-scrippsi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/427510873/original.jpg",
+    "page": "https://www.inaturalist.org/photos/427510873",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.422,
+      0.802,
+      0.353,
+      0.55
+    ],
+    "pad": 1.2
+  },
+  "tadorna-tadorna": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/361226621/original.jpg",
+    "page": "https://www.inaturalist.org/photos/361226621",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.273,
+      0.784,
+      0.33,
+      0.547
+    ],
+    "pad": 1.15
+  },
   "tamias-striatus": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Streifen-Backenh%C3%B6rnchen_%28Tamias_striatus%29_im_St._Louis_County_%28Minnesota%29.jpg/1280px-Streifen-Backenh%C3%B6rnchen_%28Tamias_striatus%29_im_St._Louis_County_%28Minnesota%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Streifen-Backenh%C3%B6rnchen_(Tamias_striatus)_im_St._Louis_County_(Minnesota).jpg",
@@ -1528,6 +5376,71 @@
     ],
     "pad": 1.0
   },
+  "telophorus-zeylonus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/107892957/original.jpg",
+    "page": "https://www.inaturalist.org/photos/107892957",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.419,
+      0.586,
+      0.307,
+      0.698
+    ],
+    "pad": 1.2
+  },
+  "thalasseus-maximus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/25768070/original.jpg",
+    "page": "https://www.inaturalist.org/photos/25768070",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.182,
+      0.784,
+      0.397,
+      0.809
+    ],
+    "pad": 1.04
+  },
+  "thectocercus-acuticaudatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/302720513/large.jpg",
+    "page": "https://www.inaturalist.org/photos/302720513",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.199,
+      0.809,
+      0.131,
+      0.733
+    ],
+    "pad": 1.06
+  },
+  "thraupis-episcopus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/145724427/large.jpg",
+    "page": "https://www.inaturalist.org/photos/145724427",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.164,
+      0.657,
+      0.206,
+      0.796
+    ],
+    "pad": 1.2
+  },
+  "thryophilus-sinaloa": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339619055/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339619055",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.191,
+      0.581,
+      0.299,
+      0.759
+    ],
+    "pad": 1.2
+  },
   "thryothorus-ludovicianus": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Carolina_Wren_%2817320262251%29.jpg/1280px-Carolina_Wren_%2817320262251%29.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Carolina_Wren_(17320262251).jpg",
@@ -1540,6 +5453,71 @@
       0.92
     ],
     "pad": 1.1
+  },
+  "tiaris-olivaceus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/613064294/large.jpg",
+    "page": "https://www.inaturalist.org/photos/613064294",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.411,
+      0.909,
+      0.242,
+      0.85
+    ],
+    "pad": 1.2
+  },
+  "tigrisoma-mexicanum": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/212124006/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/212124006",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.354,
+      0.88,
+      0.163,
+      0.92
+    ],
+    "pad": 1.2
+  },
+  "toxostoma-bendirei": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/119201212/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/119201212",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.361,
+      0.586,
+      0.374,
+      0.694
+    ],
+    "pad": 1.2
+  },
+  "toxostoma-lecontei": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/403480981/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/403480981",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.447,
+      0.697,
+      0.367,
+      0.683
+    ],
+    "pad": 1.2
+  },
+  "toxostoma-longirostre": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/327692192/large.jpg",
+    "page": "https://www.inaturalist.org/photos/327692192",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.297,
+      0.89,
+      0.083,
+      0.489
+    ],
+    "pad": 1.2
   },
   "toxostoma-rufum": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/324944738/original.jpeg",
@@ -1604,6 +5582,71 @@
       0.81
     ]
   },
+  "trogon-ambiguus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/106539063/large.jpg",
+    "page": "https://www.inaturalist.org/photos/106539063",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.093,
+      0.849,
+      0.081,
+      0.87
+    ],
+    "pad": 1.04
+  },
+  "trogon-elegans": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/355114539/large.jpg",
+    "page": "https://www.inaturalist.org/photos/355114539",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.443,
+      0.817,
+      0.239,
+      0.852
+    ],
+    "pad": 1.2
+  },
+  "turdus-grayi": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/623211281/large.jpg",
+    "page": "https://www.inaturalist.org/photos/623211281",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.265,
+      0.875,
+      0.303,
+      0.753
+    ],
+    "pad": 1.2
+  },
+  "turdus-iliacus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/592037389/original.jpg",
+    "page": "https://www.inaturalist.org/photos/592037389",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.172,
+      0.68,
+      0.227,
+      0.901
+    ],
+    "pad": 1.15
+  },
+  "turdus-merula": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/176311177/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/176311177",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.1,
+      0.787,
+      0.132,
+      0.845
+    ],
+    "pad": 1.07
+  },
   "turdus-migratorius": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/181981477/original.jpeg",
     "page": "https://www.inaturalist.org/photos/181981477",
@@ -1615,6 +5658,84 @@
       0.25,
       0.75
     ]
+  },
+  "turdus-pilaris": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/189425099/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/189425099",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.169,
+      0.841,
+      0.351,
+      0.871
+    ],
+    "pad": 1.04
+  },
+  "turdus-rufopalliatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/186511866/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/186511866",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.563,
+      0.805,
+      0.483,
+      0.729
+    ],
+    "pad": 1.2
+  },
+  "tympanuchus-cupido": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/362740792/original.jpg",
+    "page": "https://www.inaturalist.org/photos/362740792",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.383,
+      0.771,
+      0.327,
+      0.759
+    ],
+    "pad": 1.2
+  },
+  "tyrannus-crassirostris": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/297158966/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/297158966",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.366,
+      0.656,
+      0.184,
+      0.839
+    ],
+    "pad": 1.2
+  },
+  "tyrannus-dominicensis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/684704150/original.jpg",
+    "page": "https://www.inaturalist.org/photos/684704150",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.355,
+      0.501,
+      0.356,
+      0.646
+    ],
+    "pad": 1.2
+  },
+  "tyrannus-savana": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339609801/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339609801",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.43,
+      0.91,
+      0.218,
+      0.69
+    ],
+    "pad": 1.2
   },
   "tyrannus-tyrannus": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Eastern_kingbird_at_Seedskadee_National_Wildlife_Refuge_%2852084299922%29.jpg/1280px-Eastern_kingbird_at_Seedskadee_National_Wildlife_Refuge_%2852084299922%29.jpg",
@@ -1629,6 +5750,110 @@
     ],
     "pad": 1.15
   },
+  "urile-pelagicus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/64867433/large.jpg",
+    "page": "https://www.inaturalist.org/photos/64867433",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.407,
+      0.584,
+      0.198,
+      0.838
+    ],
+    "pad": 1.2
+  },
+  "urile-penicillatus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/765660171/original.jpg",
+    "page": "https://www.inaturalist.org/photos/765660171",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.045,
+      0.899,
+      0.024,
+      0.992
+    ],
+    "pad": 1.04
+  },
+  "urile-urile": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/300344143/original.jpg",
+    "page": "https://www.inaturalist.org/photos/300344143",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.141,
+      0.72,
+      0.212,
+      0.763
+    ],
+    "pad": 1.12
+  },
+  "vanellus-vanellus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/424762580/large.jpg",
+    "page": "https://www.inaturalist.org/photos/424762580",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.134,
+      0.673,
+      0.27,
+      0.839
+    ],
+    "pad": 1.11
+  },
+  "vermivora-chrysoptera": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339594949/original.jpg",
+    "page": "https://www.inaturalist.org/photos/339594949",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.428,
+      0.764,
+      0.396,
+      0.689
+    ],
+    "pad": 1.2
+  },
+  "vermivora-cyanoptera": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339622710/large.jpg",
+    "page": "https://www.inaturalist.org/photos/339622710",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.116,
+      0.603,
+      0.297,
+      0.763
+    ],
+    "pad": 1.2
+  },
+  "vireo-altiloquus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/707596162/large.jpg",
+    "page": "https://www.inaturalist.org/photos/707596162",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.301,
+      0.922,
+      0.264,
+      0.723
+    ],
+    "pad": 1.06
+  },
+  "vireo-atricapilla": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/275283439/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/275283439",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.343,
+      0.669,
+      0.237,
+      0.767
+    ],
+    "pad": 1.2
+  },
   "vireo-flavifrons": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/195347973/original.jpeg",
     "page": "https://www.inaturalist.org/photos/195347973",
@@ -1640,6 +5865,58 @@
       0.28,
       0.71
     ]
+  },
+  "vireo-flavoviridis": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/234116552/original.jpg",
+    "page": "https://www.inaturalist.org/photos/234116552",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.392,
+      0.681,
+      0.356,
+      0.78
+    ],
+    "pad": 1.2
+  },
+  "vireo-plumbeus": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/192504568/large.jpeg",
+    "page": "https://www.inaturalist.org/photos/192504568",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.301,
+      0.66,
+      0.264,
+      0.877
+    ],
+    "pad": 1.2
+  },
+  "vireo-vicinior": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/378029867/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/378029867",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.463,
+      0.6,
+      0.347,
+      0.616
+    ],
+    "pad": 1.2
+  },
+  "volatinia-jacarina": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/424288685/large.jpg",
+    "page": "https://www.inaturalist.org/photos/424288685",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.422,
+      0.831,
+      0.247,
+      0.841
+    ],
+    "pad": 1.2
   },
   "zenaida-macroura": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Mourning_Dove-27527.jpg/1280px-Mourning_Dove-27527.jpg",
@@ -1678,5 +5955,18 @@
       0.27,
       0.78
     ]
+  },
+  "zosterops-simplex": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/601683833/large.jpg",
+    "page": "https://www.inaturalist.org/photos/601683833",
+    "credit": "no rights reserved",
+    "license": "cc0",
+    "box": [
+      0.124,
+      0.971,
+      0.245,
+      0.638
+    ],
+    "pad": 1.07
   }
 }

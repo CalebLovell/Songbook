@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import test from "node:test";
 
+import { BUNDLED_PHOTOS } from "./bundled-photos.ts";
 import {
 	illustrationUrlFor,
 	isPainted,
@@ -8,6 +10,7 @@ import {
 	paintedBoundsFor,
 	photoInPlaceOfPainting,
 } from "./illustrations.ts";
+import { PAINTED_SLUGS } from "./painted-species.ts";
 
 const PHOTO = "https://inaturalist-open-data.s3.amazonaws.com/x.jpg";
 
@@ -81,5 +84,23 @@ test("the American Herring Gull, split by BirdNET+ V3, keeps the Herring Gull pa
 	assert.equal(
 		illustrationUrlFor("Larus smithsonianus", "perched", {}, null),
 		"/illustrations/larus-argentatus.webp",
+	);
+});
+
+test("an unpainted species shows its bundled photo before its linked one", () => {
+	const slug = [...BUNDLED_PHOTOS].find((name) => !PAINTED_SLUGS.has(name));
+	assert.ok(slug);
+	const sciName = slug.replace("-", " ");
+	assert.equal(
+		illustrationUrlFor(sciName, "perched", { [slug]: PHOTO }),
+		`/photos/${slug}.webp`,
+	);
+});
+
+test("every bundled photo has its file, and every file is listed", () => {
+	const files = readdirSync(new URL("../../public/photos", import.meta.url));
+	assert.deepEqual(
+		files.map((file) => file.replace(/\.webp$/, "")).sort(),
+		[...BUNDLED_PHOTOS].sort(),
 	);
 });

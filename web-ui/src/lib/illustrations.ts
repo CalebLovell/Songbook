@@ -1,11 +1,11 @@
 import { APP_VERSION } from "~/lib/app-version.ts";
+import { BUNDLED_PHOTOS } from "~/lib/bundled-photos.ts";
 import {
 	PAINTED_BOUNDS,
 	PAINTED_FLIGHT_SLUGS,
 	PAINTED_SLUGS,
 	type PaintedBounds,
 } from "~/lib/painted-species.ts";
-import { PAINTED_SPECIES_PHOTOS } from "~/lib/painted-species-photos.ts";
 import { REFERENCE_PHOTOS } from "~/lib/reference-photos.ts";
 
 export type IllustrationPose = "perched" | "flight";
@@ -42,7 +42,7 @@ export function illustrationUrlFor(
 	version: string | null = APP_VERSION,
 ): string | null {
 	const slug = slugify(sciName);
-	if (!PAINTED_SLUGS.has(slug)) return photos[slug] ?? null;
+	if (!PAINTED_SLUGS.has(slug)) return photoFor(slug, photos);
 	const flight = pose === "flight" && PAINTED_FLIGHT_SLUGS.has(slug);
 	return `/illustrations/${slug}${flight ? "-2" : ""}.webp${releaseQuery(version)}`;
 }
@@ -68,8 +68,17 @@ export function photoInPlaceOfPainting(
 ): string {
 	const slug = paintingStem(imageUrl)?.replace(/-2$/, "");
 	if (!slug) return imageUrl;
-	if (PAINTED_SPECIES_PHOTOS.has(slug)) return `/photos/${slug}.webp`;
-	return photos[slug] ?? imageUrl;
+	return photoFor(slug, photos) ?? imageUrl;
+}
+
+function photoFor(slug: string, photos: Record<string, string>): string | null {
+	if (BUNDLED_PHOTOS.has(slug)) return `/photos/${slug}.webp`;
+	return photos[slug] ?? null;
+}
+
+/** The species' photo at its source: a web address other sites can load. */
+export function linkedPhotoFor(sciName: string): string | null {
+	return REFERENCE_PHOTOS[slugify(sciName)] ?? null;
 }
 
 export function paintedBoundsFor(imageUrl: string): PaintedBounds | null {

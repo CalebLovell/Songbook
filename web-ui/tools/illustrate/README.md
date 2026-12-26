@@ -105,14 +105,15 @@ To grow the list, run `candidates --top 800` (or another N), or
 new species need picking. A painting wins by default: a painted species shows
 its photo only when the station's Artwork setting prefers photos.
 
-`web-photos.json` holds those photos for painted species: each one's full
-photo (CC0 or public domain, with credit), and where the animal sits in it as
+`web-photos.json` holds the photos the web UI serves itself, for painted and
+unpainted species alike: each one's full photo (CC0 or public domain, with credit), and where the animal sits in it as
 `box` ([left, right, top, bottom], fractions of the width and height), plus an
 optional `pad` (default 1.35, how much room to leave around it). `python
-photos.py web` crops each to a square holding the whole animal, writes
+photos.py web` crops each to a square holding the whole animal (name slugs to
+crop only those), writes
 `web-ui/public/photos/`, and lists them for the web UI, downloading the full
-photos once into `work/photos/web-originals/`. A painted species without an
-entry there shows its linked photo from `photos.json`. These are web photos,
+photos once into `work/photos/web-originals/`. A species without an
+entry there shows its linked photo from `photos.json`, cropped at its middle. These are web photos,
 not painting references: pick them for a clear, whole animal on a background
 that doesn't fade into a white card. A photo whose animal is longer than the
 frame is tall (or wide) can't be cropped to fit; replace it.
