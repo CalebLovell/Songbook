@@ -7,7 +7,8 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "bash station/bin/songbook-package v${nextRelease.version}"
+        "verifyReleaseCmd": "echo version=v${nextRelease.version} >> \"$GITHUB_OUTPUT\"",
+        "prepareCmd": "bash station/bin/songbook-package --check v${nextRelease.version}"
       }
     ],
     [
