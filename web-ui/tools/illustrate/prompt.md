@@ -33,6 +33,10 @@ Pose: perched at rest, wings folded, seen from the side or in three-quarter view
 
 Pose: standing at rest on the ground, wings folded, seen from the side or in three-quarter view. The feet stand flat and relaxed, toes spread naturally as the species stands, on a surface that is implied but not printed -- no ground line, grass, water or shadow.
 
+## bird perched cling
+
+Pose: clinging at rest to a short, straight, thick stub of bare wood that stands upright, wings folded, seen from the side. The body hangs vertically along the wood, head up, belly toward it, the tail pressed against it. The stub is printed in the same style -- muted brown-grey bark with a fine ink outline -- vertical, about as tall as the body, cut off cleanly at both ends, with no forks, side shoots, knots, leaves, buds or moss. It is the only thing printed besides the bird. The feet are tiny and grip the wood close to the breast, mostly hidden.
+
 ## bird flight
 
 Pose: in flight, both wings fully spread and entirely inside the image, body and tail in a natural flying attitude, legs tucked against the belly or trailing straight back under the tail. Exactly two wings; overlapping feathers must never read as a third wing.

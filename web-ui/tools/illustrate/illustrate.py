@@ -111,7 +111,7 @@ def load_species(db_path: Path) -> list[dict]:
             'com_name': com,
             'count': count,
             'kind': entry.get('kind', 'bird'),
-            # 'ground' for birds shown standing rather than on a twig.
+            # 'ground' for birds shown standing, 'cling' for ones hanging on upright wood (swifts).
             'perch': entry.get('perch', 'twig'),
             'note': entry.get('note', ''),
             'colour': entry.get('colour'),
@@ -152,8 +152,9 @@ def parse_sections(text: str) -> dict[str, str]:
 
 def build_prompt(sp: dict, pose: str, sections: dict[str, str]) -> str:
     pose_section = f"{sp['kind']} {pose}"
-    if pose == 'perched' and sp.get('perch') == 'ground' and f'{pose_section} ground' in sections:
-        pose_section += ' ground'
+    surface = sp.get('perch')
+    if pose == 'perched' and surface and f'{pose_section} {surface}' in sections:
+        pose_section += f' {surface}'
     parts = [sections['base'], sections[sp['kind']], sections[pose_section]]
     if sp['note']:
         parts.append(f"Field marks for {sp['com_name']}: {sp['note']}")

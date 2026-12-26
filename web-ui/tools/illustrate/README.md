@@ -131,6 +131,7 @@ frame is tall (or wide) can't be cropped to fit; replace it.
     the prompt.
   - `"kind": "mammal"`: for non-birds.
   - `"perch": "ground"`: for birds shown standing (waterbirds, turkey)
+  - `"perch": "cling"`: for birds that hang on upright surfaces (swifts)
     rather than on a twig.
   - `"colour"`: saturation at cutout, for a species that comes back too
     vivid. 1 is as painted.
