@@ -8,9 +8,12 @@ name: Release
 #   feat!: ... / BREAKING CHANGE: -> major  (1.4.0 -> 2.0.0)
 #   test:, docs:, chore:, refactor:, style: ... -> no release
 #
-# When there is one, it builds the web UI bundle and release.json with its sha256
-# checksum (station/bin/songbook-package), tags the commit, and publishes the GitHub
-# release stations update from (station/bin/songbook-update). Nothing is released
+# When there is one, the bundle job builds the web UI bundle and release.json with its
+# sha256 checksum (station/bin/songbook-package), and the publish job tags the commit and
+# publishes the GitHub release stations update from (station/bin/songbook-update).
+# Only the version and publish jobs may write to the repository, and they install nothing
+# but the release tool, at the exact versions in .github/release/package-lock.json: the
+# web UI's many packages never run beside that permission. Nothing is released
 # unless the web UI checks, the browser tests (browser-tests.yml) and the station checks
 # (station.yml: a fresh install with install.sh) all pass. Releases come only from main
 # (.releaserc.json).
@@ -20,7 +23,7 @@ on:
     branches: ["main"]
 
 permissions:
-  contents: write
+  contents: read
 
 # One release at a time: two quick pushes must not race for the same version.
 concurrency:
@@ -35,8 +38,8 @@ jobs:
       run:
         working-directory: web-ui
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
@@ -53,27 +56,73 @@ jobs:
   station:
     uses: ./.github/workflows/station.yml
 
-  release:
+  # A dry run: sets the version output when the commits since the last release call for a new one.
+  # Semantic-release checks that it could push even then, so this needs write access too.
+  version:
     needs: [web-ui, browser, station]
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.next.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # semantic-release needs every commit and tag since the last release.
           fetch-depth: 0
-
-      - uses: actions/setup-node@v7
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: web-ui/package-lock.json
+      - run: npm ci --prefix .github/release --ignore-scripts --no-audit --no-fund
+      - id: next
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: .github/release/node_modules/.bin/semantic-release --dry-run
 
-      # songbook-package (the prepare step in .releaserc.json) builds the web UI bundle.
-      - run: npm ci
-        working-directory: web-ui
+  bundle:
+    needs: version
+    if: needs.version.outputs.version != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: bash station/bin/songbook-package "$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
 
+  publish:
+    needs: bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: npm ci --prefix .github/release --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: release
+          path: dist
       - name: Release
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: npx --yes -p semantic-release@24 -p @semantic-release/exec@6 semantic-release
+        run: .github/release/node_modules/.bin/semantic-release

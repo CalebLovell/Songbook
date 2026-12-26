@@ -59,6 +59,7 @@ whitelist_species_list.txt
 
 # Web UI release bundles
 /dist/
+/.github/release/node_modules/
 
 # Per-machine preview launch configs
 /.claude/launch.json

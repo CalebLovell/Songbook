@@ -861,10 +861,33 @@ def test_package_rejects_bad_tags(tmp_path, tag):
     assert result.returncode == 2
 
 
+def test_package_check_accepts_only_this_release(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "web-ui" / ".output" / "server").mkdir(parents=True)
+    (repo / "web-ui" / ".output" / "server" / "index.mjs").write_text("// server\n")
+
+    def package(*args, commit="f" * 40):
+        return subprocess.run(
+            [BASH, posix(PACKAGE), *args], capture_output=True, text=True, cwd=repo,
+            env=bash_env({"SONGBOOK_PACKAGE_SKIP_BUILD": "1", "GITHUB_SHA": commit}), timeout=60)
+
+    assert package("--check", "v2.3.4").returncode == 1  # nothing built yet
+    assert package("v2.3.4").returncode == 0
+    result = package("--check", "v2.3.4")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert package("--check", "v2.3.5").returncode == 1
+    assert package("--check", "v2.3.4", commit="e" * 40).returncode == 1
+    with open(repo / "dist" / "songbook-web-v2.3.4.tar.gz", "ab") as bundle:
+        bundle.write(b"x")
+    result = package("--check", "v2.3.4")
+    assert result.returncode == 1
+    assert "sha256" in result.stderr
+
+
 def test_releaserc_calls_the_packager():
     releaserc = json.loads((BIN.parent.parent / ".releaserc.json").read_text(encoding="utf-8"))
     execs = [p[1] for p in releaserc["plugins"] if isinstance(p, list) and p[0] == "@semantic-release/exec"]
-    assert execs and execs[0]["prepareCmd"] == "bash station/bin/songbook-package v${nextRelease.version}"
+    assert execs and execs[0]["prepareCmd"] == "bash station/bin/songbook-package --check v${nextRelease.version}"
 
 
 def test_scripts_pass_bash_syntax_check():
