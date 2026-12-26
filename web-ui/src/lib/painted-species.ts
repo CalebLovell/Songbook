@@ -602,7 +602,7 @@ export const PAINTED_BOUNDS: Record<string, PaintedBounds> = {
 	"circus-hudsonius": [82, 19, 316, 442],
 	"cistothorus-palustris": [38, 21, 403, 439],
 	"cistothorus-stellaris": [29, 74, 421, 386],
-	"clangula-hyemalis": [19, 172, 442, 288],
+	"clangula-hyemalis": [19, 200, 442, 260],
 	"coccyzus-americanus": [19, 40, 442, 420],
 	"coccyzus-americanus-2": [22, 24, 436, 432],
 	"coccyzus-erythropthalmus": [19, 63, 442, 398],
