@@ -11,6 +11,8 @@
 
 See one running at [songbookbirds.com](https://songbookbirds.com)
 
+Want one without building it? [Join the waitlist](https://songbook.kit.com/71019f7efa)
+
 [![Latest release](https://img.shields.io/github/v/release/CalebLovell/Songbook?label=release&color=2F4A2C)](https://github.com/CalebLovell/Songbook/releases)
 [![Platform](https://img.shields.io/badge/Platform-Raspberry%20Pi-C51A4A?logo=raspberrypi&logoColor=white)](#what-you-need)
 [![Powered by BirdNET](https://img.shields.io/badge/Powered%20by-BirdNET-247A64)](https://github.com/kahst/BirdNET-Analyzer)
