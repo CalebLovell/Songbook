@@ -356,7 +356,7 @@ export const PAINTED_BOUNDS: Record<string, PaintedBounds> = {
 	"euphagus-carolinus-2": [44, 64, 392, 352],
 	"euphagus-cyanocephalus": [19, 103, 442, 357],
 	"falco-columbarius": [68, 19, 343, 441],
-	"falco-peregrinus": [82, 19, 316, 441],
+	"falco-peregrinus": [53, 20, 374, 441],
 	"falco-sparverius": [46, 19, 388, 442],
 	"falco-sparverius-2": [20, 94, 441, 292],
 	"fulica-americana": [37, 19, 407, 442],
