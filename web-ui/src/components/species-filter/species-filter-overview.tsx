@@ -15,7 +15,7 @@ export type SpeciesCheck = "location" | "rare";
 
 export const CHECK_TITLES: Record<SpeciesCheck, string> = {
 	location: "Location",
-	rare: "Rare species check",
+	rare: "Rare species",
 };
 
 // Fixed text, so it stands from the first frame. Numbers that depend on the
@@ -23,7 +23,7 @@ export const CHECK_TITLES: Record<SpeciesCheck, string> = {
 const CHECK_DESCRIPTIONS: Record<SpeciesCheck, string> = {
 	location:
 		"Only species found near the station at this time of year are saved. Off lets everything through, with many false alarms from birds on other continents.",
-	rare: "A species that's unusual here this week needs a clearer call to be saved. Works only while Location is on.",
+	rare: "A species that's rare here this week needs a clearer call to be saved. Works only while Location is on.",
 };
 
 /** Location or the rare species check: one switch row in its own card. */
@@ -74,7 +74,10 @@ export function ListTools({
 	onExport,
 	onReset,
 	loading = false,
+	lists,
 }: {
+	/** Import and Export too, on the Exceptions tab. */
+	lists: boolean;
 	onImport: (text: string) => void;
 	onExport: () => void;
 	onReset: () => void;
@@ -96,16 +99,20 @@ export function ListTools({
 					event.target.value = "";
 				}}
 			/>
-			<ListTool
-				icon={Upload}
-				label="Import"
-				onClick={() => inputRef.current?.click()}
-			/>
-			<ListTool icon={Download} label="Export" onClick={onExport} />
+			{lists ? (
+				<>
+					<ListTool
+						icon={Upload}
+						label="Import"
+						onClick={() => inputRef.current?.click()}
+					/>
+					<ListTool icon={Download} label="Export" onClick={onExport} />
+				</>
+			) : null}
 			<ListTool
 				icon={RotateCcw}
-				label="Reset"
-				ariaLabel="Reset everything"
+				label="Reset all filters"
+				ariaLabel="Reset all filters"
 				onClick={onReset}
 			/>
 		</div>

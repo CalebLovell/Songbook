@@ -2,26 +2,26 @@ import { InfoTip } from "~/components/ui/info-tip.tsx";
 
 export function SpeciesStatusInfo() {
 	return (
-		<InfoTip label="Species overrides">
+		<InfoTip label="Exceptions">
 			<ul className="space-y-1">
 				<li>
 					<strong>This week:</strong> what happens to a species heard this week,
-					after the location, rare species and group checks and its override.
+					after the Groups, Location and Rare filters and its exception.
 				</li>
 				<li>
-					<strong>Automatic:</strong> no override; the checks decide.
+					<strong>Automatic:</strong> no exception; the filters decide.
 				</li>
 				<li>
-					<strong>Custom:</strong> once any species is Custom, <em>only</em>{" "}
-					Custom species are recorded, and everything else is ignored. Always
-					species are added to that list automatically.
+					<strong>Only these:</strong> once any species is set to this,{" "}
+					<em>only</em> those species are saved, and everything else is ignored.
+					Always species are added to that list automatically.
 				</li>
 				<li>
-					<strong>Always detect:</strong> recorded all year, whatever the checks
+					<strong>Always detect:</strong> saved all year, whatever the filters
 					say.
 				</li>
 				<li>
-					<strong>Never detect:</strong> never recorded.
+					<strong>Never detect:</strong> never saved.
 				</li>
 			</ul>
 		</InfoTip>

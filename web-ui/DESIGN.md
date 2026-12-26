@@ -256,6 +256,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   shape), else a typical sample. The strut itself never shows. Better still, keep
   a line fixed and put its numbers elsewhere: the Filters checks describe
   themselves in fixed text, and only their switch waits.
+  The Filters cards under them wait as one plain rectangle each, not a sketch of
+  what is coming (that was tried and looked busy).
   Shells show from the first frame and content replaces them in place, fading
   in over 150ms (see Motion). The collage is the one exception: its picture area draws no shell
   (the birds' pop-in is its loading cue), stays empty until every painting is
@@ -647,7 +649,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   `PURGE_THRESHOLD`, `PURGE_KEEP_PER_SPECIES` and `MAX_FILES_SPECIES` live only in the config
   file; no save, reset or restore touches them. Storage shows only on Station.
   Detection has no species-frequency threshold either: `SF_THRESH` stays at 0.03 in
-  the config file, and the Filters page's Always detect is the per-species override.
+  the config file, and the Filters page's Always detect is the per-species exception.
   A config value outside a card's range shows as that field's default instead of failing
   the page; the file keeps it until the card is saved.
 - **Station** (`/station`; code and checks still say health) shows no birds and no detection counts, except the Paintings card's count of

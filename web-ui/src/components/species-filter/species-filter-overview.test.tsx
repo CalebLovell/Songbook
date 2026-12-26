@@ -8,8 +8,14 @@ import {
 	CheckCard,
 	ListTools,
 } from "~/components/species-filter/species-filter-overview.tsx";
-import { SpeciesFilterPage } from "~/components/species-filter/species-filter-page.tsx";
-import type { SpeciesFilterPageData } from "~/lib/species-filter-data.ts";
+import {
+	dialogContent,
+	SpeciesFilterPage,
+} from "~/components/species-filter/species-filter-page.tsx";
+import {
+	type SpeciesFilterPageData,
+	speciesFilterResetInput,
+} from "~/lib/species-filter-data.ts";
 import { speciesFilterWorkspaceSearchSchema } from "~/lib/species-filter-workspace.ts";
 import { TestRouter } from "~/lib/test-router.tsx";
 import { SAMPLE_WEEK } from "~/lib/test-species-week.ts";
@@ -20,7 +26,7 @@ function check(check: "location" | "rare", on: boolean | null) {
 	);
 }
 
-test("Location and Rare species check each get a card with one switch row", () => {
+test("Location and Rare species each get a card with one switch row", () => {
 	const location = check("location", true);
 	const rare = check("rare", false);
 	assert.match(location, /data-check="location"/);
@@ -29,11 +35,16 @@ test("Location and Rare species check each get a card with one switch row", () =
 	assert.match(rare, /only while Location is on/);
 });
 
-test("the list tools are Import, Export and Reset everything", () => {
+test("the list tools are Import, Export and Reset all filters", () => {
 	const html = renderToStaticMarkup(
-		<ListTools onImport={() => {}} onExport={() => {}} onReset={() => {}} />,
+		<ListTools
+			lists
+			onImport={() => {}}
+			onExport={() => {}}
+			onReset={() => {}}
+		/>,
 	);
-	for (const label of ["Import lists", "Export lists", "Reset everything"]) {
+	for (const label of ["Import lists", "Export lists", "Reset all filters"]) {
 		assert.match(html, new RegExp(`aria-label="${label}"`));
 	}
 });
@@ -149,10 +160,10 @@ function page(url: string, data: SpeciesFilterPageData | null = PAGE) {
 	);
 }
 
-test("the page opens on the Location tab, with the four tabs in check order", () => {
+test("the page opens on the Groups tab, with the four tabs in check order", () => {
 	const html = page("");
-	assert.match(html, /aria-checked="true"[^>]*aria-label="Location"/);
-	const tabs = ["Location", "Rarity", "Groups", "Species"].map((label) =>
+	assert.match(html, /aria-checked="true"[^>]*aria-label="Groups"/);
+	const tabs = ["Groups", "Location", "Rare", "Exceptions"].map((label) =>
 		html.indexOf(`aria-label="${label}"`),
 	);
 	assert.ok(tabs.every((index) => index > 0));
@@ -160,8 +171,10 @@ test("the page opens on the Location tab, with the four tabs in check order", ()
 		[...tabs].sort((a, b) => a - b),
 		tabs,
 	);
-	assert.match(html, /data-check="location"/);
+	assert.match(html, /data-group="birds"/);
 	assert.doesNotMatch(html, /Search…/);
+	assert.match(html, /aria-label="Reset all filters"/);
+	assert.doesNotMatch(html, /aria-label="Import lists"/);
 	assert.doesNotMatch(html, /Installed species/);
 });
 
@@ -172,10 +185,10 @@ test("each check has its own tab", () => {
 	assert.doesNotMatch(groups, /data-check=/);
 });
 
-test("the Species overrides tab shows search, sort, Show and the table with its legend", () => {
-	const html = page("tab=species");
-	assert.match(html, /aria-checked="true"[^>]*aria-label="Species"/);
-	assert.match(html, /aria-label="Reset everything"/);
+test("the Exceptions tab shows search, sort, Show and the table with its legend", () => {
+	const html = page("tab=exceptions&show=all");
+	assert.match(html, /aria-checked="true"[^>]*aria-label="Exceptions"/);
+	assert.match(html, /aria-label="Reset all filters"/);
 	assert.match(html, /Search…/);
 	assert.match(html, /aria-label="Show species"/);
 	assert.doesNotMatch(html, /This week:/);
@@ -186,22 +199,37 @@ test("the Species overrides tab shows search, sort, Show and the table with its 
 });
 
 test("Show narrows the table to that outcome", () => {
-	const recorded = page("tab=species&show=recorded");
+	const recorded = page("tab=exceptions");
 	assert.match(recorded, /Pine Warbler/);
 	assert.doesNotMatch(recorded, /Dickcissel/);
 	assert.doesNotMatch(recorded, />Dog</);
-	const dropped = page("tab=species&show=not-recorded");
+	const dropped = page("tab=exceptions&show=not-saved");
 	assert.match(dropped, /Dickcissel/);
 	assert.match(dropped, />Dog</);
 	assert.doesNotMatch(dropped, /Pine Warbler/);
-	const overrides = page("tab=species&show=overrides");
+	const overrides = page("tab=exceptions&show=exceptions");
 	assert.match(overrides, /Dickcissel/);
 	assert.doesNotMatch(overrides, /Pine Warbler/);
 });
 
 test("the loading page keeps the tabs and the tab's card", () => {
-	const html = page("", null);
-	assert.match(html, /aria-label="Species"/);
+	const html = page("tab=location", null);
+	assert.match(html, /aria-label="Exceptions"/);
 	// The Location tab: its switch card plus the map, week and chart shells.
 	assert.equal(html.match(/<section aria-busy="true"/g)?.length, 4);
+});
+
+test("Only these warns that every other species stops being saved", () => {
+	const dialog = (onlyThese: boolean, count: number) =>
+		dialogContent({
+			kind: "status",
+			input: speciesFilterResetInput("r1"),
+			label: onlyThese ? "Only these" : "Always detect",
+			count,
+			onlyThese,
+		});
+	assert.equal(dialog(true, 1).title, "Save only this species?");
+	assert.equal(dialog(true, 3).title, "Save only these 3 species?");
+	assert.match(dialog(true, 1).description, /stops saving every other species/);
+	assert.doesNotMatch(dialog(false, 1).description, /stops saving/);
 });

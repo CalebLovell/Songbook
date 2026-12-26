@@ -1,5 +1,5 @@
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { SpeciesFilterPage } from "~/components/species-filter/species-filter-page.tsx";
 import { pageHead } from "~/lib/link-preview.ts";
@@ -8,7 +8,10 @@ import {
 	getSpeciesFilterPage,
 	saveSpeciesFilter,
 } from "~/lib/species-filter.ts";
-import { speciesFilterWorkspaceSearchSchema } from "~/lib/species-filter-workspace.ts";
+import {
+	SPECIES_FILTER_DEFAULT_SEARCH,
+	speciesFilterWorkspaceSearchSchema,
+} from "~/lib/species-filter-workspace.ts";
 import { useSkeletonMinimum } from "~/lib/use-skeleton-minimum.ts";
 
 const speciesFilterQuery = queryOptions({
@@ -20,6 +23,9 @@ const speciesFilterQuery = queryOptions({
 export const Route = createFileRoute("/filters")({
 	head: () => pageHead("Filters"),
 	validateSearch: speciesFilterWorkspaceSearchSchema,
+	search: {
+		middlewares: [stripSearchParams(SPECIES_FILTER_DEFAULT_SEARCH)],
+	},
 	component: SpeciesFilterRoute,
 });
 

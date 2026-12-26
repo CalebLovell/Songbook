@@ -24,7 +24,7 @@ import { CardHeader } from "~/components/card-header.tsx";
 import { ChartDataTable } from "~/components/chart-data-table.tsx";
 import { ChartValueTooltip } from "~/components/chart-tooltip.tsx";
 import { Card } from "~/components/ui/card.tsx";
-import { ShellBar, ShellFigure, ShellText } from "~/components/ui/shell.tsx";
+import { ShellBar } from "~/components/ui/shell.tsx";
 import { CHART_MARGIN, X_AXIS_HEIGHT } from "~/lib/chart-style.ts";
 import type {
 	SpeciesFilterRow,
@@ -32,8 +32,9 @@ import type {
 	SpeciesGroupState,
 	SpeciesOutcome,
 } from "~/lib/species-filter-data.ts";
+import { cn } from "~/lib/utils.ts";
 
-// The Location and Rarity tabs: what each check does to this station's
+// The Location and Rare tabs: what each check does to this station's
 // species, drawn from the 48 weekly lists the station keeps.
 
 export type InsightRow = Pick<
@@ -139,11 +140,7 @@ export function LocationInsights({
 			>
 				<CardHeader title="Map">
 					<span className="ml-auto min-w-0 truncate text-muted-foreground text-sm tabular-nums">
-						{week ? (
-							formatPlace(week.latitude, week.longitude)
-						) : (
-							<ShellFigure placeholder="42.44° N, 76.50° W" />
-						)}
+						{week ? formatPlace(week.latitude, week.longitude) : null}
 					</span>
 				</CardHeader>
 				<StationMap place={week} />
@@ -175,53 +172,18 @@ const GROUP_BAR_CLASS =
 	"col-span-full grid grid-cols-subgrid items-center text-sm";
 const CHANGES_CLASS =
 	"-mx-page mt-page grid gap-page border-t px-page pt-page sm:grid-cols-2";
-// The groups a new station records, and typical lengths for their bars.
-const SAMPLE_BARS = [
-	{ label: "Birds", width: "100%" },
-	{ label: "Wild mammals", width: "10%" },
-];
 
-function ThisWeekSkeleton() {
+/** A card that waits: its title over one plain rectangle, as tall as what replaces it. */
+function SkeletonCard({ title, bar }: { title: string; bar: string }) {
 	return (
 		<Card
 			as="section"
 			aria-busy="true"
-			aria-label="Species here"
-			className="shrink-0"
+			aria-label={title}
+			className="flex shrink-0 flex-col"
 		>
-			<CardHeader title="Species here">
-				<span className="ml-auto text-muted-foreground text-sm">
-					<ShellFigure placeholder="Dec, week 4" />
-				</span>
-			</CardHeader>
-			<div key="total" className={TOTAL_CLASS}>
-				<ShellText
-					className={`${TOTAL_FIGURE_CLASS} w-16`}
-					barClassName="w-full"
-				/>
-				<ShellText className="w-56 text-sm" barClassName="w-full" />
-			</div>
-			<ul key="bars" aria-hidden="true" className={GROUP_BARS_CLASS}>
-				{SAMPLE_BARS.map(({ label, width }) => (
-					<li key={label} className={GROUP_BAR_CLASS}>
-						<ShellText strut={label} barClassName="w-full" />
-						<span style={{ width }}>
-							<ShellBar className="h-2 rounded-full" />
-						</span>
-						<ShellText strut="213" barClassName="w-full" />
-					</li>
-				))}
-			</ul>
-			<div key="changes" className={CHANGES_CLASS}>
-				{["Since last week", "Next week"].map((title) => (
-					<div key={title} className="min-w-0">
-						<h3 className={SUBHEAD_CLASS}>{title}</h3>
-						<ShellText className="mt-1 text-sm" barClassName="w-11/12" />
-						<ShellText className="text-sm" barClassName="w-4/5" />
-						<ShellText className="text-sm max-sm:hidden" barClassName="w-3/5" />
-					</div>
-				))}
-			</div>
+			<CardHeader title={title} />
+			<ShellBar className={cn("mt-page rounded-md", bar)} />
 		</Card>
 	);
 }
@@ -239,7 +201,7 @@ function ThisWeekCard({
 	modelSpecies: number | null;
 	onShowSpecies: (name: string) => void;
 }) {
-	if (week === null) return <ThisWeekSkeleton />;
+	if (week === null) return <SkeletonCard title="Species here" bar="h-53" />;
 	// Only species in groups being recorded: the rest are never saved.
 	const recorded = recordedGroups(rows, groups);
 	const expected = rows.filter(
@@ -381,11 +343,8 @@ function ChangeList({
 }
 
 const CHIPS_CLASS = "m-0 mt-page flex list-none flex-wrap gap-2 p-0";
-const CHIP_WIDTHS = ["w-32", "w-28", "w-40", "w-36", "w-24", "w-44", "w-32"];
-// About as many as a station has, so the card starts near its final height.
-const SKELETON_CHIPS = 70;
 
-/** The Rarity tab, under its switch. `week` null while loading. */
+/** The Rare tab, under its switch. `week` null while loading. */
 export function RareInsights({
 	week,
 	rows,
@@ -408,62 +367,48 @@ export function RareInsights({
 		.sort((a, b) => a.comName.localeCompare(b.comName));
 	return (
 		<div className={GRID_CLASS}>
-			<Card
-				as="section"
-				aria-busy={week === null}
-				aria-label="Unusual this week"
-				className="flex min-w-0 flex-col"
-			>
-				<CardHeader title="Unusual this week">
-					<span className="ml-auto text-muted-foreground text-sm tabular-nums">
-						{week ? (
-							unusual.length.toLocaleString()
-						) : (
-							<ShellFigure placeholder="84" />
-						)}{" "}
-						species
-					</span>
-				</CardHeader>
-				{week === null ? (
-					<div key="skeleton" aria-hidden="true" className={CHIPS_CLASS}>
-						{Array.from({ length: SKELETON_CHIPS }, (_, index) => (
-							<ShellText
-								// biome-ignore lint/suspicious/noArrayIndexKey: static decoration
-								key={index}
-								className={`border border-transparent py-1 text-sm ${CHIP_WIDTHS[index % CHIP_WIDTHS.length]}`}
-								barClassName="inset-y-0 w-full rounded-full"
-							/>
-						))}
-					</div>
-				) : unusual.length === 0 ? (
-					<p className={`${NOTE_CLASS} mt-page`}>
-						Nothing in the groups being recorded is unusual here this week.
-					</p>
-				) : (
-					<ul key="chips" className={CHIPS_CLASS}>
-						{unusual.map((row) => (
-							<li key={row.sciName}>
-								<button
-									type="button"
-									className="cursor-pointer rounded-full border bg-surface px-3 py-1 text-sm hover:bg-accent"
-									onClick={() => onShowSpecies(row.comName)}
-								>
-									{row.comName}
-								</button>
-							</li>
-						))}
-					</ul>
-				)}
-			</Card>
+			{week === null ? (
+				<SkeletonCard title="Rare this week" bar="min-h-80 flex-1" />
+			) : (
+				<Card
+					as="section"
+					aria-label="Rare this week"
+					className="flex min-w-0 flex-col"
+				>
+					<CardHeader title="Rare this week">
+						<span className="ml-auto text-muted-foreground text-sm tabular-nums">
+							{unusual.length.toLocaleString()} species
+						</span>
+					</CardHeader>
+					{unusual.length === 0 ? (
+						<p className={`${NOTE_CLASS} mt-page`}>
+							Nothing in the groups being recorded is rare here this week.
+						</p>
+					) : (
+						<ul className={CHIPS_CLASS}>
+							{unusual.map((row) => (
+								<li key={row.sciName}>
+									<button
+										type="button"
+										className="cursor-pointer rounded-full border bg-surface px-3 py-1 text-sm hover:bg-accent"
+										onClick={() => onShowSpecies(row.comName)}
+									>
+										{row.comName}
+									</button>
+								</li>
+							))}
+						</ul>
+					)}
+				</Card>
+			)}
 			<div className={COLUMN_CLASS}>
-				<ScoreScale
-					loading={week === null}
-					minimum={minimum}
-					rareMinimum={rareMinimum}
-					rows={rows}
-				/>
+				{week === null ? (
+					<SkeletonCard title="Score needed" bar="h-35" />
+				) : (
+					<ScoreScale minimum={minimum} rareMinimum={rareMinimum} rows={rows} />
+				)}
 				<WeekChart
-					title="Unusual species by week"
+					title="Rare species by week"
 					values={week?.year.rare ?? null}
 					current={week?.week ?? null}
 					fill="var(--moss)"
@@ -478,12 +423,10 @@ export function RareInsights({
  * here this week, each filled from the score it takes to be saved.
  */
 function ScoreScale({
-	loading,
 	minimum,
 	rareMinimum,
 	rows,
 }: {
-	loading: boolean;
 	minimum: number;
 	rareMinimum: number;
 	rows: readonly InsightRow[];
@@ -501,15 +444,10 @@ function ScoreScale({
 	const between = Math.round(((low + high) / 2) * 100);
 	const bars = [
 		{ label: "Common here", from: low },
-		{ label: "Unusual here", from: high },
+		{ label: "Rare here", from: high },
 	];
 	return (
-		<Card
-			as="section"
-			aria-busy={loading}
-			aria-label="Score needed"
-			className="shrink-0"
-		>
+		<Card as="section" aria-label="Score needed" className="shrink-0">
 			<CardHeader title="Score needed" />
 			<ul className="m-0 mt-page list-none space-y-3 p-0">
 				{bars.map((bar) => (
@@ -517,24 +455,17 @@ function ScoreScale({
 						<div className="flex items-baseline justify-between gap-page text-sm">
 							<span className="font-semibold">{bar.label}</span>
 							<span className="text-muted-foreground tabular-nums">
-								saved from{" "}
-								{loading ? (
-									<ShellFigure placeholder="85%" />
-								) : (
-									percent(bar.from)
-								)}
+								saved from {percent(bar.from)}
 							</span>
 						</div>
 						<div
 							aria-hidden="true"
 							className="relative mt-1 h-3 overflow-hidden rounded-full bg-foreground/10"
 						>
-							{loading ? null : (
-								<div
-									className="absolute inset-y-0 right-0 bg-moss"
-									style={{ left: `${bar.from * 100}%` }}
-								/>
-							)}
+							<div
+								className="absolute inset-y-0 right-0 bg-moss"
+								style={{ left: `${bar.from * 100}%` }}
+							/>
 						</div>
 					</li>
 				))}
@@ -547,13 +478,7 @@ function ScoreScale({
 				<span>50%</span>
 				<span>100%</span>
 			</div>
-			{loading ? (
-				<ShellText
-					className={`${NOTE_CLASS} mt-page`}
-					barClassName="w-full"
-					strut="A call scored 77% is saved for a House Sparrow, but not for a Fox Sparrow."
-				/>
-			) : common && rare ? (
+			{common && rare ? (
 				<p className={`${NOTE_CLASS} mt-page`}>
 					A call scored {between}% is saved for {withArticle(common.comName)},
 					but not for {withArticle(rare.comName)}.
@@ -576,7 +501,8 @@ function WeekChart({
 	current: number | null;
 	fill: string;
 }) {
-	const data = (values ?? []).map((count, index) => ({
+	if (values === null) return <SkeletonCard title={title} bar="h-56" />;
+	const data = values.map((count, index) => ({
 		label: weekLabel(index + 1),
 		count,
 	}));
@@ -584,75 +510,62 @@ function WeekChart({
 		.filter((_, index) => index % 4 === 0)
 		.map((point) => point.label);
 	return (
-		<Card
-			as="section"
-			aria-busy={values === null}
-			aria-label={title}
-			className="shrink-0"
-		>
+		<Card as="section" aria-label={title} className="shrink-0">
 			<CardHeader title={title} />
-			{values === null ? (
-				<ShellBar key="skeleton" className="mt-page h-56 rounded-md" />
-			) : (
-				<div key="chart" className="mt-page h-56">
-					<ResponsiveContainer width="100%" height="100%">
-						<BarChart
-							data={data}
-							accessibilityLayer={false}
-							aria-hidden
-							margin={CHART_MARGIN}
-							barCategoryGap={1}
-						>
-							<CartesianGrid stroke="var(--line)" vertical={false} />
-							<XAxis
-								dataKey="label"
-								height={X_AXIS_HEIGHT}
-								stroke="var(--muted-foreground)"
-								fontSize={12}
-								tickLine={false}
-								ticks={monthStarts}
-								interval={0}
-								tickFormatter={(label: string) => label.slice(0, 3)}
-							/>
-							<YAxis
-								stroke="var(--muted-foreground)"
-								fontSize={12}
-								tickLine={false}
-								allowDecimals={false}
-								width="auto"
-							/>
-							<ChartTooltip
-								content={(props) => (
-									<ChartValueTooltip
-										{...props}
-										unit="species"
-										units="species"
-									/>
-								)}
-								cursor={{ fill: "var(--sage)", fillOpacity: 0.2 }}
-							/>
-							<Bar
-								dataKey="count"
-								isAnimationActive={false}
-								fill={fill}
-								radius={[2, 2, 0, 0]}
-								shape={(props: { index?: number }) => (
-									<Rectangle
-										{...props}
-										fillOpacity={(props.index ?? -1) + 1 === current ? 1 : 0.45}
-									/>
-								)}
-							/>
-						</BarChart>
-					</ResponsiveContainer>
-					<ChartDataTable
-						caption={title}
-						bucketHeading="Week"
-						valueHeading="Species"
-						rows={data}
-					/>
-				</div>
-			)}
+			<div className="mt-page h-56">
+				<ResponsiveContainer width="100%" height="100%">
+					<BarChart
+						data={data}
+						accessibilityLayer={false}
+						aria-hidden
+						margin={CHART_MARGIN}
+						barCategoryGap={1}
+					>
+						<CartesianGrid stroke="var(--line)" vertical={false} />
+						<XAxis
+							dataKey="label"
+							height={X_AXIS_HEIGHT}
+							stroke="var(--muted-foreground)"
+							fontSize={12}
+							tickLine={false}
+							ticks={monthStarts}
+							interval={0}
+							tickFormatter={(label: string) => label.slice(0, 3)}
+						/>
+						<YAxis
+							stroke="var(--muted-foreground)"
+							fontSize={12}
+							tickLine={false}
+							allowDecimals={false}
+							width="auto"
+						/>
+						<ChartTooltip
+							content={(props) => (
+								<ChartValueTooltip {...props} unit="species" units="species" />
+							)}
+							cursor={{ fill: "var(--sage)", fillOpacity: 0.2 }}
+						/>
+						<Bar
+							dataKey="count"
+							isAnimationActive={false}
+							fill={fill}
+							radius={[2, 2, 0, 0]}
+							shape={(props: { index?: number }) => (
+								<Rectangle
+									{...props}
+									fillOpacity={(props.index ?? -1) + 1 === current ? 1 : 0.45}
+								/>
+							)}
+						/>
+					</BarChart>
+				</ResponsiveContainer>
+				<ChartDataTable
+					caption={title}
+					bucketHeading="Week"
+					valueHeading="Species"
+					rows={data}
+				/>
+			</div>
 		</Card>
 	);
 }

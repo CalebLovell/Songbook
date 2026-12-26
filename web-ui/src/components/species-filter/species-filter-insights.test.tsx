@@ -204,6 +204,6 @@ test("each tab loads under its own card titles", () => {
 		headings(
 			html(<RareInsights {...props} minimum={0.7} rareMinimum={0.85} />),
 		),
-		["Unusual this week", "Score needed", "Unusual species by week"],
+		["Rare this week", "Score needed", "Rare species by week"],
 	);
 });

@@ -10,7 +10,7 @@ const PAGES = [
 	"/review",
 	"/settings",
 	"/filters",
-	"/filters?tab=species",
+	"/filters?tab=exceptions&show=all",
 	"/no-such-page",
 ];
 
@@ -241,7 +241,7 @@ test.describe("focus visibility", () => {
 	test.use({ viewport: { width: 390, height: 844 } });
 
 	test("narrow sort menu and list tools show the ring", async ({ page }) => {
-		await settle(page, "/filters?tab=species");
+		await settle(page, "/filters?tab=exceptions&show=all");
 		await page.keyboard.press("Tab");
 		for (const control of [
 			page.getByRole("combobox", { name: "Sort species by" }),

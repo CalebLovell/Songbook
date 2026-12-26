@@ -395,10 +395,10 @@ export function speciesOutcome(
 
 export const SPECIES_SHOW_FILTERS = [
 	"all",
-	"recorded",
-	"not-recorded",
-	"unusual",
-	"overrides",
+	"saved",
+	"not-saved",
+	"rare",
+	"exceptions",
 ] as const;
 
 export type SpeciesShowFilter = (typeof SPECIES_SHOW_FILTERS)[number];
@@ -416,8 +416,8 @@ const DROPPED_OUTCOMES = new Set<SpeciesOutcome["kind"]>([
 ]);
 
 /**
- * Recorded counts a rare species, which is kept with a clear enough call.
- * Unusual is every species rare here this week, whether its group is on or not.
+ * Saved counts a rare species, which is kept with a clear enough call.
+ * Rare is every species rare here this week, whether its group is on or not.
  */
 export function speciesMatchesShow(
 	outcome: SpeciesOutcome,
@@ -428,13 +428,13 @@ export function speciesMatchesShow(
 	switch (show) {
 		case "all":
 			return true;
-		case "recorded":
+		case "saved":
 			return RECORDED_OUTCOMES.has(outcome.kind);
-		case "not-recorded":
+		case "not-saved":
 			return DROPPED_OUTCOMES.has(outcome.kind);
-		case "unusual":
+		case "rare":
 			return week === "rare";
-		case "overrides":
+		case "exceptions":
 			return status !== "automatic";
 	}
 }

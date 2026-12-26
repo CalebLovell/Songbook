@@ -54,7 +54,7 @@ test("a narrow card offers every status through one select", () => {
 	const select = bar.match(/<select[\s\S]*<\/select>/)?.[0] ?? "";
 	for (const label of [
 		"Automatic",
-		"Custom",
+		"Only these",
 		"Always detect",
 		"Never detect",
 	]) {
@@ -109,14 +109,14 @@ test("rows carry no links", () => {
 	assert.doesNotMatch(body, /<a\s/);
 });
 
-test("a row shows its This week pill before its Override", () => {
+test("a row shows its This week pill before its Exception", () => {
 	const table = tableWith([
 		viewRow({
 			thisWeek: { label: "Not around here this week", className: "tone-away" },
 		}),
 	]);
 	const header = table.match(/<thead[\s\S]*<\/thead>/)?.[0] ?? "";
-	assert.ok(header.indexOf("This week") < header.indexOf(">Override<"));
+	assert.ok(header.indexOf("This week") < header.indexOf(">Exception<"));
 	assert.doesNotMatch(header, />Status</);
 	const body = table.match(/<tbody[\s\S]*<\/tbody>/)?.[0] ?? "";
 	assert.match(body, /tone-away[^"]*">Not around here this week</);
@@ -152,11 +152,11 @@ test("This week pills name the outcome and its reason", () => {
 		})[key] ?? null;
 	const text = (outcome: SpeciesFilterViewRow["outcome"]) =>
 		outcomePresentation(outcome, label).label;
-	assert.equal(text({ kind: "recorded", group: "birds" }), "Recorded");
-	assert.equal(text({ kind: "recorded", group: null }), "Recorded");
+	assert.equal(text({ kind: "recorded", group: "birds" }), "Saved");
+	assert.equal(text({ kind: "recorded", group: null }), "Saved");
 	assert.equal(
 		text({ kind: "recorded", group: "wild_mammals" }),
-		"Recorded · Wild mammals",
+		"Saved · Wild mammals",
 	);
 	assert.equal(
 		text({ kind: "group-off", group: "domestic" }),

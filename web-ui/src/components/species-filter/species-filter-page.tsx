@@ -81,18 +81,18 @@ const SEARCH_ROW_CLASS =
 
 // Full names, and the short ones a phone shows so all four fit on one line.
 const TAB_LABELS: Record<SpeciesFilterTab, [string, string]> = {
-	location: ["Location", "Location"],
-	rare: ["Rarity", "Rarity"],
 	groups: ["Groups", "Groups"],
-	species: ["Species", "Species"],
+	location: ["Location", "Location"],
+	rare: ["Rare", "Rare"],
+	exceptions: ["Exceptions", "Exceptions"],
 };
 
 const SHOW_OPTIONS: { value: SpeciesShowFilter; label: string }[] = [
-	{ value: "all", label: "All" },
-	{ value: "recorded", label: "Recorded" },
-	{ value: "not-recorded", label: "Not recorded" },
-	{ value: "unusual", label: "Unusual here" },
-	{ value: "overrides", label: "Overrides" },
+	{ value: "saved", label: "Saved this week" },
+	{ value: "all", label: "All species" },
+	{ value: "not-saved", label: "Not saved" },
+	{ value: "rare", label: "Rare here" },
+	{ value: "exceptions", label: "Exceptions" },
 ];
 const TABLE_CARD_CLASS =
 	"@container flex min-h-80 flex-col overflow-hidden [--card-edge:min(var(--page-gap),0.75rem)]";
@@ -112,6 +112,7 @@ type ProposedDialog =
 			input: SpeciesFilterSaveInput;
 			label: string;
 			count: number;
+			onlyThese: boolean;
 	  }
 	| {
 			kind: "group";
@@ -143,7 +144,7 @@ type CommitMessages = {
 	turnsOff?: boolean;
 };
 
-function dialogContent(dialog: ProposedDialog): {
+export function dialogContent(dialog: ProposedDialog): {
 	title: string;
 	description: string;
 	confirmIcon: LucideIcon;
@@ -154,8 +155,12 @@ function dialogContent(dialog: ProposedDialog): {
 	switch (dialog.kind) {
 		case "status":
 			return {
-				title: `Set ${dialog.count} species to ${dialog.label}?`,
-				description: "The selected species will use this status immediately.",
+				title: dialog.onlyThese
+					? `Save only ${dialog.count === 1 ? "this species" : `these ${dialog.count} species`}?`
+					: `Set ${dialog.count} species to ${dialog.label}?`,
+				description: dialog.onlyThese
+					? "The station stops saving every other species, except ones set to Only these or Always detect. Back to Automatic undoes it."
+					: "The selected species will use this status immediately.",
 				confirmIcon: Check,
 				confirmLabel: `Apply ${dialog.label}`,
 				clearSelection: true,
@@ -219,11 +224,11 @@ function dialogContent(dialog: ProposedDialog): {
 			};
 		case "reset":
 			return {
-				title: "Reset everything?",
+				title: "Reset all filters?",
 				description:
-					"This immediately clears every species override, returns the species groups to their defaults, and turns Location and the Rare species check back on. This action cannot be undone.",
+					"This immediately clears every exception, returns the species groups to their defaults, and turns Location and Rare species back on. This action cannot be undone.",
 				confirmIcon: RotateCcw,
-				confirmLabel: "Reset everything",
+				confirmLabel: "Reset all filters",
 				clearSelection: true,
 				messages: {
 					success: "Reset the filters.",
@@ -276,7 +281,7 @@ const BULK_STATUS_ACTIONS: Array<{
 	},
 	{
 		status: "custom",
-		label: "Custom",
+		label: "Only these",
 		className:
 			"text-moss hover:bg-[color-mix(in_oklab,var(--sage)_35%,var(--paper-raised))]",
 	},
@@ -596,6 +601,7 @@ export function SpeciesFilterPage({
 				),
 				label: action.label,
 				count: selected.size,
+				onlyThese: status === "custom",
 			});
 		} catch (error) {
 			toast.error(
@@ -702,11 +708,17 @@ export function SpeciesFilterPage({
 		URL.revokeObjectURL(url);
 	}
 
-	const onSpecies = search.tab === "species";
+	const onExceptions = search.tab === "exceptions";
 
 	function showSpecies(name: string) {
 		setSelected(new Set());
-		onSearchChange({ ...search, tab: "species", page: 1, query: name });
+		onSearchChange({
+			...search,
+			tab: "exceptions",
+			show: "all",
+			page: 1,
+			query: name,
+		});
 	}
 
 	function sortBy(sort: SpeciesFilterWorkspaceSearch["sort"]) {
@@ -731,19 +743,18 @@ export function SpeciesFilterPage({
 							onSearchChange({ ...search, tab });
 						}}
 					/>
-					{onSpecies ? (
-						<ListTools
-							loading={loading}
-							onImport={importLists}
-							onExport={exportLists}
-							onReset={() =>
-								setDialog({
-									kind: "reset",
-									input: speciesFilterResetInput(revision),
-								})
-							}
-						/>
-					) : null}
+					<ListTools
+						lists={onExceptions}
+						loading={loading}
+						onImport={importLists}
+						onExport={exportLists}
+						onReset={() =>
+							setDialog({
+								kind: "reset",
+								input: speciesFilterResetInput(revision),
+							})
+						}
+					/>
 				</div>
 			</div>
 
@@ -790,7 +801,7 @@ export function SpeciesFilterPage({
 				/>
 			) : null}
 
-			{onSpecies ? (
+			{onExceptions ? (
 				<div inert={loading} className={SEARCH_ROW_CLASS}>
 					<DebouncedSearchInput
 						aria-label="Search installed species"
@@ -823,7 +834,7 @@ export function SpeciesFilterPage({
 				</div>
 			) : null}
 
-			{!onSpecies ? null : !loading && pagedRows.length === 0 ? (
+			{!onExceptions ? null : !loading && pagedRows.length === 0 ? (
 				<Card as="section" aria-label="Installed species" className="shrink-0">
 					<CardHeader title="Installed species" />
 					<EmptyNote>{EMPTY.filter.speciesFilterSearch}</EmptyNote>
@@ -861,7 +872,7 @@ export function SpeciesFilterPage({
 				</Card>
 			)}
 
-			{onSpecies && unresolved.length > 0 ? (
+			{onExceptions && unresolved.length > 0 ? (
 				<Card
 					as="section"
 					aria-label="Unmatched list entries"

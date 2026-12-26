@@ -42,7 +42,8 @@ export const PAGE_HEADERS = {
 	},
 	speciesFilter: {
 		title: "Filters",
-		description: "Decide which installed species BirdNET may detect.",
+		description:
+			"A sound is saved only if it passes Groups, Location and Rare. Exceptions overrule them.",
 	},
 	station: {
 		title: "Station",

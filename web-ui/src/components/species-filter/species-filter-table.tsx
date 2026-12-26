@@ -9,6 +9,7 @@ import {
 	useState,
 } from "react";
 import { IndexDot, TABLE_INDEX_FLOOR } from "~/components/index-dot.tsx";
+import { SpeciesThumbnail } from "~/components/species-row.tsx";
 import { Badge } from "~/components/ui/badge.tsx";
 import {
 	PAGE_RANGE_CLASS,
@@ -40,6 +41,7 @@ import {
 	SortMenu,
 	TOOLBAR_SORT_CLASS,
 } from "~/components/ui/table-sort.tsx";
+import { illustrationUrlFor } from "~/lib/illustrations.ts";
 import { useShiftClickRange } from "~/lib/shift-click-range.ts";
 import type {
 	SpeciesFilterRow,
@@ -110,7 +112,7 @@ const CELL_GAP = "px-cell";
 const NAME_CELL = "min-w-0 @max-xl:py-1.5";
 const STATUS_EDGE = "pr-page-end";
 // The last column shown gets the card's end padding: This week on phones,
-// Override from there up.
+// Exception from there up.
 const WEEK_EDGE = "@max-xl:pr-page-end";
 const OVERRIDE_EDGE = "pr-page-end";
 const COLUMN_VISIBILITY: Record<string, string> = {
@@ -123,8 +125,8 @@ const BODY_ROW_HEIGHT = "min-h-[calc(1.75rem+1rem+1px)]";
 export const STATUS_CHIP =
 	"border-0 px-2.5 py-1.5 font-semibold leading-none ring-1 ring-current/20 ring-inset";
 // Names first, then what happens this week, how often the station has heard
-// it, and last the override the owner sets. Narrow: name and This week; then
-// Override; widest, scientific name and Count too. The names share the spare
+// it, and last the exception the owner sets. Narrow: name and This week; then
+// Exception; widest, scientific name and Count too. The names share the spare
 // room with This week, so the short columns aren't pushed to the far edge.
 const COLUMN_GRID = {
 	"--cols-sm": "max-content max-content minmax(0, 1fr) max-content",
@@ -138,7 +140,7 @@ const SORT_LABELS: Record<SpeciesSortKey, string> = {
 	species: "Species",
 	scientific: "Scientific name",
 	count: "Count",
-	status: "Override",
+	status: "Exception",
 };
 
 export function SpeciesFilterSortMenu({
@@ -177,7 +179,7 @@ export const STATUS_PRESENTATION: Record<
 		className: GREY_CLASS,
 	},
 	custom: {
-		label: "Custom",
+		label: "Only these",
 		className:
 			"bg-[color-mix(in_oklab,var(--moss)_16%,var(--paper-raised))] text-moss",
 	},
@@ -211,7 +213,7 @@ export function outcomePresentation(
 					? groupLabel(outcome.group)
 					: null;
 			return {
-				label: group ? `Recorded · ${group}` : "Recorded",
+				label: group ? `Saved · ${group}` : "Saved",
 				className: STATUS_PRESENTATION.custom.className,
 			};
 		}
@@ -479,8 +481,14 @@ export function SpeciesFilterTable({
 									role="cell"
 									className={cn(CELL_GAP, NAME_CELL, "truncate")}
 								>
-									<span className="@max-xl:block @max-xl:truncate font-medium @max-xl:leading-tight">
-										{row.comName}
+									<span className="flex min-w-0 items-center gap-2 font-medium @max-xl:leading-tight">
+										<span className="-my-1 @max-xl:hidden shrink-0">
+											<SpeciesThumbnail
+												imageUrl={illustrationUrlFor(row.sciName)}
+												comName={row.comName}
+											/>
+										</span>
+										<span className="truncate">{row.comName}</span>
 									</span>
 									<em className="block @xl:hidden truncate text-bark text-xs leading-tight">
 										{row.sciName}
@@ -606,10 +614,13 @@ function SkeletonRow({
 				role="cell"
 				className={cn(CELL_GAP, NAME_CELL, "overflow-hidden")}
 			>
-				<ShellText
-					className="font-medium @max-xl:leading-tight"
-					barClassName={NAME_WIDTHS[index % NAME_WIDTHS.length]}
-				/>
+				<div className="flex min-w-0 items-center gap-2">
+					<ShellBar className="@max-xl:hidden size-8 shrink-0" />
+					<ShellText
+						className="min-w-0 flex-1 font-medium @max-xl:leading-tight"
+						barClassName={NAME_WIDTHS[index % NAME_WIDTHS.length]}
+					/>
+				</div>
 				<ShellText
 					className="@xl:hidden text-xs leading-tight"
 					barClassName={SCIENTIFIC_WIDTHS[index % SCIENTIFIC_WIDTHS.length]}

@@ -76,16 +76,16 @@ test("species filter keeps a valid view and rejects a bad one", () => {
 	assert.equal(rejected.direction, "asc");
 });
 
-test("species filter opens on Location and keeps a valid tab and Show", () => {
-	assert.equal(speciesFilter("").tab, "location");
-	assert.equal(speciesFilter("").show, "all");
-	const kept = speciesFilter("?tab=species&show=not-recorded");
-	assert.equal(kept.tab, "species");
-	assert.equal(kept.show, "not-recorded");
-	assert.equal(speciesFilter("?tab=groups").tab, "groups");
+test("species filter opens on Groups and keeps a valid tab and Show", () => {
+	assert.equal(speciesFilter("").tab, "groups");
+	assert.equal(speciesFilter("").show, "saved");
+	const kept = speciesFilter("?tab=exceptions&show=not-saved");
+	assert.equal(kept.tab, "exceptions");
+	assert.equal(kept.show, "not-saved");
+	assert.equal(speciesFilter("?tab=rare").tab, "rare");
 	const rejected = speciesFilter("?tab=overview&show=everything");
-	assert.equal(rejected.tab, "location");
-	assert.equal(rejected.show, "all");
+	assert.equal(rejected.tab, "groups");
+	assert.equal(rejected.show, "saved");
 });
 
 test("the review queue falls back to its first page", () => {
