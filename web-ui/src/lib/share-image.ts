@@ -16,13 +16,18 @@ export const SHARE_IMAGE_HEIGHT = 1920;
 const TOP_BIRDS = 5;
 
 /** Most notable first; when space runs short, the last ones give way first. */
-const SECTION_ORDER: { kind: SpeciesHighlightKind; label: string }[] = [
+const SECTION_ORDER: {
+	kind: SpeciesHighlightKind;
+	label: string;
+	/** Used when the section holds more than one bird. */
+	many?: string;
+}[] = [
 	{ kind: "new", label: "New" },
 	{ kind: "rare", label: "Rare" },
 	{ kind: "returned", label: "Returned" },
 	{ kind: "vocal", label: "Vocal" },
 	{ kind: "after-dark", label: "After dark" },
-	{ kind: "consistent", label: "Regular" },
+	{ kind: "consistent", label: "Regular", many: "Regulars" },
 	{ kind: "routine", label: "Gone quiet" },
 ];
 
@@ -106,13 +111,13 @@ function highlightSections({
 	highlights,
 	highlightSciNames,
 }: ShareImageInput): ShareImageSection[] {
-	return SECTION_ORDER.flatMap(({ kind, label }) => {
+	return SECTION_ORDER.flatMap(({ kind, label, many }) => {
 		const highlight = highlights.find((h) => h.kind === kind);
 		if (!highlight || !("birds" in highlight) || highlight.birds.length === 0)
 			return [];
 		return [
 			{
-				label,
+				label: many ? plural(highlight.total, label, many) : label,
 				total: highlight.total,
 				birds: highlight.birds.map(({ comName }) => {
 					const sciName = highlightSciNames[comName];
