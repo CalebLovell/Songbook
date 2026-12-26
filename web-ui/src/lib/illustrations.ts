@@ -20,6 +20,7 @@ const RENAMED_SPECIES: Record<string, string> = {
 	"Astur cooperii": "Accipiter cooperii",
 	"Hesperiphona vespertina": "Coccothraustes vespertinus",
 	"Icterus bullockiorum": "Icterus bullockii",
+	"Larus smithsonianus": "Larus argentatus",
 	"Leuconotopicus villosus": "Dryobates villosus",
 	"Nannus hiemalis": "Troglodytes hiemalis",
 	"Nannus pacificus": "Troglodytes pacificus",

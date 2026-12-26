@@ -76,3 +76,10 @@ test("birds renamed by BirdNET+ V3 keep their painting", () => {
 		"/illustrations/dryobates-villosus.webp",
 	);
 });
+
+test("the American Herring Gull, split by BirdNET+ V3, keeps the Herring Gull painting", () => {
+	assert.equal(
+		illustrationUrlFor("Larus smithsonianus", "perched", {}, null),
+		"/illustrations/larus-argentatus.webp",
+	);
+});
