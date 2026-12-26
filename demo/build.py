@@ -8,6 +8,8 @@ calendar, built on station/dev/seed_test_data.py:
   * July 6 to September 30, 2026 are one real backyard station's detections
     (the seeder's fixture), on the dates they were recorded;
   * every other day is extrapolated from them by the seeder's model;
+  * every day is then filled up to a busy yard's level (BUSY_ANCHORS), since
+    the recorded yard goes quiet outside summer;
   * NIGHT_SPECIES are added on top, at night or at dusk in their seasons.
 
 Each day is drawn from its own seed, so a rebuild never changes a day.
@@ -58,6 +60,12 @@ YEARS = 2
 # time comes, so the demo keeps going this long without a rebuild.
 AHEAD_DAYS = 400
 SEED = 7
+# A busy yard's detections on a typical day, as (day of year, count). The
+# recorded yard drops to about 50 a day in winter, which looks broken on Today.
+BUSY_ANCHORS = [(15, 600), (60, 700), (91, 820), (130, 930), (166, 880), (200, 800), (245, 700), (290, 650), (349, 600)]
+# How the added detections are shared out: above 1, the yard's common birds get
+# more than their share, so its rare ones stay rare.
+COMMON_BIAS = 1.3
 # The weather walk starts here, before any window the demo could ask for,
 # so a day's weather never depends on how far back the build reaches.
 EPOCH = date(2020, 1, 1)
@@ -138,25 +146,37 @@ def build_profiles(recorded):
 
 
 def weather_by_day(last: date, seed_value: int) -> dict[date, float]:
-    """The seeder's weather walk and outages, run from EPOCH on their own
-    generator so every day's value is fixed however the build is run."""
+    """How lively each day is: the seeder's weather walk, kept gentler and
+    without its outages, so no day of the demo looks broken. Run from EPOCH on
+    its own generator so every day's value is fixed however the build is run."""
     rng = random.Random(f'{seed_value}-weather')
-    weather, outage_days_left = 1.0, 0
+    weather = 1.0
     out = {}
     day = EPOCH
     while day <= last:
-        weather = min(1.3, max(0.55, 1.0 + (weather - 1.0) * 0.8 + rng.gauss(0, 0.09)))
-        if outage_days_left > 0:
-            outage_days_left -= 1
-            factor = 0.02
-        elif rng.random() < 0.01:
-            outage_days_left = rng.randint(0, 2)
-            factor = 0.02
-        else:
-            factor = weather * (0.45 if rng.random() < 0.1 else 1.0)
-        out[day] = factor
+        weather = min(1.15, max(0.85, 1.0 + (weather - 1.0) * 0.8 + rng.gauss(0, 0.06)))
+        out[day] = weather
         day += timedelta(days=1)
     return out
+
+
+def busy_volume(doy: int) -> float:
+    """BUSY_ANCHORS, linear between them and wrapping round the year."""
+    first_doy, first_count = BUSY_ANCHORS[0]
+    anchors = [*BUSY_ANCHORS, (first_doy + 365, first_count)]
+    if doy < first_doy:
+        doy += 365
+    for (start, low), (end, high) in zip(anchors, anchors[1:]):
+        if start <= doy <= end:
+            return low + (high - low) * (doy - start) / (end - start)
+    raise ValueError(doy)
+
+
+def fill_up(expected: dict[str, float], extra: float) -> dict[str, float]:
+    """Shares `extra` detections out among the species expected that day."""
+    weights = {common: count ** COMMON_BIAS for common, count in expected.items()}
+    total = sum(weights.values())
+    return {common: extra * weight / total for common, weight in weights.items()}
 
 
 @functools.cache
@@ -209,25 +229,34 @@ def generate(first: date, last_day: date, seed_value: int = SEED) -> list[tuple]
     rows = []
     day = first
     while day <= last_day:
-        real = real_by_day.get(day.isoformat())
+        doy = seed._doy(day)
+        factors = factors_for(day)
+        expected = {
+            profile.common: profile.expected_on(doy, first_real_doy, last_real_doy)
+            * weather[day] * factors[profile.common]
+            for profile in profiles
+        }
+        # The night birds keep their own level: an owl doesn't hoot all day.
+        day_birds = {common: count for common, count in expected.items() if common not in night_names}
         if first_real <= day <= last_real:
-            for row in real or []:
+            real = real_by_day.get(day.isoformat(), [])
+            for row in real:
                 at = datetime.fromisoformat(f"{row['Date']}T{row['Time']}")
                 rows.append(row_for(
                     at, row['Sci_Name'], float(row['Confidence']),
                     float(row['Cutoff']), float(row['Sens']), float(row['Overlap']),
                 ))
-            # The real yard has none of the night birds; they're added on top.
-            synthetic = [profile for profile in profiles if profile.common in night_names]
+            heard = len(real)
+            expected.update(dict.fromkeys(day_birds, 0.0))
         else:
-            synthetic = profiles
+            heard = sum(day_birds.values())
+        extra = max(0.0, busy_volume(doy) * weather[day] - heard)
+        for common, count in fill_up(day_birds, extra).items():
+            expected[common] += count
         rng = random.Random(f'{seed_value}-{day.isoformat()}')
-        doy = seed._doy(day)
-        factors = factors_for(day)
         midnight = datetime.combine(day, datetime.min.time())
-        for profile in synthetic:
-            expected = profile.expected_on(doy, first_real_doy, last_real_doy)
-            for _ in range(seed._poisson(rng, expected * weather[day] * factors[profile.common])):
+        for profile in profiles:
+            for _ in range(seed._poisson(rng, expected[profile.common])):
                 at = (midnight + timedelta(hours=seed.resample_time(rng, profile, doy))).replace(microsecond=0)
                 confidence = rng.choice(profile.confidences) + rng.gauss(0, 0.01)
                 confidence = round(min(0.9999, max(seed.CUTOFF, confidence)), 4)
@@ -258,9 +287,11 @@ def write_db(rows: list[tuple]):
               Overlap FLOAT, File_Name VARCHAR(100) NOT NULL)
         """)
         con.executemany('INSERT INTO detections_all VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', rows)
-        con.execute('CREATE INDEX detections_Com_Name ON detections_all (Com_Name)')
-        con.execute('CREATE INDEX detections_Sci_Name ON detections_all (Sci_Name)')
-        con.execute('CREATE INDEX detections_Date_Time ON detections_all (Date DESC, Time DESC)')
+        # A station's indexes, widened to hold every column the per-species pages
+        # total up. Nothing writes to the demo, so they only cost disk space.
+        con.execute('CREATE INDEX detections_Com_Name ON detections_all (Com_Name, Sci_Name, Date, Time, Confidence)')
+        con.execute('CREATE INDEX detections_Sci_Name ON detections_all (Sci_Name, Com_Name, Date, Time, Confidence)')
+        con.execute('CREATE INDEX detections_Date_Time ON detections_all (Date DESC, Time DESC, Com_Name)')
         con.execute("""
             CREATE VIEW detections AS SELECT rowid AS rowid, * FROM detections_all
             WHERE Date < date('now', 'localtime')
