@@ -6,7 +6,16 @@
 //   node demo/package.mjs --run    # build it, then run it here on port 8080
 //   node demo/package.mjs --run --no-build
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import {
+	cpSync,
+	existsSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,6 +34,28 @@ const MODEL_FILES = [
 	"labels.txt",
 	"labels.lang",
 	"species_groups.json",
+];
+
+// What each main page asks for when it opens, which serve.mjs keeps ready.
+const OPENINGS = [
+	["getSiteInfo"],
+	["getSearchSpecies"],
+	["getTodaySnapshot"],
+	["getTimelinePage", { period: "day", anchor: "TODAY" }],
+	["getLifeListCards"],
+	["getDetectionsPage", { page: 1, sort: "recorded", direction: "desc" }],
+	["getReviewPage", { page: 1 }],
+	["getReviewCount"],
+	["getReviewSpecies"],
+	["getSpeciesFilterPage"],
+	["getStationHealth"],
+	["getSettingsPage"],
+	["getDataSummaryFn"],
+	["getUnpaintedCount"],
+	["getUpdateState"],
+	["getStationStatus"],
+	["getStationRelease"],
+	["getLearnRound", null],
 ];
 
 /** The server's environment for --run; demo/Dockerfile has the container's. */
@@ -47,6 +78,31 @@ function run(command, commandArgs, options = {}) {
 	execFileSync(command, commandArgs, { stdio: "inherit", shell: windows, ...options });
 }
 
+/** Finds the address the build gave each server function. */
+function serverFunctions(app) {
+	const code = path.join(app, "server", "_ssr");
+	const functions = {};
+	for (const file of readdirSync(code).filter((name) => name.endsWith(".mjs"))) {
+		const text = readFileSync(path.join(code, file), "utf8");
+		for (const [, id, name] of text.matchAll(/\bid: "([0-9a-f]{64})",\s*name: "(\w+)"/g)) {
+			functions[name] = `/_serverFn/${id}`;
+		}
+	}
+	return functions;
+}
+
+function writeRequests() {
+	const { toJSON } = createRequire(path.join(root, "web-ui", "package.json"))("seroval");
+	const functions = serverFunctions(path.join(dist, "app"));
+	const openings = OPENINGS.map(([name, ...data]) => {
+		if (!functions[name]) throw new Error(`The web UI has no server function ${name}; update OPENINGS`);
+		if (data.length === 0) return functions[name];
+		const payload = JSON.stringify(toJSON({ data: data[0] }));
+		return `${functions[name]}?${new URLSearchParams({ payload })}`;
+	});
+	writeFileSync(path.join(dist, "requests.json"), JSON.stringify({ functions, openings }, null, "\t"));
+}
+
 function build() {
 	run(windows ? "python" : "python3", [path.join(demo, "build.py")]);
 	run("npm", ["run", "build"], { cwd: path.join(root, "web-ui") });
@@ -64,6 +120,8 @@ function build() {
 	for (const name of MODEL_FILES) {
 		cpSync(path.join(root, "station", "model", name), path.join(dist, "model", name));
 	}
+	for (const name of ["serve.mjs", "cache.mjs"]) cpSync(path.join(demo, name), path.join(dist, name));
+	writeRequests();
 	console.log(`Packaged the demo into ${dist}`);
 }
 
@@ -75,7 +133,7 @@ function runHere() {
 		]),
 	);
 	console.log(`Serving the packaged demo on http://localhost:${PORT}`);
-	const server = spawn(process.execPath, [path.join(dist, "app", "server", "index.mjs")], {
+	const server = spawn(process.execPath, [path.join(dist, "serve.mjs")], {
 		env: { ...process.env, ...local },
 		stdio: "inherit",
 	});

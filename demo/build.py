@@ -292,6 +292,9 @@ def write_db(rows: list[tuple]):
         con.execute('CREATE INDEX detections_Com_Name ON detections_all (Com_Name, Sci_Name, Date, Time, Confidence)')
         con.execute('CREATE INDEX detections_Sci_Name ON detections_all (Sci_Name, Com_Name, Date, Time, Confidence)')
         con.execute('CREATE INDEX detections_Date_Time ON detections_all (Date DESC, Time DESC, Com_Name)')
+        # Each species' clearest recordings (All Birds and Learn), already in order.
+        con.execute('CREATE INDEX detections_Best ON detections_all'
+                    ' (Com_Name, Confidence DESC, Date DESC, Time DESC, Sci_Name, File_Name)')
         con.execute("""
             CREATE VIEW detections AS SELECT rowid AS rowid, * FROM detections_all
             WHERE Date < date('now', 'localtime')

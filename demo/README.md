@@ -35,6 +35,20 @@ Each build starts the data afresh from that day.
 Redeploy by hand in Railway if nothing has been pushed for a year, before the
 data runs out (400 days).
 
+## Caching
+
+`serve.mjs` stands in front of the web UI, for the demo only: a station runs
+the web UI on its own and always reads its live data. It keeps the pages' data
+in memory (a minute for Today, Timeline, Detections and each bird's page; 15
+minutes for All Birds, Verify, Filters and search), refreshes what the main
+pages open with in the background, and compresses everything. Quiz rounds are
+made ahead and each is used once. A new build starts with an empty cache and
+fills it before it takes visitors.
+
+`package.mjs` lists what the main pages open with (`OPENINGS`). The build fails
+if one of those server functions is renamed; update the list, and
+`TOTALS_FUNCTIONS` in `serve.mjs`.
+
 ## Files
 
 | Path | What |
@@ -47,5 +61,6 @@ data runs out (400 days).
 | `songbook.conf` | The demo station's name and location |
 | `dev.mjs` | Runs the web UI's dev server in demo mode (`SONGBOOK_DEMO=1`) |
 | `package.mjs` | Builds `.dist/`: the production web UI and the data |
+| `serve.mjs`, `cache.mjs` | Answers for the web UI with caching and compression (`cache.test.mjs` tests it) |
 | `Dockerfile` | The container Railway builds and runs |
 | `.data/`, `.cache/`, `.dist/` | Generated, not committed |

@@ -33,4 +33,4 @@ ENV NODE_ENV=production \
 COPY --from=build /src/demo/.dist /srv
 USER node
 EXPOSE 8080
-CMD ["node", "/srv/app/server/index.mjs"]
+CMD ["node", "/srv/serve.mjs"]
