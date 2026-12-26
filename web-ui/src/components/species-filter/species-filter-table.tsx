@@ -602,7 +602,10 @@ function SkeletonRow({
 					<IndexDot index={widestIndex} widest={widestIndex} />
 				</ShellSized>
 			</TableCell>
-			<TableCell role="cell" className={cn(CELL_GAP, NAME_CELL)}>
+			<TableCell
+				role="cell"
+				className={cn(CELL_GAP, NAME_CELL, "overflow-hidden")}
+			>
 				<ShellText
 					className="font-medium @max-xl:leading-tight"
 					barClassName={NAME_WIDTHS[index % NAME_WIDTHS.length]}
@@ -623,7 +626,7 @@ function SkeletonRow({
 			<TableCell role="cell" className={cn(CELL_GAP, WEEK_EDGE)}>
 				<ShellSized className="rounded-full">
 					<Badge variant="ghost" className={STATUS_CHIP}>
-						Recorded
+						Not around here this week
 					</Badge>
 				</ShellSized>
 			</TableCell>

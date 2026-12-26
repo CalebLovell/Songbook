@@ -224,6 +224,7 @@ function SkeletonRow({ index }: { index: number }) {
 					barClassName={DESCRIPTION_WIDTHS[index % DESCRIPTION_WIDTHS.length]}
 				/>
 			</div>
+			<ShellText className={cn(COUNTS_CLASS, "w-20")} barClassName="w-full" />
 			<ShellSized className="rounded-md">
 				<OnOffSwitch on />
 			</ShellSized>

@@ -139,7 +139,7 @@ test("the loading table keeps a This week pill in every row", () => {
 			onPageChange={() => {}}
 		/>,
 	);
-	assert.equal(loading.match(/>Recorded</g)?.length, 100);
+	assert.equal(loading.match(/>Not around here this week</g)?.length, 100);
 	assert.equal(loading.match(/>Automatic</g)?.length, 100);
 });
 

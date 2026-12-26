@@ -253,7 +253,9 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   Text whose wrapping depends on the data (a bird's name, a date beside
   controls) uses its real string as the `ShellText` strut: the last data
   shown when there is some (`useLastDefined`, so a pull to refresh keeps its
-  shape), else a typical sample.
+  shape), else a typical sample. The strut itself never shows. Better still, keep
+  a line fixed and put its numbers elsewhere: the Filters checks describe
+  themselves in fixed text, and only their switch waits.
   Shells show from the first frame and content replaces them in place, fading
   in over 150ms (see Motion). The collage is the one exception: its picture area draws no shell
   (the birds' pop-in is its loading cue), stays empty until every painting is

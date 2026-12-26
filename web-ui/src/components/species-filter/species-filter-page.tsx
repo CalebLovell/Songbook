@@ -58,7 +58,6 @@ import {
 	CHECK_TITLES,
 	CheckCard,
 	ListTools,
-	type OverviewData,
 	type SpeciesCheck,
 } from "./species-filter-overview.tsx";
 import {
@@ -703,16 +702,6 @@ export function SpeciesFilterPage({
 		URL.revokeObjectURL(url);
 	}
 
-	const overview: OverviewData | null = initialData
-		? {
-				locationFilter,
-				rareSpeciesCheck,
-				rareMinimum,
-				modelSpecies: initialData.modelSpecies,
-				week: initialData.week,
-				groups,
-			}
-		: null;
 	const onSpecies = search.tab === "species";
 
 	function showSpecies(name: string) {
@@ -744,7 +733,7 @@ export function SpeciesFilterPage({
 					/>
 					{onSpecies ? (
 						<ListTools
-							disabled={loading}
+							loading={loading}
 							onImport={importLists}
 							onExport={exportLists}
 							onReset={() =>
@@ -759,23 +748,34 @@ export function SpeciesFilterPage({
 			</div>
 
 			{search.tab === "location" || search.tab === "rare" ? (
-				<CheckCard check={search.tab} data={overview} onCheck={proposeCheck} />
+				<CheckCard
+					check={search.tab}
+					on={
+						loading
+							? null
+							: search.tab === "location"
+								? locationFilter
+								: rareSpeciesCheck
+					}
+					onCheck={proposeCheck}
+				/>
 			) : null}
 
 			{search.tab === "location" ? (
 				<LocationInsights
-					week={overview?.week ?? null}
+					week={initialData?.week ?? null}
 					rows={viewRows}
-					groups={overview?.groups ?? []}
+					groups={groups}
+					modelSpecies={initialData?.modelSpecies ?? null}
 					onShowSpecies={showSpecies}
 				/>
 			) : null}
 
 			{search.tab === "rare" ? (
 				<RareInsights
-					week={overview?.week ?? null}
+					week={initialData?.week ?? null}
 					rows={viewRows}
-					groups={overview?.groups ?? []}
+					groups={groups}
 					minimum={initialData?.minimum ?? 0.7}
 					rareMinimum={rareMinimum}
 					onShowSpecies={showSpecies}
@@ -784,7 +784,7 @@ export function SpeciesFilterPage({
 
 			{search.tab === "groups" ? (
 				<SpeciesGroupsCard
-					groups={overview?.groups ?? null}
+					groups={loading ? null : groups}
 					pictures={groupPictures}
 					onToggle={proposeGroup}
 				/>

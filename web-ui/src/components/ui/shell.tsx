@@ -43,7 +43,7 @@ export function ShellText({
 }) {
 	return (
 		<span aria-hidden="true" className={cn("relative block", className)}>
-			{strut ?? <>&nbsp;</>}
+			<span className="invisible">{strut ?? <>&nbsp;</>}</span>
 			<ShellBar
 				className={cn("absolute top-[18%] bottom-[18%] left-0", barClassName)}
 			/>

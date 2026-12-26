@@ -10,13 +10,14 @@ import {
 	LocationInsights,
 	RareInsights,
 	weekLabel,
+	withArticle,
 } from "~/components/species-filter/species-filter-insights.tsx";
-import { SAMPLE_WEEK } from "~/components/species-filter/species-filter-overview.tsx";
 import type {
 	SpeciesFilterRow,
 	SpeciesGroupState,
 } from "~/lib/species-filter-data.ts";
 import { TestRouter } from "~/lib/test-router.tsx";
+import { SAMPLE_WEEK } from "~/lib/test-species-week.ts";
 
 const heard = (detections: number): SpeciesFilterRow["history"] => ({
 	detections,
@@ -146,7 +147,7 @@ test("the rare tab shows both bars and lists only the rare species", () => {
 	assert.match(page.replaceAll("<!-- -->", ""), /saved\s+from 85%/);
 	assert.match(
 		page.replaceAll("<!-- -->", ""),
-		/A call scored 77% is saved for a Robin, but not for a\s*Dickcissel/,
+		/A call scored 77% is saved for a Robin,\s*but not for a Dickcissel/,
 	);
 	assert.match(page.replaceAll("<!-- -->", ""), />2 species</);
 	// Every unusual species is a chip, heard or not.
@@ -177,5 +178,32 @@ test("without a location the tabs say how to set one", () => {
 			/>,
 		),
 		/aria-busy="true"/,
+	);
+});
+
+test("a name takes the article it sounds like", () => {
+	assert.equal(withArticle("American Goldfinch"), "an American Goldfinch");
+	assert.equal(withArticle("Dickcissel"), "a Dickcissel");
+	assert.equal(withArticle("Eurasian Wigeon"), "a Eurasian Wigeon");
+	assert.equal(withArticle("Unicolored Jay"), "a Unicolored Jay");
+	assert.equal(withArticle("Upland Sandpiper"), "an Upland Sandpiper");
+});
+
+test("each tab loads under its own card titles", () => {
+	const props = { week: null, rows: [], groups: [], onShowSpecies: () => {} };
+	const headings = (page: string) =>
+		[...page.matchAll(/<section[^>]*aria-label="([^"]+)"/g)].map(
+			(match) => match[1],
+		);
+	assert.deepEqual(headings(html(<LocationInsights {...props} />)), [
+		"Map",
+		"Species here",
+		"Species by week",
+	]);
+	assert.deepEqual(
+		headings(
+			html(<RareInsights {...props} minimum={0.7} rareMinimum={0.85} />),
+		),
+		["Unusual this week", "Score needed", "Unusual species by week"],
 	);
 });

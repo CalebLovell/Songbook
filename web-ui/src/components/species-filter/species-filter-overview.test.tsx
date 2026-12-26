@@ -7,51 +7,26 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
 	CheckCard,
 	ListTools,
-	locationDescription,
-	type OverviewData,
-	rareDescription,
-	SAMPLE_WEEK,
 } from "~/components/species-filter/species-filter-overview.tsx";
 import { SpeciesFilterPage } from "~/components/species-filter/species-filter-page.tsx";
 import type { SpeciesFilterPageData } from "~/lib/species-filter-data.ts";
 import { speciesFilterWorkspaceSearchSchema } from "~/lib/species-filter-workspace.ts";
 import { TestRouter } from "~/lib/test-router.tsx";
+import { SAMPLE_WEEK } from "~/lib/test-species-week.ts";
 
-const READY: OverviewData = {
-	locationFilter: true,
-	rareSpeciesCheck: false,
-	rareMinimum: 0.85,
-	modelSpecies: 11_724,
-	week: { ...SAMPLE_WEEK, week: 3 },
-	groups: [
-		{
-			key: "birds",
-			label: "Birds",
-			description: "Every bird the model knows.",
-			recommended: false,
-			default: true,
-			enabled: true,
-			species: 9788,
-			unit: "species",
-		},
-	],
-};
-
-function check(check: "location" | "rare", data: OverviewData | null) {
+function check(check: "location" | "rare", on: boolean | null) {
 	return renderToStaticMarkup(
-		<CheckCard check={check} data={data} onCheck={() => {}} />,
+		<CheckCard check={check} on={on} onCheck={() => {}} />,
 	);
 }
 
 test("Location and Rare species check each get a card with one switch row", () => {
-	const location = check("location", READY);
-	const rare = check("rare", READY);
+	const location = check("location", true);
+	const rare = check("rare", false);
 	assert.match(location, /data-check="location"/);
 	assert.match(location, /aria-checked="true"[^>]*>On</);
 	assert.match(rare, /aria-checked="true"[^>]*>Off</);
-	assert.match(location, /this week, 272 of the 11,724 the model knows/);
-	assert.match(rare, /85% or more\./);
-	assert.doesNotMatch(location + rare, /Recommended|Check \d/);
+	assert.match(rare, /only while Location is on/);
 });
 
 test("the list tools are Import, Export and Reset everything", () => {
@@ -63,25 +38,16 @@ test("the list tools are Import, Export and Reset everything", () => {
 	}
 });
 
-test("an unknown or unready location is said plainly instead of numbers", () => {
-	const unknown = { ...READY, week: { state: "unknown" as const } };
-	assert.match(locationDescription(unknown), /location isn't set/);
-	assert.doesNotMatch(locationDescription(unknown), /\d/);
-	assert.match(rareDescription(unknown), /location isn't set/);
-	const pending = { ...READY, week: { state: "pending" as const } };
-	assert.match(locationDescription(pending), /aren't worked out yet/);
-	assert.match(rareDescription(pending), /aren't worked out yet/);
-	assert.match(
-		rareDescription({ ...READY, locationFilter: false }),
-		/only while Location is on/,
-	);
-});
-
-test("a loading check card keeps its switch inside a shell", () => {
-	const html = check("location", null);
-	assert.match(html, /aria-busy="true"/);
-	assert.equal(html.match(/role="radiogroup"/g)?.length, 1);
-	assert.equal(html.match(/class="invisible inline-flex"/g)?.length, 1);
+test("a loading check card shows its text and holds only its switch in a shell", () => {
+	const text = (html: string) => html.match(/<p[^>]*>.*?<\/p>/)?.[0];
+	for (const name of ["location", "rare"] as const) {
+		const html = check(name, null);
+		assert.match(html, /aria-busy="true"/);
+		assert.equal(html.match(/role="radiogroup"/g)?.length, 1);
+		assert.equal(html.match(/animate-pulse/g)?.length, 1);
+		assert.ok(text(html));
+		assert.equal(text(html), text(check(name, true)));
+	}
 });
 
 const PAGE: SpeciesFilterPageData = {
