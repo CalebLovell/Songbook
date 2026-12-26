@@ -138,10 +138,10 @@
     "com_name": "Rufous-crowned Sparrow",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/605178053",
+    "page": "https://www.inaturalist.org/photos/349756552",
     "sci_name": "Aimophila ruficeps",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605178053/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/349756552/medium.jpg"
   },
   "aix-galericulata": {
     "com_name": "Mandarin Duck",
@@ -399,10 +399,10 @@
     "com_name": "Mottled Duck",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/174399837",
+    "page": "https://www.inaturalist.org/photos/255182305",
     "sci_name": "Anas fulvigula",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/174399837/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/255182305/medium.jpg"
   },
   "anas-platyrhynchos": {
     "com_name": "Mallard",
@@ -417,10 +417,10 @@
     "com_name": "American Black Duck",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/104795742",
+    "page": "https://www.inaturalist.org/photos/465717353",
     "sci_name": "Anas rubripes",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/104795742/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/465717353/medium.jpg"
   },
   "anhinga-anhinga": {
     "com_name": "Anhinga",
@@ -498,10 +498,10 @@
     "com_name": "Ross's Goose",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/143237000",
+    "page": "https://www.inaturalist.org/photos/104712828",
     "sci_name": "Anser rossii",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/143237000/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/104712828/medium.jpg"
   },
   "anthus-cervinus": {
     "com_name": "Red-throated Pipit",
@@ -570,10 +570,10 @@
     "com_name": "California Scrub-Jay",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/114762200",
+    "page": "https://www.inaturalist.org/photos/769088635",
     "sci_name": "Aphelocoma californica",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/114762200/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/769088635/medium.jpg"
   },
   "aphelocoma-coerulescens": {
     "com_name": "Florida Scrub Jay",
@@ -777,10 +777,10 @@
     "com_name": "Long-eared Owl",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/74551536",
+    "page": "https://www.inaturalist.org/photos/151080223",
     "sci_name": "Asio otus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/74551536/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/151080223/medium.png"
   },
   "astur-atricapillus": {
     "com_name": "American Goshawk",
@@ -795,10 +795,10 @@
     "com_name": "Burrowing Owl",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/206415101",
+    "page": "https://www.inaturalist.org/photos/461869225",
     "sci_name": "Athene cunicularia",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/206415101/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/461869225/medium.jpeg"
   },
   "auriparus-flaviceps": {
     "com_name": "Verdin",
@@ -1038,10 +1038,10 @@
     "com_name": "Snowy Owl",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/751438134",
+    "page": "https://www.inaturalist.org/photos/60809652",
     "sci_name": "Bubo scandiacus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/751438134/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/60809652/medium.jpeg"
   },
   "bubo-virginianus": {
     "com_name": "Great Horned Owl",
@@ -1074,19 +1074,19 @@
     "com_name": "Barrow's Goldeneye",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/246708935",
+    "page": "https://www.inaturalist.org/photos/197697420",
     "sci_name": "Bucephala islandica",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/246708935/medium.png"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/197697420/medium.jpg"
   },
   "buteo-albonotatus": {
     "com_name": "Zone-tailed Hawk",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/287843087",
+    "page": "https://www.inaturalist.org/photos/108126504",
     "sci_name": "Buteo albonotatus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/287843087/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/108126504/medium.jpeg"
   },
   "buteo-brachyurus": {
     "com_name": "Short-tailed Hawk",
@@ -1254,10 +1254,10 @@
     "com_name": "Red Knot",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/28181596",
+    "page": "https://www.inaturalist.org/photos/108272913",
     "sci_name": "Calidris canutus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/28181596/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/108272913/medium.jpeg"
   },
   "calidris-ferruginea": {
     "com_name": "Curlew Sandpiper",
@@ -1380,10 +1380,10 @@
     "com_name": "Gambel's Quail",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/2993356",
+    "page": "https://www.inaturalist.org/photos/691683707",
     "sci_name": "Callipepla gambelii",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2993356/medium.JPG"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/691683707/medium.jpg"
   },
   "callipepla-squamata": {
     "com_name": "Scaled Quail",
@@ -1650,10 +1650,10 @@
     "com_name": "Wrentit",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/448749972",
+    "page": "https://www.inaturalist.org/photos/339534722",
     "sci_name": "Chamaea fasciata",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/448749972/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339534722/medium.jpg"
   },
   "charadrius-hiaticula": {
     "com_name": "Common Ringed Plover",
@@ -1677,10 +1677,10 @@
     "com_name": "Snowy Plover",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/179455149",
+    "page": "https://www.inaturalist.org/photos/766125495",
     "sci_name": "Charadrius nivosus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/179455149/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/766125495/medium.jpg"
   },
   "charadrius-semipalmatus": {
     "com_name": "Semipalmated Plover",
@@ -1956,10 +1956,10 @@
     "com_name": "Chihuahuan Raven",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/339623103",
+    "page": "https://www.inaturalist.org/photos/345863750",
     "sci_name": "Corvus cryptoleucus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339623103/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/345863750/medium.jpeg"
   },
   "corvus-ossifragus": {
     "com_name": "Fish Crow",
@@ -2217,10 +2217,10 @@
     "com_name": "Reddish Egret",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/466095667",
+    "page": "https://www.inaturalist.org/photos/466095680",
     "sci_name": "Egretta rufescens",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/466095667/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/466095680/medium.jpeg"
   },
   "egretta-thula": {
     "com_name": "Snowy Egret",
@@ -2316,10 +2316,10 @@
     "com_name": "Dusky Flycatcher",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/515024987",
+    "page": "https://www.inaturalist.org/photos/506430967",
     "sci_name": "Empidonax oberholseri",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/515024987/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/506430967/medium.jpg"
   },
   "empidonax-traillii": {
     "com_name": "Willow Flycatcher",
@@ -2460,10 +2460,10 @@
     "com_name": "Magnificent Frigatebird",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/471706486",
+    "page": "https://www.inaturalist.org/photos/479748165",
     "sci_name": "Fregata magnificens",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/471706486/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/479748165/medium.jpeg"
   },
   "fringilla-montifringilla": {
     "com_name": "Brambling",
@@ -2658,10 +2658,10 @@
     "com_name": "Northern Pygmy-Owl",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/120566543",
+    "page": "https://www.inaturalist.org/photos/14055481",
     "sci_name": "Glaucidium gnoma",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/120566543/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/14055481/medium.jpg"
   },
   "grus-americana": {
     "com_name": "Whooping Crane",
@@ -2694,10 +2694,10 @@
     "com_name": "Black Oystercatcher",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/251509444",
+    "page": "https://www.inaturalist.org/photos/657455763",
     "sci_name": "Haematopus bachmani",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/251509444/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/657455763/medium.jpg"
   },
   "haematopus-ostralegus": {
     "com_name": "Eurasian Oystercatcher",
@@ -2865,10 +2865,10 @@
     "com_name": "Bullock's Oriole",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/486942177",
+    "page": "https://www.inaturalist.org/photos/72470091",
     "sci_name": "Icterus bullockii",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/486942177/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/72470091/medium.jpeg"
   },
   "icterus-cucullatus": {
     "com_name": "Hooded Oriole",
@@ -3000,10 +3000,10 @@
     "com_name": "White-tailed Ptarmigan",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/58192885",
+    "page": "https://www.inaturalist.org/photos/58193612",
     "sci_name": "Lagopus leucura",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/58192885/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/58193612/medium.jpeg"
   },
   "lagopus-muta": {
     "com_name": "Rock Ptarmigan",
@@ -3054,10 +3054,10 @@
     "com_name": "Short-billed Gull",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/107032258",
+    "page": "https://www.inaturalist.org/photos/659936130",
     "sci_name": "Larus brachyrhynchus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/107032258/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/659936130/medium.jpg"
   },
   "larus-californicus": {
     "com_name": "California Gull",
@@ -3108,10 +3108,10 @@
     "com_name": "Heermann's Gull",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/268668449",
+    "page": "https://www.inaturalist.org/photos/612199841",
     "sci_name": "Larus heermanni",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/268668449/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/612199841/medium.jpg"
   },
   "larus-hyperboreus": {
     "com_name": "Glaucous Gull",
@@ -3144,10 +3144,10 @@
     "com_name": "Western Gull",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/99701687",
+    "page": "https://www.inaturalist.org/photos/344232074",
     "sci_name": "Larus occidentalis",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/99701687/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/344232074/medium.jpeg"
   },
   "larus-schistisagus": {
     "com_name": "Slaty-backed Gull",
@@ -3675,10 +3675,10 @@
     "com_name": "Bahama Mockingbird",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/260033370",
+    "page": "https://www.inaturalist.org/photos/186543992",
     "sci_name": "Mimus gundlachii",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/260033370/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/186543992/medium.jpeg"
   },
   "mimus-polyglottos": {
     "com_name": "Northern Mockingbird",
@@ -3756,10 +3756,10 @@
     "com_name": "Wood Stork",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/360387506",
+    "page": "https://www.inaturalist.org/photos/436353030",
     "sci_name": "Mycteria americana",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/360387506/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/436353030/medium.jpeg"
   },
   "myiarchus-cinerascens": {
     "com_name": "Ash-throated Flycatcher",
@@ -3882,10 +3882,10 @@
     "com_name": "Long-billed Curlew",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/500211455",
+    "page": "https://www.inaturalist.org/photos/422172539",
     "sci_name": "Numenius americanus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/500211455/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/422172539/medium.jpg"
   },
   "numenius-hudsonicus": {
     "com_name": "Hudsonian Whimbrel",
@@ -4080,10 +4080,10 @@
     "com_name": "Harris's Hawk",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/287701605",
+    "page": "https://www.inaturalist.org/photos/45794537",
     "sci_name": "Parabuteo unicinctus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/287701605/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/45794537/medium.jpeg"
   },
   "parkesia-motacilla": {
     "com_name": "Louisiana Waterthrush",
@@ -4341,10 +4341,10 @@
     "com_name": "Phainopepla",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/129686308",
+    "page": "https://www.inaturalist.org/photos/174619642",
     "sci_name": "Phainopepla nitens",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/129686308/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/174619642/medium.jpeg"
   },
   "phalacrocorax-carbo": {
     "com_name": "Great Cormorant",
@@ -4359,10 +4359,10 @@
     "com_name": "Common Poorwill",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/110995343",
+    "page": "https://www.inaturalist.org/photos/663877445",
     "sci_name": "Phalaenoptilus nuttallii",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/110995343/medium.png"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/663877445/medium.jpg"
   },
   "phalaropus-fulicarius": {
     "com_name": "Red Phalarope",
@@ -4431,10 +4431,10 @@
     "com_name": "Black-footed Albatross",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/85274713",
+    "page": "https://www.inaturalist.org/photos/85274610",
     "sci_name": "Phoebastria nigripes",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/85274713/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/85274610/medium.jpeg"
   },
   "phoenicopterus-ruber": {
     "com_name": "American Flamingo",
@@ -4476,10 +4476,10 @@
     "com_name": "Black-backed Woodpecker",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/231335061",
+    "page": "https://www.inaturalist.org/photos/671777434",
     "sci_name": "Picoides arcticus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/231335061/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/671777434/medium.jpg"
   },
   "picoides-dorsalis": {
     "com_name": "American Three-toed Woodpecker",
@@ -4674,10 +4674,10 @@
     "com_name": "Red-necked Grebe",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/729398534",
+    "page": "https://www.inaturalist.org/photos/758165741",
     "sci_name": "Podiceps grisegena",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/729398534/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/758165741/medium.jpg"
   },
   "podiceps-nigricollis": {
     "com_name": "Eared Grebe",
@@ -4809,10 +4809,10 @@
     "com_name": "Sora",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/110155912",
+    "page": "https://www.inaturalist.org/photos/777371296",
     "sci_name": "Porzana carolina",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/110155912/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/777371296/medium.jpg"
   },
   "protonotaria-citrea": {
     "com_name": "Prothonotary Warbler",
@@ -4989,10 +4989,10 @@
     "com_name": "Ridgway's Rail",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/10566083",
+    "page": "https://www.inaturalist.org/photos/246764867",
     "sci_name": "Rallus obsoletus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/10566083/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/246764867/medium.jpg"
   },
   "ramosomyia-violiceps": {
     "com_name": "Violet-crowned Hummingbird",
@@ -5106,10 +5106,10 @@
     "com_name": "Say's Phoebe",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/106027651",
+    "page": "https://www.inaturalist.org/photos/555901953",
     "sci_name": "Sayornis saya",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/106027651/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/555901953/medium.jpg"
   },
   "scolopax-minor": {
     "com_name": "American Woodcock",
@@ -5241,10 +5241,10 @@
     "com_name": "Yellow-throated Warbler",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/461502513",
+    "page": "https://www.inaturalist.org/photos/12168837",
     "sci_name": "Setophaga dominica",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/461502513/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/12168837/medium.jpg"
   },
   "setophaga-fusca": {
     "com_name": "Blackburnian Warbler",
@@ -5358,10 +5358,10 @@
     "com_name": "Townsend's Warbler",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/107032155",
+    "page": "https://www.inaturalist.org/photos/763511193",
     "sci_name": "Setophaga townsendi",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/107032155/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/763511193/medium.jpg"
   },
   "sialia-currucoides": {
     "com_name": "Mountain Bluebird",
@@ -5403,10 +5403,10 @@
     "com_name": "Common Eider",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/607169471",
+    "page": "https://www.inaturalist.org/photos/287438757",
     "sci_name": "Somateria mollissima",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/607169471/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/287438757/medium.jpg"
   },
   "somateria-spectabilis": {
     "com_name": "King Eider",
@@ -5421,19 +5421,19 @@
     "com_name": "Northern Shoveler",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/342842647",
+    "page": "https://www.inaturalist.org/photos/645588836",
     "sci_name": "Spatula clypeata",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/342842647/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/645588836/medium.jpg"
   },
   "spatula-cyanoptera": {
     "com_name": "Cinnamon Teal",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/295508866",
+    "page": "https://www.inaturalist.org/photos/14787479",
     "sci_name": "Spatula cyanoptera",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/295508866/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/14787479/medium.jpeg"
   },
   "spatula-discors": {
     "com_name": "Blue-winged Teal",
@@ -5448,10 +5448,10 @@
     "com_name": "Red-naped Sapsucker",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/169179259",
+    "page": "https://www.inaturalist.org/photos/635269454",
     "sci_name": "Sphyrapicus nuchalis",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/169179259/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/635269454/medium.jpg"
   },
   "sphyrapicus-ruber": {
     "com_name": "Red-breasted Sapsucker",
@@ -5691,10 +5691,10 @@
     "com_name": "Great Gray Owl",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/205267375",
+    "page": "https://www.inaturalist.org/photos/751419995",
     "sci_name": "Strix nebulosa",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/205267375/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/751419995/medium.jpg"
   },
   "strix-occidentalis": {
     "com_name": "Spotted Owl",
@@ -5988,10 +5988,10 @@
     "com_name": "California Thrasher",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/426646993",
+    "page": "https://www.inaturalist.org/photos/20410526",
     "sci_name": "Toxostoma redivivum",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/426646993/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/20410526/medium.jpg"
   },
   "toxostoma-rufum": {
     "com_name": "Brown Thrasher",
@@ -6168,10 +6168,10 @@
     "com_name": "Tropical Kingbird",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/233887054",
+    "page": "https://www.inaturalist.org/photos/472309470",
     "sci_name": "Tyrannus melancholicus",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/233887054/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/472309470/medium.jpeg"
   },
   "tyrannus-savana": {
     "com_name": "Fork-tailed Flycatcher",
@@ -6204,19 +6204,19 @@
     "com_name": "Common Murre",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/300343948",
+    "page": "https://www.inaturalist.org/photos/301430202",
     "sci_name": "Uria aalge",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/300343948/medium.jpg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/301430202/medium.jpg"
   },
   "uria-lomvia": {
     "com_name": "Thick-billed Murre",
     "credit": "no rights reserved",
     "license": "cc0",
-    "page": "https://www.inaturalist.org/photos/391224906",
+    "page": "https://www.inaturalist.org/photos/529242734",
     "sci_name": "Uria lomvia",
     "source": "inaturalist",
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/391224906/medium.jpeg"
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/529242734/medium.jpg"
   },
   "urile-pelagicus": {
     "com_name": "Pelagic Cormorant",
