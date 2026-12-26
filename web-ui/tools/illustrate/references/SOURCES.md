@@ -87,3 +87,5 @@ Each is cropped to the bird.
 | `sitta-pusilla.jpg` | Brown-headed Nuthatch, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/591927477)) | CC0 |
 | `gavia-immer.jpg` | Common Loon in breeding plumage, U.S. Fish and Wildlife Service ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gavia_immer_1.jpg)) | Public domain |
 | `canis-lupus.jpg` | Gray Wolf, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/6367395)) | CC0 |
+| `larus-argentatus.jpg` | European Herring Gull (adult), iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/532947152)) | CC0 |
+| `sterna-forsteri.jpg` | Forster's Tern in breeding plumage, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/533805694)) | CC0 |
