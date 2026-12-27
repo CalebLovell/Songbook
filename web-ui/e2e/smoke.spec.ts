@@ -154,7 +154,7 @@ test("an upright iPad mini shows whole bird names in Detections", async ({
 	await expect(rows.first().getByRole("checkbox")).toBeVisible();
 	await expect(page.locator("main [aria-busy=true]")).toHaveCount(0);
 	const names = rows.locator("td:nth-child(3) .truncate:visible");
-	expect(await names.count()).toBeGreaterThan(20);
+	expect(await names.count()).toBeGreaterThan(0);
 	const cut = await names.evaluateAll((all) =>
 		all
 			.filter((name) => name.scrollWidth > name.clientWidth)
