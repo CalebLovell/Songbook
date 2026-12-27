@@ -104,3 +104,7 @@ Each is cropped to the bird.
 | `ariopsis-felis.jpg` | Hardhead Catfish, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/117656735)) | CC0 |
 | `cyprinus-carpio.jpg` | Common Carp, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/466461667)) | CC0 |
 | `anguilla-rostrata.jpg` | American Eel, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/24323848)) | CC0 |
+| `bos-taurus.jpg` | Holstein cow, Keith Weller, USDA ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cow_female_black_white.jpg)) | Public domain |
+| `siren.jpg` | Air raid siren, Musée Maurice Dufresne, Alf van Beem ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sir%C3%A8ne_d%27avertissement_antia%C3%A9rienne,_Mus%C3%A9e_Maurice_Dufresne_.JPG)) | Public domain |
+| `engine.jpg` | Gokoku kerosene engine, NEXT-EXIT ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gokoku_kerosene_engine.jpg)) | Public domain |
+| `train.jpg` | Midland Railway 2203 class 4-4-0 locomotive, American Engineer, August 1894 ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Midland_Railway_2203_class_4-4-0_no_2211._American_Engineer,_LXVIII-6,_August_1894,_New_York,_p._360_%E2%80%93_No_caption.jpg)) | Public domain |
