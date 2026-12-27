@@ -1,14 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { RotateCcw, Trash2, Undo2, Upload, X } from "lucide-react";
-import { useRef, useState } from "react";
+import {
+	ArrowLeft,
+	type LucideIcon,
+	RotateCcw,
+	Trash2,
+	Undo2,
+	Upload,
+	X,
+} from "lucide-react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button.tsx";
-import {
-	ConfirmDialog,
-	MODAL_ACTIONS_CLASS,
-} from "~/components/ui/confirm-dialog.tsx";
+import { MODAL_ACTIONS_CLASS } from "~/components/ui/confirm-dialog.tsx";
 import { Kicker } from "~/components/ui/kicker.tsx";
 import { ModalDialog } from "~/components/ui/modal-dialog.tsx";
 import { toast } from "~/components/ui/toaster.tsx";
@@ -29,7 +34,7 @@ import {
 } from "~/lib/data-backup-format.ts";
 import { formatDate, formatInstant } from "~/lib/date-format.ts";
 import { PAGE_QUERY, refreshAllData } from "~/lib/query-client.ts";
-import { errorMessage } from "~/lib/utils.ts";
+import { cn, errorMessage } from "~/lib/utils.ts";
 
 export const DATA_SUMMARY_KEY = ["data-summary"];
 
@@ -94,7 +99,7 @@ function Figure({ label, value }: { label: string; value: string }) {
 
 function StagedBackup({ staged }: { staged: RestorePreview }) {
 	return (
-		<div className="space-y-page rounded-md bg-muted p-page">
+		<div className="flex flex-col gap-page rounded-md bg-muted p-page">
 			<p className="m-0 text-sm">
 				This backup of {staged.stationName || "a station"} was saved{" "}
 				{formatInstant(staged.createdAt)} and passed its checks.
@@ -165,46 +170,73 @@ function outcomeToast(outcome: RestoreOutcome) {
 	else toast.success(outcome.message, { id: TOAST_ID });
 }
 
+/** What the dialog asks before it changes anything, in place of its own content. */
+type Question = "restore" | "undo" | "delete";
+
+const QUESTION_TITLES: Record<Question, string> = {
+	restore: "Replace this station's data?",
+	undo: "Undo the last restore?",
+	delete: "Delete the safety copy?",
+};
+
+function QuestionStep({
+	children,
+	confirmLabel,
+	confirmIcon,
+	pending,
+	onBack,
+	onConfirm,
+}: {
+	children: ReactNode;
+	confirmLabel: string;
+	confirmIcon: LucideIcon;
+	pending: boolean;
+	onBack: () => void;
+	onConfirm: () => void;
+}) {
+	return (
+		<>
+			<div className="flex flex-col gap-2 text-muted-foreground text-sm leading-relaxed">
+				{children}
+			</div>
+			<div className={MODAL_ACTIONS_CLASS}>
+				<Button
+					type="button"
+					variant="outline"
+					size="lg"
+					icon={ArrowLeft}
+					disabled={pending}
+					autoFocus
+					onClick={onBack}
+				>
+					Back
+				</Button>
+				<Button
+					type="button"
+					variant="destructive"
+					size="lg"
+					icon={confirmIcon}
+					loading={pending}
+					onClick={onConfirm}
+				>
+					{confirmLabel}
+				</Button>
+			</div>
+		</>
+	);
+}
+
 function SafetyCopy({
 	createdAt,
-	onDone,
+	onUndo,
+	onDelete,
 }: {
 	createdAt: string;
-	onDone: () => Promise<void>;
+	onUndo: () => void;
+	onDelete: () => void;
 }) {
-	const undoFn = useServerFn(undoRestoreFn);
-	const deleteFn = useServerFn(deleteSafetyCopyFn);
-	const [confirming, setConfirming] = useState<"delete" | "undo" | null>(null);
-	const undo = useMutation({
-		mutationFn: () => undoFn(),
-		onSuccess: async (outcome) => {
-			setConfirming(null);
-			outcomeToast(outcome);
-			await onDone();
-		},
-		onError: (error) => {
-			setConfirming(null);
-			toast.error(errorMessage(error, "The undo didn't finish."), {
-				id: TOAST_ID,
-			});
-		},
-	});
-	const remove = useMutation({
-		mutationFn: () => deleteFn(),
-		onSuccess: async () => {
-			setConfirming(null);
-			toast.success("Safety copy deleted.", { id: TOAST_ID });
-			await onDone();
-		},
-		onError: (error) => {
-			setConfirming(null);
-			toast.error(errorMessage(error, "The safety copy wasn't deleted."), {
-				id: TOAST_ID,
-			});
-		},
-	});
 	return (
-		<div className="space-y-page rounded-md bg-muted p-page">
+		<div className="flex flex-col gap-page rounded-md bg-muted p-page">
 			<div>
 				<p className="m-0 font-semibold text-sm">Safety copy</p>
 				<p className="m-0 text-muted-foreground text-xs leading-relaxed">
@@ -214,47 +246,18 @@ function SafetyCopy({
 				</p>
 			</div>
 			<div className="flex flex-wrap gap-page">
-				<Button
-					variant="outline"
-					size="default"
-					icon={Undo2}
-					onClick={() => setConfirming("undo")}
-				>
+				<Button variant="outline" size="default" icon={Undo2} onClick={onUndo}>
 					Undo restore
 				</Button>
 				<Button
 					variant="outline"
 					size="default"
 					icon={Trash2}
-					onClick={() => setConfirming("delete")}
+					onClick={onDelete}
 				>
 					Delete
 				</Button>
 			</div>
-			{confirming === "undo" ? (
-				<ConfirmDialog
-					title="Undo the last restore?"
-					description="The station goes back to how it was before the restore. Anything recorded since then is lost, and recording pauses for a moment."
-					confirmIcon={Undo2}
-					confirmLabel="Undo restore"
-					destructive
-					pending={undo.isPending}
-					onCancel={() => setConfirming(null)}
-					onConfirm={() => undo.mutate()}
-				/>
-			) : null}
-			{confirming === "delete" ? (
-				<ConfirmDialog
-					title="Delete the safety copy?"
-					description="You won't be able to undo the last restore after this. This cannot be undone."
-					confirmIcon={Trash2}
-					confirmLabel="Delete safety copy"
-					destructive
-					pending={remove.isPending}
-					onCancel={() => setConfirming(null)}
-					onConfirm={() => remove.mutate()}
-				/>
-			) : null}
 		</div>
 	);
 }
@@ -268,7 +271,7 @@ function RestoreDialog({ onClose }: { onClose: () => void }) {
 	const fileInput = useRef<HTMLInputElement>(null);
 	const cancelUpload = useRef<(() => void) | null>(null);
 	const [percent, setPercent] = useState<number | null>(null);
-	const [confirming, setConfirming] = useState(false);
+	const [question, setQuestion] = useState<Question | null>(null);
 	const staged = summary?.staged ?? null;
 	const safetyCopy = summary?.safetyCopy ?? null;
 
@@ -305,14 +308,14 @@ function RestoreDialog({ onClose }: { onClose: () => void }) {
 	const apply = useMutation({
 		mutationFn: (id: string) => applyFn({ data: { id } }),
 		onSuccess: async (outcome) => {
-			setConfirming(false);
+			setQuestion(null);
 			clearStaged();
 			outcomeToast(outcome);
 			await onChanged();
 			onClose();
 		},
 		onError: async (error) => {
-			setConfirming(false);
+			setQuestion(null);
 			toast.error(errorMessage(error, "The restore failed."), {
 				id: TOAST_ID,
 				duration: 15_000,
@@ -333,10 +336,106 @@ function RestoreDialog({ onClose }: { onClose: () => void }) {
 		},
 	});
 
+	const undoFn = useServerFn(undoRestoreFn);
+	const undo = useMutation({
+		mutationFn: () => undoFn(),
+		onSuccess: async (outcome) => {
+			setQuestion(null);
+			outcomeToast(outcome);
+			await onChanged();
+		},
+		onError: (error) => {
+			setQuestion(null);
+			toast.error(errorMessage(error, "The undo didn't finish."), {
+				id: TOAST_ID,
+			});
+		},
+	});
+	const deleteFn = useServerFn(deleteSafetyCopyFn);
+	const remove = useMutation({
+		mutationFn: () => deleteFn(),
+		onSuccess: async () => {
+			setQuestion(null);
+			toast.success("Safety copy deleted.", { id: TOAST_ID });
+			await onChanged();
+		},
+		onError: (error) => {
+			setQuestion(null);
+			toast.error(errorMessage(error, "The safety copy wasn't deleted."), {
+				id: TOAST_ID,
+			});
+		},
+	});
+
 	const close = () => {
+		// A change under way is seen through before the dialog can close.
+		if (apply.isPending || undo.isPending || remove.isPending) return;
 		cancelUpload.current?.();
 		onClose();
 	};
+
+	const back = () => setQuestion(null);
+
+	if (question)
+		return (
+			<ModalDialog
+				title={QUESTION_TITLES[question]}
+				className="max-w-xl"
+				onClose={close}
+			>
+				{question === "restore" && staged ? (
+					<QuestionStep
+						confirmIcon={RotateCcw}
+						confirmLabel="Replace data"
+						pending={apply.isPending}
+						onBack={back}
+						onConfirm={() => apply.mutate(staged.id)}
+					>
+						<p className="m-0">
+							The {count(summary?.detections ?? 0)} detections on this station
+							are replaced by the {count(staged.detections)} in this backup,
+							along with its settings and species lists. Recording pauses while
+							this runs.
+						</p>
+						<p className="m-0">
+							{staged.includesClips
+								? "This station's clips are replaced by the ones in the backup."
+								: "This backup has no clips, so the clips on this station stay where they are."}{" "}
+							A safety copy of the station is kept first, so you can undo this
+							afterwards.
+						</p>
+					</QuestionStep>
+				) : null}
+				{question === "undo" ? (
+					<QuestionStep
+						confirmIcon={Undo2}
+						confirmLabel="Undo restore"
+						pending={undo.isPending}
+						onBack={back}
+						onConfirm={() => undo.mutate()}
+					>
+						<p className="m-0">
+							The station goes back to how it was before the restore. Anything
+							recorded since then is lost, and recording pauses for a moment.
+						</p>
+					</QuestionStep>
+				) : null}
+				{question === "delete" ? (
+					<QuestionStep
+						confirmIcon={Trash2}
+						confirmLabel="Delete safety copy"
+						pending={remove.isPending}
+						onBack={back}
+						onConfirm={() => remove.mutate()}
+					>
+						<p className="m-0">
+							You won't be able to undo the last restore after this. This cannot
+							be undone.
+						</p>
+					</QuestionStep>
+				) : null}
+			</ModalDialog>
+		);
 
 	return (
 		<ModalDialog title="Restore a backup" className="max-w-xl" onClose={close}>
@@ -358,7 +457,11 @@ function RestoreDialog({ onClose }: { onClose: () => void }) {
 				}}
 			/>
 			{safetyCopy ? (
-				<SafetyCopy createdAt={safetyCopy.createdAt} onDone={onChanged} />
+				<SafetyCopy
+					createdAt={safetyCopy.createdAt}
+					onUndo={() => setQuestion("undo")}
+					onDelete={() => setQuestion("delete")}
+				/>
 			) : null}
 			{percent !== null ? (
 				<UploadProgress
@@ -368,7 +471,7 @@ function RestoreDialog({ onClose }: { onClose: () => void }) {
 			) : staged ? (
 				<StagedBackup staged={staged} />
 			) : null}
-			<div className={MODAL_ACTIONS_CLASS}>
+			<div className={cn(MODAL_ACTIONS_CLASS, "flex-wrap")}>
 				<Button
 					type="button"
 					variant="outline"
@@ -393,7 +496,7 @@ function RestoreDialog({ onClose }: { onClose: () => void }) {
 							variant="destructive"
 							size="lg"
 							icon={RotateCcw}
-							onClick={() => setConfirming(true)}
+							onClick={() => setQuestion("restore")}
 						>
 							Restore this backup
 						</Button>
@@ -409,26 +512,6 @@ function RestoreDialog({ onClose }: { onClose: () => void }) {
 					</Button>
 				)}
 			</div>
-			{confirming && staged ? (
-				<ConfirmDialog
-					title="Replace this station's data?"
-					description={`The ${count(summary?.detections ?? 0)} detections on this station are replaced by the ${count(staged.detections)} in this backup, along with its settings and species lists. Recording pauses while this runs.`}
-					confirmIcon={RotateCcw}
-					confirmLabel="Replace data"
-					destructive
-					pending={apply.isPending}
-					onCancel={() => setConfirming(false)}
-					onConfirm={() => apply.mutate(staged.id)}
-				>
-					<p className="text-muted-foreground text-xs leading-relaxed">
-						{staged.includesClips
-							? "This station's clips are replaced by the ones in the backup."
-							: "This backup has no clips, so the clips on this station stay where they are."}{" "}
-						A safety copy of the station is kept first, so you can undo this
-						afterwards.
-					</p>
-				</ConfirmDialog>
-			) : null}
 		</ModalDialog>
 	);
 }
