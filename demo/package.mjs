@@ -117,6 +117,7 @@ function build() {
 	cpSync(path.join(data, "clips", "pool"), path.join(dist, "data", "clips", "pool"), {
 		recursive: true,
 	});
+	cpSync(path.join(data, "lists"), path.join(dist, "data", "lists"), { recursive: true });
 	for (const name of MODEL_FILES) {
 		cpSync(path.join(root, "station", "model", name), path.join(dist, "model", name));
 	}

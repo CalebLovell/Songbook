@@ -66,6 +66,13 @@ BUSY_ANCHORS = [(15, 600), (60, 700), (91, 820), (130, 930), (166, 880), (200, 8
 # How the added detections are shared out: above 1, the yard's common birds get
 # more than their share, so its rare ones stay rare.
 COMMON_BIAS = 1.3
+# The exceptions the Filters page shows. Their groups are ignored by default, so
+# Always has something to do.
+ALWAYS_SPECIES = [
+    ('Canis familiaris', 'Domestic Dog'),
+    ('Dryophytes versicolor', 'Gray Treefrog'),
+    ('Neotibicen canicularis', 'Northern Dog-day Cicada'),
+]
 # The weather walk starts here, before any window the demo could ask for,
 # so a day's weather never depends on how far back the build reaches.
 EPOCH = date(2020, 1, 1)
@@ -349,6 +356,14 @@ def write_conf():
     conf.write_text(CONF_TEMPLATE.read_text(encoding='utf-8'), encoding='utf-8')
 
 
+def write_exceptions():
+    """The species set to Always on the Filters page, in the station's file."""
+    lists = DATA / 'lists'
+    lists.mkdir(exist_ok=True)
+    lines = [f'{sci}_{com}\n' for sci, com in ALWAYS_SPECIES]
+    (lists / 'whitelist_species_list.txt').write_text(''.join(lines), encoding='utf-8')
+
+
 def write_species_files():
     """What a station works out from its models when it starts: labels.txt in
     station/model, and which species are around in each week of the year."""
@@ -371,6 +386,7 @@ def main():
     place_clips(rows)
     write_db(rows)
     write_conf()
+    write_exceptions()
     write_species_files()
     species = len({row[3] for row in rows})
     print(f'{len(rows)} detections of {species} species, {first} to {last_day}')

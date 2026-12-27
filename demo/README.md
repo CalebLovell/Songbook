@@ -53,7 +53,7 @@ if one of those server functions is renamed; update the list, and
 
 | Path | What |
 | --- | --- |
-| `build.py` | Builds `.data/`: `songbook.db`, `clips/pool/`, `songbook.conf` and `location_weeks.json` |
+| `build.py` | Builds `.data/`: `songbook.db`, `clips/pool/`, `songbook.conf`, `location_weeks.json` and `lists/` (the exceptions on Filters) |
 | `clips.py` | Picks, downloads and cuts the clips; writes `clips.json` and `CREDITS.md` |
 | `voice-check/` | YAMNet, which `clips.py` uses to leave out clips with a voice in them |
 | `clips.json` | The recordings each species' clips come from |
