@@ -1668,7 +1668,7 @@ export const PAINTED_BOUNDS: Record<string, PaintedBounds> = {
 	"streptopelia-decaocto": [19, 24, 441, 437],
 	"streptopelia-decaocto-2": [19, 48, 442, 384],
 	"streptopelia-roseogrisea": [19, 88, 442, 373],
-	"streptoprocne-zonaris": [129, 19, 222, 442],
+	"streptoprocne-zonaris": [88, 19, 304, 441],
 	"strix-nebulosa": [124, 19, 231, 442],
 	"strix-occidentalis": [98, 45, 284, 416],
 	"strix-varia": [112, 31, 255, 430],
