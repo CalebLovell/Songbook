@@ -1,0 +1,6 @@
+{
+  "name": "no-npm",
+  "version": "1.0.0",
+  "description": "Stands in for semantic-release's npm plugin, which .releaserc.json doesn't use and which brings a whole copy of npm.",
+  "private": true
+}
