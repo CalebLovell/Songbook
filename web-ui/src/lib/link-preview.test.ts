@@ -42,8 +42,8 @@ test("a painted species uses its square painting and the square card", () => {
 test("a photographed species keeps the photo's own absolute address", () => {
 	const image = speciesPreviewImage(
 		ORIGIN,
-		"Mandarin Duck",
-		"Aix galericulata",
+		"Striated Heron",
+		"Butorides striata",
 	);
 	assert.ok(image);
 	const meta = previewImageMeta(image);
