@@ -35,8 +35,8 @@ export function speciesPreviewImage(
 	origin: string,
 	comName: string,
 	sciName: string,
+	url = illustrationUrlFor(sciName),
 ): PreviewImage | null {
-	const url = illustrationUrlFor(sciName);
 	if (!url) return null;
 	if (isPhotoUrl(url)) {
 		const photo = linkedPhotoFor(sciName) ?? new URL(url, origin).href;

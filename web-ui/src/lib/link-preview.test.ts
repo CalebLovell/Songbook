@@ -44,6 +44,7 @@ test("a photographed species keeps the photo's own absolute address", () => {
 		ORIGIN,
 		"Great Crested Grebe",
 		"Podiceps cristatus",
+		"/photos/podiceps-cristatus.webp",
 	);
 	assert.ok(image);
 	const meta = previewImageMeta(image);
