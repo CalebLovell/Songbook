@@ -4,6 +4,7 @@ import { SpeciesImage } from "~/components/species-image.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { Count } from "~/components/ui/count.tsx";
 import { ShellSized, ShellText } from "~/components/ui/shell.tsx";
+import type { GroupPicture } from "~/lib/group-pictures.ts";
 import type { SpeciesGroupState } from "~/lib/species-filter-data.ts";
 import { groupIcon } from "~/lib/species-icons.ts";
 import { cn } from "~/lib/utils.ts";
@@ -19,16 +20,10 @@ const COUNTS_CLASS =
 const SKELETON_ROWS = 8;
 // Paintings shown per group, overlapping in a fixed-width strip so the names
 // line up whether a group has three, one or none.
-const PICTURES_SHOWN = 3;
 const PICTURES_CLASS = "hidden @md:flex w-24 shrink-0 items-center";
 const PICTURE_CLASS =
 	"flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-surface [&+&]:-ml-3";
 
-export type GroupPicture = {
-	sciName: string;
-	comName: string;
-	imageUrl: string;
-};
 const LABEL_WIDTHS = ["w-36", "w-28", "w-32", "w-20", "w-36", "w-44"];
 const DESCRIPTION_WIDTHS = [
 	"w-4/5",
@@ -55,7 +50,7 @@ export function SpeciesGroupsCard({
 	onToggle,
 }: {
 	groups: readonly SpeciesGroupState[] | null;
-	/** By group key: painted species, the station's most heard first. */
+	/** By group key: a painting for each kind of animal its description names first. */
 	pictures?: ReadonlyMap<string, readonly GroupPicture[]>;
 	onToggle: (group: SpeciesGroupState, on: boolean) => void;
 }) {
@@ -124,16 +119,15 @@ function GroupPictures({
 	groupKey: string;
 	pictures: readonly GroupPicture[];
 }) {
-	const shown = pictures.slice(0, PICTURES_SHOWN);
 	const Icon = groupIcon(groupKey);
 	return (
 		<div aria-hidden="true" className={PICTURES_CLASS}>
-			{shown.length === 0 ? (
+			{pictures.length === 0 ? (
 				<span className={cn(PICTURE_CLASS, "text-muted-foreground")}>
 					<Icon className="size-5" strokeWidth={1.75} />
 				</span>
 			) : (
-				shown.map((picture) => (
+				pictures.map((picture) => (
 					<span key={picture.sciName} className={PICTURE_CLASS}>
 						<SpeciesImage
 							imageUrl={picture.imageUrl}

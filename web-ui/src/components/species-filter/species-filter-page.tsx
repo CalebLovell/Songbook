@@ -27,7 +27,7 @@ import { SelectionBar } from "~/components/ui/selection-bar.tsx";
 import { toast } from "~/components/ui/toaster.tsx";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group.tsx";
 import { EMPTY } from "~/lib/empty-messages.ts";
-import { illustrationUrlFor } from "~/lib/illustrations.ts";
+import { groupPictures } from "~/lib/group-pictures.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
 import {
 	enabledGroupsWith,
@@ -68,10 +68,7 @@ import {
 	type SpeciesFilterViewRow,
 	sortSpeciesFilterRows,
 } from "./species-filter-table.tsx";
-import {
-	type GroupPicture,
-	SpeciesGroupsCard,
-} from "./species-groups-card.tsx";
+import { SpeciesGroupsCard } from "./species-groups-card.tsx";
 
 const TOOLBAR_CLASS =
 	"flex @min-[38rem]:flex-row flex-col @min-[38rem]:items-center @min-[38rem]:justify-between gap-page";
@@ -524,23 +521,7 @@ export function SpeciesFilterPage({
 		whitelisted,
 	]);
 
-	// A few paintings per group, the station's most heard first.
-	const groupPictures = useMemo(() => {
-		const byGroup = new Map<string, GroupPicture[]>();
-		const heard = [...installed].sort(
-			(a, b) => b.history.detections - a.history.detections,
-		);
-		for (const row of heard) {
-			if (!row.group) continue;
-			const list = byGroup.get(row.group) ?? [];
-			if (list.length >= 3) continue;
-			const imageUrl = illustrationUrlFor(row.sciName);
-			if (!imageUrl) continue;
-			list.push({ sciName: row.sciName, comName: row.comName, imageUrl });
-			byGroup.set(row.group, list);
-		}
-		return byGroup;
-	}, [installed]);
+	const pictures = useMemo(() => groupPictures(installed), [installed]);
 	const shown = useMemo(
 		() =>
 			viewRows.filter((row) =>
@@ -799,7 +780,7 @@ export function SpeciesFilterPage({
 			{search.tab === "groups" ? (
 				<SpeciesGroupsCard
 					groups={loading ? null : groups}
-					pictures={groupPictures}
+					pictures={pictures}
 					onToggle={proposeGroup}
 				/>
 			) : null}
