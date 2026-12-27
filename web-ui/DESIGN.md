@@ -260,7 +260,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   a line fixed and put its numbers elsewhere: the Filters checks describe
   themselves in fixed text, and only their switch waits.
   A card whose content depends on the data waits as one plain rectangle, not a sketch of
-  what is coming (that was tried on Filters and looked busy).
+  what is coming (that was tried on Filters and looked busy). Filters' Exceptions, last on
+  its page and of any length, fills the rest of the page until it loads.
   Shells show from the first frame and content replaces them in place, fading
   in over 150ms (see Motion). The collage is the one exception: its picture area draws no shell
   (the birds' pop-in is its loading cue), stays empty until every painting is

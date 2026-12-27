@@ -10,7 +10,7 @@ import { MODAL_ACTIONS_CLASS } from "~/components/ui/confirm-dialog.tsx";
 import { Count } from "~/components/ui/count.tsx";
 import { ModalDialog } from "~/components/ui/modal-dialog.tsx";
 import { SearchInput } from "~/components/ui/search-input.tsx";
-import { ShellText } from "~/components/ui/shell.tsx";
+import { ShellBar } from "~/components/ui/shell.tsx";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group.tsx";
 import { EMPTY } from "~/lib/empty-messages.ts";
 import { illustrationUrlFor } from "~/lib/illustrations.ts";
@@ -235,7 +235,12 @@ export function ExceptionsCard({
 			as="section"
 			aria-busy={rows === null}
 			aria-label="Exceptions"
-			className="@container shrink-0"
+			// How many there are isn't known yet, so it waits as all that's left of
+			// the page.
+			className={cn(
+				"@container",
+				rows === null ? "flex min-h-48 flex-1 flex-col" : "shrink-0",
+			)}
 		>
 			<CardHeader title="Exceptions">
 				{set.length > 0 ? <Count>{set.length}</Count> : null}
@@ -253,7 +258,7 @@ export function ExceptionsCard({
 				</Button>
 			</CardHeader>
 			{rows === null ? (
-				<ShellText className="mt-page text-sm" barClassName="w-3/5" />
+				<ShellBar className="mt-page flex-1 rounded-md" />
 			) : set.length === 0 ? (
 				<EmptyNote>{EMPTY.station.exceptions}</EmptyNote>
 			) : (

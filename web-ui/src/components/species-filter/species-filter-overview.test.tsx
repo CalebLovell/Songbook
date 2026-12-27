@@ -203,5 +203,7 @@ test("a species' status names what happens to it and why", () => {
 });
 
 test("the loading page keeps its four cards", () => {
-	assert.equal(page(null).match(/<section aria-busy="true"/g)?.length, 4);
+	const html = page(null);
+	assert.equal(html.match(/<section aria-busy="true"/g)?.length, 4);
+	assert.doesNotMatch(html, /No exceptions/);
 });

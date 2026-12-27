@@ -345,7 +345,7 @@ export function SpeciesFilterPage({
 	}
 
 	return (
-		<PageWrap className="space-y-page">
+		<PageWrap className="flex h-full min-h-fit flex-col gap-page">
 			<PageHeaderCard
 				icon={SlidersHorizontal}
 				title={PAGE_HEADERS.speciesFilter.title}
