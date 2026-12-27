@@ -67,12 +67,14 @@ BUSY_ANCHORS = [(15, 600), (60, 700), (91, 820), (130, 930), (166, 880), (200, 8
 # more than their share, so its rare ones stay rare.
 COMMON_BIAS = 1.3
 # What the Filters page shows: the groups kept (the defaults and domestic
-# mammals), and exceptions that each go against their own group.
+# mammals), and exceptions that each go against what the filters would do. The
+# owl's group is kept, but the location drops it here outside the winter.
 GROUPS_KEPT = ['birds', 'wild_mammals', 'domestic']
 NEVER_SPECIES = [('Canis familiaris', 'Domestic Dog')]
 ALWAYS_SPECIES = [
     ('Dryophytes versicolor', 'Gray Treefrog'),
     ('Neotibicen canicularis', 'Northern Dog-day Cicada'),
+    ('Bubo scandiacus', 'Snowy Owl'),
 ]
 # The weather walk starts here, before any window the demo could ask for,
 # so a day's weather never depends on how far back the build reaches.
