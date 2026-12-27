@@ -336,7 +336,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   70% were compared), spread evenly across sizes by ranking the birds by
   detections, cutting them into one band per flier and flying one random bird
   in each band (`lib/collage-birds.ts`). A new draw is made each time the card
-  loads, and a "Reshuffle" text button at the right of its header draws
+  loads, and a "Reshuffle" text button (a shuffle icon on phones) at the right of its header draws
   again, styled as a header text button
   (`CARD_HEADER_TEXT_BUTTON_CLASS`). A station that prefers photos gets a photo mosaic instead:
   every bird in the window as its photo, a rounded square (the photos aren't
@@ -381,7 +381,9 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   narrow for all of them turns the status buttons into a select, and under 28rem
   the range gives way while something is ticked. Shift-click applies the clicked
   box's new state back to the last box clicked, and repeating it on the same box
-  flips that whole range back. A row with a checkbox carries no links: a click
+  flips that whole range back. On a Detections card under 36rem the selection actions
+  take the total's place in the header strip, because the footer can sit below a phone's
+  screen, and the row numbers go so names have more room. A row with a checkbox carries no links: a click
   anywhere on it, shift-click included, acts as a click on its box, except on its
   own buttons or while dragging to select text (`selectableRowProps`). Names and
   dates there are plain text, not moss. On Detections
@@ -486,7 +488,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
 - The sidebar takes its column from `xl` (1280px), the narrowest window that still
   fits the timeline's full heat map beside it. Below that the menu bar stands in.
 - Below `xl`, wherever the menu bar stands in for the sidebar (phones and
-  tablets), a bottom tab bar (`bottom-tab-bar.tsx`) also holds the five Explore
+  tablets; both bars get shorter on a phone held sideways, `short:`), a bottom tab bar (`bottom-tab-bar.tsx`) also holds the five Explore
   pages, from the same list as the sidebar (`EXPLORE_LINKS`). It sits under
   `main` in the column, never over it, and pads for the home indicator
   (`safe-area-inset-bottom`, which needs `viewport-fit=cover`). Each tab is an

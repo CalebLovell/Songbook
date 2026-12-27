@@ -112,3 +112,35 @@ test("tuning detection fits a small phone, with Save in reach", async ({
 	await page.mouse.wheel(0, 500);
 	await expect(lastField).toBeInViewport({ ratio: 1 });
 });
+
+test.describe("on a small phone", () => {
+	test.use({ viewport: { width: 375, height: 553 } });
+
+	test("a ticked detection can be deleted without scrolling", async ({
+		page,
+	}) => {
+		await page.goto("/detections");
+		await page.locator("tbody input[type=checkbox]").first().click();
+		await expect(
+			page.getByRole("button", { name: "Delete 1 selected detection" }),
+		).toBeInViewport({ ratio: 1 });
+		await page.keyboard.press("Enter");
+		await page.keyboard.press("Tab");
+		await expect(
+			page.getByRole("button", { name: "Clear selection" }),
+		).toBeFocused();
+	});
+
+	test("a picked date range is never cut off", async ({ page }) => {
+		await page.goto("/detections?from=2026-11-20&to=2026-12-20");
+		for (const date of ["Nov 20, 2026", "Dec 20, 2026"]) {
+			const text = page
+				.getByRole("group", { name: "Date range" })
+				.getByText(date);
+			await expect(text).toBeVisible();
+			expect(
+				await text.evaluate((el) => el.scrollWidth - el.clientWidth),
+			).toBeLessThanOrEqual(0);
+		}
+	});
+});

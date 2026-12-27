@@ -5,6 +5,9 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* A phone held sideways: the bars give their height to the page. */
+@custom-variant short (@media (max-height: 28rem));
+
 :root {
   /* Named palette -- greens borrowed from adaline.ai's site: a near-white
      paper ground, deep forest-green primary, and a muted sage secondary. */

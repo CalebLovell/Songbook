@@ -44,11 +44,11 @@ const GAME_CARD_CLASS = "@container/game flex min-w-0 flex-col gap-page";
 const GAME_HEADER_CLASS =
 	"-mx-page -mt-page flex min-h-11.25 flex-wrap items-center justify-between gap-x-2 border-b px-page py-2";
 const CHOICES_CLASS =
-	"grid min-w-0 @xl/game:grid-cols-2 grid-cols-1 auto-rows-fr gap-4 max-[400px]:gap-2";
+	"grid min-w-0 @xl/game:grid-cols-2 grid-cols-1 auto-rows-fr gap-4 max-[30rem]:gap-2";
 const CHOICE_CLASS =
-	"@container/choice flex items-center gap-4 rounded-md border px-4 py-2 text-left max-[400px]:gap-2 max-[400px]:px-2";
+	"@container/choice flex items-center gap-4 rounded-md border px-4 py-2 text-left max-[30rem]:py-1 max-[400px]:gap-2 max-[400px]:px-2";
 const CHOICE_TEXT_CLASS =
-	"flex min-h-[calc(2*1.375rem+1rem)] min-w-0 flex-1 flex-col justify-center @max-[20rem]/choice:min-h-[calc(2*1.203125rem+1rem)]";
+	"flex min-h-[calc(2*1.375rem+1rem)] min-w-0 flex-1 flex-col justify-center @max-[20rem]/choice:min-h-[calc(2*1.203125rem+1rem)] max-[30rem]:min-h-11";
 const RAIL_CLASS = "@3xl/quiz:flex hidden flex-col";
 const SKELETON_ROWS = 10;
 const DENSE_TRACK_OVER = 24;
@@ -721,13 +721,13 @@ function ChoiceButton({
 const THUMBNAIL_SIZES = {
 	sm: "h-6 w-8",
 	md: "size-10",
-	lg: "h-20 w-24 @max-[20rem]/choice:h-12 @max-[20rem]/choice:w-14 max-[400px]:h-10 max-[400px]:w-13",
+	lg: "h-20 w-24 @max-[20rem]/choice:h-12 @max-[20rem]/choice:w-14 max-[30rem]:h-10 max-[30rem]:w-13",
 } as const;
 
 const GLYPH_SIZES: Record<keyof typeof THUMBNAIL_SIZES, string> = {
 	sm: "size-4",
 	md: "size-5",
-	lg: "size-10 @max-[20rem]/choice:size-6 max-[400px]:size-5",
+	lg: "size-10 @max-[20rem]/choice:size-6 max-[30rem]:size-5",
 };
 
 function ChoiceThumbnail({

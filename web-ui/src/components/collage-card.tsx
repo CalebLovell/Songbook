@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Shuffle } from "lucide-react";
 import {
 	type ReactNode,
 	useContext,
@@ -62,8 +62,11 @@ function CollageHeader({
 	action?: ReactNode;
 }) {
 	return (
-		<div data-slot="card-header" className={`${CARD_HEADER_CLASS} gap-3 py-2`}>
-			<div className="flex h-[1.035rem] min-w-0 items-center gap-3">
+		<div
+			data-slot="card-header"
+			className={`${CARD_HEADER_CLASS} gap-3 py-2 max-[30rem]:gap-1`}
+		>
+			<div className="flex h-[1.035rem] min-w-0 items-center gap-3 max-[400px]:gap-1.5">
 				<Kicker as="h2" className="shrink-0">
 					Activity
 				</Kicker>
@@ -78,10 +81,14 @@ function ReshuffleButton({ onClick }: { onClick?: () => void }) {
 	return (
 		<button
 			type="button"
-			className={CARD_HEADER_TEXT_BUTTON_CLASS}
+			className={cn(
+				CARD_HEADER_TEXT_BUTTON_CLASS,
+				"max-[30rem]:-my-2 max-[30rem]:-mr-2 max-[30rem]:size-9 max-[30rem]:shrink-0 max-[30rem]:justify-center",
+			)}
 			onClick={onClick}
 		>
-			Reshuffle
+			<Shuffle aria-hidden="true" className="size-4 min-[30rem]:hidden" />
+			<span className="max-[30rem]:sr-only">Reshuffle</span>
 		</button>
 	);
 }

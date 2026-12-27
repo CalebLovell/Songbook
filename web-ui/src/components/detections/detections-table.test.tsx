@@ -19,11 +19,17 @@ const html = renderToStaticMarkup(
 
 test("the footer runs range, selection actions, then stepper", () => {
 	const range = html.indexOf("1–0");
-	const actions = html.indexOf('aria-label="Selected detections"');
+	const actions = html.lastIndexOf('aria-label="Selected detections"');
 	const stepper = html.indexOf('aria-label="Detections pages"');
 	assert.ok(range >= 0 && actions >= 0 && stepper >= 0);
 	assert.ok(range < actions);
 	assert.ok(actions < stepper);
+});
+
+test("a narrow card holds the selection actions in its header", () => {
+	const header = html.match(/<thead[\s\S]*<\/thead>/)?.[0];
+	assert.ok(header);
+	assert.match(header, /aria-label="Selected detections"/);
 });
 
 test("the selection actions stand no taller than the stepper", () => {

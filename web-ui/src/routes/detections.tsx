@@ -138,7 +138,7 @@ function Detections() {
 							variant="outline"
 							size="lg"
 							icon={FileDown}
-							className="shrink-0"
+							className="@max-[28rem]:w-9 shrink-0 @max-[28rem]:gap-0 @max-[28rem]:px-0"
 						>
 							<a
 								href={detectionExportUrl({
@@ -153,7 +153,7 @@ function Detections() {
 										: "Every detection this station has logged"
 								}
 							>
-								Download
+								<span className="@max-[28rem]:sr-only">Download</span>
 							</a>
 						</Button>
 					}

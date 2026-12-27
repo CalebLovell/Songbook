@@ -88,7 +88,7 @@ export function MobileNav() {
 					}`}
 				/>
 				<div
-					className={`absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-line border-r bg-paper-raised transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
+					className={`absolute inset-y-0 left-0 box-content flex w-72 max-w-[85vw] flex-col border-line border-r bg-paper-raised pl-[env(safe-area-inset-left)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
 						isOpen ? "translate-x-0" : "-translate-x-full"
 					}`}
 				>
@@ -104,7 +104,7 @@ export function MobileNav() {
 							<X className="size-5" aria-hidden="true" />
 						</button>
 					</div>
-					<div className="min-h-0 flex-1 overflow-y-auto">
+					<div className="min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">
 						<SidebarBody
 							withTitle={false}
 							onNavigate={() => setIsOpen(false)}
@@ -147,7 +147,7 @@ export function InMenuBar({ children }: { children: ReactNode }) {
 }
 
 const BAR_BASE_CLASS =
-	"z-30 flex h-14 shrink-0 items-center gap-page border-line border-b bg-paper-raised xl:hidden";
+	"z-30 flex h-14 short:h-11 shrink-0 items-center gap-page border-line border-b bg-paper-raised xl:hidden";
 const BAR_CLASS = `${BAR_BASE_CLASS} px-4 max-[400px]:px-2`;
 const DRAWER_BAR_CLASS = `${BAR_BASE_CLASS} px-3`;
 

@@ -13,6 +13,7 @@ import {
 	type ReactNode,
 	type SyntheticEvent,
 	useId,
+	useRef,
 	useState,
 } from "react";
 import { ConfidencePill } from "~/components/confidence-pill.tsx";
@@ -94,6 +95,7 @@ const FIRST_COLUMN_CLASSES = "pl-page";
 const CELL_GAP = "px-cell";
 const AUDIO_EDGE = "pr-page-end";
 const COLUMN_VISIBILITY: Record<string, string> = {
+	index: "hidden @xl:block",
 	scientificName: "hidden @min-[54rem]:block",
 	confidence: "hidden @xl:block",
 };
@@ -111,13 +113,12 @@ const CELL_CLASSES: Record<string, string> = {
 };
 
 const GRID_ROW = "col-span-full grid grid-cols-subgrid items-center";
-const SPECIES_NAME_CLASS =
-	"@max-xl:block @max-xl:truncate font-medium @max-xl:leading-tight";
+const SPECIES_NAME_CLASS = "block truncate font-medium @max-xl:leading-tight";
 
 const LEAD_COLUMNS = "max-content max-content";
 const FILL_COLUMN = "minmax(max-content, 1fr)";
 const GRID_COLUMNS = {
-	"--cols-sm": `${LEAD_COLUMNS} minmax(0, 1fr) max-content max-content`,
+	"--cols-sm": `max-content minmax(0, 1fr) max-content max-content`,
 	"--cols-md": `${LEAD_COLUMNS} minmax(0, 1fr) ${FILL_COLUMN} ${FILL_COLUMN} max-content`,
 	"--cols-lg": `${LEAD_COLUMNS} repeat(4, ${FILL_COLUMN}) max-content`,
 } as CSSProperties;
@@ -199,13 +200,13 @@ function DateSegment({
 	onChange: (value: string | undefined) => void;
 }) {
 	return (
-		<div className="relative flex min-w-0 @min-[38rem]:flex-none flex-1 items-center @min-[38rem]:justify-start justify-center gap-2 @min-[38rem]:px-3 px-2 pointer-coarse:text-base text-sm transition-colors hover:bg-accent max-[400px]:px-1">
+		<div className="relative flex min-w-0 @min-[38rem]:flex-none flex-1 items-center @min-[38rem]:justify-start justify-center gap-2 @min-[38rem]:px-3 px-2 pointer-coarse:text-base text-sm transition-colors hover:bg-accent max-[30rem]:px-1">
 			<Calendar
-				className="size-4 shrink-0 text-muted-foreground max-[400px]:hidden"
+				className="size-4 shrink-0 text-muted-foreground max-[30rem]:hidden"
 				aria-hidden="true"
 			/>
 			<span
-				className={`@min-[38rem]:min-w-26 truncate whitespace-nowrap max-[400px]:text-sm ${value ? "" : "text-muted-foreground"}`}
+				className={`@min-[38rem]:min-w-26 truncate whitespace-nowrap max-[30rem]:text-sm ${value ? "" : "text-muted-foreground"}`}
 			>
 				{value ? formatDate(value) : "Date"}
 			</span>
@@ -436,6 +437,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 	const selectedCount = Object.values(rowSelection).filter(Boolean).length;
 	const actionsId = useId();
 	const selectAllId = useId();
+	const narrowActions = useRef<HTMLDivElement>(null);
 	const rowsForClick = useShiftClickRange(selectedCount > 0);
 
 	function updateSearch(change: Partial<DetectionWorkspaceSearch>) {
@@ -745,7 +747,19 @@ export const DetectionsTable = memo(function DetectionsTable({
 								>
 									Select all
 								</label>
-								{page ? (
+								{selectionShown ? (
+									<div
+										ref={narrowActions}
+										tabIndex={-1}
+										className="outline-none focus-visible:outline-none"
+									>
+										<DetectionSelectionBar
+											count={selectedCount}
+											onClear={() => onRowSelectionChange({})}
+											onDelete={onDeleteSelected}
+										/>
+									</div>
+								) : page ? (
 									<span className="text-muted-foreground tabular-nums">
 										{page.total.toLocaleString()}{" "}
 										{plural(page.total, "detection")}
@@ -802,10 +816,16 @@ export const DetectionsTable = memo(function DetectionsTable({
 				</RowWell>
 			</Table>
 
+			{/* biome-ignore lint/a11y/noStaticElementInteractions: only passes focus on; the controls inside are the interactive part */}
 			<div
 				className="-mr-card-edge -ml-page flex min-h-11.25 shrink-0 items-center gap-page border-t py-1.5 pr-card-edge pl-page text-sm outline-none focus-visible:outline-none"
 				id={actionsId}
 				tabIndex={-1}
+				onFocus={(event) => {
+					// On a narrow card the selection's actions sit in the header strip instead.
+					if (event.target === event.currentTarget)
+						narrowActions.current?.focus();
+				}}
 			>
 				{page ? (
 					<PageRange
@@ -824,11 +844,13 @@ export const DetectionsTable = memo(function DetectionsTable({
 					</div>
 				)}
 				{selectionShown ? (
-					<DetectionSelectionBar
-						count={selectedCount}
-						onClear={() => onRowSelectionChange({})}
-						onDelete={onDeleteSelected}
-					/>
+					<div className="@xl:block hidden">
+						<DetectionSelectionBar
+							count={selectedCount}
+							onClear={() => onRowSelectionChange({})}
+							onDelete={onDeleteSelected}
+						/>
+					</div>
 				) : null}
 				{pageCount === null ? (
 					<PageStepperShell

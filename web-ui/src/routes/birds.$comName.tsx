@@ -767,7 +767,10 @@ function SummaryCard({ detail }: { detail: SpeciesDetail }) {
 									{" "}
 									at{" "}
 									<span className="font-semibold text-foreground">
-										{formatTime(detail.lastDetected.time)}
+										{formatTime(detail.lastDetected.time).replace(
+											" ",
+											"\u00a0",
+										)}
 									</span>
 								</>
 							) : null}

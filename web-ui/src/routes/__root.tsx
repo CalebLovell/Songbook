@@ -115,7 +115,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					Skip to main content
 				</SkipLink>
 				<ArtworkPreferenceContext.Provider value={site.artwork}>
-					<div className="fixed inset-0 flex overflow-hidden">
+					<div className="fixed inset-0 flex overflow-hidden pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
 						<SiteSidebar />
 						<div className="flex min-h-0 min-w-0 flex-1 flex-col">
 							<MobileNav />
