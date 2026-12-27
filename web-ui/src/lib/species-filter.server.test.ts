@@ -133,8 +133,6 @@ test("page joins policy files with detection history and preserves unresolved li
 			labelsPath: item.labels,
 			database: item.database,
 		});
-		assert.equal(page.customMode, true);
-		assert.deepEqual(page.unresolved.excluded, ["Stale species_Old name"]);
 		assert.deepEqual(
 			page.rows.map(({ sciName }) => sciName),
 			["Canis latrans", "Sciurus carolinensis"],
@@ -145,7 +143,6 @@ test("page joins policy files with detection history and preserves unresolved li
 			lastSeen: "2026-07-31T01:00",
 			recordings: 2,
 		});
-		assert.equal(page.rows[0]?.custom, true);
 		assert.equal(page.rows[0]?.whitelisted, true);
 		assert.equal(page.rows[1]?.excluded, true);
 		assert.match(page.revision, /^[a-f0-9]{64}$/);
@@ -154,7 +151,7 @@ test("page joins policy files with detection history and preserves unresolved li
 	}
 });
 
-test("missing list files are treated as empty and recorded as absent", async () => {
+test("missing list files are treated as empty", async () => {
 	const item = await fixture();
 	try {
 		await import("node:fs/promises").then(({ rm }) =>
@@ -165,7 +162,6 @@ test("missing list files are treated as empty and recorded as absent", async () 
 			labelsPath: item.labels,
 			database: item.database,
 		});
-		assert.equal(page.listFiles.whitelisted, false);
 		assert.equal(
 			page.rows.some((row) => row.whitelisted),
 			false,
@@ -178,9 +174,9 @@ test("missing list files are treated as empty and recorded as absent", async () 
 test("save writes canonical sorted lists, preserves unknowns, modes, and revision safety", async () => {
 	const item = await fixture();
 	try {
-		const includePath = path.join(item.lists, "include_species_list.txt");
-		await chmod(includePath, 0o640);
-		const beforeMode = (await stat(includePath)).mode & 0o777;
+		const alwaysPath = path.join(item.lists, "whitelist_species_list.txt");
+		await chmod(alwaysPath, 0o640);
+		const beforeMode = (await stat(alwaysPath)).mode & 0o777;
 		const page = await loadSpeciesFilterPage({
 			listDirectory: item.lists,
 			labelsPath: item.labels,
@@ -189,10 +185,8 @@ test("save writes canonical sorted lists, preserves unknowns, modes, and revisio
 		const result = await saveSpeciesFilterLists(
 			{
 				revision: page.revision,
-				custom: ["Sciurus carolinensis", "Canis latrans"],
 				excluded: [],
-				whitelisted: ["Sciurus carolinensis"],
-				removeUnresolved: [],
+				whitelisted: ["Sciurus carolinensis", "Canis latrans"],
 			},
 			{
 				listDirectory: item.lists,
@@ -202,22 +196,20 @@ test("save writes canonical sorted lists, preserves unknowns, modes, and revisio
 		);
 		assert.notEqual(result.revision, page.revision);
 		assert.equal(
-			await readFile(includePath, "utf8"),
+			await readFile(alwaysPath, "utf8"),
 			"Canis latrans_Coyote\nSciurus carolinensis_Eastern Gray Squirrel\n",
 		);
 		assert.equal(
 			await readFile(path.join(item.lists, "exclude_species_list.txt"), "utf8"),
 			"Stale species_Old name\n",
 		);
-		assert.equal((await stat(includePath)).mode & 0o777, beforeMode);
+		assert.equal((await stat(alwaysPath)).mode & 0o777, beforeMode);
 		await assert.rejects(
 			saveSpeciesFilterLists(
 				{
 					revision: page.revision,
-					custom: [],
 					excluded: [],
 					whitelisted: [],
-					removeUnresolved: [],
 				},
 				{
 					listDirectory: item.lists,
@@ -237,7 +229,7 @@ test("save writes canonical sorted lists, preserves unknowns, modes, and revisio
 	}
 });
 
-test("save removes only explicitly named unresolved tokens", async () => {
+test("save lets Never win and leaves the old Only these list as it was", async () => {
 	const item = await fixture();
 	try {
 		const dependencies = {
@@ -249,38 +241,8 @@ test("save removes only explicitly named unresolved tokens", async () => {
 		await saveSpeciesFilterLists(
 			{
 				revision: page.revision,
-				custom: ["Canis latrans"],
-				excluded: ["Sciurus carolinensis"],
-				whitelisted: ["Canis latrans"],
-				removeUnresolved: [{ list: "excluded", raw: "Stale species_Old name" }],
-			},
-			dependencies,
-		);
-		assert.equal(
-			await readFile(path.join(item.lists, "exclude_species_list.txt"), "utf8"),
-			"Sciurus carolinensis_Eastern Gray Squirrel\n",
-		);
-	} finally {
-		item.database.close();
-	}
-});
-
-test("save enforces exclusion precedence and keeps Always species in Custom scope", async () => {
-	const item = await fixture();
-	try {
-		const dependencies = {
-			listDirectory: item.lists,
-			labelsPath: item.labels,
-			database: item.database,
-		};
-		const page = await loadSpeciesFilterPage(dependencies);
-		await saveSpeciesFilterLists(
-			{
-				revision: page.revision,
-				custom: ["Canis latrans", "Sciurus carolinensis"],
 				excluded: ["Sciurus carolinensis"],
 				whitelisted: ["Canis latrans", "Sciurus carolinensis"],
-				removeUnresolved: [],
 			},
 			dependencies,
 		);
@@ -452,10 +414,8 @@ test("groups save with the lists in definition order and round-trip", async () =
 		const result = await saveSpeciesFilterLists(
 			{
 				revision: page.revision,
-				custom: ["Canis latrans"],
 				excluded: [],
-				whitelisted: [],
-				removeUnresolved: [],
+				whitelisted: ["Canis latrans"],
 				groups: ["insects", "backyard"],
 			},
 			item.dependencies,
@@ -468,17 +428,15 @@ test("groups save with the lists in definition order and round-trip", async () =
 		assert.equal(after.revision, result.revision);
 		assert.deepEqual(enabledKeys(after), ["backyard", "insects"]);
 		assert.equal(
-			after.rows.find((row) => row.custom)?.sciName,
+			after.rows.find((row) => row.whitelisted)?.sciName,
 			"Canis latrans",
 		);
 
 		await saveSpeciesFilterLists(
 			{
 				revision: after.revision,
-				custom: [],
 				excluded: [],
 				whitelisted: [],
-				removeUnresolved: [],
 				groups: [],
 			},
 			item.dependencies,
@@ -500,10 +458,8 @@ test("a list-only save leaves species_groups.txt alone", async () => {
 		await saveSpeciesFilterLists(
 			{
 				revision: page.revision,
-				custom: [],
 				excluded: [],
 				whitelisted: [],
-				removeUnresolved: [],
 			},
 			item.dependencies,
 		);
@@ -527,10 +483,8 @@ test("the revision covers species_groups.txt", async () => {
 			saveSpeciesFilterLists(
 				{
 					revision: before.revision,
-					custom: [],
 					excluded: [],
 					whitelisted: [],
-					removeUnresolved: [],
 					groups: [],
 				},
 				item.dependencies,
@@ -551,10 +505,8 @@ test("unknown group keys are refused and nothing is written", async () => {
 			saveSpeciesFilterLists(
 				{
 					revision: page.revision,
-					custom: [],
 					excluded: [],
 					whitelisted: [],
-					removeUnresolved: [],
 					groups: ["backyard", "dragons"],
 				},
 				item.dependencies,
@@ -646,10 +598,8 @@ test("the switches read from the config, on when missing, and save into it", asy
 		const result = await saveSpeciesFilterLists(
 			{
 				revision: page.revision,
-				custom: ["Canis latrans"],
 				excluded: ["Sciurus carolinensis"],
 				whitelisted: ["Canis latrans"],
-				removeUnresolved: [],
 				locationFilter: false,
 			},
 			item.dependencies,
@@ -667,10 +617,8 @@ test("the switches read from the config, on when missing, and save into it", asy
 			saveSpeciesFilterLists(
 				{
 					revision: page.revision,
-					custom: [],
 					excluded: [],
 					whitelisted: [],
-					removeUnresolved: [],
 					rareSpeciesCheck: false,
 				},
 				item.dependencies,
@@ -757,13 +705,7 @@ test("rows carry their group and this week's standing from the station's week li
 			today: "2026-12-18",
 		};
 		const page = await loadSpeciesFilterPage(dependencies);
-		assert.equal(page.modelSpecies, 3);
-		assert.ok(page.week.state === "ready");
-		const { state, week, possible, rare } = page.week;
-		assert.deepEqual(
-			{ state, week, possible, rare },
-			{ state: "ready", week: 47, possible: 2, rare: 1 },
-		);
+		assert.equal(page.week, "ready");
 		assert.deepEqual(
 			page.rows.map(({ sciName, group, week }) => ({ sciName, group, week })),
 			[
@@ -777,7 +719,7 @@ test("rows carry their group and this week's standing from the station's week li
 			"utf8",
 		);
 		const moved = await loadSpeciesFilterPage(dependencies);
-		assert.deepEqual(moved.week, { state: "pending" });
+		assert.equal(moved.week, "pending");
 		assert.equal(moved.rows[0]?.week, null);
 	} finally {
 		item.database.close();

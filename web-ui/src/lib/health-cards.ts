@@ -49,6 +49,8 @@ export type HealthCardView = {
 	meter: { usedPercent: number; threshold: number | null } | null;
 	actions: HealthAction[];
 	automaticUpdates?: true;
+	/** Where to draw the station on a map. */
+	map?: { latitude: number; longitude: number };
 	info?: string[];
 };
 
@@ -271,6 +273,14 @@ function locationCard(health: StationHealth): HealthCardView {
 		details,
 		problem,
 		meter: null,
+		...(known
+			? {
+					map: {
+						latitude: location.latitude as number,
+						longitude: location.longitude as number,
+					},
+				}
+			: {}),
 		actions: [
 			location.state === "failing"
 				? { kind: "edit-location", primary: true }

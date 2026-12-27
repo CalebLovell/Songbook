@@ -24,6 +24,12 @@ function titleCase(label: string) {
 		.join("");
 }
 
+const SIZE_CLASS = {
+	sm: "-m-1.25 size-6",
+	default: "-me-1.5 size-7 min-[400px]:-me-2.5",
+	control: "size-8.5 border-input bg-card pointer-coarse:size-9",
+};
+
 function stopAtDialog(event: SyntheticEvent) {
 	event.stopPropagation();
 }
@@ -35,7 +41,8 @@ export function InfoTip({
 	children,
 }: {
 	label: string;
-	size?: "sm" | "default";
+	/** "control" is a white button as tall as the toolbar controls beside it. */
+	size?: "sm" | "default" | "control";
 	className?: string;
 	children: ReactNode;
 }) {
@@ -48,10 +55,9 @@ export function InfoTip({
 					type="button"
 					aria-label={`About ${label}`}
 					className={cn(
-						"inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground hover:border-border hover:bg-accent hover:text-accent-foreground",
-						size === "default"
-							? "-me-1.5 size-7 min-[400px]:-me-2.5"
-							: "-m-1.25 size-6",
+						"inline-flex shrink-0 items-center justify-center rounded-md border text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+						size !== "control" && "border-transparent hover:border-border",
+						SIZE_CLASS[size],
 						className,
 					)}
 					onClick={(event) => {
@@ -59,7 +65,7 @@ export function InfoTip({
 						setOpen(true);
 					}}
 				>
-					<Info className={size === "default" ? "size-4" : "size-3.5"} />
+					<Info className={size === "sm" ? "size-3.5" : "size-4"} />
 				</button>
 			</Dialog.Trigger>
 			<Dialog.Portal>

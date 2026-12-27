@@ -145,18 +145,24 @@ def test_mask_voices_ignores_score_value():
 # ---- species lists
 
 def test_load_species_lists(tmp_path):
-    (tmp_path / "include_species_list.txt").write_text(
+    (tmp_path / "whitelist_species_list.txt").write_text(
         "Cardinalis cardinalis_Northern Cardinal\n\nCyanocitta cristata\n")
     (tmp_path / "exclude_species_list.txt").write_text("  Corvus brachyrhynchos_American Crow  \n")
     lists = load_species_lists(tmp_path)
-    assert lists.include == {"Cardinalis cardinalis_Northern Cardinal", "Cyanocitta cristata"}
-    assert lists.exclude == {"Corvus brachyrhynchos_American Crow"}
-    assert lists.whitelist == set()
+    assert lists == SpeciesLists({"Corvus brachyrhynchos_American Crow"},
+                                 {"Cardinalis cardinalis_Northern Cardinal", "Cyanocitta cristata"})
+
+
+def test_an_old_include_list_filters_nothing(tmp_path):
+    include = tmp_path / "include_species_list.txt"
+    include.write_text("Cardinalis cardinalis_Northern Cardinal\n")
+    assert load_species_lists(tmp_path) == SpeciesLists(set(), set())
+    assert include.exists()
 
 
 def test_load_species_lists_missing_dir(tmp_path):
     lists = load_species_lists(tmp_path / "nope")
-    assert lists == SpeciesLists(set(), set(), set())
+    assert lists == SpeciesLists(set(), set())
 
 
 # ---- species groups
@@ -227,7 +233,7 @@ def test_groups_json_reloaded_when_it_changes(tmp_path, groups_dir):
 
 
 GROUP_NAMES = {"Sciurus carolinensis": "Eastern Gray Squirrel", "Cardinalis cardinalis": "Northern Cardinal"}
-SQUIRREL_OFF = SpeciesLists(set(), set(), set(), {"Sciurus carolinensis"})
+SQUIRREL_OFF = SpeciesLists(set(), set(), {"Sciurus carolinensis"})
 
 
 def pick_grouped(lists, allowed=None):
@@ -237,29 +243,23 @@ def pick_grouped(lists, allowed=None):
 
 def test_pick_skips_classes_in_disabled_groups():
     assert pick_grouped(SQUIRREL_OFF) == ["Cardinalis cardinalis"]
-    assert pick_grouped(SpeciesLists(set(), set(), set())) == ["Sciurus carolinensis", "Cardinalis cardinalis"]
-
-
-@pytest.mark.parametrize("entry", ["Sciurus carolinensis", "Sciurus carolinensis_Eastern Gray Squirrel"])
-def test_pick_include_list_overrides_disabled_group(entry):
-    lists = SpeciesLists({entry, "Cardinalis cardinalis"}, set(), set(), {"Sciurus carolinensis"})
-    assert pick_grouped(lists) == ["Sciurus carolinensis", "Cardinalis cardinalis"]
+    assert pick_grouped(SpeciesLists(set(), set())) == ["Sciurus carolinensis", "Cardinalis cardinalis"]
 
 
 @pytest.mark.parametrize("entry", ["Sciurus carolinensis", "Sciurus carolinensis_Eastern Gray Squirrel"])
 def test_pick_whitelist_overrides_disabled_group(entry):
-    lists = SpeciesLists(set(), set(), {entry}, {"Sciurus carolinensis"})
+    lists = SpeciesLists(set(), {entry}, {"Sciurus carolinensis"})
     assert pick_grouped(lists) == ["Sciurus carolinensis", "Cardinalis cardinalis"]
     assert pick_grouped(lists, allowed={"Cardinalis cardinalis"}) == ["Sciurus carolinensis", "Cardinalis cardinalis"]
 
 
 def test_pick_exclude_still_beats_enabled_group():
-    lists = SpeciesLists(set(), {"Sciurus carolinensis"}, set())
+    lists = SpeciesLists({"Sciurus carolinensis"}, set())
     assert pick_grouped(lists) == ["Cardinalis cardinalis"]
 
 
 def test_pick_enabled_group_still_needs_geomodel():
-    assert pick_grouped(SpeciesLists(set(), set(), set()), allowed={"Cardinalis cardinalis"}) == \
+    assert pick_grouped(SpeciesLists(set(), set()), allowed={"Cardinalis cardinalis"}) == \
         ["Cardinalis cardinalis"]
 
 
@@ -277,7 +277,7 @@ def settings(**kw):
 
 def pick(preds, lists=None, allowed=None, **kw):
     s = settings(**{k: v for k, v in kw.items() if k != "duration_s"})
-    return pick_detections(rec(), preds, s, allowed, lists or SpeciesLists(set(), set(), set()),
+    return pick_detections(rec(), preds, s, allowed, lists or SpeciesLists(set(), set()),
                            NAMES, duration_s=kw.get("duration_s", 15.0))
 
 
@@ -318,26 +318,18 @@ def test_pick_window_times_with_overlap_and_clamp():
     assert unknown[-1].end_s == pytest.approx(15.6)
 
 
-def test_pick_include_list():
-    preds = [[("Cardinalis cardinalis", 0.9), ("Cyanocitta cristata", 0.9)]]
-    by_sci = SpeciesLists({"Cyanocitta cristata"}, set(), set())
-    by_full = SpeciesLists({"Cyanocitta cristata_Blue Jay"}, set(), set())
-    assert [d.sci for d in pick(preds, by_sci)] == ["Cyanocitta cristata"]
-    assert [d.sci for d in pick(preds, by_full)] == ["Cyanocitta cristata"]
-
-
 def test_pick_exclude_list():
     preds = [[("Cardinalis cardinalis", 0.9), ("Cyanocitta cristata", 0.9)]]
-    ex = SpeciesLists(set(), {"Cardinalis cardinalis_Northern Cardinal"}, set())
+    ex = SpeciesLists({"Cardinalis cardinalis_Northern Cardinal"}, set())
     assert [d.sci for d in pick(preds, ex)] == ["Cyanocitta cristata"]
-    wrong_name = SpeciesLists(set(), {"Cardinalis cardinalis_Red Bird"}, set())
+    wrong_name = SpeciesLists({"Cardinalis cardinalis_Red Bird"}, set())
     assert len(pick(preds, wrong_name)) == 2
 
 
 def test_pick_geomodel_and_whitelist():
     preds = [[("Cardinalis cardinalis", 0.9), ("Cyanocitta cristata", 0.9), ("Corvus brachyrhynchos", 0.9)]]
     allowed = {"Cardinalis cardinalis"}
-    wl = SpeciesLists(set(), set(), {"Cyanocitta cristata_Blue Jay"})
+    wl = SpeciesLists(set(), {"Cyanocitta cristata_Blue Jay"})
     assert [d.sci for d in pick(preds, allowed=allowed)] == ["Cardinalis cardinalis"]
     assert [d.sci for d in pick(preds, wl, allowed=allowed)] == ["Cardinalis cardinalis", "Cyanocitta cristata"]
     assert len(pick(preds, allowed=None)) == 3
@@ -345,12 +337,12 @@ def test_pick_geomodel_and_whitelist():
 
 def test_pick_exclude_beats_whitelist():
     preds = [[("Cyanocitta cristata", 0.9)]]
-    lists = SpeciesLists(set(), {"Cyanocitta cristata"}, {"Cyanocitta cristata"})
+    lists = SpeciesLists({"Cyanocitta cristata"}, {"Cyanocitta cristata"})
     assert pick(preds, lists) == []
 
 
 def test_pick_name_falls_back_to_sci():
-    d = pick_detections(rec(), [[("Unknown bird", 0.9)]], settings(), None, SpeciesLists(set(), set(), set()), {})
+    d = pick_detections(rec(), [[("Unknown bird", 0.9)]], settings(), None, SpeciesLists(set(), set()), {})
     assert d[0].common == "Unknown bird"
 
 
@@ -378,7 +370,7 @@ def test_wren_fixtures_with_real_classifier():
     _, speech = masks("wren_speech.wav")
     assert [w is None for w in speech] == [False, False, True, True, True]
     info = RecordingInfo(TESTDATA / "wren.wav", START, None)
-    dets = pick_detections(info, plain, Settings(), None, SpeciesLists(set(), set(), set()),
+    dets = pick_detections(info, plain, Settings(), None, SpeciesLists(set(), set()),
                            {}, duration_s=15.0)
     assert any(d.sci == "Thryothorus ludovicianus" and d.time == "09:59:43" for d in dets)
 
@@ -401,7 +393,7 @@ def test_keep_needed_gives_the_same_masks_and_detections():
     trim_masked = mask_voices(trimmed, HUMAN, 10)
     assert [w is None for w in full_masked] == [w is None for w in trim_masked]
     s = Settings(confidence=0.85)
-    lists = SpeciesLists(set(), set(), set())
+    lists = SpeciesLists(set(), set())
     full = pick_detections(rec(), full_masked, s, None, lists, {})
     assert full and full == pick_detections(rec(), trim_masked, s, None, lists, {})
 
@@ -412,7 +404,7 @@ def _rare_case(score, whitelist=()):
     from songbook.analyzer import SpeciesLists, pick_detections
     info = RecordingInfo(stream=None, start=datetime(2026, 12, 18, 21, 0, 0), path=Path("x.wav"))
     settings = Settings(latitude=43.0, longitude=-88.0, confidence=0.7)
-    lists = SpeciesLists(set(), set(), set(whitelist), frozenset())
+    lists = SpeciesLists(set(), set(whitelist), frozenset())
     return pick_detections(info, [[("Spiza americana", score), ("Cardinalis cardinalis", score)]], settings,
                            {"Spiza americana", "Cardinalis cardinalis"}, lists, {},
                            unlikely={"Spiza americana"})

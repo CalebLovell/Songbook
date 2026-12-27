@@ -62,10 +62,9 @@ class Detection:
 
 @dataclass(frozen=True)
 class SpeciesLists:
-    """Include, exclude and whitelist entries (`Sci_Common` or bare `Sci`), and `off`: the scientific
+    """Never (exclude) and Always (whitelist) entries (`Sci_Common` or bare `Sci`), and `off`: the scientific
     names in species groups that are switched off."""
 
-    include: set[str]
     exclude: set[str]
     whitelist: set[str]
     off: set[str] = field(default_factory=set)
@@ -186,11 +185,10 @@ def _groups_off(lists_dir: Path, model_dir: Path | None) -> set[str]:
 
 
 def load_species_lists(lists_dir: Path, model_dir: Path | None = None) -> SpeciesLists:
-    """Read the include, exclude and whitelist files (a missing file is an empty list) and, given the
-    model folder, species_groups.txt."""
+    """Read the exclude and whitelist files (a missing file is an empty list) and, given the model
+    folder, species_groups.txt. An include_species_list.txt (the old "Only these") is left alone, unread."""
     d = Path(lists_dir)
-    return SpeciesLists(_read_list(d / "include_species_list.txt") or set(),
-                        _read_list(d / "exclude_species_list.txt") or set(),
+    return SpeciesLists(_read_list(d / "exclude_species_list.txt") or set(),
                         _read_list(d / "whitelist_species_list.txt") or set(), _groups_off(d, model_dir))
 
 
@@ -217,11 +215,9 @@ def pick_detections(recording: RecordingInfo, preds: list[Prediction | None], se
                 continue
             common = names.get(sci, sci)
             keys = {sci, f"{sci}_{common}"}
-            if lists.include and not keys & lists.include:
-                continue
             if keys & lists.exclude:
                 continue
-            if sci in lists.off and not keys & (lists.include | lists.whitelist):
+            if sci in lists.off and not keys & lists.whitelist:
                 continue
             if allowed is not None and sci not in allowed and not keys & lists.whitelist:
                 continue

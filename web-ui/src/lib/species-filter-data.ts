@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 const SPECIES_LIST_LIMIT = 7_000;
-const UNRESOLVED_REMOVAL_LIMIT = 1_000;
 const SPECIES_GROUP_LIMIT = 64;
 
-export type SpeciesStatus = "automatic" | "custom" | "always" | "never";
-export type SpeciesListName = "custom" | "excluded" | "whitelisted";
+/** A species' exception: kept whatever the filters say, or never saved. */
+export type SpeciesException = "always" | "never";
+export type SpeciesListName = "excluded" | "whitelisted";
 
 export type SpeciesHistorySummary = {
 	detections: number;
@@ -24,7 +24,6 @@ export type SpeciesWeekPresence = "allowed" | "rare" | "away";
 export type SpeciesFilterRow = {
 	sciName: string;
 	comName: string;
-	custom: boolean;
 	excluded: boolean;
 	whitelisted: boolean;
 	history: SpeciesHistorySummary;
@@ -38,34 +37,7 @@ export type SpeciesFilterRow = {
  * so nothing is filtered by it. pending: the station hasn't worked out the
  * week lists for its current location yet.
  */
-export type SpeciesFilterWeek =
-	| { state: "unknown" }
-	| { state: "pending" }
-	| {
-			state: "ready";
-			/** BirdNET's 48-week year, 1–48. */
-			week: number;
-			/** Species allowed here this week. */
-			possible: number;
-			/** Of those, how many are rare here this week. */
-			rare: number;
-			/** Where the lists were worked out for. */
-			latitude: number;
-			longitude: number;
-			/** Species possible here in the groups being recorded and, of those, rare here, for each of the 48 weeks. */
-			year: { species: number[]; rare: number[] };
-			/** Scientific names, by common name, that change between weeks. */
-			changes: {
-				/** Here this week, not last week. */
-				arrived: string[];
-				/** Here last week, not this week. */
-				gone: string[];
-				/** Not here this week, here next week. */
-				arriving: string[];
-				/** Here this week, not next week. */
-				leaving: string[];
-			};
-	  };
+export type SpeciesFilterWeek = "unknown" | "pending" | "ready";
 
 // A group switches a whole class of sounds on or off at once
 // (<model dir>/species_groups.json, enabled keys in <lists dir>/species_groups.txt).
@@ -80,29 +52,19 @@ export type SpeciesGroupState = {
 	species: number;
 	/** What its members are called in counts: sirens and fire are sounds, not species. */
 	unit: "species" | "sounds";
-	/** Of those, how many the station has ever detected. */
 };
-
-type UnresolvedSpeciesLists = Record<SpeciesListName, string[]>;
 
 export type SpeciesFilterPageData = {
 	revision: string;
 	rows: SpeciesFilterRow[];
-	unresolved: UnresolvedSpeciesLists;
-	customMode: boolean;
-	listFiles: Record<SpeciesListName, boolean>;
 	/** The definition's order; empty without a definition. */
 	groups: SpeciesGroupState[];
 	/** LOCATION_FILTER: drop species not found near the station this week. */
 	locationFilter: boolean;
 	/** RARE_SPECIES_CHECK: species rare here this week need a clearer call. */
 	rareSpeciesCheck: boolean;
-	/** The score a species needs to be saved (CONFIDENCE), 0–1. */
-	minimum: number;
 	/** The score a rare species needs, 0–1. */
 	rareMinimum: number;
-	/** Species the model knows, people left out; null when its labels can't be read. */
-	modelSpecies: number | null;
 	week: SpeciesFilterWeek;
 };
 
@@ -117,20 +79,6 @@ const scientificNameSchema = z
 
 const revisionSchema = z.string().min(1).max(128);
 const knownListSchema = z.array(scientificNameSchema).max(SPECIES_LIST_LIMIT);
-const unresolvedRemovalSchema = z
-	.object({
-		list: z.enum(["custom", "excluded", "whitelisted"]),
-		raw: z
-			.string()
-			.min(1)
-			.max(512)
-			.refine(
-				(value) => value === value.trim(),
-				"Must not contain outer spaces",
-			),
-	})
-	.strict();
-
 export const speciesGroupKeySchema = z
 	.string()
 	.min(1)
@@ -140,12 +88,8 @@ export const speciesGroupKeySchema = z
 export const speciesFilterSaveSchema = z
 	.object({
 		revision: revisionSchema,
-		custom: knownListSchema,
 		excluded: knownListSchema,
 		whitelisted: knownListSchema,
-		removeUnresolved: z
-			.array(unresolvedRemovalSchema)
-			.max(UNRESOLVED_REMOVAL_LIMIT),
 		// Left out: species_groups.txt stays as it is. null: back to each
 		// group's default (the file is removed). A list: exactly these are on.
 		groups: z
@@ -161,92 +105,45 @@ export const speciesFilterSaveSchema = z
 
 export type SpeciesFilterSaveInput = z.infer<typeof speciesFilterSaveSchema>;
 
-export type UnresolvedEntry = z.infer<typeof unresolvedRemovalSchema>;
-
-export function unresolvedEntriesLeft(
-	unresolved: UnresolvedSpeciesLists,
-	removed: readonly UnresolvedEntry[],
-): UnresolvedEntry[] {
-	const names: SpeciesListName[] = ["custom", "excluded", "whitelisted"];
-	return names.flatMap((list) =>
-		unresolved[list]
-			.filter(
-				(raw) =>
-					!removed.some((entry) => entry.list === list && entry.raw === raw),
-			)
-			.map((raw) => ({ list, raw })),
-	);
-}
-
 export function speciesFilterResetInput(
 	revision: string,
 ): SpeciesFilterSaveInput {
 	return speciesFilterSaveSchema.parse({
 		revision,
-		custom: [],
 		excluded: [],
 		whitelisted: [],
-		removeUnresolved: [],
 		groups: null,
 		locationFilter: true,
 		rareSpeciesCheck: true,
 	});
 }
 
-export function speciesFilterInputWithStatus(
+export function exceptionFor(
+	species: Pick<SpeciesFilterRow, "excluded" | "whitelisted">,
+): SpeciesException | null {
+	if (species.excluded) return "never";
+	if (species.whitelisted) return "always";
+	return null;
+}
+
+/** The save with one species set to `exception`, or back to the filters for null. */
+export function withException(
 	current: SpeciesFilterSaveInput,
-	selected: readonly string[],
-	status: SpeciesStatus,
+	sciName: string,
+	exception: SpeciesException | null,
 ): SpeciesFilterSaveInput {
-	const custom = new Set(current.custom);
-	const excluded = new Set(current.excluded);
-	const whitelisted = new Set(current.whitelisted);
-	const membership = applySpeciesStatus(status);
-
-	for (const sciName of selected) {
-		membership.custom ? custom.add(sciName) : custom.delete(sciName);
-		membership.excluded ? excluded.add(sciName) : excluded.delete(sciName);
-		membership.whitelisted
-			? whitelisted.add(sciName)
-			: whitelisted.delete(sciName);
-	}
-
+	const without = (names: string[]) => names.filter((name) => name !== sciName);
 	return speciesFilterSaveSchema.parse({
 		...current,
-		custom: [...custom],
-		excluded: [...excluded],
-		whitelisted: [...whitelisted],
+		excluded: [
+			...without(current.excluded),
+			...(exception === "never" ? [sciName] : []),
+		],
+		whitelisted: [
+			...without(current.whitelisted),
+			...(exception === "always" ? [sciName] : []),
+		],
 	});
-}
-
-type SpeciesMembership = {
-	custom: boolean;
-	excluded: boolean;
-	whitelisted: boolean;
-};
-
-export function speciesStatusFor({
-	custom,
-	excluded,
-	whitelisted,
-}: SpeciesMembership): SpeciesStatus {
-	if (excluded) return "never";
-	if (whitelisted) return "always";
-	if (custom) return "custom";
-	return "automatic";
-}
-
-export function applySpeciesStatus(status: SpeciesStatus): SpeciesMembership {
-	if (status === "never") {
-		return { custom: false, excluded: true, whitelisted: false };
-	}
-	if (status === "always") {
-		return { custom: false, excluded: false, whitelisted: true };
-	}
-	if (status === "custom") {
-		return { custom: true, excluded: false, whitelisted: false };
-	}
-	return { custom: false, excluded: false, whitelisted: false };
 }
 
 function stableUnique(values: unknown): string[] {
@@ -266,38 +163,13 @@ function stableUnique(values: unknown): string[] {
 export function normalizeSpeciesFilterSave(
 	input: Record<string, unknown>,
 ): SpeciesFilterSaveInput {
-	const removals = Array.isArray(input.removeUnresolved)
-		? input.removeUnresolved
-				.map((entry) => {
-					if (!entry || typeof entry !== "object") return null;
-					const candidate = entry as Record<string, unknown>;
-					return {
-						list: candidate.list,
-						raw:
-							typeof candidate.raw === "string"
-								? candidate.raw.trim()
-								: candidate.raw,
-					};
-				})
-				.filter((entry) => entry !== null)
-		: [];
-	const seenRemovals = new Set<string>();
-	const uniqueRemovals = removals.filter((entry) => {
-		const key = `${String(entry.list)}\0${String(entry.raw)}`;
-		if (seenRemovals.has(key)) return false;
-		seenRemovals.add(key);
-		return true;
-	});
-
 	return speciesFilterSaveSchema.parse({
 		revision:
 			typeof input.revision === "string"
 				? input.revision.trim()
 				: input.revision,
-		custom: stableUnique(input.custom),
 		excluded: stableUnique(input.excluded),
 		whitelisted: stableUnique(input.whitelisted),
-		removeUnresolved: uniqueRemovals,
 		...(input.groups === undefined
 			? {}
 			: { groups: input.groups === null ? null : stableUnique(input.groups) }),
@@ -326,7 +198,6 @@ export const RARE_CONFIDENCE = 0.85;
 
 /** What the station does this week with a species heard at or above CONFIDENCE. */
 export type SpeciesOutcome =
-	| { kind: "not-on-list" }
 	| { kind: "never" }
 	| { kind: "always" }
 	| { kind: "group-off"; group: string }
@@ -336,11 +207,8 @@ export type SpeciesOutcome =
 	| { kind: "recorded"; group: string | null };
 
 export type SpeciesOutcomeInput = {
-	custom: boolean;
 	excluded: boolean;
 	whitelisted: boolean;
-	/** True once any species is Custom: only the include list is recorded. */
-	customMode: boolean;
 	/** The species' group key, or null. */
 	group: string | null;
 	week: SpeciesWeekPresence | null;
@@ -353,30 +221,21 @@ export type SpeciesOutcomeContext = {
 	rareSpeciesCheck: boolean;
 	rareMinimum: number;
 	/** The location check's state; "unknown" filters nothing. */
-	weekState: SpeciesFilterWeek["state"];
+	weekState: SpeciesFilterWeek;
 };
 
 /**
  * The station's checks in its order (songbook/analyzer.py `pick_detections`):
- * the include list, the exclude list, Always, the species groups, the
- * location, then the rare species check (which, like the station, needs the
- * location check on). Always is on the include list in
- * Custom mode (the save puts it there), so it passes that check too.
+ * Never, Always, the species groups, the location, then the rare species
+ * check (which, like the station, needs the location check on).
  */
 export function speciesOutcome(
 	species: SpeciesOutcomeInput,
 	context: SpeciesOutcomeContext,
 ): SpeciesOutcome {
-	const onIncludeList =
-		species.custom || (species.customMode && species.whitelisted);
-	if (species.customMode && !onIncludeList) return { kind: "not-on-list" };
 	if (species.excluded) return { kind: "never" };
 	if (species.whitelisted) return { kind: "always" };
-	if (
-		species.group !== null &&
-		context.groupsOff.has(species.group) &&
-		!onIncludeList
-	) {
+	if (species.group !== null && context.groupsOff.has(species.group)) {
 		return { kind: "group-off", group: species.group };
 	}
 	// The station works out the rare species with the location's week lists,
@@ -391,50 +250,4 @@ export function speciesOutcome(
 		}
 	}
 	return { kind: "recorded", group: species.group };
-}
-
-export const SPECIES_SHOW_FILTERS = [
-	"all",
-	"saved",
-	"not-saved",
-	"rare",
-	"exceptions",
-] as const;
-
-export type SpeciesShowFilter = (typeof SPECIES_SHOW_FILTERS)[number];
-
-const RECORDED_OUTCOMES = new Set<SpeciesOutcome["kind"]>([
-	"recorded",
-	"always",
-	"rare",
-]);
-const DROPPED_OUTCOMES = new Set<SpeciesOutcome["kind"]>([
-	"not-on-list",
-	"never",
-	"group-off",
-	"away",
-]);
-
-/**
- * Saved counts a rare species, which is kept with a clear enough call.
- * Rare is every species rare here this week, whether its group is on or not.
- */
-export function speciesMatchesShow(
-	outcome: SpeciesOutcome,
-	status: SpeciesStatus,
-	show: SpeciesShowFilter,
-	week: SpeciesWeekPresence | null = null,
-): boolean {
-	switch (show) {
-		case "all":
-			return true;
-		case "saved":
-			return RECORDED_OUTCOMES.has(outcome.kind);
-		case "not-saved":
-			return DROPPED_OUTCOMES.has(outcome.kind);
-		case "rare":
-			return week === "rare";
-		case "exceptions":
-			return status !== "automatic";
-	}
 }

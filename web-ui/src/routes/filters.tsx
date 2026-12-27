@@ -1,5 +1,5 @@
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { SpeciesFilterPage } from "~/components/species-filter/species-filter-page.tsx";
 import { pageHead } from "~/lib/link-preview.ts";
@@ -8,10 +8,6 @@ import {
 	getSpeciesFilterPage,
 	saveSpeciesFilter,
 } from "~/lib/species-filter.ts";
-import {
-	SPECIES_FILTER_DEFAULT_SEARCH,
-	speciesFilterWorkspaceSearchSchema,
-} from "~/lib/species-filter-workspace.ts";
 import { useSkeletonMinimum } from "~/lib/use-skeleton-minimum.ts";
 
 const speciesFilterQuery = queryOptions({
@@ -22,28 +18,17 @@ const speciesFilterQuery = queryOptions({
 
 export const Route = createFileRoute("/filters")({
 	head: () => pageHead("Filters"),
-	validateSearch: speciesFilterWorkspaceSearchSchema,
-	search: {
-		middlewares: [stripSearchParams(SPECIES_FILTER_DEFAULT_SEARCH)],
-	},
 	component: SpeciesFilterRoute,
 });
 
 function SpeciesFilterRoute() {
 	const page = useSkeletonMinimum(useQuery(speciesFilterQuery).data);
-	const search = Route.useSearch();
-	const navigate = Route.useNavigate();
 	const save = useServerFn(saveSpeciesFilter);
 	const queryClient = useQueryClient();
 
 	return (
 		<SpeciesFilterPage
 			initialData={page}
-			search={search}
-			onSearchChange={(nextSearch) =>
-				// A new tab is a step Back can return to; typing and paging are not.
-				navigate({ search: nextSearch, replace: nextSearch.tab === search.tab })
-			}
 			onSave={(data) => save({ data })}
 			onCommitted={() => queryClient.invalidateQueries()}
 		/>

@@ -8,13 +8,11 @@ import {
 	cachedFileRead,
 	type LocationWeeks,
 	type ModelSpecies,
-	modelSpeciesCount,
 	parseGeomodelIds,
 	parseLocationWeeks,
 	parseModelLabels,
 	week48,
 	weekSummary,
-	yearCounts,
 } from "./location-weeks.server.ts";
 
 test("weeks follow BirdNET's 48-week year, the fourth week running to the month's end", () => {
@@ -60,13 +58,12 @@ test("the model's labels CSV is read by column name, quoted fields included", ()
 	assert.throws(() => parseModelLabels("ix,scientific_name\n0,X y\n"));
 });
 
-test("the shipped labels count every species but people", async () => {
+test("the shipped labels can be read", async () => {
 	const read = cachedFileRead(parseModelLabels);
 	const rows = await read(
 		path.resolve("../station/model/BirdNET+_V3.0_Global_12K_Labels.csv"),
 	);
 	assert.ok(rows && rows.length > 10_000);
-	assert.equal(modelSpeciesCount(rows), rows.length - 1);
 });
 
 test("geomodel ids are each line's first tab-separated field", () => {
@@ -162,31 +159,7 @@ test("a week sorts each species into allowed, rare here, or not around", () => {
 		geomodelIds: GEO_IDS,
 		week: 47,
 	});
-	assert.ok(summary.week.state === "ready");
-	const { year, changes, ...counts } = summary.week;
-	assert.deepEqual(counts, {
-		state: "ready",
-		week: 47,
-		possible: 3,
-		rare: 1,
-		latitude: 42.5,
-		longitude: -71.25,
-	});
-	// Robin all year; Pine Warbler, rare here, only in week 47.
-	assert.deepEqual(
-		year.species,
-		Array.from({ length: 48 }, (_, index) => (index === 46 ? 2 : 1)),
-	);
-	assert.deepEqual(
-		year.rare,
-		Array.from({ length: 48 }, (_, index) => (index === 46 ? 1 : 0)),
-	);
-	assert.deepEqual(changes, {
-		arrived: ["Setophaga pinus"],
-		gone: [],
-		arriving: [],
-		leaving: ["Setophaga pinus"],
-	});
+	assert.equal(summary.week, "ready");
 	assert.deepEqual(Object.fromEntries(summary.presence), {
 		"Turdus migratorius": "allowed",
 		"Setophaga pinus": "rare",
@@ -215,18 +188,16 @@ test("an unknown location filters nothing; lists for another place aren't ready"
 			geomodelIds: GEO_IDS,
 			week: 47,
 		});
-	assert.deepEqual(at({ ...CONFIG, latitude: 0, longitude: 0 }).week, {
-		state: "unknown",
-	});
+	assert.equal(at({ ...CONFIG, latitude: 0, longitude: 0 }).week, "unknown");
 	for (const config of [
 		{ ...CONFIG, latitude: 42.6 },
 		{ ...CONFIG, longitude: -71 },
 		{ ...CONFIG, threshold: 0.05 },
 	]) {
-		assert.deepEqual(at(config).week, { state: "pending" });
+		assert.equal(at(config).week, "pending");
 		assert.equal(at(config).presence.size, 0);
 	}
-	assert.deepEqual(at(CONFIG, null).week, { state: "pending" });
+	assert.equal(at(CONFIG, null).week, "pending");
 });
 
 test("file reads are cached until the file changes, and a missing file is null", async () => {
@@ -256,17 +227,4 @@ test("file reads are cached until the file changes, and a missing file is null",
 	assert.equal(await read(file), null);
 	await rm(file);
 	assert.equal(await read(file), null);
-});
-
-test("the year's counts can follow other groups, sounds counting every week", () => {
-	const counts = yearCounts(
-		weeks(),
-		SPECIES,
-		(row) =>
-			row.taxonGroup === "Anthropogenic" || row.sciName === "Calypte anna",
-		GEO_IDS,
-	);
-	// The siren every week; Anna's Hummingbird isn't on any week's list.
-	assert.deepEqual(counts.species, Array(48).fill(1));
-	assert.deepEqual(counts.rare, Array(48).fill(0));
 });

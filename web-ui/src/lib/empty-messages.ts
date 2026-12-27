@@ -3,6 +3,7 @@ export const EMPTY = {
 		detections: "No detections recorded yet.",
 		species: "No species recorded yet.",
 		recordings: "No recordings yet.",
+		exceptions: "No exceptions. The filters decide for every species.",
 	},
 
 	window: {

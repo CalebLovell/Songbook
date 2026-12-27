@@ -193,6 +193,7 @@ test("the location card gives its time zone", () => {
 	const location = card(health({}), "location");
 	assert.equal(location.figure, "41.8810, −87.6270");
 	assert.deepEqual(location.details, ["Time zone America/Chicago."]);
+	assert.deepEqual(location.map, { latitude: 41.881, longitude: -87.627 });
 });
 
 test("a broken check carries its own problem and fix", () => {

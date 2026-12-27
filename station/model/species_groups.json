@@ -3,7 +3,7 @@
   {
    "key": "birds",
    "label": "Birds",
-   "description": "Songbirds, owls, woodpeckers, ducks, etc.",
+   "description": "Songbirds, owls, woodpeckers, etc.",
    "recommended": false,
    "default": true,
    "species": [
@@ -9800,7 +9800,7 @@
   {
    "key": "wild_mammals",
    "label": "Wild mammals",
-   "description": "Squirrels, coyotes, chipmunks, foxes, deer, etc.",
+   "description": "Squirrels, coyotes, chipmunks, etc.",
    "recommended": false,
    "default": true,
    "species": [
@@ -10219,7 +10219,7 @@
   {
    "key": "domestic",
    "label": "Domestic mammals",
-   "description": "Dogs, cats, cattle, horses, goats, etc.",
+   "description": "Dogs, cats, cattle, etc.",
    "recommended": false,
    "default": false,
    "species": [
@@ -10236,7 +10236,7 @@
   {
    "key": "human_nature",
    "label": "Humans and nature",
-   "description": "Sirens, engines, trains, gunshots, music, fire, etc.",
+   "description": "Sirens, engines, trains, etc.",
    "recommended": false,
    "unit": "sounds",
    "default": false,
@@ -10262,7 +10262,7 @@
   {
    "key": "insects",
    "label": "Insects",
-   "description": "Crickets, katydids, cicadas, bees, etc.",
+   "description": "Crickets, katydids, cicadas, etc.",
    "recommended": false,
    "default": false,
    "species": [
@@ -11074,7 +11074,7 @@
   {
    "key": "frogs_toads",
    "label": "Frogs and toads",
-   "description": "Spring peepers, bullfrogs, tree frogs, American toads, etc.",
+   "description": "Spring peepers, bullfrogs, tree frogs, etc.",
    "recommended": false,
    "default": false,
    "species": [
@@ -11732,7 +11732,7 @@
   {
    "key": "reptiles",
    "label": "Reptiles",
-   "description": "Rattlesnakes, geckos, alligators, tortoises, etc.",
+   "description": "Rattlesnakes, geckos, alligators, etc.",
    "recommended": false,
    "default": false,
    "species": [
@@ -11756,7 +11756,7 @@
   {
    "key": "fish",
    "label": "Fish",
-   "description": "Catfish, carp, eels, snappers, groupers, etc.",
+   "description": "Catfish, carp, eels, etc.",
    "recommended": false,
    "default": false,
    "species": [

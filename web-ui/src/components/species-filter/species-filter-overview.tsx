@@ -1,8 +1,9 @@
-import { Download, type LucideIcon, RotateCcw, Upload } from "lucide-react";
-import { useId, useRef } from "react";
+import { RotateCcw } from "lucide-react";
+import { useId } from "react";
 
+import { CardHeader } from "~/components/card-header.tsx";
+import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
-import { JOINED_CONTROL_CLASS } from "~/components/ui/joined-control.ts";
 import { ShellSized } from "~/components/ui/shell.tsx";
 import { cn } from "~/lib/utils.ts";
 import {
@@ -18,23 +19,54 @@ export const CHECK_TITLES: Record<SpeciesCheck, string> = {
 	rare: "Rare species",
 };
 
-// Fixed text, so it stands from the first frame. Numbers that depend on the
-// station belong in the cards below.
+// One short line, so it fits beside the switch on a phone too.
 const CHECK_DESCRIPTIONS: Record<SpeciesCheck, string> = {
-	location:
-		"Only species found near the station at this time of year are saved. Off lets everything through, with many false alarms from birds on other continents.",
-	rare: "A species that's rare here this week needs a clearer call to be saved. Works only while Location is on.",
+	location: "Saves only species found nearby.",
+	rare: "Rare species need a clearer call.",
 };
+const RARE_NEEDS_LOCATION = "Works only while Location is on.";
 
-/** Location or the rare species check: one switch row in its own card. */
-export function CheckCard({
-	check,
+const CHECKS: readonly SpeciesCheck[] = ["location", "rare"];
+
+/** Location and the rare species check, a card each, side by side where there's room. */
+export function CheckCards({
 	on,
 	onCheck,
 }: {
-	check: SpeciesCheck;
 	/** null while loading. */
+	on: Record<SpeciesCheck, boolean> | null;
+	onCheck: (check: SpeciesCheck, on: boolean) => void;
+}) {
+	return (
+		<div className="@container shrink-0">
+			<div className="grid @2xl:grid-cols-2 grid-cols-1 gap-page">
+				{CHECKS.map((check) => (
+					<CheckCard
+						key={check}
+						check={check}
+						on={on ? on[check] : null}
+						description={
+							check === "rare" && on?.location === false
+								? RARE_NEEDS_LOCATION
+								: CHECK_DESCRIPTIONS[check]
+						}
+						onCheck={onCheck}
+					/>
+				))}
+			</div>
+		</div>
+	);
+}
+
+function CheckCard({
+	check,
+	on,
+	description,
+	onCheck,
+}: {
+	check: SpeciesCheck;
 	on: boolean | null;
+	description: string;
 	onCheck: (check: SpeciesCheck, on: boolean) => void;
 }) {
 	const labelId = useId();
@@ -42,16 +74,19 @@ export function CheckCard({
 		<Card
 			as="section"
 			aria-busy={on === null}
-			aria-label={CHECK_TITLES[check]}
-			className="shrink-0 p-0"
+			aria-labelledby={labelId}
+			data-check={check}
+			className="min-w-0 p-0"
 		>
-			<div className={SWITCH_ROW_CLASS} data-check={check}>
-				<div className="min-w-0 flex-1">
-					<div id={labelId} className="font-semibold">
-						{CHECK_TITLES[check]}
-					</div>
-					<p className={STEP_DESCRIPTION_CLASS}>{CHECK_DESCRIPTIONS[check]}</p>
-				</div>
+			<CardHeader
+				title={CHECK_TITLES[check]}
+				titleId={labelId}
+				className="mx-0 mt-0"
+			/>
+			<div className={SWITCH_ROW_CLASS}>
+				<p className={cn(STEP_DESCRIPTION_CLASS, "min-w-0 flex-1")}>
+					{description}
+				</p>
 				{on === null ? (
 					<ShellSized className="rounded-md">
 						<OnOffSwitch on />
@@ -68,81 +103,25 @@ export function CheckCard({
 	);
 }
 
-/** Import, Export and Reset as one joined control. */
-export function ListTools({
-	onImport,
-	onExport,
+/** All filters and exceptions back to their defaults. */
+export function ResetFiltersButton({
 	onReset,
 	loading = false,
-	lists,
 }: {
-	/** Import and Export too, on the Exceptions tab. */
-	lists: boolean;
-	onImport: (text: string) => void;
-	onExport: () => void;
 	onReset: () => void;
 	loading?: boolean;
 }) {
-	const inputRef = useRef<HTMLInputElement>(null);
 	return (
-		<div inert={loading} className={cn(JOINED_CONTROL_CLASS, LIST_TOOLS_CLASS)}>
-			<input
-				ref={inputRef}
-				className="sr-only"
-				aria-label="Import lists file"
-				tabIndex={-1}
-				type="file"
-				accept=".txt,.json,text/plain,application/json"
-				onChange={async (event) => {
-					const file = event.target.files?.[0];
-					if (file) onImport(await file.text());
-					event.target.value = "";
-				}}
-			/>
-			{lists ? (
-				<>
-					<ListTool
-						icon={Upload}
-						label="Import"
-						onClick={() => inputRef.current?.click()}
-					/>
-					<ListTool icon={Download} label="Export" onClick={onExport} />
-				</>
-			) : null}
-			<ListTool
-				icon={RotateCcw}
-				label="Reset all filters"
-				ariaLabel="Reset all filters"
-				onClick={onReset}
-			/>
-		</div>
-	);
-}
-
-const LIST_TOOLS_CLASS = "h-8.5 pointer-coarse:h-9 shrink-0 text-sm";
-const LIST_TOOL_CLASS =
-	"flex flex-auto items-center justify-center gap-2 whitespace-nowrap px-3 @max-[21rem]:gap-1 @max-[21rem]:px-1.5 font-medium hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent [&+&]:border-input [&+&]:border-l";
-
-function ListTool({
-	icon: Icon,
-	label,
-	ariaLabel,
-	onClick,
-}: {
-	icon: LucideIcon;
-	label: string;
-	ariaLabel?: string;
-	onClick: () => void;
-}) {
-	return (
-		<button
+		<Button
 			type="button"
-			aria-label={ariaLabel ?? `${label} lists`}
-			className={LIST_TOOL_CLASS}
-			onClick={onClick}
+			variant="outline"
+			size="lg"
+			icon={RotateCcw}
+			inert={loading}
+			className="px-3 max-md:flex-1"
+			onClick={onReset}
 		>
-			<Icon className="size-4 shrink-0" aria-hidden="true" />
-			{label}
-		</button>
+			Reset all filters
+		</Button>
 	);
 }

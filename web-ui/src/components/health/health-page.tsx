@@ -43,6 +43,7 @@ import {
 	type StationEditing,
 	StationNameDialog,
 } from "./station-dialogs.tsx";
+import { STATION_MAP_CLASS, StationMap } from "./station-map.tsx";
 
 export type PowerAction = "reboot" | "poweroff";
 
@@ -210,6 +211,7 @@ function HealthCard({
 					<BackupSize />
 				) : null}
 			</div>
+			{card.map ? <StationMap place={card.map} /> : null}
 			{card.automaticUpdates ? (
 				<AutomaticUpdatesChoice setting={handlers.automaticUpdates} />
 			) : null}
@@ -598,10 +600,15 @@ type SkeletonButton = { label: string; icon: LucideIcon };
 const SKELETON_CARDS: {
 	title: string;
 	meter?: boolean;
+	map?: boolean;
 	buttons: SkeletonButton[];
 }[] = [
 	{ title: "Name", buttons: [{ label: "Change name", icon: PenLine }] },
-	{ title: "Location", buttons: [{ label: "Change location", icon: MapPin }] },
+	{
+		title: "Location",
+		map: true,
+		buttons: [{ label: "Change location", icon: MapPin }],
+	},
 	{ title: "Audio input", buttons: [] },
 	{
 		title: "Power supply",
@@ -634,7 +641,7 @@ const SKELETON_CARDS: {
 function HealthCardsSkeleton() {
 	return (
 		<>
-			{SKELETON_CARDS.map(({ title, meter, buttons }) => (
+			{SKELETON_CARDS.map(({ title, meter, map, buttons }) => (
 				<Card
 					key={title}
 					as="section"
@@ -650,6 +657,7 @@ function HealthCardsSkeleton() {
 							barClassName="w-4/5"
 						/>
 					</div>
+					{map ? <ShellBar className={STATION_MAP_CLASS} /> : null}
 					{buttons.length ? (
 						<div className="mt-auto flex flex-wrap gap-page">
 							{buttons.map(({ label, icon }) => (

@@ -201,7 +201,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   passive, general voice, never what to do there or how it came about ("The station has no
   name", not "Give the station a name"). Buttons carry the next step. Anything that needs
   explaining (what a status means, why a list exists) goes in an `InfoTip`, written as
-  plainly as possible, one per subject (a page's toolbar holds at most one). Page
+  plainly as possible, one per subject (a page's toolbar holds at most one, as a white button
+  the height of the controls beside it: `size="control"`). Page
   headers never carry an info icon. Outside a card header, an icon sits flush with the
   content's right edge, never in the gutter.
 - **Error and status copy**: short, generic and clear ("Something went
@@ -258,8 +259,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   shape), else a typical sample. The strut itself never shows. Better still, keep
   a line fixed and put its numbers elsewhere: the Filters checks describe
   themselves in fixed text, and only their switch waits.
-  The Filters cards under them wait as one plain rectangle each, not a sketch of
-  what is coming (that was tried and looked busy).
+  A card whose content depends on the data waits as one plain rectangle, not a sketch of
+  what is coming (that was tried on Filters and looked busy).
   Shells show from the first frame and content replaces them in place, fading
   in over 150ms (see Motion). The collage is the one exception: its picture area draws no shell
   (the birds' pop-in is its loading cue), stays empty until every painting is
@@ -346,7 +347,20 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   species row is one link to the bird, from the card's edge up to the hours
   (the name's link stretches over the row); flag pills and hour cells sit above
   it, so only the hours stay out of the link.
-- **Tables** (Detections, Filters): one grid with the header, body and
+- **Filters**: one page, no tabs: Groups, then Location and Rare species (a card each, side by
+  side where there's room), then Exceptions, each under a card header. Rows are tight and
+  equally tall, with descriptions kept to one line; a group's names only the three things its
+  pictures show, in their order, then "etc.". On phones a group's words stand over its pictures
+  and switch. The page only sets things: no charts, maps or species lists. A group says Keep or
+  Ignore, since it is what gets through; Location and Rare species are the filters, so they say
+  On or Off. Reset and the info button sit in the header card, on their own line on phones.
+- **Exceptions** (Filters): only the species set to Always or Never, by name, never a table of
+  every species. The header holds the count and "Add a species", which opens a search over all
+  of them; with none set, one line says the filters decide. Rows are painting, name, choice and
+  remove, all the same height (long names are cut off, never wrapped), in two columns where there's room, so
+  thirty stay readable. A choice saves at once, with no confirmation, since it is as easily set
+  back. Every backup holds the exceptions, so nothing offers them on their own.
+- **Tables** (Detections): one grid with the header, body and
   rows as subgrids, so only the rows scroll and the columns still align. Header,
   rows and footer stand the same height. Width follows the card: under 36rem the
   headings give way to one sort menu beside the search box (as on All Birds), and
@@ -653,7 +667,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   `PURGE_THRESHOLD`, `PURGE_KEEP_PER_SPECIES` and `MAX_FILES_SPECIES` live only in the config
   file; no save, reset or restore touches them. Storage shows only on Station.
   Detection has no species-frequency threshold either: `SF_THRESH` stays at 0.03 in
-  the config file, and the Filters page's Always detect is the per-species exception.
+  the config file, and the Filters page's Always is the per-species exception.
   A config value outside a card's range shows as that field's default instead of failing
   the page; the file keeps it until the card is saved.
 - **Station** (`/station`; code and checks still say health) shows no birds and no detection counts, except the Paintings card's count of
@@ -669,7 +683,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   place and asks to Check location, and only saving the Location dialog confirms it; renaming
   the station doesn't. A missing `LOCATION_SOURCE` counts as confirmed. A confirmed location
   whose time zone is more than 3.5 hours from its longitude's solar time warns only on the
-  Location card.
+  Location card. That card draws the station on a map, so a wrong place shows at a glance.
   A station still on the default name only warns on its Name card, never puts the station in
   setup, so a station that keeps it still shows real problems in red. A reading
   this computer can't give says "Not known" in muted text. Power supply and Updates only
@@ -678,7 +692,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   or Set name and location, each in a small dialog; Restart the Pi and Shut down on Power
   supply; Install (confirmed), Check for updates and the Install automatically On/Off, which saves on click; Download a backup, whose dialog
   offers everything or without clips, and Restore a backup, whose dialog uploads, shows what's
-  in the file, then asks before replacing anything, and holds the safety copy's Undo and Delete. A failing Audio input offers only Check again, which
+  in the file, then asks before replacing anything, and holds the safety copy's Undo and Delete. Each warning
+  takes the place of the dialog's content, with Back: no dialog ever opens over another. A failing Audio input offers only Check again, which
   re-reads the station and toasts whether audio now works, since its fixes happen at the Pi.
   A full disk offers no action: its fix is freeing space or a bigger SD card via backup and
   restore. Station has no reset: name and location have no default, and Detection is a

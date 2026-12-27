@@ -10,7 +10,6 @@ const PAGES = [
 	"/review",
 	"/settings",
 	"/filters",
-	"/filters?tab=exceptions&show=all",
 	"/no-such-page",
 ];
 
@@ -240,13 +239,19 @@ test.describe("tables", () => {
 test.describe("focus visibility", () => {
 	test.use({ viewport: { width: 390, height: 844 } });
 
-	test("narrow sort menu and list tools show the ring", async ({ page }) => {
-		await settle(page, "/filters?tab=exceptions&show=all");
-		await page.keyboard.press("Tab");
-		for (const control of [
-			page.getByRole("combobox", { name: "Sort species by" }),
-			page.getByRole("button", { name: "Import lists", exact: true }),
-		]) {
+	test("narrow sort menu and Add a species show the ring", async ({ page }) => {
+		for (const [path, control] of [
+			[
+				"/detections",
+				page.getByRole("combobox", { name: "Sort detections by" }),
+			],
+			[
+				"/filters",
+				page.getByRole("button", { name: "Add a species" }),
+			],
+		] as const) {
+			await settle(page, path);
+			await page.keyboard.press("Tab");
 			await control.focus();
 			await expect(control).toHaveCSS("outline-style", "solid");
 		}

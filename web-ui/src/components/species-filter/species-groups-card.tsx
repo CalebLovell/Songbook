@@ -1,5 +1,6 @@
 import { useId } from "react";
 
+import { CardHeader } from "~/components/card-header.tsx";
 import { SpeciesImage } from "~/components/species-image.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { Count } from "~/components/ui/count.tsx";
@@ -10,24 +11,29 @@ import { groupIcon } from "~/lib/species-icons.ts";
 import { cn } from "~/lib/utils.ts";
 import { OnOffSwitch, SWITCH_ROW_CLASS } from "./species-filter-steps.tsx";
 
-const COLUMNS_CLASS = "grid grid-cols-1 @5xl:grid-cols-2";
-const SECOND_COLUMN_CLASS = "min-w-0 @max-5xl:border-t @5xl:border-l";
-const ROW_CLASS = cn(SWITCH_ROW_CLASS, "flex-wrap @md:flex-nowrap");
-const LABEL_LINE_CLASS = "flex min-w-0 items-center gap-page font-semibold";
-const DESCRIPTION_CLASS = "m-0 line-clamp-2 text-muted-foreground text-sm";
+// Two columns only where the longest description fits its half on one line.
+const COLUMNS_CLASS = "grid grid-cols-1 @[69rem]:grid-cols-2";
+const SECOND_COLUMN_CLASS = "min-w-0 @max-[69rem]:border-t @[69rem]:border-l";
+// On a phone the words take a line of their own, over the pictures and the switch.
+const ROW_CLASS = cn(
+	SWITCH_ROW_CLASS,
+	"flex-wrap justify-between gap-y-1 @2xl:flex-nowrap @2xl:gap-x-3",
+);
+const WORDS_CLASS = "min-w-0 basis-full @2xl:flex-1 @2xl:basis-0";
+const LABEL_LINE_CLASS = "flex min-w-0 items-baseline gap-2";
+const DESCRIPTION_CLASS = "m-0 truncate text-muted-foreground text-sm";
 const COUNTS_CLASS =
 	"hidden @xl:inline shrink-0 whitespace-nowrap text-muted-foreground text-sm";
 const SKELETON_ROWS = 8;
-// Each animal whole and in its own slot. On a phone the pictures take the line
-// under the words; wider, a fixed strip before them, so the names line up
-// whether a group has three pictures or only its icon.
+// Each animal whole and in its own slot. Beside the words the strip has a fixed
+// width, so the names line up whether a group has three pictures or only its icon.
 // On the dark theme a fine light edge keeps black animals off the black card.
 const PICTURES_CLASS =
-	"order-last flex w-full items-center gap-page @md:order-none @md:w-auto @md:gap-2";
+	"order-1 flex min-w-0 flex-1 items-center gap-2 @2xl:order-none @2xl:flex-none @2xl:gap-1";
 const PICTURE_CLASS =
-	"flex size-16 shrink-0 items-center justify-center @md:size-12 dark:[filter:drop-shadow(0_0_0.5px_white)_brightness(1.2)]";
+	"flex h-11 w-11 min-w-0 @2xl:size-10 items-center justify-center dark:[filter:drop-shadow(0_0_0.5px_white)_brightness(1.2)]";
 const ICON_CLASS =
-	"flex shrink-0 items-center text-muted-foreground @md:h-12 @md:w-40";
+	"flex h-11 shrink-0 items-center text-muted-foreground @2xl:h-10 @2xl:w-32";
 
 const LABEL_WIDTHS = ["w-36", "w-28", "w-32", "w-20", "w-36", "w-44"];
 const DESCRIPTION_WIDTHS = [
@@ -46,7 +52,7 @@ function halves<T>(items: readonly T[]): [T[], T[]] {
 }
 
 /**
- * One On/Off switch per group, in file order down the left column
+ * One Keep/Ignore switch per group, in file order down the left column
  * and then the right. `groups` null while loading.
  */
 export function SpeciesGroupsCard({
@@ -67,6 +73,7 @@ export function SpeciesGroupsCard({
 			aria-label="Species groups"
 			className="@container shrink-0 p-0"
 		>
+			<CardHeader title="Groups" className="mx-0 mt-0" />
 			<div className={COLUMNS_CLASS}>
 				{groups === null
 					? halves(
@@ -162,24 +169,27 @@ function GroupRow({
 	return (
 		<li className={ROW_CLASS} data-group={group.key}>
 			<GroupPictures groupKey={group.key} pictures={pictures} />
-			<div className="min-w-0 flex-1">
+			<div className={WORDS_CLASS}>
 				<div className={LABEL_LINE_CLASS}>
-					<span id={labelId} className="truncate">
+					<span id={labelId} className="truncate font-semibold">
 						{group.label}
+					</span>
+					<span className={COUNTS_CLASS}>
+						<Count>{group.species.toLocaleString()}</Count> {countUnit(group)}
 					</span>
 				</div>
 				<p className={DESCRIPTION_CLASS} title={group.description}>
 					{group.description}
 				</p>
 			</div>
-			<span className={COUNTS_CLASS}>
-				<Count>{group.species.toLocaleString()}</Count> {countUnit(group)}
-			</span>
-			<OnOffSwitch
-				labelId={labelId}
-				on={group.enabled}
-				onChange={(on) => onToggle(group, on)}
-			/>
+			<div className="@2xl:order-none order-2 shrink-0">
+				<OnOffSwitch
+					kind="group"
+					labelId={labelId}
+					on={group.enabled}
+					onChange={(on) => onToggle(group, on)}
+				/>
+			</div>
 		</li>
 	);
 }
@@ -195,7 +205,7 @@ function SkeletonRow({ index }: { index: number }) {
 					</ShellSized>
 				))}
 			</div>
-			<div className="min-w-0 flex-1">
+			<div className={WORDS_CLASS}>
 				<ShellText
 					className="font-semibold"
 					barClassName={LABEL_WIDTHS[index % LABEL_WIDTHS.length]}
@@ -205,10 +215,11 @@ function SkeletonRow({ index }: { index: number }) {
 					barClassName={DESCRIPTION_WIDTHS[index % DESCRIPTION_WIDTHS.length]}
 				/>
 			</div>
-			<ShellText className={cn(COUNTS_CLASS, "w-20")} barClassName="w-full" />
-			<ShellSized className="rounded-md">
-				<OnOffSwitch on />
-			</ShellSized>
+			<div className="@2xl:order-none order-2 shrink-0">
+				<ShellSized className="rounded-md">
+					<OnOffSwitch kind="group" on />
+				</ShellSized>
+			</div>
 		</li>
 	);
 }

@@ -3,62 +3,45 @@ import { test } from "node:test";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
-
 import {
-	CheckCard,
-	ListTools,
-} from "~/components/species-filter/species-filter-overview.tsx";
-import {
-	dialogContent,
-	SpeciesFilterPage,
-} from "~/components/species-filter/species-filter-page.tsx";
-import {
-	type SpeciesFilterPageData,
-	speciesFilterResetInput,
+	ExceptionsCard,
+	type ExceptionViewRow,
+	outcomeText,
+} from "~/components/species-filter/species-exceptions.tsx";
+import { CheckCards } from "~/components/species-filter/species-filter-overview.tsx";
+import { SpeciesFilterPage } from "~/components/species-filter/species-filter-page.tsx";
+import type {
+	SpeciesFilterPageData,
+	SpeciesOutcome,
 } from "~/lib/species-filter-data.ts";
-import { speciesFilterWorkspaceSearchSchema } from "~/lib/species-filter-workspace.ts";
 import { TestRouter } from "~/lib/test-router.tsx";
-import { SAMPLE_WEEK } from "~/lib/test-species-week.ts";
 
-function check(check: "location" | "rare", on: boolean | null) {
-	return renderToStaticMarkup(
-		<CheckCard check={check} on={on} onCheck={() => {}} />,
-	);
+function checks(on: Record<"location" | "rare", boolean> | null) {
+	return renderToStaticMarkup(<CheckCards on={on} onCheck={() => {}} />);
 }
 
-test("Location and Rare species each get a card with one switch row", () => {
-	const location = check("location", true);
-	const rare = check("rare", false);
+test("Location and Rare species each have a card with its own switch", () => {
+	const html = checks({ location: true, rare: false });
+	const rareAt = html.indexOf('data-check="rare"');
+	const [location, rare] = [html.slice(0, rareAt), html.slice(rareAt)];
 	assert.match(location, /data-check="location"/);
 	assert.match(location, /aria-checked="true"[^>]*>On</);
 	assert.match(rare, /aria-checked="true"[^>]*>Off</);
-	assert.match(rare, /only while Location is on/);
-});
-
-test("the list tools are Import, Export and Reset all filters", () => {
-	const html = renderToStaticMarkup(
-		<ListTools
-			lists
-			onImport={() => {}}
-			onExport={() => {}}
-			onReset={() => {}}
-		/>,
+	assert.doesNotMatch(rare, /only while Location is on/);
+	assert.match(
+		checks({ location: false, rare: true }),
+		/Works only while Location is on/,
 	);
-	for (const label of ["Import lists", "Export lists", "Reset all filters"]) {
-		assert.match(html, new RegExp(`aria-label="${label}"`));
-	}
 });
 
-test("a loading check card shows its text and holds only its switch in a shell", () => {
-	const text = (html: string) => html.match(/<p[^>]*>.*?<\/p>/)?.[0];
-	for (const name of ["location", "rare"] as const) {
-		const html = check(name, null);
-		assert.match(html, /aria-busy="true"/);
-		assert.equal(html.match(/role="radiogroup"/g)?.length, 1);
-		assert.equal(html.match(/animate-pulse/g)?.length, 1);
-		assert.ok(text(html));
-		assert.equal(text(html), text(check(name, true)));
-	}
+test("the loading checks show their text and hold only the switches in shells", () => {
+	const texts = (html: string) => html.match(/<p[^>]*>.*?<\/p>/g);
+	const html = checks(null);
+	assert.match(html, /aria-busy="true"/);
+	assert.equal(html.match(/role="radiogroup"/g)?.length, 2);
+	assert.equal(html.match(/animate-pulse/g)?.length, 2);
+	assert.equal(texts(html)?.length, 2);
+	assert.deepEqual(texts(html), texts(checks({ location: true, rare: true })));
 });
 
 const PAGE: SpeciesFilterPageData = {
@@ -67,7 +50,6 @@ const PAGE: SpeciesFilterPageData = {
 		{
 			sciName: "Spiza americana",
 			comName: "Dickcissel",
-			custom: false,
 			excluded: true,
 			whitelisted: false,
 			history: {
@@ -82,7 +64,6 @@ const PAGE: SpeciesFilterPageData = {
 		{
 			sciName: "Setophaga pinus",
 			comName: "Pine Warbler",
-			custom: false,
 			excluded: false,
 			whitelisted: false,
 			history: {
@@ -97,7 +78,6 @@ const PAGE: SpeciesFilterPageData = {
 		{
 			sciName: "Canis familiaris",
 			comName: "Dog",
-			custom: false,
 			excluded: false,
 			whitelisted: false,
 			history: {
@@ -110,9 +90,6 @@ const PAGE: SpeciesFilterPageData = {
 			week: "allowed",
 		},
 	],
-	unresolved: { custom: [], excluded: [], whitelisted: [] },
-	customMode: false,
-	listFiles: { custom: false, excluded: true, whitelisted: false },
 	groups: [
 		{
 			key: "birds",
@@ -137,99 +114,78 @@ const PAGE: SpeciesFilterPageData = {
 	],
 	locationFilter: true,
 	rareSpeciesCheck: true,
-	minimum: 0.7,
 	rareMinimum: 0.85,
-	modelSpecies: 3,
-	week: { ...SAMPLE_WEEK, week: 48, possible: 3, rare: 1 },
+	week: "ready",
 };
 
-function page(url: string, data: SpeciesFilterPageData | null = PAGE) {
-	const search = speciesFilterWorkspaceSearchSchema.parse(
-		Object.fromEntries(new URLSearchParams(url)),
-	);
+function page(data: SpeciesFilterPageData | null = PAGE) {
 	return renderToStaticMarkup(
 		<QueryClientProvider client={new QueryClient()}>
 			<TestRouter>
-				<SpeciesFilterPage
-					initialData={data ?? undefined}
-					search={search}
-					onSearchChange={() => {}}
-				/>
+				<SpeciesFilterPage initialData={data ?? undefined} />
 			</TestRouter>
 		</QueryClientProvider>,
 	);
 }
 
-test("the page opens on the Groups tab, with the four tabs in check order", () => {
-	const html = page("");
-	assert.match(html, /aria-checked="true"[^>]*aria-label="Groups"/);
-	const tabs = ["Groups", "Location", "Rare", "Exceptions"].map((label) =>
-		html.indexOf(`aria-label="${label}"`),
-	);
-	assert.ok(tabs.every((index) => index > 0));
+test("one page holds the groups, the checks and the exceptions, in check order", () => {
+	const html = page();
+	const parts = [
+		'data-group="birds"',
+		'data-check="location"',
+		'data-check="rare"',
+		">Exceptions<",
+	].map((part) => html.indexOf(part));
+	assert.ok(parts.every((index) => index > 0));
 	assert.deepEqual(
-		[...tabs].sort((a, b) => a - b),
-		tabs,
+		[...parts].sort((a, b) => a - b),
+		parts,
 	);
-	assert.match(html, /data-group="birds"/);
-	assert.doesNotMatch(html, /Search…/);
-	assert.match(html, /aria-label="Reset all filters"/);
-	assert.doesNotMatch(html, /aria-label="Import lists"/);
-	assert.doesNotMatch(html, /Installed species/);
+	assert.match(html, /Reset all filters/);
+	assert.match(html, />Add a species</);
 });
 
-test("each check has its own tab", () => {
-	assert.match(page("tab=rare"), /data-check="rare"/);
-	const groups = page("tab=groups");
-	assert.match(groups, /data-group="birds"/);
-	assert.doesNotMatch(groups, /data-check=/);
+test("only the species with an exception are listed", () => {
+	const whole = page();
+	// The groups above draw animals of their own.
+	const html = whole.slice(whole.indexOf(">Exceptions<"));
+	assert.match(html, /Dickcissel/);
+	assert.match(html, /aria-checked="true"[^>]*>Never</);
+	assert.match(html, /aria-label="Remove the exception for Dickcissel"/);
+	assert.doesNotMatch(html, /Pine Warbler|>Dog</);
 });
 
-test("the Exceptions tab shows search, sort, Show and the table with its legend", () => {
-	const html = page("tab=exceptions&show=all");
-	assert.match(html, /aria-checked="true"[^>]*aria-label="Exceptions"/);
-	assert.match(html, /aria-label="Reset all filters"/);
-	assert.match(html, /Search…/);
-	assert.match(html, /aria-label="Show species"/);
-	assert.doesNotMatch(html, /This week:/);
-	assert.match(html, /aria-label="Installed species"/);
-	assert.match(html, />Never</);
-	assert.match(html, />Rare here · needs 85%</);
-	assert.match(html, />Off · Domestic mammals</);
+test("without exceptions the card says the filters decide", () => {
+	const none: ExceptionViewRow[] = PAGE.rows.map((row) => ({
+		...row,
+		excluded: false,
+		outcome: { kind: "recorded", group: row.group },
+	}));
+	const html = renderToStaticMarkup(
+		<ExceptionsCard rows={none} onAdd={() => {}} onSet={() => {}} />,
+	);
+	assert.match(html, />Add a species</);
+	assert.match(html, /No exceptions\. The filters decide/);
+	assert.doesNotMatch(html, /<ul|<li/);
 });
 
-test("Show narrows the table to that outcome", () => {
-	const recorded = page("tab=exceptions");
-	assert.match(recorded, /Pine Warbler/);
-	assert.doesNotMatch(recorded, /Dickcissel/);
-	assert.doesNotMatch(recorded, />Dog</);
-	const dropped = page("tab=exceptions&show=not-saved");
-	assert.match(dropped, /Dickcissel/);
-	assert.match(dropped, />Dog</);
-	assert.doesNotMatch(dropped, /Pine Warbler/);
-	const overrides = page("tab=exceptions&show=exceptions");
-	assert.match(overrides, /Dickcissel/);
-	assert.doesNotMatch(overrides, /Pine Warbler/);
+test("a species' status names what happens to it and why", () => {
+	const text = (outcome: SpeciesOutcome) =>
+		outcomeText(outcome, (key) => (key === "fish" ? "Fish" : null));
+	assert.equal(text({ kind: "always" }), "Always saved");
+	assert.equal(text({ kind: "never" }), "Never saved");
+	assert.equal(text({ kind: "recorded", group: "fish" }), "Saved this week");
+	assert.equal(
+		text({ kind: "group-off", group: "fish" }),
+		"Not saved, Fish ignored",
+	);
+	assert.equal(text({ kind: "away" }), "Not saved, not found here this week");
+	assert.equal(
+		text({ kind: "rare", minimum: 0.85 }),
+		"Rare here this week, saved from 85%",
+	);
 });
 
-test("the loading page keeps the tabs and the tab's card", () => {
-	const html = page("tab=location", null);
-	assert.match(html, /aria-label="Exceptions"/);
-	// The Location tab: its switch card plus the map, week and chart shells.
-	assert.equal(html.match(/<section aria-busy="true"/g)?.length, 4);
-});
-
-test("Only these warns that every other species stops being saved", () => {
-	const dialog = (onlyThese: boolean, count: number) =>
-		dialogContent({
-			kind: "status",
-			input: speciesFilterResetInput("r1"),
-			label: onlyThese ? "Only these" : "Always detect",
-			count,
-			onlyThese,
-		});
-	assert.equal(dialog(true, 1).title, "Save only this species?");
-	assert.equal(dialog(true, 3).title, "Save only these 3 species?");
-	assert.match(dialog(true, 1).description, /stops saving every other species/);
-	assert.doesNotMatch(dialog(false, 1).description, /stops saving/);
+test("the loading page keeps its four cards", () => {
+	assert.equal(page(null).match(/<section aria-busy="true"/g)?.length, 4);
 });

@@ -213,7 +213,7 @@ export function weekSummary({
 }): WeekSummary {
 	const presence = new Map<string, SpeciesWeekPresence>();
 	if (config.latitude === 0 && config.longitude === 0) {
-		return { week: { state: "unknown" }, presence };
+		return { week: "unknown", presence };
 	}
 	if (
 		!weeks ||
@@ -225,12 +225,10 @@ export function weekSummary({
 		week < 1 ||
 		week > WEEKS
 	) {
-		return { week: { state: "pending" }, presence };
+		return { week: "pending", presence };
 	}
 	const allowedIds = weeks.weeks[week - 1] ?? new Set<string>();
 	const likelyIds = weeks.likely[week - 1] ?? new Set<string>();
-	let possible = 0;
-	let rare = 0;
 	for (const row of species) {
 		if (row.sciName === PEOPLE || presence.has(row.sciName)) continue;
 		const scored = geomodelIds.has(row.birdnetId);
@@ -241,107 +239,13 @@ export function weekSummary({
 			presence.set(row.sciName, "away");
 			continue;
 		}
-		possible += 1;
-		if (scored && !likelyIds.has(row.birdnetId)) {
-			rare += 1;
-			presence.set(row.sciName, "rare");
-		} else presence.set(row.sciName, "allowed");
+		const rare = scored && !likelyIds.has(row.birdnetId);
+		presence.set(row.sciName, rare ? "rare" : "allowed");
 	}
 	return {
-		week: {
-			state: "ready",
-			week,
-			possible,
-			rare,
-			latitude: weeks.lat,
-			longitude: weeks.lon,
-			year: yearCounts(weeks, species),
-			changes: weekChanges(weeks, species, week),
-		},
+		week: "ready",
 		presence,
 	};
-}
-
-const BIRDS = "Aves";
-
-/** Birds possible here, and of those rare here, for each of the 48 weeks. */
-/**
- * Species possible here and, of those, rare here, for each of the 48 weeks.
- * `include` picks which species count: birds unless told otherwise. A species
- * the location model doesn't score (a sound) is possible every week.
- */
-export function yearCounts(
-	weeks: LocationWeeks,
-	species: readonly ModelSpecies[],
-	include: (row: ModelSpecies) => boolean = (row) => row.taxonGroup === BIRDS,
-	geomodelIds: ReadonlySet<string> | null = null,
-): { species: number[]; rare: number[] } {
-	const counted = species.filter(
-		(row) => row.sciName !== PEOPLE && include(row),
-	);
-	const all: number[] = [];
-	const rare: number[] = [];
-	for (let index = 0; index < WEEKS; index += 1) {
-		const allowed = weeks.weeks[index] ?? new Set<string>();
-		const likely = weeks.likely[index] ?? new Set<string>();
-		let count = 0;
-		let unusual = 0;
-		for (const row of counted) {
-			const scored = geomodelIds ? geomodelIds.has(row.birdnetId) : true;
-			if (!scored) {
-				if (NON_ANIMAL_GROUPS.has(row.taxonGroup)) count += 1;
-				continue;
-			}
-			if (!allowed.has(row.birdnetId)) continue;
-			count += 1;
-			if (!likely.has(row.birdnetId)) unusual += 1;
-		}
-		all.push(count);
-		rare.push(unusual);
-	}
-	return { species: all, rare };
-}
-
-/** Species that come and go around `week`, by common name; the year wraps. */
-export function weekChanges(
-	weeks: LocationWeeks,
-	species: readonly ModelSpecies[],
-	week: number,
-): {
-	arrived: string[];
-	gone: string[];
-	arriving: string[];
-	leaving: string[];
-} {
-	const byId = new Map<string, ModelSpecies>();
-	for (const row of species) {
-		if (row.sciName !== PEOPLE && !byId.has(row.birdnetId)) {
-			byId.set(row.birdnetId, row);
-		}
-	}
-	const at = (offset: number) =>
-		weeks.weeks[(week - 1 + offset + WEEKS) % WEEKS] ?? new Set<string>();
-	const [last, now, next] = [at(-1), at(0), at(1)];
-	const only = (from: Set<string>, without: Set<string>) =>
-		[...from]
-			.filter((id) => !without.has(id))
-			.map((id) => byId.get(id))
-			.filter((row): row is ModelSpecies => row !== undefined)
-			.sort((a, b) => a.comName.localeCompare(b.comName))
-			.map((row) => row.sciName);
-	return {
-		arrived: only(now, last),
-		gone: only(last, now),
-		arriving: only(next, now),
-		leaving: only(now, next),
-	};
-}
-
-/** Species the model knows, people left out. */
-export function modelSpeciesCount(species: readonly ModelSpecies[]): number {
-	return new Set(
-		species.map((row) => row.sciName).filter((name) => name !== PEOPLE),
-	).size;
 }
 
 export function modelLabelsPath(directory = modelDir()): string {

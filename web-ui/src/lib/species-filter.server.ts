@@ -18,13 +18,11 @@ import {
 	geomodelLabelsPath,
 	locationWeeksPath,
 	modelLabelsPath,
-	modelSpeciesCount,
 	readGeomodelIds,
 	readLocationWeeks,
 	readModelLabels,
 	week48,
 	weekSummary,
-	yearCounts,
 } from "./location-weeks.server.ts";
 import {
 	parseStationConfig,
@@ -69,8 +67,9 @@ type SpeciesFilterDependencies = {
 	today?: string;
 };
 
+// include_species_list.txt, the "Only these" list of older releases, stays on
+// disk unread, so a rollback still finds it.
 const LIST_FILES: Record<SpeciesListName, string> = {
-	custom: "include_species_list.txt",
 	excluded: "exclude_species_list.txt",
 	whitelisted: "whitelist_species_list.txt",
 };
@@ -406,7 +405,6 @@ export async function loadSpeciesFilterPage(
 		if (opened?.owned) opened.database.close();
 	}
 	const memberships = {
-		custom: new Set(lists.parsed.custom.known),
 		excluded: new Set(lists.parsed.excluded.known),
 		whitelisted: new Set(lists.parsed.whitelisted.known),
 	};
@@ -418,7 +416,6 @@ export async function loadSpeciesFilterPage(
 	};
 	const rows: SpeciesFilterRow[] = catalog.map((species) => ({
 		...species,
-		custom: memberships.custom.has(species.sciName),
 		excluded: memberships.excluded.has(species.sciName),
 		whitelisted: memberships.whitelisted.has(species.sciName),
 		history: history.get(species.sciName) ?? emptyHistory,
@@ -426,7 +423,7 @@ export async function loadSpeciesFilterPage(
 		// Ready lists drop anything they don't allow, a name the model's
 		// labels lack included.
 		week:
-			summary.week.state === "ready"
+			summary.week === "ready"
 				? (summary.presence.get(species.sciName) ?? "away")
 				: null,
 	}));
@@ -446,39 +443,14 @@ export async function loadSpeciesFilterPage(
 	return {
 		revision: lists.revision,
 		rows,
-		customMode: lists.parsed.custom.known.length > 0,
-		unresolved: {
-			custom: lists.parsed.custom.unresolved,
-			excluded: lists.parsed.excluded.unresolved,
-			whitelisted: lists.parsed.whitelisted.unresolved,
-		},
-		listFiles: {
-			custom: lists.files.custom.exists,
-			excluded: lists.files.excluded.exists,
-			whitelisted: lists.files.whitelisted.exists,
-		},
 		groups,
 		locationFilter: configSwitch(config[LOCATION_FILTER_KEY]),
 		rareSpeciesCheck: configSwitch(config[RARE_SPECIES_CHECK_KEY]),
-		minimum: configNumber(config.CONFIDENCE, DEFAULT_CONFIDENCE),
 		rareMinimum: Math.max(
 			configNumber(config.CONFIDENCE, DEFAULT_CONFIDENCE),
 			RARE_CONFIDENCE,
 		),
-		modelSpecies: modelLabels ? modelSpeciesCount(modelLabels) : null,
-		// The year's counts follow the groups being recorded, like the week's.
-		week:
-			summary.week.state === "ready" && weeks && modelLabels
-				? {
-						...summary.week,
-						year: yearCounts(
-							weeks,
-							modelLabels,
-							(row) => enabledGroups.has(groupOf.get(row.sciName) ?? ""),
-							geomodelIds,
-						),
-					}
-				: summary.week,
+		week: summary.week,
 	};
 }
 
@@ -616,37 +588,19 @@ export async function saveSpeciesFilterLists(
 				"Species lists changed since this page was loaded. Reload and review your changes.",
 			);
 		}
-		const removals = new Map<SpeciesListName, Set<string>>(
-			(Object.keys(LIST_FILES) as SpeciesListName[]).map((name) => [
-				name,
-				new Set(
-					parsedInput.removeUnresolved
-						.filter((entry) => entry.list === name)
-						.map((entry) => entry.raw),
-				),
-			]),
-		);
 		const effectiveLists = {
-			custom: new Set(parsedInput.custom),
 			excluded: new Set(parsedInput.excluded),
 			whitelisted: new Set(parsedInput.whitelisted),
 		};
 		for (const sciName of effectiveLists.excluded) {
-			effectiveLists.custom.delete(sciName);
 			effectiveLists.whitelisted.delete(sciName);
-		}
-		if (effectiveLists.custom.size > 0) {
-			for (const sciName of effectiveLists.whitelisted) {
-				effectiveLists.custom.add(sciName);
-			}
 		}
 		const contents: Record<string, string | null> = Object.fromEntries(
 			(Object.keys(LIST_FILES) as SpeciesListName[]).map((name) => {
 				const known = serializeKnown([...effectiveLists[name]], catalog);
-				const unresolved = current.parsed[name].unresolved.filter(
-					(raw) => !removals.get(name)?.has(raw),
-				);
-				const lines = [...known, ...unresolved];
+				// Names the installed model doesn't know stay in the file: they do
+				// nothing, and a later model may know them.
+				const lines = [...known, ...current.parsed[name].unresolved];
 				return [LIST_FILES[name], lines.length ? `${lines.join("\n")}\n` : ""];
 			}),
 		);
