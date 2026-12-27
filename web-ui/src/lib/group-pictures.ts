@@ -20,7 +20,7 @@ type Kind = {
 
 // One picture per kind of animal the group's description names, in its order
 // (station/tools/build_species_groups.py), so the pictures match the words.
-// Groups without paintings aren't listed: they show their icon.
+// A group not listed here shows its icon.
 export const GROUP_KINDS: Readonly<Record<string, readonly Kind[]>> = {
 	birds: [
 		{
@@ -91,6 +91,56 @@ export const GROUP_KINDS: Readonly<Record<string, readonly Kind[]>> = {
 		},
 		// The species, not the genus: a wolf isn't a coyote.
 		{ word: "coyotes", usual: "Canis latrans", names: ["Canis latrans"] },
+	],
+	domestic: [
+		{ word: "dogs", usual: "Canis familiaris", names: ["Canis familiaris"] },
+		{ word: "cats", usual: "Felis catus", names: ["Felis catus"] },
+		{ word: "cattle", usual: "Bos taurus", names: ["Bos taurus"] },
+	],
+	human_nature: [
+		{ word: "sirens", usual: "Siren", names: ["Siren"] },
+		{ word: "engines", usual: "Engine", names: ["Engine"] },
+		{ word: "trains", usual: "Train", names: ["Train"] },
+	],
+	insects: [
+		{ word: "crickets", usual: "Gryllus pennsylvanicus", names: ["Gryllus"] },
+		{
+			word: "katydids",
+			usual: "Pterophylla camellifolia",
+			names: ["Pterophylla"],
+		},
+		{ word: "cicadas", usual: "Neotibicen canicularis", names: ["Neotibicen"] },
+	],
+	frogs_toads: [
+		{
+			word: "spring peepers",
+			usual: "Pseudacris crucifer",
+			names: ["Pseudacris crucifer"],
+		},
+		{
+			word: "bullfrogs",
+			usual: "Lithobates catesbeianus",
+			names: ["Lithobates catesbeianus"],
+		},
+		{
+			word: "tree frogs",
+			usual: "Dryophytes versicolor",
+			names: ["Dryophytes"],
+		},
+	],
+	reptiles: [
+		{ word: "rattlesnakes", usual: "Crotalus horridus", names: ["Crotalus"] },
+		{ word: "geckos", usual: "Gekko gecko", names: ["Gekko"] },
+		{
+			word: "alligators",
+			usual: "Alligator mississippiensis",
+			names: ["Alligator mississippiensis"],
+		},
+	],
+	fish: [
+		{ word: "catfish", usual: "Ariopsis felis", names: ["Ariopsis felis"] },
+		{ word: "carp", usual: "Cyprinus carpio", names: ["Cyprinus carpio"] },
+		{ word: "eels", usual: "Anguilla rostrata", names: ["Anguilla"] },
 	],
 };
 

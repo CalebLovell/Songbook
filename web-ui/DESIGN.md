@@ -103,7 +103,8 @@ terminal. Solid fills (`--primary`) stay the deep forest green,
   be a token (an SVG data URL, like the row checkbox's check).
 - An inline hue tint uses `hueTint` (`species-flag-pills.tsx`): the same fill
   mix in both themes, and `light-dark()` text that lightens in dark.
-- Illustrations are transparent cutouts and need no dark variant.
+- Illustrations are transparent cutouts and need no dark variant. At thumbnail
+  size on the Filters groups they get a fine light edge, so a cricket or train shows.
 - A canvas reads its colors from the tokens when it paints (`plotColors` in
   `lib/spectrogram.ts`) and repaints on a theme switch; never bake RGB values
   into a canvas.

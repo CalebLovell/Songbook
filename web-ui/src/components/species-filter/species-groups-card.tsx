@@ -21,10 +21,11 @@ const SKELETON_ROWS = 8;
 // Each animal whole and in its own slot. On a phone the pictures take the line
 // under the words; wider, a fixed strip before them, so the names line up
 // whether a group has three pictures or only its icon.
+// On the dark theme a fine light edge keeps black animals off the black card.
 const PICTURES_CLASS =
 	"order-last flex w-full items-center gap-page @md:order-none @md:w-auto @md:gap-2";
 const PICTURE_CLASS =
-	"flex size-16 shrink-0 items-center justify-center @md:size-12";
+	"flex size-16 shrink-0 items-center justify-center @md:size-12 dark:[filter:drop-shadow(0_0_0.5px_white)_brightness(1.2)]";
 const ICON_CLASS =
 	"flex shrink-0 items-center text-muted-foreground @md:h-12 @md:w-40";
 
