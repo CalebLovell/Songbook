@@ -49,8 +49,13 @@ export type HealthCardView = {
 	meter: { usedPercent: number; threshold: number | null } | null;
 	actions: HealthAction[];
 	automaticUpdates?: true;
-	/** Where to draw the station on a map. */
-	map?: { latitude: number; longitude: number };
+	/** Where the station is: drawn on a map and written beside the button. */
+	place?: {
+		latitude: number;
+		longitude: number;
+		coordinates: string;
+		timezone: string | null;
+	};
 	info?: string[];
 };
 
@@ -253,31 +258,25 @@ function locationCard(health: StationHealth): HealthCardView {
 		(location.state === "healthy" || guessed) &&
 		location.latitude !== null &&
 		location.longitude !== null;
-	const details = known
-		? location.timezone
-			? [`Time zone ${location.timezone.replaceAll("_", " ")}.`]
-			: []
-		: location.state === "unknown"
-			? ["The settings file couldn't be read."]
-			: [];
 	const problem = locationProblem(location);
 	return {
 		id: "location",
 		title: "Location",
 		tone: locationTone(health),
-		figure: known
-			? `${coordinate(location.latitude as number)}, ${coordinate(location.longitude as number)}`
-			: location.state === "unknown"
-				? NOT_KNOWN
-				: null,
-		details,
+		figure: location.state === "unknown" ? NOT_KNOWN : null,
+		details:
+			location.state === "unknown"
+				? ["The settings file couldn't be read."]
+				: [],
 		problem,
 		meter: null,
 		...(known
 			? {
-					map: {
+					place: {
 						latitude: location.latitude as number,
 						longitude: location.longitude as number,
+						coordinates: `${coordinate(location.latitude as number)}, ${coordinate(location.longitude as number)}`,
+						timezone: location.timezone?.replaceAll("_", " ") ?? null,
 					},
 				}
 			: {}),

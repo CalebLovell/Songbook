@@ -1,7 +1,4 @@
-import { db } from "~/db/index.ts";
-import { detections } from "~/db/schema.ts";
 import { APP_VERSION } from "~/lib/app-version.ts";
-import { canRequestPainting } from "~/lib/painting-eligibility.ts";
 import { readSiteName } from "~/lib/settings-config.server.ts";
 
 const FORM_RESPONSE_URL =
@@ -15,7 +12,6 @@ const FORM_FIELDS = {
 } as const;
 
 const REQUEST_TIMEOUT_MS = 10_000;
-const PARALLEL_REQUESTS = 4;
 
 type Species = { comName: string; sciName: string };
 
@@ -24,40 +20,6 @@ export async function sendPaintingRequest(
 	post: typeof fetch = fetch,
 ): Promise<void> {
 	await postToForm(species, await stationLabel(), post);
-}
-
-export async function sendEveryPaintingRequest(
-	post: typeof fetch = fetch,
-): Promise<{ sent: number; failed: number }> {
-	const unpainted = await unpaintedSpecies();
-	const station = await stationLabel();
-	let sent = 0;
-	let failed = 0;
-	for (let start = 0; start < unpainted.length; start += PARALLEL_REQUESTS) {
-		const outcomes = await Promise.allSettled(
-			unpainted
-				.slice(start, start + PARALLEL_REQUESTS)
-				.map((species) => postToForm(species, station, post)),
-		);
-		for (const outcome of outcomes) {
-			if (outcome.status === "fulfilled") sent += 1;
-			else {
-				failed += 1;
-				console.error("[painting-requests] a request failed", outcome.reason);
-			}
-		}
-	}
-	return { sent, failed };
-}
-
-export async function unpaintedSpecies(): Promise<Species[]> {
-	const heard = await db
-		.selectDistinct({
-			comName: detections.Com_Name,
-			sciName: detections.Sci_Name,
-		})
-		.from(detections);
-	return heard.filter(({ sciName }) => canRequestPainting(sciName));
 }
 
 async function stationLabel(): Promise<string> {

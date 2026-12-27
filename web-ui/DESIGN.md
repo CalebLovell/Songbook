@@ -645,12 +645,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   posts the bird, its station name and release to the maintainer's Google Form
   (`lib/painting-requests.server.ts`), which needs no account, so no secret ships to
   stations. Duplicates are left in: they count as votes. The button reads
-  Requested once sent, until the page reloads. Asking for all of them at once is
-  kept out of the way, on the Station page's last card, Paintings: its figure is how
-  many heard birds have no painting, and Request paintings asks first, then sends
-  one request for each, read from the database on the server. It loads on its own,
-  apart from the checks. All Birds and Settings carry no such button (both were
-  tried).
+  Requested once sent, until the page reloads. Nothing asks for all of them at once:
+  nearly every bird is painted, so the Station page's Paintings card was dropped.
 - **Station or Settings**: split by subject, not by "status vs config". Station is the
   station itself: its readings, its setup (name, location), how it listens (Detection), its
   upkeep (updates, backups and restores). Settings is how the site shows and judges birds,
@@ -671,10 +667,12 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   the config file, and the Filters page's Always is the per-species exception.
   A config value outside a card's range shows as that field's default instead of failing
   the page; the file keeps it until the card is saved.
-- **Station** (`/station`; code and checks still say health) shows no birds and no detection counts, except the Paintings card's count of
-  unpainted birds. The page has no summary of its own: one
+- **Station** (`/station`; code and checks still say health) shows no birds and no detection counts. The page has no summary of its own: one
   standard card per check, in a fixed order (Name, Location, Audio input, Power supply,
-  BirdNET model, Storage, Updates, Backups), then Paintings. Cards carry no status pills: state shows in
+  BirdNET model, Storage, Updates, Backups). Every card is one grid cell (a two-row
+  Location was tried and dropped). Location's map is short and runs edge to edge under the
+  header, with the coordinates and time zone beside Change location, so the cards in its
+  row barely stretch. Cards carry no status pills: state shows in
   the card itself. A healthy card is plain, with its reading as the figure and a sentence
   under it. A broken check is not a separate list: its own card wears the error tones
   (`--toast-error-fill/-line`, clay title) with the problem and its fix bottom left. A

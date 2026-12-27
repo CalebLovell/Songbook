@@ -11,11 +11,10 @@ import {
 	SlidersHorizontal,
 	Upload,
 } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { CardHeader } from "~/components/card-header.tsx";
 import { HEALTH_FIGURE_CLASS as FIGURE_CLASS } from "~/components/health/health-figure.ts";
-import { PaintingsCard } from "~/components/health/paintings-card.tsx";
 import { PageHeaderCard } from "~/components/page-header-card.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
@@ -65,6 +64,10 @@ export type AutomaticUpdates = {
 
 const GRID_CLASS =
 	"grid grid-cols-1 gap-page @3xl:grid-cols-2 @6xl:grid-cols-3";
+
+// Where the station is, beside the Location card's button.
+const PLACE_CLASS =
+	"-my-0.5 min-w-0 text-right text-sm leading-tight wrap-anywhere";
 
 const CARD_TONE_CLASS: Partial<Record<HealthTone, string>> = {
 	problem: "border-toast-error-line",
@@ -138,7 +141,6 @@ export function HealthPage({
 				) : (
 					<HealthCardsSkeleton />
 				)}
-				<PaintingsCard />
 			</div>
 		</PageWrap>
 	);
@@ -152,6 +154,7 @@ function HealthCard({
 	handlers: HealthHandlers;
 }) {
 	const titleId = `health-${card.id}`;
+	const hasReading = card.figure || card.problem || card.details.length > 0;
 	return (
 		<Card
 			as="section"
@@ -172,51 +175,55 @@ function HealthCard({
 					</InfoTip>
 				) : null}
 			</CardHeader>
-			<div className="flex flex-col gap-2">
-				{card.figure ? (
-					<p
-						className={`m-0 ${FIGURE_CLASS} ${card.tone === "unknown" ? "text-muted-foreground" : ""}`}
-					>
-						{card.figure}
-					</p>
-				) : null}
-				{card.meter ? (
-					<Meter {...card.meter} hot={card.tone === "problem"} />
-				) : null}
-				{card.problem ? (
-					<div>
-						<h3
-							className={`m-0 font-semibold text-base ${PROBLEM_TITLE_CLASS[card.tone]}`}
-						>
-							{card.problem.title}
-						</h3>
+			{card.place ? <StationMap place={card.place} /> : null}
+			{hasReading ? (
+				<div className="flex flex-col gap-2">
+					{card.figure ? (
 						<p
-							className={`m-0 text-sm leading-relaxed ${card.tone === "problem" ? "text-bark" : "text-muted-foreground"}`}
+							className={`m-0 ${FIGURE_CLASS} ${card.tone === "unknown" ? "text-muted-foreground" : ""}`}
 						>
-							{card.problem.detail}
+							{card.figure}
 						</p>
-					</div>
-				) : null}
-				{card.problem
-					? null
-					: card.details.map((line) => (
-							<p
-								key={line}
-								className="m-0 text-muted-foreground text-sm leading-relaxed"
+					) : null}
+					{card.meter ? (
+						<Meter {...card.meter} hot={card.tone === "problem"} />
+					) : null}
+					{card.problem ? (
+						<div>
+							<h3
+								className={`m-0 font-semibold text-base ${PROBLEM_TITLE_CLASS[card.tone]}`}
 							>
-								{line}
+								{card.problem.title}
+							</h3>
+							<p
+								className={`m-0 text-sm leading-relaxed ${card.tone === "problem" ? "text-bark" : "text-muted-foreground"}`}
+							>
+								{card.problem.detail}
 							</p>
-						))}
-				{card.actions.some((action) => action.kind === "download-backup") ? (
-					<BackupSize />
-				) : null}
-			</div>
-			{card.map ? <StationMap place={card.map} /> : null}
+						</div>
+					) : null}
+					{card.problem
+						? null
+						: card.details.map((line) => (
+								<p
+									key={line}
+									className="m-0 text-muted-foreground text-sm leading-relaxed"
+								>
+									{line}
+								</p>
+							))}
+					{card.actions.some((action) => action.kind === "download-backup") ? (
+						<BackupSize />
+					) : null}
+				</div>
+			) : null}
 			{card.automaticUpdates ? (
 				<AutomaticUpdatesChoice setting={handlers.automaticUpdates} />
 			) : null}
 			{card.actions.length ? (
-				<div className="mt-auto flex flex-wrap gap-page">
+				<div
+					className={`mt-auto flex gap-page ${card.place ? "items-center justify-between" : "flex-wrap"}`}
+				>
 					{card.actions.map((action) => (
 						<HealthActionButton
 							key={action.kind}
@@ -224,6 +231,27 @@ function HealthCard({
 							handlers={handlers}
 						/>
 					))}
+					{card.place ? (
+						<div className={PLACE_CLASS}>
+							<p className="m-0 font-semibold tabular-nums">
+								{card.place.coordinates}
+							</p>
+							{card.place.timezone ? (
+								<p className="m-0 text-muted-foreground">
+									{card.place.timezone.split("/").map((part, index) => (
+										<Fragment key={part}>
+											{index > 0 ? (
+												<>
+													/<wbr />
+												</>
+											) : null}
+											{part}
+										</Fragment>
+									))}
+								</p>
+							) : null}
+						</div>
+					) : null}
 				</div>
 			) : null}
 		</Card>
@@ -255,7 +283,7 @@ function AutomaticUpdatesChoice({
 		? mutation.variables
 		: (setting?.automatic ?? true);
 	return (
-		<div className="flex flex-wrap items-center justify-between gap-page">
+		<div className="flex items-center justify-between gap-page">
 			<div>
 				<p id={labelId} className="m-0 font-semibold text-base">
 					Install automatically
@@ -267,6 +295,7 @@ function AutomaticUpdatesChoice({
 			<ToggleGroup
 				type="single"
 				variant="outline"
+				className="shrink-0"
 				aria-labelledby={labelId}
 				disabled={!setting || mutation.isPending}
 				value={automatic ? "on" : "off"}
@@ -649,17 +678,22 @@ function HealthCardsSkeleton() {
 					className="flex flex-col gap-page"
 				>
 					<CardHeader title={title} />
-					<div className="flex flex-col gap-2">
-						<ShellText className={FIGURE_CLASS} barClassName="w-40" />
-						{meter ? <ShellBar className="h-2 w-full rounded-full" /> : null}
-						<ShellText
-							className="text-sm leading-relaxed"
-							barClassName="w-4/5"
-						/>
-					</div>
-					{map ? <ShellBar className={STATION_MAP_CLASS} /> : null}
+					{map ? (
+						<ShellBar className={`${STATION_MAP_CLASS} rounded-none`} />
+					) : (
+						<div className="flex flex-col gap-2">
+							<ShellText className={FIGURE_CLASS} barClassName="w-40" />
+							{meter ? <ShellBar className="h-2 w-full rounded-full" /> : null}
+							<ShellText
+								className="text-sm leading-relaxed"
+								barClassName="w-4/5"
+							/>
+						</div>
+					)}
 					{buttons.length ? (
-						<div className="mt-auto flex flex-wrap gap-page">
+						<div
+							className={`mt-auto flex gap-page ${map ? "items-center justify-between" : "flex-wrap"}`}
+						>
 							{buttons.map(({ label, icon }) => (
 								<ShellSized key={label}>
 									<Button
@@ -673,6 +707,12 @@ function HealthCardsSkeleton() {
 									</Button>
 								</ShellSized>
 							))}
+							{map ? (
+								<div className={PLACE_CLASS}>
+									<ShellText barClassName="w-full" strut="42.4440, −76.5019" />
+									<ShellText barClassName="w-full" strut="America/New York" />
+								</div>
+							) : null}
 						</div>
 					) : null}
 				</Card>

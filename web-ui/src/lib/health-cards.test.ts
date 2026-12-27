@@ -189,11 +189,16 @@ test("the default name warns in yellow and keeps the name showing", () => {
 	assert.deepEqual(name.actions, [{ kind: "edit-name", primary: false }]);
 });
 
-test("the location card gives its time zone", () => {
+test("the location card gives its coordinates and time zone", () => {
 	const location = card(health({}), "location");
-	assert.equal(location.figure, "41.8810, −87.6270");
-	assert.deepEqual(location.details, ["Time zone America/Chicago."]);
-	assert.deepEqual(location.map, { latitude: 41.881, longitude: -87.627 });
+	assert.equal(location.figure, null);
+	assert.deepEqual(location.details, []);
+	assert.deepEqual(location.place, {
+		latitude: 41.881,
+		longitude: -87.627,
+		coordinates: "41.8810, −87.6270",
+		timezone: "America/Chicago",
+	});
 });
 
 test("a broken check carries its own problem and fix", () => {
@@ -402,7 +407,7 @@ test("an install-time guess asks to be checked, in setup tones", () => {
 	);
 	const location = card(view, "location");
 	assert.equal(location.tone, "setup");
-	assert.equal(location.figure, "41.8810, −87.6270");
+	assert.equal(location.place?.coordinates, "41.8810, −87.6270");
 	assert.equal(location.problem?.title, "The station's location was guessed");
 	assert.match(location.problem?.detail ?? "", /near Portland, Oregon/);
 	assert.match(location.problem?.detail ?? "", /time zone, America\/Chicago,/);
@@ -431,7 +436,6 @@ test("a confirmed location whose time zone doesn't fit warns", () => {
 	const fine = card(health({}), "location");
 	assert.equal(fine.tone, "ok");
 	assert.equal(fine.problem, null);
-	assert.deepEqual(fine.details, ["Time zone America/Chicago."]);
 });
 
 test("an old backup is never flagged as overdue", () => {

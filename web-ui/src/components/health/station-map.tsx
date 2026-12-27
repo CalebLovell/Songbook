@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { geoAzimuthalEquidistant, geoCircle, geoPath } from "d3-geo";
+import { geoAzimuthalEquidistant, geoPath } from "d3-geo";
 import {
 	type ReactNode,
 	type RefObject,
@@ -13,12 +13,14 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import { ShellBar } from "~/components/ui/shell.tsx";
 import { cn } from "~/lib/utils.ts";
 
-// How far the map reaches from the station along its shorter side, in
-// degrees of arc (about 700 km).
-const MAP_REACH = 6.5;
+// One zoom at every size, about 7.5 km to a pixel, so a short, wide map shows
+// the same region as a tall one rather than a whole continent.
+const PIXELS_PER_DEGREE = 15;
 
-/** The map's box, shared with the card that waits for it. */
-export const STATION_MAP_CLASS = "min-h-48 flex-1";
+/** The map's box, edge to edge under the card's header and shared with the card
+ * that waits for it. Short, so the cards beside it barely stretch. */
+export const STATION_MAP_CLASS =
+	"-mx-page -mt-page min-h-40 flex-1 @3xl:min-h-28";
 
 function formatPlace(latitude: number, longitude: number): string {
 	const ns = latitude >= 0 ? "N" : "S";
@@ -87,11 +89,11 @@ export function StationMap({
 		const { latitude, longitude } = place;
 		const projection = geoAzimuthalEquidistant()
 			.rotate([-longitude, -latitude])
-			.fitSize(
-				[width, height],
-				geoCircle().center([longitude, latitude]).radius(MAP_REACH)(),
-			)
-			.clipAngle(MAP_REACH * 4);
+			.scale(PIXELS_PER_DEGREE * (180 / Math.PI))
+			.translate([width / 2, height / 2])
+			.clipAngle(
+				Math.min(180, Math.hypot(width, height) / 2 / PIXELS_PER_DEGREE + 1),
+			);
 		const draw = geoPath(projection);
 		const path = (shape: GeoJSON.FeatureCollection | GeoJSON.MultiLineString) =>
 			draw(shape) ?? undefined;
@@ -150,7 +152,7 @@ export function StationMap({
 			ref={box}
 			className={cn(
 				STATION_MAP_CLASS,
-				"relative overflow-hidden rounded-md border bg-surface-strong",
+				"relative overflow-hidden border-b bg-surface-strong",
 			)}
 		>
 			{map ?? <ShellBar className="absolute inset-0 rounded-none" />}
