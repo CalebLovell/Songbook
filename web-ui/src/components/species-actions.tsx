@@ -1,5 +1,4 @@
 import { ExternalLink } from "lucide-react";
-import type { ReactNode } from "react";
 
 import { RecordingButton } from "~/components/recording-button.tsx";
 import { Button } from "~/components/ui/button.tsx";
@@ -10,7 +9,6 @@ type SpeciesActionsProps = {
 	speciesLink: SpeciesLink | null;
 	comName: string;
 	size?: "compact" | "sm";
-	children?: ReactNode;
 };
 
 export const SPECIES_ACTION_BUTTON = {
@@ -24,7 +22,6 @@ function SpeciesActions({
 	speciesLink,
 	comName,
 	size = "compact",
-	children,
 }: SpeciesActionsProps) {
 	const sizing =
 		size === "compact" ? SPECIES_ACTION_BUTTON : { size: "sm" as const };
@@ -56,7 +53,6 @@ function SpeciesActions({
 					</a>
 				</Button>
 			)}
-			{children}
 		</div>
 	);
 }

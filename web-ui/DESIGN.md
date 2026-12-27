@@ -651,13 +651,6 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   every value to its default; Save and Reset show as disabled when there is nothing to do. Artwork picks illustrations or photos for the whole
   station; `SpeciesImage` applies it, so data keeps naming the painting and no page
   has to know.
-- **Painting requests**: a bird page for a species without a painting
-  (never a sound class) shows Request painting beside its eBird link. The station
-  posts the bird, its station name and release to the maintainer's Google Form
-  (`lib/painting-requests.server.ts`), which needs no account, so no secret ships to
-  stations. Duplicates are left in: they count as votes. The button reads
-  Requested once sent, until the page reloads. Nothing asks for all of them at once:
-  nearly every bird is painted, so the Station page's Paintings card was dropped.
 - **Station or Settings**: split by subject, not by "status vs config". Station is the
   station itself: its readings, its setup (name, location), how it listens (Detection), its
   upkeep (updates, backups and restores). Settings is how the site shows and judges birds,
