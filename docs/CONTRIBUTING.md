@@ -60,12 +60,16 @@ The station's Python code has its own tests and lint. Run them in `station/`, so
 `.flake8` and `pyproject.toml` apply:
 
 ```bash
-pip install -r requirements.txt pytest pytest-timeout flake8 pillow scipy
+pip install -r requirements.txt
+pip install pytest pytest-timeout flake8 pillow scipy
 ```
 
 ```bash
 python -m pytest && flake8 .
 ```
+
+`requirements.txt` pins every package and its checksum. To change or update one, edit
+`requirements.in` and run the command at its top.
 
 The BirdNET+ V3.0 model files are in git, in `model/`. Without ffmpeg the clip tests skip
 themselves.
