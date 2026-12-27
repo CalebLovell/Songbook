@@ -120,7 +120,8 @@ const FILL_COLUMN = "minmax(max-content, 1fr)";
 const GRID_COLUMNS = {
 	"--cols-sm": `max-content minmax(0, 1fr) max-content max-content`,
 	"--cols-md": `max-content minmax(0, 1fr) max-content max-content max-content`,
-	"--cols-lg": `${LEAD_COLUMNS} repeat(3, ${FILL_COLUMN}) max-content max-content`,
+	"--cols-lg": `${LEAD_COLUMNS} repeat(4, ${FILL_COLUMN}) max-content`,
+	"--cols-xl": `${LEAD_COLUMNS} repeat(3, ${FILL_COLUMN}) max-content max-content`,
 } as CSSProperties;
 
 const LISTEN_LABEL = "hidden @2xl:inline";
@@ -702,7 +703,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 			<Table
 				role="table"
 				aria-label="Detections"
-				className="grid h-full min-w-min @2xl:grid-cols-(--cols-md) @min-[54rem]:grid-cols-(--cols-lg) grid-cols-(--cols-sm) grid-rows-[auto_minmax(0,1fr)]"
+				className="grid h-full min-w-min @2xl:grid-cols-(--cols-md) @min-[110rem]:grid-cols-(--cols-xl) @min-[54rem]:grid-cols-(--cols-lg) grid-cols-(--cols-sm) grid-rows-[auto_minmax(0,1fr)]"
 				style={GRID_COLUMNS}
 				containerClassName="-ml-page -mr-card-edge -mt-page min-h-0 flex-1 overflow-x-auto overflow-y-hidden pr-0 pl-0"
 			>

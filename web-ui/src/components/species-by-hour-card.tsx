@@ -49,7 +49,9 @@ const BIRD_BOX_CLASS =
 
 const HOURS_LAYOUT = "hidden flex-none @min-[56rem]/card:block";
 
-const HOUR_GRID_COLUMNS = "repeat(24, clamp(1.75rem, 2.4cqw, 3.5rem))";
+const HOUR_GRID_COLUMNS = "repeat(24, var(--hour, 1.75rem))";
+// Only beside the side column: full width, the names need the room more than the hours do.
+const WIDE_HOURS_CLASS = "min-[1800px]:[--hour:clamp(1.75rem,2.4cqw,3.5rem)]";
 
 const EMPTY_CELL_COLOR =
 	"color-mix(in oklab, var(--moss) 4%, var(--paper-raised))";
@@ -84,7 +86,7 @@ export function SpeciesByHourCard({
 			<Card
 				as="section"
 				aria-label="Species by hour"
-				className={`@container/card ${isEmpty ? "" : "pb-1!"} ${className}`}
+				className={`@container/card ${WIDE_HOURS_CLASS} ${isEmpty ? "" : "pb-1!"} ${className}`}
 			>
 				<div
 					data-slot="card-header"
@@ -453,7 +455,7 @@ export function SpeciesByHourCardSkeleton({
 			as="section"
 			aria-busy="true"
 			aria-label="Species by hour"
-			className={`@container/card pb-1! ${className}`}
+			className={`@container/card ${WIDE_HOURS_CLASS} pb-1! ${className}`}
 		>
 			<div
 				data-slot="card-header"

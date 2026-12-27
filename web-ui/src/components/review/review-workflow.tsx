@@ -55,7 +55,7 @@ const ROW_HEIGHT_PX = 54;
 
 const REVIEW_GRID_CLASS =
 	"grid grid-cols-[minmax(0,1fr)] @3xl/review:grid-cols-[minmax(0,1fr)_24rem] @7xl/review:grid-cols-[minmax(914px,1fr)_minmax(20rem,38rem)] items-start gap-page";
-const REVIEW_PLOT_CLASS = "h-[clamp(14rem,min(15cqw,40vh),30rem)] max-sm:h-40";
+const REVIEW_PLOT_CLASS = "h-[clamp(14rem,min(14cqw,40vh),30rem)] max-sm:h-40";
 const UNDER_REVIEW_CLASS = "flex flex-col gap-page";
 const IDENTITY_ROW_CLASS = "flex items-start gap-page";
 const IDENTITY_TEXT_CLASS = "flex min-w-0 flex-1 flex-col items-start";
