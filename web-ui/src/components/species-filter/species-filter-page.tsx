@@ -72,9 +72,11 @@ import { SpeciesGroupsCard } from "./species-groups-card.tsx";
 
 const TOOLBAR_CLASS =
 	"flex @min-[38rem]:flex-row flex-col @min-[38rem]:items-center @min-[38rem]:justify-between gap-page";
-// Search takes the row; sort and Show wrap under it on a phone.
+// Search takes nearly all the spare room, so sort and Show keep their own width
+// beside it. On a phone they wrap under it together, as one full-width line.
 const SEARCH_ROW_CLASS =
-	"flex min-w-0 shrink-0 flex-wrap items-center gap-page [&>:first-child]:flex-[1_1_14rem]";
+	"flex min-w-0 shrink-0 flex-wrap items-center gap-page *:first:flex-[999_1_14rem]";
+const SORT_AND_SHOW_CLASS = "flex min-w-0 grow items-center gap-page";
 
 // Full names, and the short ones a phone shows so all four fit on one line.
 const TAB_LABELS: Record<SpeciesFilterTab, [string, string]> = {
@@ -799,22 +801,25 @@ export function SpeciesFilterPage({
 							})
 						}
 					/>
-					<SpeciesFilterSortMenu
-						sort={search.sort}
-						direction={search.direction}
-						onSortChange={sortBy}
-					/>
-					<IconSelect
-						icon={ListFilter}
-						label="Show species"
-						value={search.show}
-						options={SHOW_OPTIONS}
-						iconHiddenWhenNarrow
-						onChange={(show) => {
-							setSelected(new Set());
-							onSearchChange({ ...search, page: 1, show });
-						}}
-					/>
+					<div className={SORT_AND_SHOW_CLASS}>
+						<SpeciesFilterSortMenu
+							sort={search.sort}
+							direction={search.direction}
+							onSortChange={sortBy}
+						/>
+						<IconSelect
+							icon={ListFilter}
+							label="Show species"
+							value={search.show}
+							options={SHOW_OPTIONS}
+							iconHiddenWhenNarrow
+							className="grow"
+							onChange={(show) => {
+								setSelected(new Set());
+								onSearchChange({ ...search, page: 1, show });
+							}}
+						/>
+					</div>
 				</div>
 			) : null}
 
@@ -955,7 +960,7 @@ export function SpeciesFilterTabs({
 					key={key}
 					value={key}
 					aria-label={TAB_LABELS[key][0]}
-					className="@max-[38rem]:flex-1 @max-[38rem]:px-2 px-3.5"
+					className="@max-[38rem]:flex-auto @max-[38rem]:px-1.5 px-3.5"
 				>
 					<span className="@max-[38rem]:hidden">{TAB_LABELS[key][0]}</span>
 					<span aria-hidden="true" className="@min-[38rem]:hidden">

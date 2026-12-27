@@ -374,7 +374,9 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   than BirdNET's file name. A skip link passes the rows to the
   footer, and Enter on a row's checkbox does the same. Cells render in place, never
   as components, so ticking a row keeps focus on it.
-- **Segmented controls** never wrap. Where the segments no longer fit they become
+- **Segmented controls** never wrap. Stretched across a phone, each segment is as wide as
+  its label plus an equal share of the spare room, with the label centered, never equal widths.
+  Where the segments no longer fit they become
   a native select in the same control dress, so a phone opens its own picker.
 - **Date controls** show the house format with the native input laid invisibly
   over it, and a click calls `showPicker`. Where a browser has no real picker for

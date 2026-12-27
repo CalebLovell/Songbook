@@ -34,7 +34,7 @@ export function IconSelect<Value extends string>({
 				value={value}
 				onChange={(event) => onChange(event.target.value as Value)}
 				className={cn(
-					"h-8.5 pointer-coarse:h-9 cursor-pointer appearance-none rounded-md border border-input bg-card pr-7 pl-8 font-medium pointer-coarse:text-base text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:border-focus-ring focus-visible:outline-none",
+					"h-8.5 pointer-coarse:h-9 w-full cursor-pointer appearance-none rounded-md border border-input bg-card pr-7 pl-8 font-medium pointer-coarse:text-base text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:border-focus-ring focus-visible:outline-none",
 					iconHiddenWhenNarrow && "max-[400px]:pl-2.5",
 				)}
 			>

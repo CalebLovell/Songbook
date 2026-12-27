@@ -44,14 +44,14 @@ export function SortMenu<Sort extends string>({
 				className,
 			)}
 		>
-			<div className="relative flex">
+			<div className="relative flex min-w-0 grow">
 				<select
 					aria-label={label}
 					value={sort}
 					onChange={(event) =>
 						sort !== event.target.value && onSort(event.target.value as Sort)
 					}
-					className="h-full cursor-pointer appearance-none bg-transparent pr-7 pl-2.5 font-medium pointer-coarse:text-base text-sm leading-none transition-colors hover:bg-accent hover:text-accent-foreground"
+					className="h-full min-w-0 grow cursor-pointer appearance-none text-ellipsis bg-transparent pr-7 pl-2.5 font-medium pointer-coarse:text-base text-sm leading-none transition-colors hover:bg-accent hover:text-accent-foreground max-[340px]:pr-6 max-[340px]:pl-2"
 				>
 					{sorts.map((option) => (
 						<option key={option} value={option}>
@@ -60,7 +60,7 @@ export function SortMenu<Sort extends string>({
 					))}
 				</select>
 				<ChevronDown
-					className="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-muted-foreground"
+					className="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-muted-foreground max-[340px]:right-1"
 					aria-hidden="true"
 				/>
 			</div>

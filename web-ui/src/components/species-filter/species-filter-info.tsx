@@ -2,7 +2,11 @@ import { InfoTip } from "~/components/ui/info-tip.tsx";
 
 export function FiltersInfo() {
 	return (
-		<InfoTip label="Filters" size="default" className="-ms-1.5">
+		<InfoTip
+			label="Filters"
+			size="default"
+			className="-ms-1.5 -me-1.5 min-[400px]:-me-1.5"
+		>
 			<p>Filters keep unwanted sounds from being saved.</p>
 			<ul className="space-y-1">
 				<li>

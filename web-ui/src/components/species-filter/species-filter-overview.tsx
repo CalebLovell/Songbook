@@ -121,7 +121,7 @@ export function ListTools({
 
 const LIST_TOOLS_CLASS = "h-8.5 pointer-coarse:h-9 shrink-0 text-sm";
 const LIST_TOOL_CLASS =
-	"flex items-center gap-2 px-3 font-medium hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent [&+&]:border-input [&+&]:border-l";
+	"flex flex-auto items-center justify-center gap-2 whitespace-nowrap px-3 @max-[21rem]:gap-1 @max-[21rem]:px-1.5 font-medium hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent [&+&]:border-input [&+&]:border-l";
 
 function ListTool({
 	icon: Icon,

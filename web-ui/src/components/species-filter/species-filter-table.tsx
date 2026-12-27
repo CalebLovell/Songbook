@@ -162,7 +162,7 @@ export function SpeciesFilterSortMenu({
 			reversed={direction !== SPECIES_FILTER_DEFAULT_DIRECTION[sort]}
 			onSort={onSortChange}
 			onFlip={() => onSortChange(sort)}
-			className={TOOLBAR_SORT_CLASS}
+			className={cn(TOOLBAR_SORT_CLASS, "min-w-0 shrink grow")}
 		/>
 	);
 }
