@@ -1166,7 +1166,7 @@ export const PAINTED_BOUNDS: Record<string, PaintedBounds> = {
 	"protonotaria-citrea": [19, 91, 442, 369],
 	"psaltriparus-minimus": [19, 98, 442, 362],
 	"psiloscops-flammeolus": [90, 63, 300, 398],
-	"ptychoramphus-aleuticus": [28, 133, 425, 328],
+	"ptychoramphus-aleuticus": [19, 154, 441, 302],
 	"pyrocephalus-rubinus": [19, 28, 442, 433],
 	"quiscalus-major": [19, 136, 442, 324],
 	"quiscalus-mexicanus": [19, 58, 442, 402],
