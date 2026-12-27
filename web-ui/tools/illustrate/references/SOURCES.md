@@ -89,3 +89,4 @@ Each is cropped to the bird.
 | `canis-lupus.jpg` | Gray Wolf, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/6367395)) | CC0 |
 | `larus-argentatus.jpg` | European Herring Gull (adult), iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/532947152)) | CC0 |
 | `sterna-forsteri.jpg` | Forster's Tern in breeding plumage, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/533805694)) | CC0 |
+| `streptoprocne-zonaris.jpg` | White-collared Swift resting in the hand, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/120173606)) | CC0 |
