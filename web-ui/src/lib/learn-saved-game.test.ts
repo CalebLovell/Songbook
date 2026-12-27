@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
-import { FRESH_PROGRESS } from "~/lib/learn-progress.ts";
+import { freshProgress } from "~/lib/learn-progress.ts";
 import type { LearnRound } from "~/lib/learn-round.ts";
 import {
 	loadResumableGame,
@@ -41,10 +41,10 @@ const round = {
 const game: SavedGame = {
 	round,
 	progress: {
-		...FRESH_PROGRESS,
-		index: 1,
-		wrongGuesses: ["Turdus migratorius"],
-		results: [{ attempts: 1 }],
+		...freshProgress(2),
+		queue: [1],
+		picked: "Turdus migratorius",
+		results: [{ attempts: 1, isNamed: true }, null],
 	},
 };
 
@@ -55,16 +55,16 @@ test("a saved game comes back as it was, for its own pool only", () => {
 });
 
 test("a save that can't drive the game reads as none", () => {
-	sessionStorage.setItem("learn-game:v2:rare", "{not json");
+	sessionStorage.setItem("learn-game:v3:rare", "{not json");
 	assert.equal(loadSavedGame("rare"), null);
 
 	sessionStorage.setItem(
-		"learn-game:v2:rare",
+		"learn-game:v3:rare",
 		JSON.stringify({ round, progress: { ...game.progress, phase: "bored" } }),
 	);
 	assert.equal(loadSavedGame("rare"), null);
 
-	saveGame("rare", { round, progress: { ...game.progress, index: 2 } });
+	saveGame("rare", { round, progress: { ...game.progress, queue: [2] } });
 	assert.equal(loadSavedGame("rare"), null);
 });
 

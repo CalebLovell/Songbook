@@ -1,10 +1,11 @@
-import { Pause, Play, Repeat } from "lucide-react";
+import { Pause, Play, Repeat, Volume2 } from "lucide-react";
 import {
 	type KeyboardEvent,
 	type PointerEvent,
 	type ReactNode,
 	type Ref,
 	useEffect,
+	useImperativeHandle,
 	useReducer,
 	useRef,
 	useState,
@@ -53,6 +54,8 @@ const META_DATE_CLASS =
 const LOOP_CLASS =
 	"aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:hover:text-primary-foreground";
 
+export type ClipPlayerHandle = { play: () => void };
+
 export type ClipHeard = {
 	windows: ClipWindow[];
 	extractionSeconds: number;
@@ -64,6 +67,8 @@ export function SpectrogramPlayer({
 	heard,
 	aside,
 	playButtonRef,
+	handleRef,
+	isPrompt = false,
 	fill = false,
 	className = DEFAULT_HEIGHT,
 }: {
@@ -72,6 +77,10 @@ export function SpectrogramPlayer({
 	heard?: ClipHeard;
 	aside?: ReactNode;
 	playButtonRef?: Ref<HTMLButtonElement>;
+	/** Starts the clip from the tap that put the player on the page. */
+	handleRef?: Ref<ClipPlayerHandle>;
+	/** The clip is a question: play is labelled, a tap on the picture plays, and there is no loop. */
+	isPrompt?: boolean;
 	fill?: boolean;
 	className?: string;
 }) {
@@ -202,6 +211,12 @@ export function SpectrogramPlayer({
 		dispatch({ type: "toggle" });
 	}
 
+	useImperativeHandle(handleRef, () => ({
+		play: () => {
+			if (!clipShouldPlay(state)) toggle();
+		},
+	}));
+
 	function playFrom(seconds: number) {
 		if (duration) seekTo(seconds / duration);
 		if (!clipShouldPlay(state)) toggle();
@@ -233,6 +248,7 @@ export function SpectrogramPlayer({
 		if (dragRef.current !== event.pointerId) return;
 		dragRef.current = null;
 		dispatch({ type: "scrubEnd" });
+		if (isPrompt && !state.resumeAfterScrub) toggle();
 	}
 
 	function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -326,26 +342,47 @@ export function SpectrogramPlayer({
 			</div>
 
 			<div className={CONTROLS_CLASS}>
-				<Button
-					ref={playButtonRef}
-					type="button"
-					size="icon-sm"
-					icon={isPlaying ? Pause : Play}
-					loading={isLoading}
-					onClick={toggle}
-					aria-label={recordingActionLabel(isPlaying, speciesName)}
-				/>
-				<Button
-					type="button"
-					variant="outline"
-					size="icon-sm"
-					icon={Repeat}
-					aria-pressed={looping}
-					onClick={() => setLooping((on) => !on)}
-					aria-label={speciesName ? `Loop ${speciesName} call` : "Loop call"}
-					title={looping ? "Looping" : "Loop"}
-					className={LOOP_CLASS}
-				/>
+				{isPrompt ? (
+					<Button
+						ref={playButtonRef}
+						type="button"
+						size="default"
+						// Never disabled while loading: that would drop the focus Next puts here.
+						icon={isPlaying || isLoading ? Pause : Volume2}
+						onClick={toggle}
+					>
+						{isPlaying || isLoading
+							? "Pause"
+							: state.heard
+								? "Play again"
+								: "Play the call"}
+					</Button>
+				) : (
+					<>
+						<Button
+							ref={playButtonRef}
+							type="button"
+							size="icon-sm"
+							icon={isPlaying ? Pause : Play}
+							loading={isLoading}
+							onClick={toggle}
+							aria-label={recordingActionLabel(isPlaying, speciesName)}
+						/>
+						<Button
+							type="button"
+							variant="outline"
+							size="icon-sm"
+							icon={Repeat}
+							aria-pressed={looping}
+							onClick={() => setLooping((on) => !on)}
+							aria-label={
+								speciesName ? `Loop ${speciesName} call` : "Loop call"
+							}
+							title={looping ? "Looping" : "Loop"}
+							className={LOOP_CLASS}
+						/>
+					</>
+				)}
 				<span className={TIME_CLASS}>
 					<span ref={timeRef}>0:00.0</span>
 					<span className={TOTAL_CLASS}> / {total}</span>

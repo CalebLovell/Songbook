@@ -40,26 +40,21 @@ export function familiarityPool(
 	return "uncommon";
 }
 
-export function learnPoolMeanings(
-	thresholds: PoolThresholds | null,
-): Record<LearnPool, string> {
-	const all = "every species with a clip to play.";
-	if (!thresholds) {
-		return {
-			common: "the most-heard third of species at this station.",
-			uncommon: "species between rare and common.",
-			rare: "species heard only a handful of times.",
-			all,
-		};
-	}
-	const { rareMax, commonMin } = thresholds;
+/** One short line per pool, stating the cutoffs in use now. */
+export function learnPoolDescriptions({
+	rareMax,
+	commonMin,
+}: PoolThresholds): Record<LearnPool, string> {
+	const heard = (range: string) => `Heard ${range} times`;
+	const between =
+		rareMax + 1 === commonMin - 1
+			? `${rareMax + 1}`
+			: `${(rareMax + 1).toLocaleString("en-US")} to ${(commonMin - 1).toLocaleString("en-US")}`;
 	return {
-		common: `the most-heard third of species at this station, now those heard ${commonMin} or more times.`,
+		common: `${heard(commonMin.toLocaleString("en-US"))} or more`,
 		uncommon:
-			commonMin - 1 > rareMax
-				? `species heard ${rareMax + 1} to ${commonMin - 1} times.`
-				: "none yet: every species past rare is common.",
-		rare: `species heard ${rareMax} or fewer times.`,
-		all,
+			commonMin - 1 > rareMax ? heard(between) : "None at this station yet",
+		rare: rareMax === 1 ? "Heard once" : `${heard(String(rareMax))} or fewer`,
+		all: "Every bird with a recording",
 	};
 }

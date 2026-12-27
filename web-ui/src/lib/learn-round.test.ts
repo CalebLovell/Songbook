@@ -5,6 +5,7 @@ import {
 	buildRound,
 	CHOICES_PER_QUESTION,
 	type PoolSpecies,
+	QUESTIONS_PER_ROUND,
 	scoreRound,
 } from "./learn-round.ts";
 
@@ -31,12 +32,12 @@ function poolOf(count: number): PoolSpecies[] {
 
 const alwaysZero = () => 0;
 
-test("asks every bird in the pool once", () => {
+test("asks ten different birds from a larger pool", () => {
 	const round = buildRound(poolOf(23), alwaysZero);
 	const answers = round.questions.map((question) => question.answerSciName);
 
-	assert.equal(round.questions.length, 23);
-	assert.equal(new Set(answers).size, 23);
+	assert.equal(round.questions.length, QUESTIONS_PER_ROUND);
+	assert.equal(new Set(answers).size, QUESTIONS_PER_ROUND);
 	assert.equal(round.speciesInPool, 23);
 });
 
@@ -64,6 +65,17 @@ test("always includes the answer among the choices", () => {
 	}
 });
 
+test("every choice carries its own clip, and the answer's is the one asked", () => {
+	for (const question of buildRound(poolOf(6)).questions) {
+		const urls = question.choices.map((choice) => choice.audioUrl);
+		assert.equal(new Set(urls).size, CHOICES_PER_QUESTION);
+		const answer = question.choices.find(
+			(choice) => choice.sciName === question.answerSciName,
+		);
+		assert.equal(answer?.audioUrl, question.audioUrl);
+	}
+});
+
 test("returns an empty round when the pool cannot fill the choices", () => {
 	const round = buildRound(poolOf(CHOICES_PER_QUESTION - 1));
 
@@ -83,15 +95,15 @@ test("ignores species that have no playable clips", () => {
 
 test("scores one point per bird named on the first try", () => {
 	const score = scoreRound([
-		{ attempts: 1 },
-		{ attempts: 2 },
-		{ attempts: 1 },
-		{ attempts: 4 },
+		{ attempts: 1, isNamed: true },
+		{ attempts: 2, isNamed: true },
+		{ attempts: 1, isNamed: false },
+		null,
 	]);
 
-	assert.deepEqual(score, { firstTry: 2, answered: 4 });
+	assert.deepEqual(score, { firstTry: 1, named: 2 });
 });
 
 test("scores an empty round at zero", () => {
-	assert.deepEqual(scoreRound([]), { firstTry: 0, answered: 0 });
+	assert.deepEqual(scoreRound([]), { firstTry: 0, named: 0 });
 });

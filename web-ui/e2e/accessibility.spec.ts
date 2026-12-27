@@ -30,18 +30,19 @@ async function birdProfilePath(page: Page) {
 
 async function expectNoAxeViolations(page: Page, path: string) {
 	await settle(page, path);
+	await expectNoViolations(page);
+}
+
+async function expectNoViolations(page: Page) {
 	const { violations } = await new AxeBuilder({ page })
 		.withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
 		.exclude("[data-year-grid]")
 		.analyze();
 	expect(
 		violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.target}`),
-		path,
+		page.url(),
 	).toEqual([]);
 }
-
-const focusIsOnBody = (page: Page) =>
-	page.evaluate(() => document.activeElement === document.body);
 
 test.describe("axe", () => {
 	for (const path of PAGES) {
@@ -138,65 +139,118 @@ test.describe("mobile menu", () => {
 test.describe("Learn quiz", () => {
 	const choices = (page: Page) =>
 		page.locator("main fieldset").nth(1).locator("button");
-	const nextControl = (page: Page) =>
-		page.locator("main").getByRole("button", {
-			name: /Next bird|See your score/,
-		});
-	const isOpen = async (page: Page, index: number) =>
-		(await choices(page).nth(index).getAttribute("aria-disabled")) !== "true";
+	const button = (page: Page, name: RegExp | string) =>
+		page.locator("main").getByRole("button", { name, exact: true });
+	const next = (page: Page) => button(page, /^(Next bird|See your score)$/);
 
-	async function solve(page: Page) {
-		const total = await choices(page).count();
-		for (let index = 0; index < total; index++) {
-			if (await isOpen(page, index)) {
-				await choices(page).nth(index).focus();
-				await page.keyboard.press("Enter");
-			}
-			if (await nextControl(page).isEnabled()) return;
-		}
+	async function start(page: Page) {
+		await settle(page, "/learn");
+		await button(page, "Start").click();
+		await expect(choices(page)).toHaveCount(4);
 	}
 
-	test("typing a digit in the site search does not guess", async ({ page }) => {
-		await settle(page, "/learn");
+	async function answerIndex(page: Page): Promise<number> {
+		return page.evaluate(() => {
+			const key = Object.keys(sessionStorage).find((name) =>
+				name.startsWith("learn-game:"),
+			);
+			const { round, progress } = JSON.parse(
+				sessionStorage.getItem(key ?? "") ?? "",
+			);
+			const question = round.questions[progress.queue[0]];
+			return question.choices.findIndex(
+				(choice: { sciName: string }) =>
+					choice.sciName === question.answerSciName,
+			);
+		});
+	}
+
+	for (const width of [390, 1280]) {
+		test(`a question and its verdict have no violations at ${width}px`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width, height: 800 });
+			await start(page);
+			await choices(page).nth(((await answerIndex(page)) + 1) % 4).click();
+			await expectNoViolations(page);
+			await button(page, "Check").click();
+			await expect(page.getByText("Not quite")).toBeVisible();
+			await expectNoViolations(page);
+		});
+	}
+
+	test("typing a digit in the site search does not pick", async ({ page }) => {
+		await start(page);
 		await page.getByRole("combobox", { name: "Search the station" }).focus();
 		await page.keyboard.type("1");
-		expect(await isOpen(page, 0)).toBe(true);
+		await expect(choices(page).first()).toHaveAttribute(
+			"aria-pressed",
+			"false",
+		);
+	});
+
+	test("a pick can change until Check, and Check needs one", async ({
+		page,
+	}) => {
+		await start(page);
+		await expect(button(page, "Check")).toBeDisabled();
+		await choices(page).nth(0).click();
+		await choices(page).nth(1).click();
+		await expect(choices(page).nth(0)).toHaveAttribute("aria-pressed", "false");
+		await expect(choices(page).nth(1)).toHaveAttribute("aria-pressed", "true");
+		await expect(button(page, "Check")).toBeEnabled();
 	});
 
 	test("Enter on another control does not skip the bird", async ({ page }) => {
-		await settle(page, "/learn");
-		await solve(page);
-		await page.getByRole("button", { name: "About Bird quiz" }).focus();
-		await page.keyboard.press("Enter");
-		await expect(page.getByRole("dialog")).toBeVisible();
-		await page.keyboard.press("Escape");
-		await expect(nextControl(page)).toBeEnabled();
-	});
-
-	test("a guess is announced and keeps focus", async ({ page }) => {
-		await settle(page, "/learn");
+		await start(page);
+		await choices(page).first().click();
+		await button(page, "Check").click();
 		await choices(page).first().focus();
 		await page.keyboard.press("Enter");
-		await expect(page.locator("#live-announcer")).toContainText(
-			/Correct|Not the/,
-		);
-		expect(await focusIsOnBody(page)).toBe(false);
+		await expect(next(page)).toBeEnabled();
 	});
 
-	test("focus follows the round to its score", async ({ page }) => {
-		await settle(page, "/learn");
-		for (;;) {
-			await solve(page);
-			await expect(nextControl(page)).toBeFocused();
-			const label = await nextControl(page).textContent();
+	test("leaving keeps the round to continue", async ({ page }) => {
+		await start(page);
+		await choices(page)
+			.nth(await answerIndex(page))
+			.click();
+		await button(page, "Check").click();
+		await button(page, "Leave the round").click();
+		await expect(page.getByText("1 of 10 named so far.")).toBeVisible();
+		await page.reload();
+		await button(page, "Continue").click();
+		await expect(next(page)).toBeVisible();
+	});
+
+	test("a round plays by keyboard, and a missed bird comes back", async ({
+		page,
+	}) => {
+		await start(page);
+		for (let turn = 0; turn < 12; turn++) {
+			const right = await answerIndex(page);
+			const pick = turn === 0 ? (right + 1) % 4 : right;
+			await page.keyboard.press(String(pick + 1));
+			await expect(button(page, "Check")).toBeFocused();
+			await page.keyboard.press("Enter");
+			await expect(page.locator("#live-announcer")).toContainText(
+				turn === 0 ? /Not the .+ That was the/ : /Correct/,
+			);
+			await expect(next(page)).toBeFocused();
+			const label = await next(page).textContent();
 			await page.keyboard.press("Enter");
 			if (label?.includes("score")) break;
 			await expect(
-				page.locator("main").getByRole("button", { name: "Play the call" }),
+				button(page, /^(Play the call|Play again|Pause)$/),
 			).toBeFocused();
+			if (turn === 9) {
+				await expect(
+					page.getByRole("heading", { name: "Bird 1 of 10, again" }),
+				).toBeVisible();
+			}
 		}
 		await expect(
-			page.getByRole("heading", { name: "Round complete" }),
+			page.getByRole("heading", { name: "9 of 10 on the first try" }),
 		).toBeVisible();
 		await expect(
 			page.getByRole("region", { name: "Round results" }),

@@ -1,6 +1,7 @@
 import { audioUrlFor } from "~/lib/audio.ts";
 
 export const CHOICES_PER_QUESTION = 4;
+export const QUESTIONS_PER_ROUND = 10;
 
 type PoolClip = {
 	date: string;
@@ -22,6 +23,8 @@ export type LearnChoice = {
 	sciName: string;
 	speciesSlug: string;
 	imageUrl: string | null;
+	/** This bird's own clip, to compare a wrong pick with the answer. */
+	audioUrl: string;
 	detections: number;
 	firstHeard: string | null;
 };
@@ -56,12 +59,17 @@ function pick<T>(items: T[], random: () => number): T {
 	return items[Math.floor(random() * items.length)] as T;
 }
 
-function toChoice(species: PoolSpecies): LearnChoice {
+function clipUrl(species: PoolSpecies, clip: PoolClip): string {
+	return audioUrlFor(clip.date, species.comName, clip.fileName);
+}
+
+function toChoice(species: PoolSpecies, clip: PoolClip): LearnChoice {
 	return {
 		comName: species.comName,
 		sciName: species.sciName,
 		speciesSlug: species.speciesSlug,
 		imageUrl: species.imageUrl,
+		audioUrl: clipUrl(species, clip),
 		detections: 0,
 		firstHeard: null,
 	};
@@ -76,7 +84,8 @@ export function buildRound(
 		return { id: "empty", questions: [], speciesInPool: playable.length };
 	}
 
-	const questions = shuffle(playable, random).map((answer, index) => {
+	const asked = shuffle(playable, random).slice(0, QUESTIONS_PER_ROUND);
+	const questions = asked.map((answer, index) => {
 		const clip = pick(answer.clips, random);
 		const distractors = shuffle(
 			playable.filter((entry) => entry.sciName !== answer.sciName),
@@ -85,11 +94,16 @@ export function buildRound(
 
 		return {
 			id: `${index}-${clip.date}-${clip.fileName}`,
-			audioUrl: audioUrlFor(clip.date, answer.comName, clip.fileName),
+			audioUrl: clipUrl(answer, clip),
 			detectedAt: clip.detectedAt,
 			confidence: clip.confidence,
 			answerSciName: answer.sciName,
-			choices: shuffle([answer, ...distractors], random).map(toChoice),
+			choices: shuffle([answer, ...distractors], random).map((species) =>
+				toChoice(
+					species,
+					species === answer ? clip : pick(species.clips, random),
+				),
+			),
 		};
 	});
 
@@ -102,16 +116,19 @@ export function buildRound(
 
 export type QuestionResult = {
 	attempts: number;
+	isNamed: boolean;
 };
 
 export type RoundScore = {
 	firstTry: number;
-	answered: number;
+	named: number;
 };
 
-export function scoreRound(results: QuestionResult[]): RoundScore {
+export function scoreRound(results: (QuestionResult | null)[]): RoundScore {
 	return {
-		firstTry: results.filter((result) => result.attempts === 1).length,
-		answered: results.length,
+		firstTry: results.filter(
+			(result) => result?.isNamed && result.attempts === 1,
+		).length,
+		named: results.filter((result) => result?.isNamed).length,
 	};
 }

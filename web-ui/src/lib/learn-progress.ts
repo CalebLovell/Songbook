@@ -1,54 +1,68 @@
 import type { QuestionResult } from "~/lib/learn-round.ts";
 
 export type GameProgress = {
-	phase: "guessing" | "solved" | "finished";
-	index: number;
-	wrongGuesses: string[];
-	results: QuestionResult[];
+	phase: "picking" | "checked" | "finished";
+	/** Questions left to ask, the one on screen first. A missed one goes to the back. */
+	queue: number[];
+	picked: string | null;
+	/** By question: null until its first check. */
+	results: (QuestionResult | null)[];
 };
 
-export const FRESH_PROGRESS: GameProgress = {
-	phase: "guessing",
-	index: 0,
-	wrongGuesses: [],
-	results: [],
-};
-
-export function progressAfterGuess(
-	progress: GameProgress,
-	guessed: string,
-	answer: string,
-): GameProgress {
-	if (progress.phase !== "guessing") return progress;
-	if (progress.wrongGuesses.includes(guessed)) return progress;
-	if (guessed !== answer) {
-		return {
-			...progress,
-			wrongGuesses: [...progress.wrongGuesses, guessed],
-		};
-	}
+export function freshProgress(questionCount: number): GameProgress {
 	return {
-		...progress,
-		phase: "solved",
-		results: [
-			...progress.results,
-			{ attempts: progress.wrongGuesses.length + 1 },
-		],
+		phase: "picking",
+		queue: Array.from({ length: questionCount }, (_, index) => index),
+		picked: null,
+		results: Array.from({ length: questionCount }, () => null),
 	};
 }
 
-export function progressAfterAdvance(
+export function progressAfterPick(
 	progress: GameProgress,
-	questionCount: number,
+	picked: string,
 ): GameProgress {
-	if (progress.phase !== "solved") return progress;
-	if (progress.index + 1 >= questionCount) {
-		return { ...progress, phase: "finished" };
+	if (progress.phase !== "picking" || progress.picked === picked) {
+		return progress;
+	}
+	return { ...progress, picked };
+}
+
+export function progressAfterCheck(
+	progress: GameProgress,
+	answer: string,
+): GameProgress {
+	const [current] = progress.queue;
+	if (
+		progress.phase !== "picking" ||
+		progress.picked === null ||
+		current === undefined
+	) {
+		return progress;
 	}
 	return {
 		...progress,
-		phase: "guessing",
-		index: progress.index + 1,
-		wrongGuesses: [],
+		phase: "checked",
+		results: progress.results.map((result, question) =>
+			question === current
+				? {
+						attempts: (result?.attempts ?? 0) + 1,
+						isNamed: progress.picked === answer,
+					}
+				: result,
+		),
+	};
+}
+
+export function progressAfterAdvance(progress: GameProgress): GameProgress {
+	const [current, ...rest] = progress.queue;
+	if (progress.phase !== "checked" || current === undefined) return progress;
+
+	const queue = progress.results[current]?.isNamed ? rest : [...rest, current];
+	return {
+		...progress,
+		phase: queue.length === 0 ? "finished" : "picking",
+		queue,
+		picked: null,
 	};
 }

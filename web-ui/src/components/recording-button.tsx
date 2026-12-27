@@ -11,6 +11,7 @@ export function RecordingButton({
 	speciesName,
 	size = "xs",
 	variant = "outline",
+	label = PLAY_LABEL,
 	labelClassName,
 	className = "",
 }: {
@@ -19,6 +20,7 @@ export function RecordingButton({
 	speciesName?: string;
 	size?: "xs" | "sm" | "default";
 	variant?: "outline" | "default";
+	label?: string;
 	labelClassName?: string;
 	className?: string;
 }) {
@@ -50,9 +52,9 @@ export function RecordingButton({
 				aria-pressed={iconOnly ? undefined : isPlaying}
 			>
 				{iconOnly ? null : labelClassName ? (
-					<span className={labelClassName}>{PLAY_LABEL}</span>
+					<span className={labelClassName}>{label}</span>
 				) : (
-					PLAY_LABEL
+					label
 				)}
 			</Button>
 			{audioUrl && (

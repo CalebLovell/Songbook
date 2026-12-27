@@ -2,7 +2,6 @@ export const EMPTY = {
 	station: {
 		detections: "No detections recorded yet.",
 		species: "No species recorded yet.",
-		recordings: "No recordings yet.",
 		exceptions: "No exceptions. The filters decide for every species.",
 	},
 
@@ -22,7 +21,6 @@ export const EMPTY = {
 		detectionsFilters: "No detections match these filters.",
 		speciesFilterSearch: "No species match that search.",
 		recategorizeSearch: (search: string) => `No species match “${search}”.`,
-		learnPool: "Not enough species with recordings in this selection.",
 	},
 
 	done: {

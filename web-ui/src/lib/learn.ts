@@ -107,12 +107,44 @@ function addSpeciesStats(round: LearnRound): LearnRound {
 	};
 }
 
+export type PoolPicture = Pick<PoolSpecies, "comName" | "sciName" | "imageUrl">;
+
+const PICTURES_PER_POOL = 3;
+
+/** The most-heard birds of each pool; All shows one from each of the others. */
+function poolPictures(
+	poolSpecies: Record<LearnPool, PoolSpecies[]>,
+	detections: Map<string, number>,
+): Record<LearnPool, PoolPicture[]> {
+	const mostHeard = (pool: LearnPool) =>
+		[...poolSpecies[pool]]
+			.sort(
+				(a, b) =>
+					(detections.get(b.comName) ?? 0) - (detections.get(a.comName) ?? 0),
+			)
+			.slice(0, PICTURES_PER_POOL)
+			.map(({ comName, sciName, imageUrl }) => ({
+				comName,
+				sciName,
+				imageUrl,
+			}));
+	const common = mostHeard("common");
+	const uncommon = mostHeard("uncommon");
+	const rare = mostHeard("rare");
+	return {
+		common,
+		uncommon,
+		rare,
+		all: [common, uncommon, rare].flatMap((birds) => birds.slice(0, 1)),
+	};
+}
+
 export type LearnRoundData = {
 	pool: LearnPool;
 	round: LearnRound;
-	hasAnyDetections: boolean;
 	isSettling: boolean;
 	poolCounts: Record<LearnPool, number>;
+	poolPictures: Record<LearnPool, PoolPicture[]>;
 	thresholds: PoolThresholds;
 };
 
@@ -128,29 +160,26 @@ export const getLearnRound = createServerFn({ method: "GET" })
 		};
 		const isSettling = daysWithDetections() < SETTLING_DAYS;
 		const pool = chosenPool ?? (isSettling ? "all" : "common");
-		const poolCounts = Object.fromEntries(
+		const poolSpecies = Object.fromEntries(
 			LEARN_POOLS.map((option) => [
 				option,
 				playable.filter((species) =>
 					inPool(option, species, detections, thresholds),
-				).length,
+				),
 			]),
+		) as Record<LearnPool, PoolSpecies[]>;
+		const poolCounts = Object.fromEntries(
+			LEARN_POOLS.map((option) => [option, poolSpecies[option].length]),
 		) as Record<LearnPool, number>;
 
-		const round = addSpeciesStats(
-			buildRound(
-				playable.filter((species) =>
-					inPool(pool, species, detections, thresholds),
-				),
-			),
-		);
+		const round = addSpeciesStats(buildRound(poolSpecies[pool]));
 
 		return {
 			pool,
 			round,
-			hasAnyDetections: detections.size > 0,
 			isSettling,
 			poolCounts,
+			poolPictures: poolPictures(poolSpecies, detections),
 			thresholds,
 		};
 	});
