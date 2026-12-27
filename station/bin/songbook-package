@@ -2,6 +2,7 @@
 # Build the web UI release bundle for a tag. Run from the repo root (semantic-release runs it in CI).
 #
 #   songbook-package vX.Y.Z
+#   songbook-package --check vX.Y.Z   only check that dist/ holds that release of this commit
 #
 # Writes dist/songbook-web-vX.Y.Z.tar.gz (one folder holding the web UI build and VERSION)
 # and dist/release.json (version, commit, bundle, sha256), which the updater reads.
@@ -19,9 +20,14 @@ die() {
     exit 1
 }
 
+CHECK=0
+if [[ ${1:-} == --check ]]; then
+    CHECK=1
+    shift
+fi
 TAG=${1:-}
 if [[ $# -ne 1 || ! $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
-    echo "usage: songbook-package vX.Y.Z" >&2
+    echo "usage: songbook-package [--check] vX.Y.Z" >&2
     exit 2
 fi
 
@@ -32,6 +38,20 @@ DIST=$ROOT/dist
 NAME=songbook-web-$TAG
 BUNDLE=$NAME.tar.gz
 
+COMMIT=${GITHUB_SHA:-$(git rev-parse HEAD)}
+[[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || die "commit '$COMMIT' isn't a full SHA"
+
+if ((CHECK)); then
+    [[ -f $DIST/release.json && -f $DIST/$BUNDLE ]] || die "dist/ has no $TAG release"
+    [[ $(sb_json_get version <"$DIST/release.json") == "$TAG" ]] || die "dist/release.json isn't for $TAG"
+    [[ $(sb_json_get commit <"$DIST/release.json") == "$COMMIT" ]] || die "dist/release.json isn't for commit $COMMIT"
+    [[ $(sb_json_get bundle <"$DIST/release.json") == "$BUNDLE" ]] || die "dist/release.json names another bundle"
+    [[ $(sb_json_get sha256 <"$DIST/release.json") == "$(sha256sum -- "$DIST/$BUNDLE" | cut -d' ' -f1)" ]] ||
+        die "$BUNDLE doesn't match its sha256"
+    echo "dist/ holds $TAG of $COMMIT"
+    exit 0
+fi
+
 if [[ ${SONGBOOK_PACKAGE_SKIP_BUILD:-0} != 1 ]]; then
     (
         cd "$WEB_UI"
@@ -40,9 +60,6 @@ if [[ ${SONGBOOK_PACKAGE_SKIP_BUILD:-0} != 1 ]]; then
     )
 fi
 [[ -f $BUILD/server/index.mjs ]] || die "the web UI build has no server/index.mjs (looked in $BUILD)"
-
-COMMIT=${GITHUB_SHA:-$(git rev-parse HEAD)}
-[[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || die "commit '$COMMIT' isn't a full SHA"
 
 STAGE=$(mktemp -d)
 trap 'rm -rf -- "$STAGE"' EXIT
