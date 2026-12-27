@@ -42,7 +42,6 @@ const TOTALS_FUNCTIONS = [
 	"getReviewCount",
 	"getReviewSpecies",
 	"getDataSummaryFn",
-	"getUnpaintedCount",
 ];
 const ROUND_FUNCTION = "getLearnRound";
 

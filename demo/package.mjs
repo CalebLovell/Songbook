@@ -51,7 +51,6 @@ const OPENINGS = [
 	["getStationHealth"],
 	["getSettingsPage"],
 	["getDataSummaryFn"],
-	["getUnpaintedCount"],
 	["getUpdateState"],
 	["getStationStatus"],
 	["getStationRelease"],
