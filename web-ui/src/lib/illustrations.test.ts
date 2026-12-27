@@ -10,7 +10,6 @@ import {
 	paintedBoundsFor,
 	photoInPlaceOfPainting,
 } from "./illustrations.ts";
-import { PAINTED_SLUGS } from "./painted-species.ts";
 
 const PHOTO = "https://inaturalist-open-data.s3.amazonaws.com/x.jpg";
 
@@ -87,12 +86,11 @@ test("the American Herring Gull, split by BirdNET+ V3, keeps the Herring Gull pa
 	);
 });
 
-test("an unpainted species shows its bundled photo before its linked one", () => {
-	const slug = [...BUNDLED_PHOTOS].find((name) => !PAINTED_SLUGS.has(name));
+test("a bundled photo comes before a linked one", () => {
+	const [slug] = BUNDLED_PHOTOS;
 	assert.ok(slug);
-	const sciName = slug.replace("-", " ");
 	assert.equal(
-		illustrationUrlFor(sciName, "perched", { [slug]: PHOTO }),
+		photoInPlaceOfPainting(`/illustrations/${slug}.webp`, { [slug]: PHOTO }),
 		`/photos/${slug}.webp`,
 	);
 });
