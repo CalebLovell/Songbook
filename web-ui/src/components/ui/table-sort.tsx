@@ -12,7 +12,7 @@ import { cn } from "~/lib/utils.ts";
 
 // A table's own @container is 30px narrower than the toolbar above it (card padding
 // and border), so this matches the table's 36rem switch to column headings.
-export const TOOLBAR_SORT_CLASS = "@min-[37.875rem]:hidden";
+export const TOOLBAR_SORT_CLASS = "@min-[44rem]:hidden";
 
 export function SortMenu<Sort extends string>({
 	label,

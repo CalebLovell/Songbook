@@ -95,36 +95,36 @@ const FIRST_COLUMN_CLASSES = "pl-page";
 const CELL_GAP = "px-cell";
 const AUDIO_EDGE = "pr-page-end";
 const COLUMN_VISIBILITY: Record<string, string> = {
-	index: "hidden @xl:block",
+	index: "hidden @min-[54rem]:block",
 	scientificName: "hidden @min-[54rem]:block",
-	confidence: "hidden @xl:block",
+	confidence: "hidden @2xl:block",
 };
 const HEADER_CLASSES: Record<string, string> = {
 	select: `${SELECT_COLUMN_WIDTH} w-[calc(var(--page-gap)+var(--row-checkbox-size)+var(--cell-gap))] min-w-[calc(var(--page-gap)+var(--row-checkbox-size)+var(--cell-gap))]`,
 	index: "text-center",
 	confidence: "text-right",
-	audio: `${AUDIO_EDGE} text-right @xl:w-40 @xl:min-w-40`,
+	audio: `${AUDIO_EDGE} text-right @2xl:w-40 @2xl:min-w-40`,
 };
 const CELL_CLASSES: Record<string, string> = {
 	index: "text-center",
 	species: "min-w-0 truncate",
-	recorded: "text-right @xl:text-left",
+	recorded: "text-right @2xl:text-left",
 	audio: AUDIO_EDGE,
 };
 
 const GRID_ROW = "col-span-full grid grid-cols-subgrid items-center";
-const SPECIES_NAME_CLASS = "block truncate font-medium @max-xl:leading-tight";
+const SPECIES_NAME_CLASS = "block truncate font-medium @max-2xl:leading-tight";
 
 const LEAD_COLUMNS = "max-content max-content";
 const FILL_COLUMN = "minmax(max-content, 1fr)";
 const GRID_COLUMNS = {
 	"--cols-sm": `max-content minmax(0, 1fr) max-content max-content`,
-	"--cols-md": `${LEAD_COLUMNS} minmax(0, 1fr) ${FILL_COLUMN} ${FILL_COLUMN} max-content`,
+	"--cols-md": `max-content minmax(0, 1fr) max-content max-content max-content`,
 	"--cols-lg": `${LEAD_COLUMNS} repeat(4, ${FILL_COLUMN}) max-content`,
 } as CSSProperties;
 
-const LISTEN_LABEL = "hidden @xl:inline";
-const LISTEN_SQUARE = "@max-xl:w-7 @max-xl:px-0";
+const LISTEN_LABEL = "hidden @2xl:inline";
+const LISTEN_SQUARE = "@max-2xl:w-7 @max-2xl:px-0";
 const AUDIO_ACTIONS_CLASS = "flex justify-end gap-2";
 
 const SORT_LABELS: Record<DetectionWorkspaceSort, string> = {
@@ -151,7 +151,7 @@ function DateRangeFilter({
 			aria-label="Date range"
 			className={cn(
 				JOINED_CONTROL_CLASS,
-				"h-8.5 pointer-coarse:h-9 min-w-0 @min-[38rem]:flex-none flex-1 focus-within:border-focus-ring",
+				"h-8.5 pointer-coarse:h-9 min-w-0 @min-[44rem]:flex-none flex-1 focus-within:border-focus-ring",
 			)}
 		>
 			<DateSegment
@@ -200,13 +200,13 @@ function DateSegment({
 	onChange: (value: string | undefined) => void;
 }) {
 	return (
-		<div className="relative flex min-w-0 @min-[38rem]:flex-none flex-1 items-center @min-[38rem]:justify-start justify-center gap-2 @min-[38rem]:px-3 px-2 pointer-coarse:text-base text-sm transition-colors hover:bg-accent max-[30rem]:px-1">
+		<div className="relative flex min-w-0 @min-[44rem]:flex-none flex-1 items-center @min-[44rem]:justify-start justify-center gap-2 @min-[44rem]:px-3 px-2 pointer-coarse:text-base text-sm transition-colors hover:bg-accent max-[36rem]:px-1">
 			<Calendar
-				className="size-4 shrink-0 text-muted-foreground max-[30rem]:hidden"
+				className="size-4 shrink-0 text-muted-foreground max-[36rem]:hidden"
 				aria-hidden="true"
 			/>
 			<span
-				className={`@min-[38rem]:min-w-26 truncate whitespace-nowrap max-[30rem]:text-sm ${value ? "" : "text-muted-foreground"}`}
+				className={`@min-[44rem]:min-w-26 truncate whitespace-nowrap max-[36rem]:text-sm ${value ? "" : "text-muted-foreground"}`}
 			>
 				{value ? formatDate(value) : "Date"}
 			</span>
@@ -272,10 +272,10 @@ function DetectionSelectionBar({
 				type="button"
 				aria-label={`Delete ${count} selected ${plural(count, "detection")}`}
 				onClick={onDelete}
-				className="flex @max-xl:pointer-coarse:w-9 @max-xl:w-8 items-center justify-center gap-2 border-input border-l @xl:px-3 text-destructive hover:bg-destructive/10"
+				className="flex @max-2xl:pointer-coarse:w-9 @max-2xl:w-8 items-center justify-center gap-2 border-input border-l @2xl:px-3 text-destructive hover:bg-destructive/10"
 			>
 				<Trash2 className="size-4" aria-hidden="true" />
-				<span className="sr-only @xl:not-sr-only">Delete</span>
+				<span className="sr-only @2xl:not-sr-only">Delete</span>
 			</button>
 		</SelectionBar>
 	);
@@ -292,7 +292,7 @@ export function DetectionsFilters({
 
 	return (
 		<div className="@container">
-			<div className="flex @min-[38rem]:flex-row flex-col @min-[38rem]:items-center @min-[38rem]:justify-between gap-page">
+			<div className="flex @min-[44rem]:flex-row flex-col @min-[44rem]:items-center @min-[44rem]:justify-between gap-page">
 				<div className="flex w-full min-w-0 flex-1 items-center gap-page">
 					<DebouncedSearchInput
 						aria-label="Search detections"
@@ -323,7 +323,7 @@ export function DetectionsFilters({
 						className={TOOLBAR_SORT_CLASS}
 					/>
 				</div>
-				<div className="@max-[38rem]:order-first flex @min-[38rem]:w-auto w-full items-center gap-page">
+				<div className="@max-[44rem]:order-first flex @min-[44rem]:w-auto w-full items-center gap-page">
 					<DateRangeFilter
 						from={search.from}
 						to={search.to}
@@ -366,11 +366,11 @@ function SkeletonCell({
 			return (
 				<>
 					<ShellText
-						className="font-medium @max-xl:leading-tight"
+						className="font-medium @max-2xl:leading-tight"
 						barClassName={SPECIES_WIDTHS[row % SPECIES_WIDTHS.length]}
 					/>
 					<ShellText
-						className="@xl:hidden text-xs leading-tight"
+						className="@2xl:hidden text-xs leading-tight"
 						barClassName={SCIENTIFIC_WIDTHS[row % SCIENTIFIC_WIDTHS.length]}
 					/>
 				</>
@@ -384,7 +384,7 @@ function SkeletonCell({
 		case "recorded":
 			return (
 				<>
-					<span className="flex @xl:hidden flex-col items-end">
+					<span className="flex @2xl:hidden flex-col items-end">
 						<ShellText
 							className="w-14 text-sm leading-tight"
 							barClassName="right-0 left-auto w-full"
@@ -394,7 +394,10 @@ function SkeletonCell({
 							barClassName="right-0 left-auto w-full"
 						/>
 					</span>
-					<ShellText className="@xl:block hidden text-sm" barClassName="w-40" />
+					<ShellText
+						className="@2xl:block hidden text-sm"
+						barClassName="w-40"
+					/>
 				</>
 			);
 		case "confidence":
@@ -515,7 +518,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 
 	const audioColumn: DetectionColumn = {
 		id: "audio",
-		header: () => <span className="sr-only @xl:not-sr-only">Recording</span>,
+		header: () => <span className="sr-only @2xl:not-sr-only">Recording</span>,
 		cell: ({ row }) => {
 			const {
 				Com_Name: species,
@@ -570,7 +573,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 						<span className={SPECIES_NAME_CLASS}>{row.original.Com_Name}</span>
 						{row.original.unsure ? <UnsureMark /> : null}
 					</span>
-					<em className="block @xl:hidden truncate text-bark text-xs leading-tight">
+					<em className="block @2xl:hidden truncate text-bark text-xs leading-tight">
 						{row.original.Sci_Name}
 					</em>
 				</>
@@ -604,7 +607,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 			cell: ({ row }) => {
 				const recorded = (
 					<>
-						<span className="flex @xl:hidden flex-col items-end">
+						<span className="flex @2xl:hidden flex-col items-end">
 							<span className="leading-tight">
 								{formatTime(row.original.Time)}
 							</span>
@@ -612,7 +615,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 								{formatDate(row.original.Date)}
 							</span>
 						</span>
-						<span className="@xl:inline hidden">
+						<span className="@2xl:inline hidden">
 							{formatDateTime(row.original.Date, row.original.Time)}
 						</span>
 					</>
@@ -699,7 +702,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 			<Table
 				role="table"
 				aria-label="Detections"
-				className="grid h-full min-w-min @min-[54rem]:grid-cols-(--cols-lg) @xl:grid-cols-(--cols-md) grid-cols-(--cols-sm) grid-rows-[auto_minmax(0,1fr)]"
+				className="grid h-full min-w-min @2xl:grid-cols-(--cols-md) @min-[54rem]:grid-cols-(--cols-lg) grid-cols-(--cols-sm) grid-rows-[auto_minmax(0,1fr)]"
 				style={GRID_COLUMNS}
 				containerClassName="-ml-page -mr-card-edge -mt-page min-h-0 flex-1 overflow-x-auto overflow-y-hidden pr-0 pl-0"
 			>
@@ -721,7 +724,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 										header.column.id === "select"
 											? undefined
 											: (COLUMN_VISIBILITY[header.column.id] ??
-													"@xl:block hidden"),
+													"@2xl:block hidden"),
 										header.index === 0 && FIRST_COLUMN_CLASSES,
 									)}
 								>
@@ -736,7 +739,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 							<TableHead
 								role="columnheader"
 								className={cn(
-									"col-[2/-1] flex @xl:hidden items-center justify-between gap-page font-normal",
+									"col-[2/-1] flex @2xl:hidden items-center justify-between gap-page font-normal",
 									CELL_GAP,
 									AUDIO_EDGE,
 								)}
@@ -802,7 +805,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 									role="cell"
 									className={cn(
 										CELL_GAP,
-										"@max-xl:py-2.5",
+										"@max-2xl:py-2.5",
 										CELL_CLASSES[cell.column.id],
 										COLUMN_VISIBILITY[cell.column.id],
 										index === 0 && FIRST_COLUMN_CLASSES,
@@ -844,7 +847,7 @@ export const DetectionsTable = memo(function DetectionsTable({
 					</div>
 				)}
 				{selectionShown ? (
-					<div className="@xl:block hidden">
+					<div className="@2xl:block hidden">
 						<DetectionSelectionBar
 							count={selectedCount}
 							onClear={() => onRowSelectionChange({})}

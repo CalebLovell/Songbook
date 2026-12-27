@@ -20,14 +20,14 @@ import { useRowsBelow } from "~/lib/use-rows-below.ts";
 const TITLE = "Visit log";
 const CARD_CLASS = "@container flex flex-col";
 const LISTED_CARD_CLASS = `${CARD_CLASS} max-h-[clamp(20rem,60vh,36rem)] min-[1800px]:max-h-none min-h-0 min-[1800px]:flex-1 pb-0`;
-const ROW_CLASS = "flex items-center @min-[26rem]:gap-3 gap-2 px-page py-1.75";
+const ROW_CLASS = "flex items-center @min-[34rem]:gap-3 gap-2 px-page py-1.75";
 const LIST_CLASS = "-mx-page min-h-0 flex-1 divide-y";
 const SKELETON_ROWS = 12;
-const TIME_COLUMN_CLASS = "@min-[26rem]:block hidden shrink-0 text-right";
+const TIME_COLUMN_CLASS = "@min-[34rem]:block hidden shrink-0 text-right";
 const ROW_BUTTON = {
 	size: "sm" as const,
-	labelClassName: "@min-[26rem]:inline hidden",
-	className: "@min-[26rem]:w-auto w-7 @min-[26rem]:px-3 px-0",
+	labelClassName: "@min-[34rem]:inline hidden",
+	className: "@min-[34rem]:w-auto w-7 @min-[34rem]:px-3 px-0",
 };
 
 type VisitOrder = "newest" | "oldest";
@@ -199,10 +199,10 @@ export function VisitsCard({
 												</Count>
 											) : null}
 										</div>
-										<div className="@min-[26rem]:block hidden truncate text-bark text-xs italic">
+										<div className="@min-[34rem]:block hidden truncate text-bark text-xs italic">
 											{visit.sciName}
 										</div>
-										<div className="@min-[26rem]:hidden truncate text-muted-foreground text-xs tabular-nums">
+										<div className="@min-[34rem]:hidden truncate text-muted-foreground text-xs tabular-nums">
 											{age} · {clock}
 										</div>
 									</div>

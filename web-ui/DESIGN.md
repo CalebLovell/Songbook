@@ -364,13 +364,13 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   back. Every backup holds the exceptions, so nothing offers them on their own.
 - **Tables** (Detections): one grid with the header, body and
   rows as subgrids, so only the rows scroll and the columns still align. Header,
-  rows and footer stand the same height. Width follows the card: under 36rem the
+  rows and footer stand the same height. Width follows the card: under 42rem the
   headings give way to one sort menu beside the search box (as on All Birds), and
   once the toolbar stacks, that search row sits directly on the table with any
   other rows (date range, list tools stretched full width) above it. The
   binomial stacks under the common name, and the header strip holds only "Select
-  all" and, on the right, the total or the status tip. 36rem and 54rem each
-  bring columns back. Rows never scroll sideways: names truncate so the last
+  all" and, on the right, the total or the status tip. 42rem and 54rem each
+  bring columns back, row numbers only at 54rem. Rows never scroll sideways: names truncate so the last
   column always sits inside the card. Only
   the selection column (2.5rem) and the last column are pinned; the rest share
   the width. Row numbers count on across pages (`IndexDot`). The footer is one
@@ -381,9 +381,9 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   narrow for all of them turns the status buttons into a select, and under 28rem
   the range gives way while something is ticked. Shift-click applies the clicked
   box's new state back to the last box clicked, and repeating it on the same box
-  flips that whole range back. On a Detections card under 36rem the selection actions
+  flips that whole range back. On a Detections card under 42rem the selection actions
   take the total's place in the header strip, because the footer can sit below a phone's
-  screen, and the row numbers go so names have more room. A row with a checkbox carries no links: a click
+  screen. A row with a checkbox carries no links: a click
   anywhere on it, shift-click included, acts as a click on its box, except on its
   own buttons or while dragging to select text (`selectableRowProps`). Names and
   dates there are plain text, not moss. On Detections

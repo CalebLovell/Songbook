@@ -144,3 +144,21 @@ test.describe("on a small phone", () => {
 		}
 	});
 });
+
+test("an upright iPad mini shows whole bird names in Detections", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 744, height: 1050 });
+	await page.goto("/detections");
+	const rows = page.locator("tbody tr");
+	await expect(rows.first().getByRole("checkbox")).toBeVisible();
+	await expect(page.locator("main [aria-busy=true]")).toHaveCount(0);
+	const names = rows.locator("td:nth-child(3) .truncate:visible");
+	expect(await names.count()).toBeGreaterThan(20);
+	const cut = await names.evaluateAll((all) =>
+		all
+			.filter((name) => name.scrollWidth > name.clientWidth)
+			.map((name) => name.textContent),
+	);
+	expect(cut).toEqual([]);
+});
