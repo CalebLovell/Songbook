@@ -15,7 +15,7 @@ export type GroupPicture = {
 // A group not listed here shows its icon.
 export const GROUP_ANIMALS: Readonly<Record<string, readonly string[]>> = {
 	birds: ["Cardinalis cardinalis", "Bubo virginianus", "Dryocopus pileatus"],
-	wild_mammals: ["Sciurus carolinensis", "Tamias striatus", "Canis latrans"],
+	wild_mammals: ["Sciurus carolinensis", "Canis latrans", "Tamias striatus"],
 	domestic: ["Canis familiaris", "Felis catus", "Bos taurus"],
 	human_nature: ["Siren", "Engine", "Train"],
 	insects: [

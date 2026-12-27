@@ -40,7 +40,7 @@ GROUPS = [
     {
         "key": "wild_mammals",
         "label": "Wild mammals",
-        "description": "Squirrels, chipmunks, coyotes, foxes, deer, etc.",
+        "description": "Squirrels, coyotes, chipmunks, foxes, deer, etc.",
         "recommended": False,
         "default": True,
     },
