@@ -169,6 +169,22 @@ test("without exceptions the card says the filters decide", () => {
 	assert.doesNotMatch(html, /<ul|<li/);
 });
 
+test("an odd list of exceptions ends with an empty row, so its last line is drawn", () => {
+	const list = (count: number) =>
+		renderToStaticMarkup(
+			<ExceptionsCard
+				rows={PAGE.rows.slice(0, count).map((row) => ({
+					...row,
+					excluded: true,
+					outcome: { kind: "never" },
+				}))}
+				onAdd={() => {}}
+				onSet={() => {}}
+			/>,
+		).match(/<li aria-hidden/g)?.length ?? 0;
+	assert.deepEqual([1, 2, 3].map(list), [0, 0, 1]);
+});
+
 test("a species' status names what happens to it and why", () => {
 	const text = (outcome: SpeciesOutcome) =>
 		outcomeText(outcome, (key) => (key === "fish" ? "Fish" : null));

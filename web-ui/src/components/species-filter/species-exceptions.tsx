@@ -283,6 +283,10 @@ export function ExceptionsCard({
 							}}
 						/>
 					))}
+					{/* An odd list's right column is one row short: an empty row closes it off. */}
+					{set.length > 1 && set.length % 2 === 1 ? (
+						<li aria-hidden="true" className="@[58rem]:block hidden border-t" />
+					) : null}
 				</ul>
 			)}
 		</Card>
