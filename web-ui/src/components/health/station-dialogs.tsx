@@ -76,6 +76,17 @@ function Field({
 	);
 }
 
+/** The part of a dialog's form that scrolls on a short screen, so the title and Save stay put. */
+export function DialogBody({ children }: { children: ReactNode }) {
+	return (
+		<div className="-mx-page flex min-h-0 flex-col gap-page overflow-y-auto px-page">
+			{children}
+		</div>
+	);
+}
+
+export const DIALOG_FORM_CLASS = "flex min-h-0 flex-col gap-page";
+
 export function DialogActions({
 	pending,
 	onCancel,
@@ -190,66 +201,69 @@ export function LocationDialog({
 	const guessed = editing.values.locationConfirmed === false;
 	return (
 		<ModalDialog title="Location" className="max-w-lg" onClose={onClose}>
-			<form onSubmit={submit} className="flex flex-col gap-page">
-				<p className="m-0 text-muted-foreground text-sm leading-relaxed">
-					BirdNET uses where the station is to decide which birds live nearby.
-					{guessed
-						? " These were guessed from your internet connection when the station was installed. Correct them if they're off, then save to confirm."
-						: null}
-				</p>
-				<div className="grid grid-cols-2 gap-page">
-					<Field id={`${id}-lat`} label="Latitude">
-						<Input
-							id={`${id}-lat`}
-							type="number"
-							min={-90}
-							max={90}
-							step="any"
-							required
-							value={latitude}
-							onChange={(event) => setLatitude(event.target.value)}
-						/>
-					</Field>
-					<Field id={`${id}-lon`} label="Longitude">
-						<Input
-							id={`${id}-lon`}
-							type="number"
-							min={-180}
-							max={180}
-							step="any"
-							required
-							value={longitude}
-							onChange={(event) => setLongitude(event.target.value)}
-						/>
-					</Field>
-				</div>
-				<Field
-					id={`${id}-tz`}
-					label="Time zone"
-					hint={
-						<>
-							<p className="m-0">
-								Type to search, e.g. “New York”. Also sets the station's clock.
-							</p>
-							<BrowserTimezoneHint timezone={timezone} onUse={setTimezone} />
-						</>
-					}
-				>
-					<Input
+			<form onSubmit={submit} className={DIALOG_FORM_CLASS}>
+				<DialogBody>
+					<p className="m-0 text-muted-foreground text-sm leading-relaxed">
+						BirdNET uses where the station is to decide which birds live nearby.
+						{guessed
+							? " These were guessed from your internet connection when the station was installed. Correct them if they're off, then save to confirm."
+							: null}
+					</p>
+					<div className="grid grid-cols-2 gap-page">
+						<Field id={`${id}-lat`} label="Latitude">
+							<Input
+								id={`${id}-lat`}
+								type="number"
+								min={-90}
+								max={90}
+								step="any"
+								required
+								value={latitude}
+								onChange={(event) => setLatitude(event.target.value)}
+							/>
+						</Field>
+						<Field id={`${id}-lon`} label="Longitude">
+							<Input
+								id={`${id}-lon`}
+								type="number"
+								min={-180}
+								max={180}
+								step="any"
+								required
+								value={longitude}
+								onChange={(event) => setLongitude(event.target.value)}
+							/>
+						</Field>
+					</div>
+					<Field
 						id={`${id}-tz`}
-						list={`${id}-timezones`}
-						autoComplete="off"
-						spellCheck={false}
-						required
-						value={timezone}
-						onChange={(event) => setTimezone(event.target.value)}
-					/>
-					<datalist id={`${id}-timezones`}>
-						{editing.timezones.map((option) => (
-							<option key={option} value={option} />
-						))}
-					</datalist>
-				</Field>
+						label="Time zone"
+						hint={
+							<>
+								<p className="m-0">
+									Type to search, e.g. “New York”. Also sets the station's
+									clock.
+								</p>
+								<BrowserTimezoneHint timezone={timezone} onUse={setTimezone} />
+							</>
+						}
+					>
+						<Input
+							id={`${id}-tz`}
+							list={`${id}-timezones`}
+							autoComplete="off"
+							spellCheck={false}
+							required
+							value={timezone}
+							onChange={(event) => setTimezone(event.target.value)}
+						/>
+						<datalist id={`${id}-timezones`}>
+							{editing.timezones.map((option) => (
+								<option key={option} value={option} />
+							))}
+						</datalist>
+					</Field>
+				</DialogBody>
 				<DialogActions pending={save.isPending} onCancel={onClose} />
 			</form>
 		</ModalDialog>

@@ -433,7 +433,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   dialog often sits inside the form it guards.
 - **Modals** are Radix: `ConfirmDialog`, `ModalDialog`, or `InfoTip`. They hold
   focus and hide the page behind them, then give focus back to what opened them,
-  or to `main` if that has gone. The menu drawer does the same by hand so it can
+  or to `main` if that has gone. None is ever taller than the screen: the card scrolls, and a
+  longer form (Detection, Location) scrolls only its fields, so its title and Save always show. The menu drawer does the same by hand so it can
   keep its slide.
 - **Sharing**: Share opens a modal holding an image of the window; opening it
   sends nothing, and there is no text summary. A Top Birds / Highlights toggle,

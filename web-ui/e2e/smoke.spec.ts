@@ -91,3 +91,24 @@ test("another website can't upload a backup to restore", async ({ request }) => 
 	});
 	expect(response.status()).toBe(403);
 });
+
+test("tuning detection fits a small phone, with Save in reach", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 375, height: 500 });
+	await page.goto("/station");
+	await page.getByRole("button", { name: "Tune detection" }).click();
+	const dialog = page.getByRole("dialog");
+	await expect(dialog.getByRole("heading", { name: "Detection" })).toBeInViewport({
+		ratio: 1,
+	});
+	await expect(dialog.getByRole("button", { name: "Save" })).toBeInViewport({
+		ratio: 1,
+	});
+	const lastField = dialog.getByRole("spinbutton", {
+		name: "Privacy threshold",
+	});
+	await dialog.getByText("Analysis overlap", { exact: true }).hover();
+	await page.mouse.wheel(0, 500);
+	await expect(lastField).toBeInViewport({ ratio: 1 });
+});

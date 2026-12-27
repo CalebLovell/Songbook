@@ -28,7 +28,7 @@ function ShareDialogContent({ images }: { images: ShareImages }) {
 			<Dialog.Overlay className={MODAL_BACKDROP_CLASS}>
 				<Dialog.Content
 					aria-describedby={undefined}
-					className={cn(CARD_CLASS, MODAL_CARD_CLASS, "max-h-full max-w-md")}
+					className={cn(CARD_CLASS, MODAL_CARD_CLASS, "max-w-md")}
 				>
 					<div className="flex items-center justify-between gap-page">
 						<Dialog.Title className={MODAL_TITLE_CLASS}>
