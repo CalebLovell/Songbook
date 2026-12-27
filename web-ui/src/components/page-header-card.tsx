@@ -14,7 +14,7 @@ export function PageHeaderCard({
 	title: string;
 	description: ReactNode;
 	action?: ReactNode;
-	/** The action takes its own line under the text on phones: for more than one small button. */
+	/** The action takes its own line under the text on phones. */
 	stackAction?: boolean;
 	afterHeader?: ReactNode;
 }) {

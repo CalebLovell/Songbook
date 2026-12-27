@@ -353,7 +353,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   pictures show, in their order, then "etc.". On phones a group's words stand over its pictures
   and switch. The page only sets things: no charts, maps or species lists. A group says Keep or
   Ignore, since it is what gets through; Location and Rare species are the filters, so they say
-  On or Off. Reset and the info button sit in the header card, on their own line on phones.
+  On or Off. Reset sits in the header card, on its own line on phones. No info button: the header line
+  and each card say it all.
 - **Exceptions** (Filters): only the species set to Always or Never, by name, never a table of
   every species. The header holds the count and "Add a species", which opens a search over all
   of them; with none set, one line says the filters decide. Rows are painting, name, choice and

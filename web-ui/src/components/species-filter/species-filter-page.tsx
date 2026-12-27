@@ -31,7 +31,6 @@ import {
 	ExceptionsCard,
 	type ExceptionViewRow,
 } from "./species-exceptions.tsx";
-import { FiltersInfo } from "./species-filter-info.tsx";
 import {
 	CHECK_TITLES,
 	CheckCards,
@@ -353,7 +352,7 @@ export function SpeciesFilterPage({
 				description={PAGE_HEADERS.speciesFilter.description}
 				stackAction
 				action={
-					<div className="flex shrink-0 items-center gap-page max-md:w-full md:self-center">
+					<div className="flex shrink-0 max-md:w-full md:self-center">
 						<ResetFiltersButton
 							loading={loading}
 							onReset={() =>
@@ -363,7 +362,6 @@ export function SpeciesFilterPage({
 								})
 							}
 						/>
-						<FiltersInfo />
 					</div>
 				}
 			/>
