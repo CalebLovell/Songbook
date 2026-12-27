@@ -845,7 +845,7 @@ export const PAINTED_BOUNDS: Record<string, PaintedBounds> = {
 	"anser-brachyrhynchus": [22, 19, 435, 442],
 	"anser-caerulescens": [27, 19, 426, 442],
 	"anser-caerulescens-2": [19, 35, 442, 410],
-	"anser-canagicus": [30, 19, 420, 442],
+	"anser-canagicus": [24, 19, 432, 441],
 	"anser-cygnoides": [38, 19, 404, 442],
 	"anser-rossii": [19, 31, 442, 429],
 	"anthus-rubescens": [20, 67, 441, 394],
