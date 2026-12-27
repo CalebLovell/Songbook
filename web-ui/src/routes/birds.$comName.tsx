@@ -313,7 +313,7 @@ function SpeciesDetailShell({ year }: { year: number }) {
 												<span
 													// biome-ignore lint/suspicious/noArrayIndexKey: one square per day
 													key={day}
-													className="size-3 animate-pulse rounded-[3px] bg-muted"
+													className="size-(--day) animate-pulse rounded-[3px] bg-muted"
 												/>
 											))}
 										</div>
@@ -546,7 +546,7 @@ function SpeciesDetailView({ detail }: { detail: SpeciesDetail }) {
 										{weeks.map((week, index) => (
 											<div
 												key={`month-${week.days[0].date.toISOString()}`}
-												className={`flex w-3 shrink-0 whitespace-nowrap text-[10px] text-muted-foreground ${index === weeks.length - 1 ? "justify-end" : ""}`}
+												className={`flex w-(--day) shrink-0 whitespace-nowrap text-[10px] text-muted-foreground ${index === weeks.length - 1 ? "justify-end" : ""}`}
 											>
 												{week.monthLabel}
 											</div>
@@ -641,7 +641,7 @@ function HeatLegend() {
 
 function WeekdayLabels() {
 	return (
-		<div className="flex w-7 shrink-0 flex-col gap-1 pt-4 text-[9px] text-muted-foreground leading-3">
+		<div className="flex w-7 shrink-0 flex-col gap-1 pt-4 text-[9px] text-muted-foreground leading-(--day)">
 			<span>Sun</span>
 			<span>Mon</span>
 			<span>Tue</span>
@@ -654,7 +654,7 @@ function WeekdayLabels() {
 }
 
 const COLUMNS_CLASS =
-	"mt-page grid @min-[80rem]/bird:grid-cols-[minmax(0,max-content)_minmax(20rem,1fr)] grid-cols-[minmax(0,1fr)] items-stretch gap-page";
+	"mt-page grid @min-[80rem]/bird:grid-cols-[minmax(0,max-content)_minmax(20rem,1fr)] grid-cols-[minmax(0,1fr)] items-stretch gap-page [--day:0.75rem] @min-[125rem]/bird:[--day:1rem] @min-[160rem]/bird:[--day:1.25rem] @min-[190rem]/bird:[--day:1.5rem]";
 const VISIT_LOG_CLASS = "flex min-w-0 flex-col";
 const VISIT_LOG_CARD_CLASS = "@container flex min-h-0 flex-1 flex-col pb-0!";
 const VISIT_LOG_SHORT_CARD_CLASS =
@@ -673,7 +673,7 @@ const VISIT_LOG_FOOTER_CLASS =
 	"-mx-page mt-auto flex min-h-11.25 shrink-0 flex-wrap items-center gap-page border-t px-page py-1.5";
 
 const SWATCH =
-	"size-3 rounded-[3px] border border-line transition-[outline] hover:z-10 hover:outline hover:outline-2 hover:outline-hover-line hover:outline-offset-1";
+	"size-(--day) rounded-[3px] border border-line transition-[outline] hover:z-10 hover:outline hover:outline-2 hover:outline-hover-line hover:outline-offset-1";
 
 function walkYearGrid(event: KeyboardEvent<HTMLFieldSetElement>) {
 	const days = [...event.currentTarget.querySelectorAll("a")];

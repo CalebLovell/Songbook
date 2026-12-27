@@ -279,8 +279,9 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   months). A `ResponsiveContainer` needs a `minHeight` floor or it can measure
   zero and draw nothing; count axes use `width="auto"` so five digits aren't
   clipped. One series, no legend. A ranked list's bars scale to its own leader.
-- **Heat maps**: the timeline's has one line per species and 24 fixed 1.75rem
-  columns that never shrink, stack or scroll. Names truncate to make room, and a
+- **Heat maps**: the timeline's has one line per species and 24 equal
+  columns that never shrink under 1.75rem, stack or scroll, and widen with the card. Names
+  truncate to make room, and a
   card under 56rem drops the hours. A zero is an empty cell with no digit. The
   bird page's year grid scrolls inside its card on a phone, opens on today for
   the current year, and never draws a day still to come. Only days with detections
@@ -485,6 +486,12 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   its scrollbar gutter always reserved. Scroll reset targets `main` and
   `[data-scroll-reset]`; a control that reshapes a view in place passes
   `resetScroll: false`.
+- Very wide windows (past about 2000px): extra width goes to every column, not only the last.
+  On Today and Timeline the Activity card keeps 60% (`BODY_CARD_WIDTH`), and the hour cells
+  widen with it. The bird page's day squares grow (`--day`), so the left column does too.
+  Recordings on Verify birds and Learn grow taller as they grow wider. Cards that would only
+  gain empty space gain columns instead: Station four, Filters groups four, Settings two,
+  Learn's answers four, Timeline's grid four and then five.
 - The sidebar takes its column from `xl` (1280px), the narrowest window that still
   fits the timeline's full heat map beside it. Below that the menu bar stands in.
 - Below `xl`, wherever the menu bar stands in for the sidebar (phones and
@@ -565,7 +572,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   over whatever window is shown, in place of a line chart. The collage is
   Timeline's Activity card unchanged, title and Reshuffle included; overnight its
   header summary starts with Yesterday. The card is always Timeline's size: the full content
-  width below 1800px, and from 1800px Timeline's 72rem on the left, with Visit log
+  width below 1800px, and from 1800px Timeline's 60% (never under 72rem) on the left, with Visit log
   over Hourly activity in a right column that takes whatever width is left. Visit log's rows
   scroll inside its card, under a 26px straight `--scroll-shade` along the bottom edge while
   rows sit below it (`useRowsBelow`), gone at the last row and never over the scrollbar: stacked, the card stands at most clamp(20rem, 60vh, 36rem); from 1800px

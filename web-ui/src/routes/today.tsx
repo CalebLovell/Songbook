@@ -47,7 +47,7 @@ const WINDOW_FIT_CLASS =
 	"min-[1800px]:h-[calc(100dvh-var(--masthead-h)-3*var(--page-gap))]! min-[1800px]:min-h-[28rem]";
 // Source order is the stacked order (Activity, Hourly activity, Visit log); from 1800px the
 // grid puts Activity across both rows on the left and Hourly activity under Visit log on the right.
-const BODY_GRID_CLASS = `mt-page grid grid-cols-1 items-start gap-page min-[1800px]:grid-cols-[72rem_minmax(0,1fr)] min-[1800px]:grid-rows-[minmax(0,1fr)_auto] min-[1800px]:items-stretch ${WINDOW_FIT_CLASS}`;
+const BODY_GRID_CLASS = `mt-page grid grid-cols-1 items-start gap-page min-[1800px]:grid-cols-[max(72rem,60%)_minmax(0,1fr)] min-[1800px]:grid-rows-[minmax(0,1fr)_auto] min-[1800px]:items-stretch ${WINDOW_FIT_CLASS}`;
 const FEED_SLOT_CLASS =
 	"flex min-h-0 min-w-0 flex-col min-[1800px]:col-start-2 min-[1800px]:row-start-1";
 const HOURS_SLOT_CLASS =

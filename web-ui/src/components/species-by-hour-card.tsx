@@ -49,7 +49,7 @@ const BIRD_BOX_CLASS =
 
 const HOURS_LAYOUT = "hidden flex-none @min-[56rem]/card:block";
 
-const HOUR_GRID_COLUMNS = "repeat(24, 1.75rem)";
+const HOUR_GRID_COLUMNS = "repeat(24, clamp(1.75rem, 2.4cqw, 3.5rem))";
 
 const EMPTY_CELL_COLOR =
 	"color-mix(in oklab, var(--moss) 4%, var(--paper-raised))";

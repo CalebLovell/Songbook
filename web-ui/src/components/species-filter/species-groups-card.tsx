@@ -11,6 +11,8 @@ import { groupIcon } from "~/lib/species-icons.ts";
 import { cn } from "~/lib/utils.ts";
 import { OnOffSwitch, SWITCH_ROW_CLASS } from "./species-filter-steps.tsx";
 
+const HALF_CLASS =
+	"@min-[138rem]:grid @min-[138rem]:grid-flow-col @min-[138rem]:grid-cols-2 @min-[138rem]:grid-rows-2 @min-[138rem]:[&>:nth-child(3)]:border-t-0 @min-[138rem]:[&>:nth-child(n+3)]:border-l";
 // Two columns only where the longest description fits its half on one line.
 const COLUMNS_CLASS = "grid grid-cols-1 @[69rem]:grid-cols-2";
 const SECOND_COLUMN_CLASS = "min-w-0 @max-[69rem]:border-t @[69rem]:border-l";
@@ -84,6 +86,7 @@ export function SpeciesGroupsCard({
 								key={side}
 								className={cn(
 									"m-0 p-0",
+									HALF_CLASS,
 									side ? SECOND_COLUMN_CLASS : "min-w-0",
 								)}
 							>
@@ -98,6 +101,7 @@ export function SpeciesGroupsCard({
 								key={side}
 								className={cn(
 									"m-0 p-0",
+									HALF_CLASS,
 									side ? SECOND_COLUMN_CLASS : "min-w-0",
 								)}
 							>

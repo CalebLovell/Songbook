@@ -35,6 +35,10 @@ export type SettingsActions = {
 const TOAST_ID = "settings";
 const HEADING_ID = "settings-card";
 
+// Two columns once a label and its box would stand too far apart to read as one row.
+const FIELDS_CLASS =
+	"-mx-page grid grid-cols-1 @min-[100rem]:grid-flow-col @min-[100rem]:grid-cols-2 @min-[100rem]:grid-rows-3 *:mx-0 [&>:first-child]:border-t-0 @min-[100rem]:[&>:nth-child(4)]:border-t-0 @min-[100rem]:[&>:nth-child(n+4)]:border-l";
+
 const SKELETON_VALUES_CLASS =
 	"[&_:is(input,select,textarea)]:animate-pulse! [&_:is(input,select,textarea)]:border-transparent! [&_:is(input,select,textarea)]:bg-muted! [&_:is(input,select,textarea)]:bg-none! [&_:is(input,select,textarea)]:text-transparent! [&_:is(input,textarea)::placeholder]:text-transparent! **:data-[slot=toggle-group-item]:animate-pulse! **:data-[slot=toggle-group-item]:border-paper-raised! **:data-[slot=toggle-group-item]:bg-muted! **:data-[slot=toggle-group-item]:text-transparent!";
 
@@ -111,7 +115,7 @@ export function SettingsCard({
 			aria-labelledby={HEADING_ID}
 			aria-busy={loading}
 			inert={loading}
-			className={`**:data-[slot=toggle-group-item]:transition-colors ${loading ? SKELETON_VALUES_CLASS : ""}`}
+			className={`@container **:data-[slot=toggle-group-item]:transition-colors ${loading ? SKELETON_VALUES_CLASS : ""}`}
 		>
 			<form
 				className="flex flex-col"
@@ -122,7 +126,7 @@ export function SettingsCard({
 			>
 				<CardHeader as="h2" titleId={HEADING_ID} title="Settings" />
 
-				<div className="[&>:first-child]:border-t-0">
+				<div className={FIELDS_CLASS}>
 					<Field
 						label="Show birds as"
 						hint="Illustrations are paintings and photos are real photographs. A bird with only one kind always shows that kind."

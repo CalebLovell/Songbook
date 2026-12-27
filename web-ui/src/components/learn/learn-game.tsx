@@ -43,8 +43,9 @@ const QUIZ_GRID_CLASS =
 const GAME_CARD_CLASS = "@container/game flex min-w-0 flex-col gap-page";
 const GAME_HEADER_CLASS =
 	"-mx-page -mt-page flex min-h-11.25 flex-wrap items-center justify-between gap-x-2 border-b px-page py-2";
+const PLOT_CLASS = "h-[clamp(9rem,min(14cqw,30vh),20rem)] max-[400px]:h-28";
 const CHOICES_CLASS =
-	"grid min-w-0 @xl/game:grid-cols-2 grid-cols-1 auto-rows-fr gap-4 max-[30rem]:gap-2";
+	"grid min-w-0 @min-[90rem]/game:grid-cols-4 @xl/game:grid-cols-2 grid-cols-1 auto-rows-fr gap-4 max-[30rem]:gap-2";
 const CHOICE_CLASS =
 	"@container/choice flex items-center gap-4 rounded-md border px-4 py-2 text-left max-[30rem]:py-1 max-[400px]:gap-2 max-[400px]:px-2";
 const CHOICE_TEXT_CLASS =
@@ -134,7 +135,10 @@ export function LearnGameSkeleton() {
 						</div>
 					</div>
 
-					<SpectrogramPlayerSkeleton aside={<ClipMetaSkeleton />} />
+					<SpectrogramPlayerSkeleton
+						aside={<ClipMetaSkeleton />}
+						className={PLOT_CLASS}
+					/>
 
 					<div aria-hidden="true" className={CHOICES_CLASS}>
 						{Array.from({ length: CHOICES_PER_QUESTION }, (_, choice) => (
@@ -391,6 +395,7 @@ export function LearnGame({
 							key={question.id}
 							audioUrl={question.audioUrl}
 							playButtonRef={playButton}
+							className={PLOT_CLASS}
 							aside={
 								<ClipMeta
 									heardAt={formatDateTime(question.detectedAt)}

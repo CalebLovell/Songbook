@@ -35,7 +35,8 @@ export type SpeciesGridItem = {
 	hourCounts?: number[];
 };
 
-const GRID_CLASS = "grid grid-cols-1 gap-page sm:grid-cols-2 xl:grid-cols-3";
+const GRID_CLASS =
+	"grid grid-cols-1 gap-page sm:grid-cols-2 xl:grid-cols-3 min-[144rem]:grid-cols-4 min-[200rem]:grid-cols-5";
 const CELL_CLASS =
 	"flex min-h-16 min-w-0 flex-col gap-2 rounded-md bg-tile px-3 py-2 max-[400px]:px-2";
 const LINKED_CELL_CLASS =

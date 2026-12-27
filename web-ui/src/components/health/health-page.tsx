@@ -63,7 +63,7 @@ export type AutomaticUpdates = {
 };
 
 const GRID_CLASS =
-	"grid grid-cols-1 gap-page @3xl:grid-cols-2 @6xl:grid-cols-3";
+	"grid grid-cols-1 gap-page @3xl:grid-cols-2 @6xl:grid-cols-3 @min-[125rem]:grid-cols-4";
 
 // Where the station is, beside the Location card's button.
 const PLACE_CLASS =

@@ -120,7 +120,7 @@ const FILL_COLUMN = "minmax(max-content, 1fr)";
 const GRID_COLUMNS = {
 	"--cols-sm": `max-content minmax(0, 1fr) max-content max-content`,
 	"--cols-md": `max-content minmax(0, 1fr) max-content max-content max-content`,
-	"--cols-lg": `${LEAD_COLUMNS} repeat(4, ${FILL_COLUMN}) max-content`,
+	"--cols-lg": `${LEAD_COLUMNS} repeat(3, ${FILL_COLUMN}) max-content max-content`,
 } as CSSProperties;
 
 const LISTEN_LABEL = "hidden @2xl:inline";

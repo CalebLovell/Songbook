@@ -162,3 +162,27 @@ test("an upright iPad mini shows whole bird names in Detections", async ({
 	);
 	expect(cut).toEqual([]);
 });
+
+test("on a very wide screen Today's Activity card stays the widest", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 3840, height: 1600 });
+	await page.goto("/today");
+	const activity = page
+		.getByRole("main")
+		.locator("section", { has: page.getByRole("heading", { name: "Activity" }) })
+		.first();
+	const visits = page
+		.getByRole("main")
+		.locator("section", {
+			has: page.getByRole("heading", { name: "Visit log" }),
+		})
+		.first();
+	await expect(activity).toBeVisible();
+	await expect(visits).toBeVisible();
+	const [left, right] = await Promise.all([
+		activity.boundingBox(),
+		visits.boundingBox(),
+	]);
+	expect(left?.width).toBeGreaterThan(right?.width ?? 0);
+});
