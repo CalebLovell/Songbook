@@ -1,0 +1,12 @@
+# The station's own Python packages. requirements.txt is made from this file: it pins these and
+# everything they need to exact versions and checksums, so every station runs the same, tested
+# packages. To update them, run this in station/ (a week's wait lets a bad upload be caught first):
+#
+#   uv pip compile --universal --python-version 3.11 --generate-hashes --upgrade \
+#     --exclude-newer "$(date -d '7 days ago' +%F)" requirements.in -o requirements.txt
+ai-edge-litert
+numpy
+soundfile
+soxr
+# Needed by ai-edge-litert. 1.3 is only for Python before 3.11, which uv overlooks but pip refuses.
+backports-strenum<1.3
