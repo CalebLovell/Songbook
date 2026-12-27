@@ -4,7 +4,7 @@ import { SpeciesImage } from "~/components/species-image.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { Count } from "~/components/ui/count.tsx";
 import { ShellSized, ShellText } from "~/components/ui/shell.tsx";
-import type { GroupPicture } from "~/lib/group-pictures.ts";
+import { type GroupPicture, PICTURES_SHOWN } from "~/lib/group-pictures.ts";
 import type { SpeciesGroupState } from "~/lib/species-filter-data.ts";
 import { groupIcon } from "~/lib/species-icons.ts";
 import { cn } from "~/lib/utils.ts";
@@ -12,17 +12,21 @@ import { OnOffSwitch, SWITCH_ROW_CLASS } from "./species-filter-steps.tsx";
 
 const COLUMNS_CLASS = "grid grid-cols-1 @5xl:grid-cols-2";
 const SECOND_COLUMN_CLASS = "min-w-0 @max-5xl:border-t @5xl:border-l";
-const ROW_CLASS = SWITCH_ROW_CLASS;
+const ROW_CLASS = cn(SWITCH_ROW_CLASS, "flex-wrap @md:flex-nowrap");
 const LABEL_LINE_CLASS = "flex min-w-0 items-center gap-page font-semibold";
-const DESCRIPTION_CLASS = "m-0 truncate text-muted-foreground text-sm";
+const DESCRIPTION_CLASS = "m-0 line-clamp-2 text-muted-foreground text-sm";
 const COUNTS_CLASS =
 	"hidden @xl:inline shrink-0 whitespace-nowrap text-muted-foreground text-sm";
 const SKELETON_ROWS = 8;
-// Paintings shown per group, overlapping in a fixed-width strip so the names
-// line up whether a group has three, one or none.
-const PICTURES_CLASS = "hidden @md:flex w-24 shrink-0 items-center";
+// Each animal whole and in its own slot. On a phone the pictures take the line
+// under the words; wider, a fixed strip before them, so the names line up
+// whether a group has three pictures or only its icon.
+const PICTURES_CLASS =
+	"order-last flex w-full items-center gap-page @md:order-none @md:w-auto @md:gap-2";
 const PICTURE_CLASS =
-	"flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-surface [&+&]:-ml-3";
+	"flex size-16 shrink-0 items-center justify-center @md:size-12";
+const ICON_CLASS =
+	"flex shrink-0 items-center text-muted-foreground @md:h-12 @md:w-40";
 
 const LABEL_WIDTHS = ["w-36", "w-28", "w-32", "w-20", "w-36", "w-44"];
 const DESCRIPTION_WIDTHS = [
@@ -123,8 +127,8 @@ function GroupPictures({
 	return (
 		<div aria-hidden="true" className={PICTURES_CLASS}>
 			{pictures.length === 0 ? (
-				<span className={cn(PICTURE_CLASS, "text-muted-foreground")}>
-					<Icon className="size-5" strokeWidth={1.75} />
+				<span className={ICON_CLASS}>
+					<Icon className="size-6" strokeWidth={1.75} />
 				</span>
 			) : (
 				pictures.map((picture) => (
@@ -134,7 +138,8 @@ function GroupPictures({
 							sciName={picture.sciName}
 							alt=""
 							title={picture.comName}
-							glyphClassName="size-5"
+							glyphClassName="size-6"
+							cropToPainting
 						/>
 					</span>
 				))
@@ -182,9 +187,12 @@ function SkeletonRow({ index }: { index: number }) {
 	return (
 		<li aria-hidden="true" className={ROW_CLASS}>
 			<div className={PICTURES_CLASS}>
-				<ShellSized className="rounded-full">
-					<span className={PICTURE_CLASS} />
-				</ShellSized>
+				{Array.from({ length: PICTURES_SHOWN }, (_, slot) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: fixed slots
+					<ShellSized key={slot} className="rounded-md">
+						<span className={PICTURE_CLASS} />
+					</ShellSized>
+				))}
 			</div>
 			<div className="min-w-0 flex-1">
 				<ShellText
