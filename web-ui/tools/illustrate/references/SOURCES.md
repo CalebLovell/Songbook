@@ -90,3 +90,17 @@ Each is cropped to the bird.
 | `larus-argentatus.jpg` | European Herring Gull (adult), iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/532947152)) | CC0 |
 | `sterna-forsteri.jpg` | Forster's Tern in breeding plumage, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/533805694)) | CC0 |
 | `streptoprocne-zonaris.jpg` | White-collared Swift resting in the hand, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/120173606)) | CC0 |
+| `canis-familiaris.jpg` | Dog, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/251913625)) | CC0 |
+| `felis-catus.jpg` | Domestic Cat (tabby), iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/7969190)) | CC0 |
+| `gryllus-pennsylvanicus.jpg` | Fall Field Cricket, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/773108080)) | CC0 |
+| `pterophylla-camellifolia.jpg` | Common True Katydid, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/412226664)) | CC0 |
+| `neotibicen-canicularis.jpg` | Dog-day Cicada, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/147618502)) | CC0 |
+| `pseudacris-crucifer.jpg` | Spring Peeper, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/482619204)) | CC0 |
+| `lithobates-catesbeianus.jpg` | American Bullfrog, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/172335742)) | CC0 |
+| `dryophytes-versicolor.jpg` | Gray Treefrog (green form), iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/312200781)) | CC0 |
+| `crotalus-horridus.jpg` | Timber Rattlesnake, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/342978415)) | CC0 |
+| `gekko-gecko.jpg` | Tokay Gecko, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/413406877)) | CC0 |
+| `alligator-mississippiensis.jpg` | American Alligator, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/267224181)) | CC0 |
+| `ariopsis-felis.jpg` | Hardhead Catfish, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/117656735)) | CC0 |
+| `cyprinus-carpio.jpg` | Common Carp, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/466461667)) | CC0 |
+| `anguilla-rostrata.jpg` | American Eel, iNaturalist observer ([iNaturalist](https://www.inaturalist.org/photos/24323848)) | CC0 |

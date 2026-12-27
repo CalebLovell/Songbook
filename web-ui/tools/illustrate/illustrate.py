@@ -406,7 +406,7 @@ def judge(sp: dict, pose: str, seen: dict) -> list[str]:
     if not (_same_name(seen['scientific_name'], sp['sci_name'])
             or _same_name(seen['common_name'], sp['com_name'])):
         reasons.append(f"looks like {seen['common_name']} ({seen['scientific_name']})")
-    if seen['heads'] != 1:
+    if seen['heads'] != (0 if sp['kind'] == 'object' else 1):
         reasons.append(f"{seen['heads']} heads")
     if seen['tails'] > 1:
         reasons.append(f"{seen['tails']} tails")
@@ -415,7 +415,10 @@ def judge(sp: dict, pose: str, seen: dict) -> list[str]:
             reasons.append(f"{seen['wings']} wings")
         if seen['legs_visible'] > 2:
             reasons.append(f"{seen['legs_visible']} legs")
-    else:
+    elif sp['kind'] == 'insect':
+        if seen['legs_visible'] > 6:
+            reasons.append(f"{seen['legs_visible']} legs")
+    elif sp['kind'] != 'object':
         if seen['wings']:
             reasons.append(f"{seen['wings']} wings")
         if seen['legs_visible'] > 4:

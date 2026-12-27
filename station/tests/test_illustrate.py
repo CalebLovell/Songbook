@@ -53,7 +53,7 @@ class PromptTest(unittest.TestCase):
 
     def test_every_kind_and_pose_has_a_section(self):
         """Catches a renamed heading in prompt.md breaking every request for a kind."""
-        for kind in ("bird", "mammal"):
+        for kind in ("bird", "mammal", "insect", "frog", "reptile", "fish", "object"):
             for pose in illustrate.POSES:
                 prompt = illustrate.build_prompt(species(kind=kind), pose, self.sections)
                 self.assertIn("Lesser Yellowlegs (Tringa flavipes)", prompt)

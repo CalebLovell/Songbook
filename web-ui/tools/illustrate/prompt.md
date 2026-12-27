@@ -1,8 +1,8 @@
 # Illustration prompt
 
 This file is the style. `illustrate.py` builds every request from the
-sections below, in this order: `base`, then the subject's kind (`bird` or
-`mammal`), then that kind's pose (`bird perched`, `mammal flight`, ...).
+sections below, in this order: `base`, then the subject's kind (`bird`,
+`mammal`, `insect`, `frog`, `reptile`, `fish` or `object`), then that kind's pose (`bird perched`, `mammal flight`, ...).
 A species' entry in `notes.json` is added after them.
 
 Placeholders: `{com_name}` (e.g. `Carolina Wren`) and `{sci_name}`
@@ -52,3 +52,63 @@ Pose: at rest, sitting or standing alert, seen from the side or in three-quarter
 ## mammal flight
 
 Pose: in motion, mid-stride or mid-leap with the legs extended, the whole body and tail inside the image.
+
+## insect
+
+Correct anatomy: one head, two antennae, exactly six legs, all attached to the middle of the body. Proportions, markings and colors must match a field guide for {com_name}. Where the text above says plumage or coat, read shell and wings. Paint it large, as a naturalist's study, with crisp dark legs and antennae thick enough to read when the print is very small.
+
+## insect perched
+
+Pose: standing at rest, seen from the side or slightly from above, wings folded, feet on a surface that is implied but not printed -- no leaf, twig, grass or shadow. All of it, antennae and hind legs included, inside the image.
+
+## insect flight
+
+Pose: in flight, wings open, the whole body, legs and antennae inside the image.
+
+## frog
+
+Correct anatomy: one head, two eyes, two front legs with four toes each, two large folded hind legs with five toes each, no tail. Proportions, markings and colors must match a field guide for {com_name}. Where the text above says plumage or coat, read skin.
+
+## frog perched
+
+Pose: sitting at rest, seen from the side or in three-quarter view, on a surface that is implied but not printed -- no leaf, lily pad, twig, water or shadow.
+
+## frog flight
+
+Pose: mid-leap, hind legs stretched out behind, the whole body inside the image.
+
+## reptile
+
+Correct anatomy: one head, one tail. Proportions, markings and colors must match a field guide for {com_name}. Where the text above says plumage or coat, read scales, simplified into pattern and a few rows rather than drawn one by one.
+
+## reptile perched
+
+Pose: at rest, seen from the side or slightly from above, on a surface that is implied but not printed -- no rock, branch, ground, water or shadow. A long tail curves so the animal fills a compact, roughly square space, all of it inside the image.
+
+## reptile flight
+
+Pose: in motion, the whole body and tail inside the image.
+
+## fish
+
+Correct anatomy: one head, one tail fin, the fins the species has and no others. Proportions, markings and colors must match a field guide for {com_name}. Where the text above says plumage or coat, read scales, and where it says feet or legs, fins.
+
+## fish perched
+
+Pose: a full side view, swimming calmly with a gentle curve to the body, fins open. No water, bubbles, weeds, waves or shadow.
+
+## fish flight
+
+Pose: swimming fast, the body bent in a strong curve, all of it inside the image.
+
+## object
+
+The subject is a machine, not an animal: where the text above says animal, bird or species, read machine, and ignore what it says about plumage, coats and field guides. Draw it as a Meiji-era woodblock print would: few parts, clear outlines, straight edges true, round parts round. It has no face, no people and nothing alive.
+
+## object perched
+
+Pose: standing still, seen from the side or in three-quarter view, on a surface that is implied but not printed -- no ground, floor, track, smoke, steam or shadow. The whole machine is inside the image.
+
+## object flight
+
+Pose: at work, seen from the side, the whole machine inside the image.
