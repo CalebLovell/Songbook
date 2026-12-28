@@ -7,7 +7,20 @@ The installer is the top-level `install.sh`.
 The web UI lives in `web-ui/` (Vite + React + TanStack Start).
 The public demo, songbookbirds.com, is that web UI behind `demo/serve.mjs`.
 Plausible, Sentry and the search engine files belong only in `demo/`: a station
-must never report to anyone. Layout, checks and releases: `docs/DEVELOPMENT.md`.
+must never report to anyone.
+
+## Checks and images
+
+- Web UI, in `web-ui/`: `npx biome check --write .`, `npx tsc --noEmit`,
+  `npm test`; browser tests with `npm run smoke`.
+- Demo, from the root after `npm ci` in `demo/`:
+  `node --test demo/*.test.mjs demo/errors/*.test.mjs`.
+- Station, in `station/`: `python -m pytest && flake8 .`. `requirements.txt` is
+  generated: edit `requirements.in` and run the command at its top. Try installer
+  changes with the **Station** workflow, by hand from the Actions tab.
+- Generated images are committed. In `web-ui/`: `npm run link-images` for the link
+  preview and icons, `npm run db:reset && npm run build && npm run screenshots`
+  for the README's screenshots (`db:reset` replaces the local dev database).
 
 ## UI work
 

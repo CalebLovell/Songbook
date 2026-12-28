@@ -1,8 +1,7 @@
 # Songbook web UI
 
 The station's web interface, built with React and TanStack Start. UI rules live in
-[`DESIGN.md`](DESIGN.md), and how to set up the project and run its checks is in
-[`docs/DEVELOPMENT.md`](../docs/DEVELOPMENT.md).
+[`DESIGN.md`](DESIGN.md).
 
 ## Getting started
 
