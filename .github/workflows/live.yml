@@ -1,0 +1,31 @@
+name: Check the demo
+
+# Railway reports each deploy of songbookbirds.com to GitHub. If this fails, GitHub emails
+# whoever made the change. Lighthouse's scores are only for reading: they never fail it.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Songbook / production')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: node demo/check-live.mjs
+      - name: Lighthouse, as a phone sees it
+        continue-on-error: true
+        run: |
+          npx --yes lighthouse@13 https://songbookbirds.com/today --quiet --output=json \
+            --output-path=scores.json --chrome-flags="--headless --no-sandbox"
+          jq -r '.categories[] | "- \(.title): \(.score * 100 | round)"' scores.json | tee -a "$GITHUB_STEP_SUMMARY"

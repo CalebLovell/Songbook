@@ -1,8 +1,6 @@
-# Contributing to Songbook
+# Working on Songbook
 
-Thanks for helping. Bug reports, ideas and pull requests are all welcome: open an
-[issue](https://github.com/CalebLovell/Songbook/issues) to report a problem or talk through a
-change before you build it.
+Notes on running, checking and releasing the code.
 
 ## How the project is laid out
 
@@ -54,7 +52,13 @@ npx tsc --noEmit
 npm test
 ```
 
-The browser tests (`npm run smoke`) run Playwright against a dev server on port 5199, starting one if none is running. Run `npx playwright install chromium` once first. GitHub runs them on web UI pull requests and before every release.
+The browser tests (`npm run smoke`) run Playwright against a dev server on port 5199, starting one if none is running. Run `npx playwright install chromium` once first. GitHub runs them on web UI pull requests and before every release, and in Safari's and Firefox's engines once a month.
+
+The demo has tests of its own. Run them from the repository's root, after `npm ci` in `demo/`:
+
+```bash
+node --test demo/*.test.mjs demo/errors/*.test.mjs
+```
 
 The station's Python code has its own tests and lint. Run them in `station/`, so its
 `.flake8` and `pyproject.toml` apply:
@@ -84,8 +88,7 @@ paths, the installer (`install.sh`), the updater (`station/bin/songbook-update`,
 - never move or risk `~/songbook-data` (`songbook.db`, clips, species lists) or the settings in
   `/etc/songbook/songbook.conf`.
 
-Try the update from the current release to your change on a Pi or a test machine before opening a
-pull request. Before every release, the **Station** workflow (`.github/workflows/station.yml`)
+Try the update from the current release to your change on a Pi or a test machine before pushing it. Before every release, the **Station** workflow (`.github/workflows/station.yml`)
 installs a station fresh with `install.sh` on a clean ARM machine. It checks the unit files and
 sudoers grant the installer wrote (`systemd-analyze verify`, `visudo`, all enabled and loaded from
 `/etc/systemd/system`), that a test recording becomes a detection and a clip, and that every page
@@ -128,8 +131,3 @@ with notes grouped from the commit messages. Stations pick it up on their next u
 fails, there is no release.
 
 Versions only ever come from semantic-release. Don't tag or label builds by hand.
-
-## License
-
-Songbook is all rights reserved ([LICENSE](../LICENSE)). By contributing, you agree that the
-copyright holder may use, change, relicense and sell your contribution as part of Songbook.

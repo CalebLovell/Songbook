@@ -48,6 +48,12 @@ jobs:
       - run: npx biome ci .
       - run: npx tsc --noEmit
       - run: npm test
+      # The public demo's server, and that nothing a station runs reports to anyone.
+      - name: Demo tests
+        working-directory: .
+        run: |
+          npm ci --prefix demo --ignore-scripts --no-audit --no-fund
+          node --test demo/*.test.mjs demo/errors/*.test.mjs
       - run: npm run build
 
   browser:

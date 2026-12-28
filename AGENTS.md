@@ -5,6 +5,9 @@ Station code (what runs on each Pi) lives in `station/`: the Python package
 `station/bin/` and the systemd and sudoers templates in `station/system/`.
 The installer is the top-level `install.sh`.
 The web UI lives in `web-ui/` (Vite + React + TanStack Start).
+The public demo, songbookbirds.com, is that web UI behind `demo/serve.mjs`.
+Plausible, Sentry and the search engine files belong only in `demo/`: a station
+must never report to anyone. Layout, checks and releases: `docs/DEVELOPMENT.md`.
 
 ## UI work
 

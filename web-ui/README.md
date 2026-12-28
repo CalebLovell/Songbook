@@ -2,7 +2,7 @@
 
 The station's web interface, built with React and TanStack Start. UI rules live in
 [`DESIGN.md`](DESIGN.md), and how to set up the project and run its checks is in
-[`docs/CONTRIBUTING.md`](../docs/CONTRIBUTING.md).
+[`docs/DEVELOPMENT.md`](../docs/DEVELOPMENT.md).
 
 ## Getting started
 

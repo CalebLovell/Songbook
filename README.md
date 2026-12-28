@@ -111,7 +111,6 @@ Optional: a [small Wi-Fi screen](docs/DISPLAYS.md) shows today's birds around th
 - [Setup with an AI assistant](docs/SETUP_AGENT.md): the setup written for a coding assistant.
 - [Display setup with an AI assistant](docs/DISPLAYS_AGENT.md): putting the firmware on a Wi-Fi
   screen and connecting it, written for a coding assistant.
-- [Contributing](docs/CONTRIBUTING.md): running it locally, tests and releases.
 
 Found a bug or have an idea? [Open an issue](https://github.com/CalebLovell/Songbook/issues).
 

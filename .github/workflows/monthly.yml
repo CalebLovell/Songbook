@@ -1,0 +1,33 @@
+name: Monthly checks
+
+on:
+  schedule:
+    - cron: "0 14 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # Shops turn away anything that isn't a browser.
+          args: >-
+            --max-retries 3
+            --accept 200..=299,403,429
+            --exclude amazon.com
+            --exclude songbook.local
+            --exclude raspberrypi.local
+            README.md
+            docs/*.md
+            demo/public/llms.txt
+
+  all-browsers:
+    uses: ./.github/workflows/browser-tests.yml
+    with:
+      all-browsers: true

@@ -22,6 +22,21 @@ updates:
       - dependency-name: "@biomejs/biome"
       - dependency-name: nitro
 
+  # The public demo's error reporting; stations don't get it.
+  - package-ecosystem: npm
+    directory: /demo
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      demo:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
   # Merged by hand: a workflow's own token may not change workflow files.
   - package-ecosystem: github-actions
     directory: /

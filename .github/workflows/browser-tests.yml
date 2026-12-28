@@ -5,7 +5,17 @@ name: Browser tests
 # before every release.
 on:
   workflow_call:
+    inputs:
+      all-browsers:
+        description: Also run in Safari's and Firefox's engines
+        type: boolean
+        default: false
   workflow_dispatch:
+    inputs:
+      all-browsers:
+        description: Also run in Safari's and Firefox's engines
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,7 +23,7 @@ permissions:
 jobs:
   playwright:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: web-ui
@@ -31,7 +41,7 @@ jobs:
           python-version: "3.13"
 
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium ${{ inputs.all-browsers && 'webkit firefox' || '' }}
 
       # A station writes the species names when it starts; Review and Filters need them.
       - name: Species names
@@ -44,6 +54,8 @@ jobs:
           npm run db:reset
 
       - run: npm run smoke
+        env:
+          ALL_BROWSERS: ${{ inputs.all-browsers }}
 
       - name: Keep the failure details
         if: failure()
