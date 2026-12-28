@@ -350,12 +350,10 @@ export function SpectrogramPlayer({
 						// Never disabled while loading: that would drop the focus Next puts here.
 						icon={isPlaying || isLoading ? Pause : Volume2}
 						onClick={toggle}
+						// Wide enough for either label, so it never changes size.
+						className="w-38"
 					>
-						{isPlaying || isLoading
-							? "Pause"
-							: state.heard
-								? "Play again"
-								: "Play the call"}
+						{isPlaying || isLoading ? "Pause" : "Play the call"}
 					</Button>
 				) : (
 					<>

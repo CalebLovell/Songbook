@@ -238,10 +238,13 @@ test.describe("Learn quiz", () => {
 			await page.setViewportSize({ width, height: 800 });
 			await start(page);
 			const footer = button(page, /^(Check|Next bird)$/).locator("..");
-			const size = async () => {
-				const box = await footer.boundingBox();
-				return [box?.width, box?.height, box?.y];
-			};
+			// Measured inside the card, since reaching Check can scroll the page.
+			const size = () =>
+				footer.evaluate((bar) => {
+					const { top, width, height } = bar.getBoundingClientRect();
+					const card = bar.parentElement?.getBoundingClientRect();
+					return [width, height, top - (card?.top ?? 0), card?.height];
+				});
 			const before = await size();
 			await choices(page).nth(((await answerIndex(page)) + 1) % 4).click();
 			expect(await size()).toEqual(before);
@@ -275,7 +278,7 @@ test.describe("Learn quiz", () => {
 			await page.keyboard.press("Enter");
 			if (bird < total) {
 				await expect(
-					button(page, /^(Play the call|Play again|Pause)$/),
+					button(page, /^(Play the call|Pause)$/),
 				).toBeFocused();
 			}
 		}

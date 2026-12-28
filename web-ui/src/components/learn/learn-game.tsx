@@ -40,21 +40,22 @@ const QUIZ_GRID_CLASS =
 	"grid grid-cols-[minmax(0,1fr)] @3xl/quiz:grid-cols-[minmax(0,1fr)_24rem] @7xl/quiz:grid-cols-[minmax(914px,1fr)_minmax(20rem,38rem)] items-start gap-page";
 const GAME_CARD_CLASS = "@container/game flex min-w-0 flex-col gap-page";
 const PLOT_CLASS =
-	"h-[clamp(9rem,min(14cqw,30vh),20rem)] max-sm:h-16 short:h-16";
+	"h-[clamp(9rem,min(14cqw,30vh),20rem)] max-sm:h-28 short:h-16";
 const CHOICES_CLASS =
 	"grid min-w-0 grid-cols-2 @min-[30rem]/game:grid-cols-4 gap-page";
 const CHOICE_CLASS =
 	"relative flex min-w-0 flex-col items-center gap-2 rounded-md border px-2 py-3 text-center max-sm:gap-1 max-sm:py-2";
-// Sticks to the foot of the page, so Check is in reach on a short screen. Its text always
-// has room for two lines, so Check and Next never change its size.
+// Its text always has room for two lines, so Check and Next never change its size.
 const ANSWER_BAR_CLASS =
-	"-mx-page -mb-page sticky short:static bottom-0 z-10 flex items-center gap-page rounded-b-md border-t bg-paper-raised px-page py-3";
+	"-mx-page -mb-page flex items-center gap-page border-t px-page py-3";
 const RAIL_CLASS = "@3xl/quiz:flex hidden flex-col";
 const RAIL_HEADER_CLASS =
 	"-mx-page -mt-page flex min-h-11.25 items-center justify-between gap-2 border-b px-page";
 const RAIL_ROW_CLASS = "flex min-h-13.75 items-center gap-3 px-page py-1.75";
 const RAIL_FOOTER_CLASS =
 	"-mx-page mt-auto -mb-page flex items-baseline justify-between gap-2 border-t px-page py-3";
+// Past this many birds, wider gaps would leave the notches too thin on a small phone.
+const TIGHT_TRACK_OVER = 40;
 const TEXT_ENTRY_SELECTOR = "input, textarea, select, [contenteditable='true']";
 const CONTROL_SELECTOR = `a[href], button, [role='slider'], ${TEXT_ENTRY_SELECTOR}`;
 const DIALOG_SELECTOR = "[role='dialog'], [role='alertdialog']";
@@ -218,6 +219,7 @@ export function LearnGame({
 							iconPosition={isChecked && !isLast ? "end" : "start"}
 							onClick={act}
 							disabled={picked === null}
+							className="min-w-28"
 						>
 							{isLast ? "See your score" : isChecked ? "Next bird" : "Check"}
 						</Button>
@@ -471,7 +473,7 @@ function digitNudge(label: string) {
 	return (top - bottom) / 2 - 3.75;
 }
 
-/** One bar for any number of birds: named ones, then missed ones, of them all. */
+/** A notch for each bird, in the order they are asked. */
 function ProgressTrack({
 	results,
 	total,
@@ -479,18 +481,29 @@ function ProgressTrack({
 	results: boolean[];
 	total: number;
 }) {
-	const right = rightCount(results);
-	const share = (count: number) => `${(count / total) * 100}%`;
 	return (
 		<div
 			aria-hidden="true"
-			className="flex h-2 overflow-hidden rounded-full border border-line"
+			className={`flex ${total > TIGHT_TRACK_OVER ? "gap-px" : "gap-0.75"}`}
 		>
-			<div className="bg-moss" style={{ width: share(right) }} />
-			<div
-				className="bg-sand"
-				style={{ width: share(results.length - right) }}
-			/>
+			{Array.from({ length: total }, (_, position) => {
+				const isRight = results[position];
+				const fill =
+					isRight === undefined
+						? position === results.length
+							? "bg-track"
+							: "bg-line"
+						: isRight
+							? "bg-moss"
+							: "bg-sand";
+				return (
+					<div
+						// biome-ignore lint/suspicious/noArrayIndexKey: notches are positional
+						key={position}
+						className={`h-2 min-w-px flex-1 first:rounded-l-full last:rounded-r-full ${fill}`}
+					/>
+				);
+			})}
 		</div>
 	);
 }

@@ -165,7 +165,11 @@ function Learn() {
 					});
 				}}
 				onRestart={
-					game && !isFinished ? () => setIsConfirmingRestart(true) : undefined
+					!game
+						? undefined
+						: isFinished
+							? startOver
+							: () => setIsConfirmingRestart(true)
 				}
 			/>
 

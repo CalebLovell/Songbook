@@ -641,7 +641,8 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   round is disabled, never offered only to come up empty.
 - **Learn** opens straight into a quiz, one question at a time. Tabs above it pick the birds
   (Common, Uncommon, Rare, All; a select on phones), and each tab keeps its own quiz to come
-  back to. Restart sits beside them and asks first. There is no start page and no help popup:
+  back to. Restart sits beside them and asks first,
+  unless the quiz is over. There is no start page and no help popup:
   the page has to be plain without them. A quiz asks every bird in the chosen group once,
   one try each: no capped rounds and no repeats. The question is written out, play is a
   labelled button (`isPrompt` on `SpectrogramPlayer`), and the clip's date and confidence
@@ -649,8 +650,9 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   the tap (`flushSync`, then the player's handle), or iPhones keep it silent. A tap on a bird
   only picks it; Check answers. The card's foot carries the hint, then the verdict. It is
   always plain paper and always the same size, with room for two lines; only the verdict's
-  first words take `--correct` or clay, and the answers carry the rest of the color. It sticks to
-  the bottom of a short screen. The list beside the quiz, This round, marks each bird Correct
+  first words take `--correct` or clay, and the answers carry the rest of the color. It sits at
+  the end of the card and never floats over the birds. Buttons that change label (play and
+  pause, Check and Next) keep their size. On phones a bar on top has a notch per bird. The list beside the quiz, This round, marks each bird Correct
   in green (`--correct`) or Incorrect in clay. Nothing on a question may point at its answer, and a loader
   rerun never swaps the quiz being played. A pick by number moves focus to Check, Next goes
   to the clip, the end to the results.

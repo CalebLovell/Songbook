@@ -95,7 +95,7 @@ export function LearnResults({
 				})}
 			</ol>
 
-			<div className="short:static sticky bottom-0 z-10 -mx-page -mt-page -mb-page flex flex-wrap items-center justify-end gap-page rounded-b-md border-t bg-paper-raised px-page py-3">
+			<div className="-mx-page -mt-page -mb-page flex justify-end border-t px-page py-3">
 				<Button
 					size="default"
 					icon={RotateCcw}
