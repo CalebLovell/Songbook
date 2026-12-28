@@ -645,7 +645,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   unless the quiz is over. There is no start page and no help popup:
   the page has to be plain without them. A quiz asks every bird in the chosen group once,
   one try each: no capped rounds and no repeats. The question is written out, play is a
-  labelled button (`isPrompt` on `SpectrogramPlayer`), and the clip's date and confidence
+  labelled button at the right, in line with Check (`isPrompt` on `SpectrogramPlayer`), and the clip's date and confidence
   stay off: beside a quiz, 98% read as a score. Next plays the clip by itself, from inside
   the tap (`flushSync`, then the player's handle), or iPhones keep it silent. A tap on a bird
   only picks it; Check answers. The card's foot carries the hint, then the verdict. It is

@@ -266,7 +266,7 @@ export function LearnGameSkeleton() {
 					/>
 					<div>
 						<ShellBar className={`rounded-md ${PLOT_CLASS}`} />
-						<ShellBar className="mt-page h-8 w-32 rounded-md" />
+						<ShellBar className="mt-page ml-auto h-8 w-38 rounded-md" />
 					</div>
 					<div className={CHOICES_CLASS}>
 						{Array.from({ length: CHOICES_PER_QUESTION }, (_, slot) => (

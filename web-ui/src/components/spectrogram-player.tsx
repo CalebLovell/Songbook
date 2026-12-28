@@ -351,7 +351,7 @@ export function SpectrogramPlayer({
 						icon={isPlaying || isLoading ? Pause : Volume2}
 						onClick={toggle}
 						// Wide enough for either label, so it never changes size.
-						className="w-38"
+						className="order-last ml-auto w-38"
 					>
 						{isPlaying || isLoading ? "Pause" : "Play the call"}
 					</Button>
