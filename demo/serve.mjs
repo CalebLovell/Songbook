@@ -16,7 +16,8 @@ import zlib from "node:zlib";
 import { AnswerCache } from "./cache.mjs";
 import { TUNNEL } from "./errors/settings.mjs";
 import { passOnReport } from "./errors/tunnel.mjs";
-import { addScripts, allowPlausible, isPublicPage } from "./public-page.mjs";
+import { addScripts, allowPlausible, isPublicPage, SITE } from "./public-page.mjs";
+import { isKeptPage, pageKey, withNewNonce } from "./kept-page.mjs";
 import { siteFiles } from "./site-files.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -48,6 +49,8 @@ const TOTALS_FUNCTIONS = [
 	"getReviewSpecies",
 	"getDataSummaryFn",
 ];
+// Opened most, so they're kept ready.
+const PAGES = ["/", "/today", "/timeline", "/birds", "/learn"];
 const ROUND_FUNCTION = "getLearnRound";
 
 // Written by package.mjs: each server function's path, and the requests the
@@ -95,6 +98,20 @@ const loadFunction = (url) => () =>
 		"x-tsr-serverfn": "true",
 		"sec-fetch-site": "same-origin",
 	});
+
+const publicHeaders = { host: SITE, "x-forwarded-proto": "https" };
+
+/** A page as the web UI makes it, with the public ones' scripts. It says nothing about who asked. */
+const loadPage = (url, { host, "x-forwarded-proto": proto }) => async () => {
+	const answer = await load(url, { host, accept: "text/html", ...(proto && { "x-forwarded-proto": proto }) });
+	if (!answer.cacheable || !isPublicPage({ headers: { host } }, answer.headers)) return answer;
+	const policy = answer.headers["content-security-policy"];
+	if (policy) answer.headers["content-security-policy"] = allowPlausible(policy);
+	const scripts = addScripts();
+	scripts.end(answer.body);
+	answer.body = Buffer.concat(await scripts.toArray());
+	return answer;
+};
 
 async function loadClip(url) {
 	const answer = await load(url);
@@ -187,6 +204,9 @@ function answerFor(request) {
 		if (pathname === roundPath) return cache.take(url, ROUNDS_READY, loadFunction(url));
 		return cache.get(url, totals.has(pathname) ? TOTALS : RECENT, loadFunction(url));
 	}
+	if (isKeptPage(request)) {
+		return cache.get(pageKey(url, request.headers), RECENT, loadPage(url, request.headers)).then(withNewNonce);
+	}
 	return null;
 }
 
@@ -226,6 +246,9 @@ async function warmUp() {
 		const [pathname] = url.split("?", 1);
 		if (pathname === roundPath) await cache.restock(url, ROUNDS_READY, loadFunction(url));
 		else await cache.warm(url, totals.has(pathname) ? TOTALS : RECENT, loadFunction(url));
+	}
+	for (const page of PAGES) {
+		await cache.warm(pageKey(page, publicHeaders), RECENT, loadPage(page, publicHeaders));
 	}
 }
 

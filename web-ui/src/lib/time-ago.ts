@@ -1,3 +1,5 @@
+import { DEMO_BUILD } from "./demo-build.ts";
+
 const SECOND = 1_000;
 const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
@@ -18,12 +20,17 @@ export function formatTimeAgo(elapsedMs: number): string {
 	return plural(Math.floor(elapsedMs / YEAR), "year");
 }
 
+const CLOCK_FIELDS = { hour: "numeric", minute: "2-digit" } as const;
+// Making one takes far longer than using it, and Today shows many times.
+const KEPT_CLOCK = DEMO_BUILD
+	? new Intl.DateTimeFormat([], CLOCK_FIELDS)
+	: null;
+
 export function formatClockTime(timestamp: string): string {
-	const time = timestamp.slice(11);
-	return new Date(`1970-01-01T${time}`).toLocaleTimeString([], {
-		hour: "numeric",
-		minute: "2-digit",
-	});
+	const time = new Date(`1970-01-01T${timestamp.slice(11)}`);
+	return KEPT_CLOCK
+		? KEPT_CLOCK.format(time)
+		: time.toLocaleTimeString([], CLOCK_FIELDS);
 }
 
 export function hourLabel(hour: number): string {

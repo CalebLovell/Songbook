@@ -7,7 +7,14 @@ import {
 } from "@tanstack/react-query";
 import { createFileRoute, useRouteContext } from "@tanstack/react-router";
 import { Sun } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import {
+	type ReactNode,
+	useDeferredValue,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 
 import {
 	CollageCard,
@@ -26,8 +33,10 @@ import {
 	VisitsCard,
 	VisitsCardSkeleton,
 } from "~/components/today/visits-card.tsx";
+import { InTurn } from "~/components/ui/in-turn.tsx";
 import { PageWrap } from "~/components/ui/page-wrap.tsx";
 import { announce } from "~/lib/announce.ts";
+import { DEMO_BUILD } from "~/lib/demo-build.ts";
 import { EMPTY } from "~/lib/empty-messages.ts";
 import { pageHead } from "~/lib/link-preview.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
@@ -86,6 +95,11 @@ export const Route = createFileRoute("/today")({
 	},
 });
 
+// In the demo, filling in the skeletons leaves room for taps and scrolling.
+const useWithoutStalling: <T>(value: T) => T = DEMO_BUILD
+	? useDeferredValue
+	: (value) => value;
+
 function useFreshKeys(keys: string[]): Set<string> {
 	const signature = keys.join("|");
 	const seenRef = useRef(new Set(keys));
@@ -119,8 +133,10 @@ function Today() {
 		enabled: loaded !== undefined,
 		placeholderData: keepPreviousData,
 	}).data;
-	const snapshot = useSkeletonMinimum(loaded);
-	const rows = useSkeletonMinimum(loaded ? dayRows(loadedDay) : undefined);
+	const snapshot = useWithoutStalling(useSkeletonMinimum(loaded));
+	const rows = useWithoutStalling(
+		useSkeletonMinimum(loaded ? dayRows(loadedDay) : undefined),
+	);
 	const collageSpecies = useCollageSpecies(rows);
 	const hours = rows && sumHours(rows);
 	const nothingHeard = hours
@@ -153,7 +169,9 @@ function Today() {
 			}
 			hours={
 				nothingHeard ? null : snapshot && hours ? (
-					<HourBarsCard hours={hours} lastHour={lastHourOf(snapshot)} />
+					<InTurn fallback={<HourBarsCardSkeleton />}>
+						<HourBarsCard hours={hours} lastHour={lastHourOf(snapshot)} />
+					</InTurn>
 				) : (
 					<HourBarsCardSkeleton />
 				)

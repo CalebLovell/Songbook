@@ -36,6 +36,15 @@ function ProfileCardFrame({
 	);
 }
 
+function ProfileName({ comName, sciName }: KnownBird) {
+	return (
+		<div className="min-w-0">
+			<h1 className="font-bold text-2xl text-moss sm:text-3xl">{comName}</h1>
+			<p className="text-bark text-xs italic">{sciName}</p>
+		</div>
+	);
+}
+
 export function BirdProfileCard({
 	imageUrl,
 	comName,
@@ -65,12 +74,7 @@ export function BirdProfileCard({
 			}
 		>
 			<div className={PROFILE_TEXT_CLASS}>
-				<div className="min-w-0">
-					<h1 className="font-bold text-2xl text-moss sm:text-3xl">
-						{comName}
-					</h1>
-					<p className="text-bark text-xs italic">{sciName}</p>
-				</div>
+				<ProfileName comName={comName} sciName={sciName} />
 				<div className="text-muted-foreground text-sm tabular-nums">{line}</div>
 				{actions}
 			</div>
@@ -78,16 +82,28 @@ export function BirdProfileCard({
 	);
 }
 
-function ProfileTextShell({ actions }: { actions: ReactNode }) {
+type KnownBird = { comName: string; sciName: string };
+
+function ProfileTextShell({
+	bird,
+	actions,
+}: {
+	bird?: KnownBird;
+	actions: ReactNode;
+}) {
 	return (
 		<div aria-hidden="true" className={PROFILE_TEXT_CLASS}>
-			<div className="min-w-0">
-				<ShellText
-					className="font-bold text-2xl sm:text-3xl"
-					barClassName="w-64 max-w-full"
-				/>
-				<ShellText className="text-xs" barClassName="w-32" />
-			</div>
+			{bird ? (
+				<ProfileName {...bird} />
+			) : (
+				<div className="min-w-0">
+					<ShellText
+						className="font-bold text-2xl sm:text-3xl"
+						barClassName="w-64 max-w-full"
+					/>
+					<ShellText className="text-xs" barClassName="w-32" />
+				</div>
+			)}
 			<ShellText className="text-sm" barClassName="w-80 max-w-full" />
 			<div className="relative z-10 flex flex-wrap items-center gap-2">
 				{actions}
@@ -97,9 +113,12 @@ function ProfileTextShell({ actions }: { actions: ReactNode }) {
 }
 
 export function BirdProfileCardShell({
+	bird,
 	actions,
 	className,
 }: {
+	/** Shown right away when the page already knows it. */
+	bird?: KnownBird & { imageUrl: string | null };
 	actions: ReactNode;
 	className?: string;
 }) {
@@ -107,9 +126,21 @@ export function BirdProfileCardShell({
 		<ProfileCardFrame
 			busy
 			className={className}
-			portrait={<ShellBar className="size-full rounded-md" />}
+			portrait={
+				bird ? (
+					<SpeciesImage
+						imageUrl={bird.imageUrl}
+						sciName={bird.sciName}
+						alt=""
+						glyphClassName="size-16"
+						cropToPainting
+					/>
+				) : (
+					<ShellBar className="size-full rounded-md" />
+				)
+			}
 		>
-			<ProfileTextShell actions={actions} />
+			<ProfileTextShell bird={bird} actions={actions} />
 		</ProfileCardFrame>
 	);
 }

@@ -107,7 +107,10 @@ function writeRequests() {
 async function build() {
 	run(windows ? "python" : "python3", [path.join(demo, "build.py")]);
 	// The source maps let Sentry name the line an error came from. The code is public anyway.
-	run("npm", ["run", "build", "--", "--sourcemap"], { cwd: path.join(root, "web-ui") });
+	run("npm", ["run", "build", "--", "--sourcemap"], {
+		cwd: path.join(root, "web-ui"),
+		env: { ...process.env, SONGBOOK_DEMO: "1" },
+	});
 
 	rmSync(dist, { recursive: true, force: true });
 	mkdirSync(dist, { recursive: true });
@@ -123,7 +126,7 @@ async function build() {
 	for (const name of MODEL_FILES) {
 		cpSync(path.join(root, "station", "model", name), path.join(dist, "model", name));
 	}
-	for (const name of ["serve.mjs", "cache.mjs", "public-page.mjs", "site-files.mjs", "public", "errors/settings.mjs", "errors/tunnel.mjs"]) {
+	for (const name of ["serve.mjs", "cache.mjs", "public-page.mjs", "kept-page.mjs", "site-files.mjs", "public", "errors/settings.mjs", "errors/tunnel.mjs"]) {
 		cpSync(path.join(demo, name), path.join(dist, name), { recursive: true });
 	}
 	await bundleErrorReporting(dist);

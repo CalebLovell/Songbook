@@ -38,6 +38,7 @@ import { Button } from "~/components/ui/button.tsx";
 import { ButtonLink } from "~/components/ui/button-link.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { Count } from "~/components/ui/count.tsx";
+import { InTurn } from "~/components/ui/in-turn.tsx";
 import { Kicker } from "~/components/ui/kicker.tsx";
 import {
 	PAGE_RANGE_CLASS,
@@ -61,6 +62,7 @@ import { YearSelector } from "~/components/year-selector.tsx";
 import { formatConfidence } from "~/lib/confidence.ts";
 import { formatDate, formatDateTime, formatTime } from "~/lib/date-format.ts";
 import { dayIdFor } from "~/lib/day.ts";
+import { DEMO_BUILD } from "~/lib/demo-build.ts";
 import { EMPTY } from "~/lib/empty-messages.ts";
 import { heatColor, heatColorAt } from "~/lib/heatmap.ts";
 import { illustrationUrlFor } from "~/lib/illustrations.ts";
@@ -233,11 +235,12 @@ function BirdPage() {
 	);
 
 	const loaded = useSkeletonMinimum(result.data);
+	const bird = Route.useLoaderData();
 
 	return loaded ? (
 		<BirdResult key={year} result={loaded} />
 	) : (
-		<SpeciesDetailShell year={year} />
+		<SpeciesDetailShell year={year} bird={DEMO_BUILD ? bird : undefined} />
 	);
 }
 
@@ -264,10 +267,26 @@ function BirdResult({
 	return <SpeciesDetailView detail={result.detail} />;
 }
 
-function SpeciesDetailShell({ year }: { year: number }) {
+function SpeciesDetailShell({
+	year,
+	bird,
+}: {
+	year: number;
+	bird?: { comName: string; sciName: string | null };
+}) {
+	const { comName, sciName } = bird ?? {};
 	return (
 		<PageWrap className="@container/bird pt-0">
 			<BirdProfileCardShell
+				bird={
+					comName && sciName
+						? {
+								comName,
+								sciName,
+								imageUrl: illustrationUrlFor(sciName, "flight"),
+							}
+						: undefined
+				}
 				className="mt-page"
 				actions={
 					<ShellSized className="rounded-md">
@@ -583,22 +602,39 @@ function SpeciesDetailView({ detail }: { detail: SpeciesDetail }) {
 						</div>
 					</Card>
 
-					<BestRecordingCard
-						recording={detail.bestRecording}
-						speciesName={detail.comName}
-					/>
+					<InTurn fallback={<BestRecordingCardSkeleton />}>
+						<BestRecordingCard
+							recording={detail.bestRecording}
+							speciesName={detail.comName}
+						/>
+					</InTurn>
 
 					<div className="grid min-w-0 @min-[80rem]/bird:grid-rows-2 gap-page">
-						<DetectionsByHourCard
-							activity={detail.hourActivity}
-							info={HOUR_CARD_INFO}
-							className="@min-[80rem]/bird:min-h-0"
-						/>
+						<InTurn
+							fallback={
+								<DetectionsByHourCardSkeleton
+									info={HOUR_CARD_INFO}
+									className="@min-[80rem]/bird:min-h-0"
+								/>
+							}
+						>
+							<DetectionsByHourCard
+								activity={detail.hourActivity}
+								info={HOUR_CARD_INFO}
+								className="@min-[80rem]/bird:min-h-0"
+							/>
+						</InTurn>
 
-						<DetectionsByMonthCard
-							trend={detail.detectionTrend}
-							className="@min-[80rem]/bird:min-h-0"
-						/>
+						<InTurn
+							fallback={
+								<DetectionsByMonthCardSkeleton className="@min-[80rem]/bird:min-h-0" />
+							}
+						>
+							<DetectionsByMonthCard
+								trend={detail.detectionTrend}
+								className="@min-[80rem]/bird:min-h-0"
+							/>
+						</InTurn>
 					</div>
 
 					<VisitLogCard

@@ -8,6 +8,8 @@ The web UI lives in `web-ui/` (Vite + React + TanStack Start).
 The public demo, songbookbirds.com, is that web UI behind `demo/serve.mjs`.
 Plausible, Sentry and the search engine files belong only in `demo/`: a station
 must never report to anyone.
+Web UI changes meant only for the demo go behind `DEMO_BUILD`
+(`web-ui/src/lib/demo-build.ts`), which the stations' build leaves out.
 
 ## Checks and images
 

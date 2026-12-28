@@ -15,6 +15,7 @@ import { EMPTY } from "~/lib/empty-messages.ts";
 import { formatClockRange, formatTimeAgo } from "~/lib/time-ago.ts";
 import type { DayVisit } from "~/lib/today.ts";
 import { useAgeOffset } from "~/lib/use-age-offset.ts";
+import { useGrowingList } from "~/lib/use-growing-list.ts";
 import { useRowsBelow } from "~/lib/use-rows-below.ts";
 
 const TITLE = "Visit log";
@@ -125,7 +126,8 @@ export function VisitsCard({
 	const [order, setOrder] = useState<VisitOrder>("newest");
 	const listRef = useRef<HTMLUListElement>(null);
 	const orderedVisits = order === "newest" ? visits : [...visits].reverse();
-	const rowsBelow = useRowsBelow(listRef, orderedVisits.at(-1)?.key);
+	const shownVisits = useGrowingList(orderedVisits);
+	const rowsBelow = useRowsBelow(listRef, shownVisits.at(-1)?.key);
 
 	return (
 		<Card
@@ -156,7 +158,7 @@ export function VisitsCard({
 						ref={listRef}
 						className="min-h-0 flex-1 divide-y overflow-y-auto bg-surface"
 					>
-						{orderedVisits.map((visit) => {
+						{shownVisits.map((visit) => {
 							const clock = formatClockRange(visit.firstAt, visit.lastAt);
 							const age = formatTimeAgo(visit.ageMs + offsetMs);
 

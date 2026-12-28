@@ -103,6 +103,7 @@ const config = defineConfig({
 		watch: { ignored: ["**/tools/**"] },
 	},
 	resolve: { tsconfigPaths: true },
+	define: { __DEMO_BUILD__: process.env.SONGBOOK_DEMO === "1" },
 	// Lets the server carry its WebP decoder inside its own code (`?inline`).
 	assetsInclude: ["**/webp_dec.wasm"],
 	plugins: [

@@ -1,5 +1,6 @@
 import type { ShownCollageBird } from "~/lib/collage-birds.ts";
 import type { CollageMask } from "~/lib/collage-layout.ts";
+import { DEMO_BUILD } from "~/lib/demo-build.ts";
 import type { PaintedBounds } from "~/lib/painted-species.ts";
 
 const PAINTING_SIDE = 480;
@@ -39,10 +40,7 @@ async function loadMask(
 	imageUrl: string,
 	[bx, by, bw, bh]: PaintedBounds,
 ): Promise<CollageMask> {
-	const image = new Image();
-	image.decoding = "async";
-	image.src = imageUrl;
-	await image.decode();
+	const image = await decodedImage(imageUrl);
 
 	const ratio = Math.min(1, MASK_LONG_SIDE / Math.max(bw, bh));
 	const width = Math.max(1, Math.round(bw * ratio));
@@ -53,7 +51,7 @@ async function loadMask(
 	const context = canvas.getContext("2d", { willReadFrequently: true });
 	if (!context) return solidMask(width, height);
 
-	const source = image.naturalWidth / PAINTING_SIDE;
+	const source = image.width / PAINTING_SIDE;
 	context.drawImage(
 		image,
 		bx * source,
@@ -65,12 +63,29 @@ async function loadMask(
 		width,
 		height,
 	);
+	if ("close" in image) image.close();
 	const pixels = context.getImageData(0, 0, width, height).data;
 	const filled = new Uint8Array(width * height);
 	for (let i = 0; i < filled.length; i++) {
 		filled[i] = pixels[i * 4 + 3] >= ALPHA_FLOOR ? 1 : 0;
 	}
 	return { width, height, filled };
+}
+
+/** In the demo: drawing an `<img>` decodes it again while the page waits; a bitmap from a blob is decoded in the background. */
+async function decodedImage(
+	url: string,
+): Promise<HTMLImageElement | ImageBitmap> {
+	if (!DEMO_BUILD) {
+		const image = new Image();
+		image.decoding = "async";
+		image.src = url;
+		await image.decode();
+		return image;
+	}
+	const response = await fetch(url);
+	if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+	return createImageBitmap(await response.blob());
 }
 
 function solidMask(width: number, height: number): CollageMask {

@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import { DEMO_BUILD } from "~/lib/demo-build.ts";
 import { fftMagnitudes } from "~/lib/fft.ts";
 import { plotColors } from "~/lib/spectrogram.ts";
 import { useTheme } from "~/lib/theme.ts";
@@ -10,6 +11,9 @@ const HOP = 256;
 const MAX_HZ = 15000;
 const DB_FLOOR = -95;
 const DB_CEIL = -25;
+
+// How long to draw before letting the page do something else.
+const STRETCH_MS = DEMO_BUILD ? 10 : Number.POSITIVE_INFINITY;
 
 const NOISE_WIDTH = 320;
 const NOISE_HEIGHT = 100;
@@ -31,6 +35,7 @@ export function Spectrogram({
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const [state, setState] = useState<RenderState>("loading");
 	const bufferRef = useRef<AudioBuffer | null>(null);
+	const paintingRef = useRef<AbortController | null>(null);
 	const onDecodedRef = useRef(onDecoded);
 	onDecodedRef.current = onDecoded;
 	const theme = useTheme();
@@ -59,7 +64,9 @@ export function Spectrogram({
 				const buffer = await context.decodeAudioData(await blob.arrayBuffer());
 				if (cancelled) return;
 				bufferRef.current = buffer;
-				paint(canvas, buffer);
+				paintingRef.current = new AbortController();
+				await paint(canvas, buffer, paintingRef.current.signal);
+				if (cancelled) return;
 				setState("ready");
 				onDecodedRef.current?.(buffer.duration);
 			} catch {
@@ -72,13 +79,20 @@ export function Spectrogram({
 		void draw();
 		return () => {
 			cancelled = true;
+			paintingRef.current?.abort();
 		};
 	}, [audioUrl]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: repaint with the new theme's tokens
 	useEffect(() => {
-		if (canvasRef.current && bufferRef.current)
-			paint(canvasRef.current, bufferRef.current);
+		if (!canvasRef.current || !bufferRef.current) return;
+		paintingRef.current?.abort();
+		paintingRef.current = new AbortController();
+		void paint(
+			canvasRef.current,
+			bufferRef.current,
+			paintingRef.current.signal,
+		);
 	}, [theme]);
 
 	return (
@@ -168,7 +182,12 @@ function paintNoiseFloor(canvas: HTMLCanvasElement): void {
 	ctx.putImageData(image, 0, 0);
 }
 
-function paint(canvas: HTMLCanvasElement, buffer: AudioBuffer): void {
+/** Works in short stretches, so the page can still scroll and take taps meanwhile. */
+async function paint(
+	canvas: HTMLCanvasElement,
+	buffer: AudioBuffer,
+	signal: AbortSignal,
+): Promise<void> {
 	const samples = buffer.getChannelData(0);
 	const sampleRate = buffer.sampleRate;
 	const frameCount = Math.max(
@@ -186,17 +205,19 @@ function paint(canvas: HTMLCanvasElement, buffer: AudioBuffer): void {
 		window[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (FFT_SIZE - 1));
 	}
 
-	canvas.width = frameCount;
-	canvas.height = maxBin;
-	const ctx = canvas.getContext("2d");
-	if (!ctx) return;
-	const image = ctx.createImageData(frameCount, maxBin);
+	const image = new ImageData(frameCount, maxBin);
 	const [ground, ink] = plotColors();
 
 	const real = new Float32Array(FFT_SIZE);
 	const imag = new Float32Array(FFT_SIZE);
 
+	let pauseAt = performance.now() + STRETCH_MS;
 	for (let frame = 0; frame < frameCount; frame += 1) {
+		if (performance.now() > pauseAt) {
+			await new Promise((resume) => setTimeout(resume));
+			if (signal.aborted) return;
+			pauseAt = performance.now() + STRETCH_MS;
+		}
 		const offset = frame * HOP;
 		for (let i = 0; i < FFT_SIZE; i += 1) {
 			real[i] = (samples[offset + i] ?? 0) * window[i];
@@ -217,7 +238,9 @@ function paint(canvas: HTMLCanvasElement, buffer: AudioBuffer): void {
 		}
 	}
 
-	ctx.putImageData(image, 0, 0);
+	canvas.width = frameCount;
+	canvas.height = maxBin;
+	canvas.getContext("2d")?.putImageData(image, 0, 0);
 }
 
 export function clamp01(value: number): number {
