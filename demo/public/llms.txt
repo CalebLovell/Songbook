@@ -1,0 +1,21 @@
+# Songbook
+
+> Songbook turns a Raspberry Pi and a USB microphone into a bird station. It listens around the clock, identifies birds by their songs with BirdNET, and shows everything it hears on a website for any phone or computer at home, with no account and no subscription.
+
+Made by [Caleb Lovell](https://www.caleblovell.com/). This site is a public demo with sample detections, not a real station's records, and nothing on it can be changed.
+
+## Pages
+
+- [Today](https://songbookbirds.com/today): what's singing right now
+- [Timeline](https://songbookbirds.com/timeline): who came on any day, week, month or year
+- [All Birds](https://songbookbirds.com/birds): a page for every species, with its best recording
+- [Learn](https://songbookbirds.com/learn): a quiz on the station's recorded calls
+- [Verify Birds](https://songbookbirds.com/review): confirm or correct unsure detections
+- [All Detections](https://songbookbirds.com/detections): every call heard
+- [Station](https://songbookbirds.com/station): whether the microphone, storage and updates are working
+
+## More
+
+- [GitHub repository](https://github.com/CalebLovell/Songbook)
+- [Setup guide](https://github.com/CalebLovell/Songbook/blob/main/docs/SETUP_MANUAL.md)
+- [Waitlist for a ready-made station](https://songbook.kit.com/71019f7efa)

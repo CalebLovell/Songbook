@@ -1,0 +1,9 @@
+{
+  "name": "songbook-demo",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@sentry/browser": "^11.29.0",
+    "@sentry/node": "^11.29.0"
+  }
+}

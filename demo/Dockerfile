@@ -9,7 +9,9 @@ COPY demo/requirements.txt demo/clips.py demo/clips.json demo/
 RUN pip install --no-cache-dir --break-system-packages -r demo/requirements.txt \
  && python3 demo/clips.py --restore
 COPY web-ui/package.json web-ui/package-lock.json web-ui/
-RUN npm ci --prefix web-ui --no-audit --no-fund
+COPY demo/package.json demo/package-lock.json demo/
+RUN npm ci --prefix web-ui --no-audit --no-fund \
+ && npm ci --prefix demo --no-audit --no-fund
 COPY demo demo
 COPY station station
 COPY web-ui web-ui

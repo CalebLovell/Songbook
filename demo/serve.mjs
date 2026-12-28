@@ -3,17 +3,21 @@
 // the slow answers in memory and compressing everything. The web UI runs its
 // database queries one at a time, so an answer from here also doesn't wait
 // for someone else's query. A station runs the web UI on its own, without this.
+import "./errors-server.mjs";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { pipeline } from "node:stream";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import zlib from "node:zlib";
 
-import { addAnalytics, allowAnalytics, isCounted } from "./analytics.mjs";
 import { AnswerCache } from "./cache.mjs";
+import { TUNNEL } from "./errors/settings.mjs";
+import { passOnReport } from "./errors/tunnel.mjs";
+import { addScripts, allowPlausible, isPublicPage } from "./public-page.mjs";
+import { siteFiles } from "./site-files.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT ?? 8080);
@@ -52,6 +56,7 @@ const { functions, openings } = JSON.parse(readFileSync(path.join(here, "request
 const totals = new Set(TOTALS_FUNCTIONS.map((name) => functions[name]));
 const roundPath = functions[ROUND_FUNCTION];
 
+const siteFile = siteFiles(here);
 const cache = new AnswerCache({ maxBytes: CACHE_BYTES });
 
 const HOP_HEADERS = ["connection", "keep-alive", "transfer-encoding", "content-length", "date"];
@@ -126,7 +131,7 @@ async function send(request, response, answer) {
 	response.end(body);
 }
 
-/** Hands the request to the web UI as it came, compressing pages and counting visits on the way back. */
+/** Hands the request to the web UI as it came, compressing pages and adding the public ones' scripts on the way back. */
 function passOn(request, response) {
 	const upstream = http.request(
 		{ host: "127.0.0.1", port: appPort, method: request.method, path: request.url, headers: request.headers },
@@ -134,11 +139,11 @@ function passOn(request, response) {
 			const headers = { ...answer.headers };
 			for (const name of HOP_HEADERS.slice(0, 3)) delete headers[name];
 			const steps = [answer];
-			if (request.method === "GET" && !headers["content-encoding"] && isCounted(request, headers)) {
+			if (request.method === "GET" && !headers["content-encoding"] && isPublicPage(request, headers)) {
 				const policy = headers["content-security-policy"];
-				if (policy) headers["content-security-policy"] = allowAnalytics(policy);
+				if (policy) headers["content-security-policy"] = allowPlausible(policy);
 				delete headers["content-length"];
-				steps.push(addAnalytics());
+				steps.push(addScripts());
 			}
 			const encoding =
 				request.method !== "HEAD" && answer.statusCode === 200 && isCompressible(headers)
@@ -170,6 +175,8 @@ function answerFor(request) {
 	const { url } = request;
 	if (request.method !== "GET") return null;
 	const [pathname] = url.split("?", 1);
+	const file = siteFile(pathname);
+	if (file) return Promise.resolve(file);
 	if (/^\/(assets|illustrations|photos)\//.test(pathname))
 		return cache.get(pathname, FILES, () => load(pathname));
 	if (pathname.startsWith("/api/audio/")) return cache.get(pathname, FILES, () => loadClip(pathname));
@@ -181,6 +188,14 @@ function answerFor(request) {
 }
 
 const server = http.createServer((request, response) => {
+	if (request.method === "POST" && request.url === TUNNEL) {
+		// Not console.error, which would report that a report couldn't be sent.
+		passOnReport(request, response).catch((error) => {
+			console.warn("[demo] couldn't pass on an error report:", error.message);
+			if (!response.headersSent) response.writeHead(502).end();
+		});
+		return;
+	}
 	const answer = answerFor(request);
 	if (!answer) {
 		passOn(request, response);
@@ -223,10 +238,14 @@ async function appIsUp() {
 	}
 }
 
-const app = spawn(process.execPath, [path.join(here, "app", "server", "index.mjs")], {
-	env: { ...process.env, HOST: "127.0.0.1", PORT: String(appPort) },
-	stdio: "inherit",
-});
+const app = spawn(
+	process.execPath,
+	["--import", pathToFileURL(path.join(here, "errors-server.mjs")).href, path.join(here, "app", "server", "index.mjs")],
+	{
+		env: { ...process.env, HOST: "127.0.0.1", PORT: String(appPort) },
+		stdio: "inherit",
+	},
+);
 app.on("exit", (code) => process.exit(code ?? 1));
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => app.kill(signal));
 

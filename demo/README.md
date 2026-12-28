@@ -20,6 +20,7 @@ node demo/dev.mjs                # serves it on http://localhost:5299
 ## Package it
 
 ```sh
+npm ci --prefix demo && npm ci --prefix web-ui
 node demo/package.mjs --run                        # builds demo/.dist and serves it on http://localhost:8080
 docker build -f demo/Dockerfile -t songbook-demo . # or the container, from a clean checkout
 ```
@@ -53,12 +54,21 @@ fills it before it takes visitors.
 if one of those server functions is renamed; update the list, and
 `TOTALS_FUNCTIONS` in `serve.mjs`.
 
-## Counting visits
+## What only the public demo has
 
-`serve.mjs` adds [Plausible](https://plausible.io) to the pages it serves on
-songbookbirds.com: visits, and clicks on links to other sites. It sets no
-cookies. It's added here and never in `web-ui/`, because the web UI on a
-station must not report to anyone (`analytics.test.mjs` checks that).
+`serve.mjs` adds these to what it serves. None of it is in `web-ui/`, because
+the web UI on a station must not report to anyone (`public-page.test.mjs`
+checks that).
+
+- [Plausible](https://plausible.io) on songbookbirds.com's pages: visits, and
+  clicks on links to other sites. It sets no cookies.
+- [Sentry](https://sentry.io) for errors, in the browser and on the server,
+  without visitors' details. Browsers send their reports to `/error-reports`,
+  which hands them on. It only runs on Railway.
+- The files in `public/` for search engines and AI tools, and
+  `/.well-known/security.txt`.
+
+GitHub runs `check-live.mjs` after every deploy.
 
 ## Files
 
@@ -73,6 +83,9 @@ station must not report to anyone (`analytics.test.mjs` checks that).
 | `dev.mjs` | Runs the web UI's dev server in demo mode (`SONGBOOK_DEMO=1`) |
 | `package.mjs` | Builds `.dist/`: the production web UI and the data |
 | `serve.mjs`, `cache.mjs` | Answers for the web UI with caching and compression (`cache.test.mjs` tests it) |
-| `analytics.mjs` | Adds Plausible to the public demo's pages (`analytics.test.mjs` tests it) |
+| `public-page.mjs` | Adds Plausible and Sentry to the public demo's pages |
+| `site-files.mjs`, `public/` | The files for search engines and AI tools |
+| `errors/` | Error reporting with Sentry |
+| `check-live.mjs` | Checks that songbookbirds.com works |
 | `Dockerfile` | The container Railway builds and runs |
 | `.data/`, `.cache/`, `.dist/` | Generated, not committed |

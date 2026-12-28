@@ -1,3 +1,4 @@
 .data/
 .cache/
 .dist/
+node_modules/

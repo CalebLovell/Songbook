@@ -19,6 +19,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { bundleErrorReporting } from "./errors/bundle.mjs";
+
 const demo = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(demo);
 const dist = path.join(demo, ".dist");
@@ -102,9 +104,10 @@ function writeRequests() {
 	writeFileSync(path.join(dist, "requests.json"), JSON.stringify({ functions, openings }, null, "\t"));
 }
 
-function build() {
+async function build() {
 	run(windows ? "python" : "python3", [path.join(demo, "build.py")]);
-	run("npm", ["run", "build"], { cwd: path.join(root, "web-ui") });
+	// The source maps let Sentry name the line an error came from. The code is public anyway.
+	run("npm", ["run", "build", "--", "--sourcemap"], { cwd: path.join(root, "web-ui") });
 
 	rmSync(dist, { recursive: true, force: true });
 	mkdirSync(dist, { recursive: true });
@@ -120,9 +123,10 @@ function build() {
 	for (const name of MODEL_FILES) {
 		cpSync(path.join(root, "station", "model", name), path.join(dist, "model", name));
 	}
-	for (const name of ["serve.mjs", "analytics.mjs", "cache.mjs"]) {
-		cpSync(path.join(demo, name), path.join(dist, name));
+	for (const name of ["serve.mjs", "cache.mjs", "public-page.mjs", "site-files.mjs", "public", "errors/settings.mjs", "errors/tunnel.mjs"]) {
+		cpSync(path.join(demo, name), path.join(dist, name), { recursive: true });
 	}
+	await bundleErrorReporting(dist);
 	writeRequests();
 	console.log(`Packaged the demo into ${dist}`);
 }
@@ -143,5 +147,5 @@ function runHere() {
 	server.on("exit", (code) => process.exit(code ?? 0));
 }
 
-if (!args.has("--no-build") || !existsSync(dist)) build();
+if (!args.has("--no-build") || !existsSync(dist)) await build();
 if (args.has("--run")) runHere();
