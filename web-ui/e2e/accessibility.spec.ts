@@ -145,7 +145,6 @@ test.describe("Learn quiz", () => {
 
 	async function start(page: Page) {
 		await settle(page, "/learn");
-		await button(page, "Start").click();
 		await expect(choices(page)).toHaveCount(4);
 	}
 
@@ -210,18 +209,50 @@ test.describe("Learn quiz", () => {
 		await expect(next(page)).toBeEnabled();
 	});
 
-	test("leaving keeps the quiz to continue", async ({ page }) => {
+	test("each tab keeps its own quiz, and a reload keeps it too", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 800 });
 		await start(page);
-		await choices(page)
-			.nth(await answerIndex(page))
-			.click();
+		const tab = (name: RegExp) => page.locator("main").getByRole("radio", { name });
+		await tab(/^All/).click();
+		await expect(tab(/^All/)).toBeChecked();
+		await expect(choices(page)).toHaveCount(4);
+		await choices(page).first().click();
 		await button(page, "Check").click();
-		await button(page, "Leave the quiz").click();
-		await expect(page.getByText(/^1 of \d+ birds done\.$/)).toBeVisible();
+		await next(page).click();
+		const second = page.getByRole("heading", { name: /^Bird 2 of/ });
+		await expect(second).toBeVisible();
+		await tab(/^Common/).click();
+		await expect(page.getByRole("heading", { name: /^Bird 1 of/ })).toBeVisible();
+		await tab(/^All/).click();
+		await expect(second).toBeVisible();
 		await page.reload();
-		await button(page, "Continue").click();
-		await expect(next(page)).toBeVisible();
+		await expect(second).toBeVisible();
 	});
+
+	for (const width of [320, 390, 1280]) {
+		test(`the footer keeps its size through Check at ${width}px`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width, height: 800 });
+			await start(page);
+			const footer = button(page, /^(Check|Next bird)$/).locator("..");
+			const size = async () => {
+				const box = await footer.boundingBox();
+				return [box?.width, box?.height, box?.y];
+			};
+			const before = await size();
+			await choices(page).nth(((await answerIndex(page)) + 1) % 4).click();
+			expect(await size()).toEqual(before);
+			await button(page, "Check").click();
+			await expect(page.getByText("Not quite")).toBeVisible();
+			expect(await size()).toEqual(before);
+			await next(page).click();
+			await expect(button(page, "Check")).toBeVisible();
+			expect(await size()).toEqual(before);
+		});
+	}
 
 	test("a quiz asks every bird once, by keyboard", async ({ page }) => {
 		await start(page);
@@ -249,10 +280,10 @@ test.describe("Learn quiz", () => {
 			}
 		}
 		await expect(
-			page.getByRole("heading", { name: `${total - 1} of ${total} right` }),
+			page.getByRole("heading", { name: `${total - 1} of ${total} correct` }),
 		).toBeVisible();
 		await expect(
-			page.getByRole("region", { name: "Quiz results" }),
+			page.getByRole("region", { name: "Round results" }),
 		).toBeFocused();
 	});
 });

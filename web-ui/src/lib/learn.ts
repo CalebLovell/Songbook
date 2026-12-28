@@ -113,45 +113,11 @@ function addSpeciesStats(round: LearnRound): LearnRound {
 	};
 }
 
-export type PoolPicture = Pick<PoolSpecies, "comName" | "sciName" | "imageUrl">;
-
-const PICTURES_PER_POOL = 3;
-
-/** The most-heard birds of each pool; All shows one from each of the others. */
-function poolPictures(
-	poolSpecies: Record<LearnPool, PoolSpecies[]>,
-	detections: Map<string, number>,
-): Record<LearnPool, PoolPicture[]> {
-	const mostHeard = (pool: LearnPool) =>
-		[...poolSpecies[pool]]
-			.sort(
-				(a, b) =>
-					(detections.get(b.comName) ?? 0) - (detections.get(a.comName) ?? 0),
-			)
-			.slice(0, PICTURES_PER_POOL)
-			.map(({ comName, sciName, imageUrl }) => ({
-				comName,
-				sciName,
-				imageUrl,
-			}));
-	const common = mostHeard("common");
-	const uncommon = mostHeard("uncommon");
-	const rare = mostHeard("rare");
-	return {
-		common,
-		uncommon,
-		rare,
-		all: [common, uncommon, rare].flatMap((birds) => birds.slice(0, 1)),
-	};
-}
-
 export type LearnRoundData = {
 	pool: LearnPool;
 	round: LearnRound;
 	isSettling: boolean;
 	poolCounts: Record<LearnPool, number>;
-	poolPictures: Record<LearnPool, PoolPicture[]>;
-	thresholds: PoolThresholds;
 };
 
 export const getLearnRound = createServerFn({ method: "GET" })
@@ -185,7 +151,5 @@ export const getLearnRound = createServerFn({ method: "GET" })
 			round,
 			isSettling,
 			poolCounts,
-			poolPictures: poolPictures(poolSpecies, detections),
-			thresholds,
 		};
 	});

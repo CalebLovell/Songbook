@@ -20,6 +20,7 @@ export const EMPTY = {
 		birdsSearch: (search: string) => `No birds match “${search}”.`,
 		detectionsFilters: "No detections match these filters.",
 		speciesFilterSearch: "No species match that search.",
+		learnPool: "Not enough species with recordings in this selection.",
 		recategorizeSearch: (search: string) => `No species match “${search}”.`,
 	},
 

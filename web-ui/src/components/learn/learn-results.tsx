@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, RotateCcw, X } from "lucide-react";
+import { Check, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { CardHeader } from "~/components/card-header.tsx";
@@ -15,14 +15,12 @@ export function LearnResults({
 	questions,
 	results,
 	onPlayAgain,
-	onChooseBirds,
 	isDealing,
 	takeFocus,
 }: {
 	questions: LearnQuestion[];
 	results: boolean[];
 	onPlayAgain: () => void;
-	onChooseBirds: () => void;
 	isDealing: boolean;
 	takeFocus: boolean;
 }) {
@@ -38,15 +36,15 @@ export function LearnResults({
 			as="section"
 			ref={card}
 			tabIndex={-1}
-			aria-label="Quiz results"
+			aria-label="Round results"
 			className="@container flex animate-rise-in flex-col gap-page outline-none focus-visible:outline-none"
 		>
-			<CardHeader title="Your score" />
+			<CardHeader title="Round complete" />
 
 			<h3 className="font-bold text-xl leading-tight">
 				{right === questions.length
-					? `All ${right} right`
-					: `${right} of ${questions.length} right`}
+					? `All ${right} correct`
+					: `${right} of ${questions.length} correct`}
 			</h3>
 
 			<ol className="-mx-page border-t">
@@ -77,11 +75,14 @@ export function LearnResults({
 							</div>
 							{isRight ? (
 								<Check
-									aria-label="Right"
-									className="size-4 shrink-0 text-moss"
+									aria-label="Correct"
+									className="size-4 shrink-0 text-correct"
 								/>
 							) : (
-								<X aria-label="Missed" className="size-4 shrink-0 text-clay" />
+								<X
+									aria-label="Incorrect"
+									className="size-4 shrink-0 text-clay"
+								/>
 							)}
 							<RecordingButton
 								audioUrl={question.audioUrl}
@@ -95,14 +96,6 @@ export function LearnResults({
 			</ol>
 
 			<div className="short:static sticky bottom-0 z-10 -mx-page -mt-page -mb-page flex flex-wrap items-center justify-end gap-page rounded-b-md border-t bg-paper-raised px-page py-3">
-				<Button
-					variant="outline"
-					size="default"
-					icon={ArrowLeft}
-					onClick={onChooseBirds}
-				>
-					Choose birds
-				</Button>
 				<Button
 					size="default"
 					icon={RotateCcw}

@@ -5,7 +5,6 @@ import {
 	COMMON_FLOOR,
 	commonMinimum,
 	familiarityPool,
-	learnPoolDescriptions,
 } from "~/lib/learn-pools.ts";
 
 test("rare is the app's rare cutoff, common starts at commonMin, uncommon between", () => {
@@ -34,22 +33,4 @@ test("a young station's common pool needs at least the floor", () => {
 
 test("a rare cutoff past the floor pushes common up rather than overlapping it", () => {
 	assert.equal(commonMinimum([30, 28, 25], 150), 151);
-});
-
-test("each pool's line states the cutoffs in use", () => {
-	const lines = learnPoolDescriptions({ rareMax: 5, commonMin: 1060 });
-	assert.equal(lines.common, "Heard 1,060 times or more");
-	assert.equal(lines.uncommon, "Heard 6 to 1,059 times");
-	assert.equal(lines.rare, "Heard 5 times or fewer");
-});
-
-test("an empty uncommon range says so, and a range of one names one number", () => {
-	assert.equal(
-		learnPoolDescriptions({ rareMax: 150, commonMin: 151 }).uncommon,
-		"None at this station yet",
-	);
-	assert.equal(
-		learnPoolDescriptions({ rareMax: 18, commonMin: 20 }).uncommon,
-		"Heard 19 times",
-	);
 });

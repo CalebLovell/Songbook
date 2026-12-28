@@ -19,6 +19,7 @@ import {
 import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { Kicker } from "~/components/ui/kicker.tsx";
+import { ShellBar, ShellText } from "~/components/ui/shell.tsx";
 import { announce } from "~/lib/announce.ts";
 import {
 	type GameProgress,
@@ -27,14 +28,13 @@ import {
 	progressAfterPick,
 	rightCount,
 } from "~/lib/learn-progress.ts";
-import type {
-	LearnChoice,
-	LearnQuestion,
-	LearnRound,
+import {
+	CHOICES_PER_QUESTION,
+	type LearnChoice,
+	type LearnQuestion,
+	type LearnRound,
 } from "~/lib/learn-round.ts";
-import { scrollPageToTop } from "~/lib/scroll-page.ts";
 import { fetchAudioBlob } from "~/lib/use-playable-audio.ts";
-import { cn } from "~/lib/utils.ts";
 
 const QUIZ_GRID_CLASS =
 	"grid grid-cols-[minmax(0,1fr)] @3xl/quiz:grid-cols-[minmax(0,1fr)_24rem] @7xl/quiz:grid-cols-[minmax(914px,1fr)_minmax(20rem,38rem)] items-start gap-page";
@@ -45,9 +45,10 @@ const CHOICES_CLASS =
 	"grid min-w-0 grid-cols-2 @min-[30rem]/game:grid-cols-4 gap-page";
 const CHOICE_CLASS =
 	"relative flex min-w-0 flex-col items-center gap-2 rounded-md border px-2 py-3 text-center max-sm:gap-1 max-sm:py-2";
-// Sticks to the foot of the page, so Check is in reach on a short screen.
+// Sticks to the foot of the page, so Check is in reach on a short screen. Its text always
+// has room for two lines, so Check and Next never change its size.
 const ANSWER_BAR_CLASS =
-	"-mx-page -mb-page sticky short:static bottom-0 z-10 flex flex-wrap items-center gap-x-page gap-y-3 rounded-b-md border-t px-page py-3";
+	"-mx-page -mb-page sticky short:static bottom-0 z-10 flex items-center gap-page rounded-b-md border-t bg-paper-raised px-page py-3";
 const RAIL_CLASS = "@3xl/quiz:flex hidden flex-col";
 const RAIL_HEADER_CLASS =
 	"-mx-page -mt-page flex min-h-11.25 items-center justify-between gap-2 border-b px-page";
@@ -62,13 +63,16 @@ export function LearnGame({
 	round,
 	progress,
 	onProgressChange,
-	onLeave,
+	notice,
+	isPaused,
 	playerRef,
 }: {
 	round: LearnRound;
 	progress: GameProgress;
 	onProgressChange: (progress: GameProgress) => void;
-	onLeave: () => void;
+	notice?: string;
+	/** A dialog is up, so the shortcut keys rest. */
+	isPaused: boolean;
 	playerRef?: Ref<ClipPlayerHandle>;
 }) {
 	const player = useRef<ClipPlayerHandle>(null);
@@ -77,7 +81,6 @@ export function LearnGame({
 	}));
 	const playButton = useRef<HTMLButtonElement>(null);
 	const actionButton = useRef<HTMLButtonElement>(null);
-	const card = useRef<HTMLElement>(null);
 
 	const { picked, results, index } = progress;
 	const isChecked = progress.phase === "checked";
@@ -110,17 +113,16 @@ export function LearnGame({
 			);
 			flushSync(() => onProgressChange(next));
 			actionButton.current?.focus({ preventScroll: true });
-			revealFoot(card.current);
 			return;
 		}
 		// The next clip has to start inside this tap, or iPhones keep it silent.
 		flushSync(() => onProgressChange(progressAfterAdvance(progress, total)));
-		scrollPageToTop();
 		player.current?.play();
 		playButton.current?.focus({ preventScroll: true });
 	}, [question, progress, total, onProgressChange]);
 
 	useEffect(() => {
+		if (isPaused) return;
 		function onKeyDown(event: KeyboardEvent) {
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 			const target = event.target instanceof Element ? event.target : null;
@@ -139,7 +141,7 @@ export function LearnGame({
 
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [question, isChecked, pick, act]);
+	}, [question, isChecked, isPaused, pick, act]);
 
 	if (!question) return null;
 
@@ -148,21 +150,11 @@ export function LearnGame({
 			<div className={QUIZ_GRID_CLASS}>
 				<Card
 					as="section"
-					ref={card}
 					aria-label="Bird call quiz"
 					className={GAME_CARD_CLASS}
 				>
-					<CardHeader title={`Bird ${index + 1} of ${total}`}>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							icon={X}
-							onClick={onLeave}
-							aria-label="Leave the quiz"
-							title="Leave the quiz"
-							className="-me-1.5 text-muted-foreground"
-						/>
-					</CardHeader>
+					<CardHeader title={`Bird ${index + 1} of ${total}`} />
+					<GameNotice notice={notice} />
 
 					<div className="@3xl/quiz:hidden">
 						<ProgressTrack results={results} total={total} />
@@ -197,27 +189,28 @@ export function LearnGame({
 						))}
 					</fieldset>
 
-					<div
-						className={cn(
-							ANSWER_BAR_CLASS,
-							!isChecked
-								? "bg-paper-raised"
-								: isRight
-									? "border-toast-success-line bg-toast-success-fill"
-									: "border-toast-error-line bg-toast-error-fill",
-						)}
-					>
-						<div className="min-w-0 flex-1 text-sm">
-							{isChecked ? (
-								<Verdict question={question} isRight={isRight} />
-							) : (
-								<p className="text-muted-foreground">
-									{picked
-										? `Your pick: ${nameOf(question, picked)}`
-										: "Listen, then pick a bird."}
-								</p>
-							)}
-						</div>
+					<div className={ANSWER_BAR_CLASS}>
+						<p className="flex min-h-[2lh] min-w-0 flex-1 items-center text-sm">
+							<span className="line-clamp-2">
+								{isChecked ? (
+									<>
+										<strong
+											className={`font-semibold ${isRight ? "text-correct" : "text-clay"}`}
+										>
+											{isRight ? "That's it!" : "Not quite."}
+										</strong>{" "}
+										{isRight ? "" : "That was the "}
+										{nameOf(question, question.answerSciName)}.
+									</>
+								) : (
+									<span className="text-muted-foreground">
+										{picked
+											? `Your pick: ${nameOf(question, picked)}`
+											: "Listen, then pick a bird."}
+									</span>
+								)}
+							</span>
+						</p>
 						<Button
 							ref={actionButton}
 							size="default"
@@ -225,13 +218,9 @@ export function LearnGame({
 							iconPosition={isChecked && !isLast ? "end" : "start"}
 							onClick={act}
 							disabled={picked === null}
-							className="ml-auto"
 						>
 							{isLast ? "See your score" : isChecked ? "Next bird" : "Check"}
 						</Button>
-						{isChecked && !isRight ? (
-							<ComparePicks question={question} picked={picked} />
-						) : null}
 					</div>
 				</Card>
 
@@ -245,66 +234,76 @@ export function LearnGame({
 	);
 }
 
-/** The verdict makes the bar taller, so lift the answers clear of it on a short screen. */
-function revealFoot(card: HTMLElement | null) {
-	const page = card?.closest("main");
-	if (!card || !page) return;
-	const hidden =
-		card.getBoundingClientRect().bottom - page.getBoundingClientRect().bottom;
-	if (hidden > 0) page.scrollBy({ top: hidden });
-}
-
 function nameOf(question: LearnQuestion, sciName: string | null): string {
 	return (
 		question.choices.find((choice) => choice.sciName === sciName)?.comName ?? ""
 	);
 }
 
-function Verdict({
-	question,
-	isRight,
-}: {
-	question: LearnQuestion;
-	isRight: boolean;
-}) {
-	const answer = nameOf(question, question.answerSciName);
-	return isRight ? (
-		<>
-			<p className="font-semibold text-base text-moss">That's it!</p>
-			<p>{answer}</p>
-		</>
-	) : (
-		<>
-			<p className="font-semibold text-base text-clay">Not quite</p>
-			<p>That was the {answer}.</p>
-		</>
+function GameNotice({ notice }: { notice?: string }) {
+	return notice ? (
+		<p className="text-muted-foreground text-sm">{notice}</p>
+	) : null;
+}
+
+export function LearnGameSkeleton() {
+	return (
+		<div className="@container/quiz">
+			<div className={QUIZ_GRID_CLASS}>
+				<Card
+					as="section"
+					aria-busy="true"
+					aria-label="Bird call quiz"
+					className={GAME_CARD_CLASS}
+				>
+					<CardHeader title={<ShellBar className="h-3 w-24" />} />
+					<ShellBar className="@3xl/quiz:hidden h-2 rounded-full" />
+					<ShellText
+						className="text-xl leading-tight"
+						barClassName="w-48 max-w-full"
+					/>
+					<div>
+						<ShellBar className={`rounded-md ${PLOT_CLASS}`} />
+						<ShellBar className="mt-page h-8 w-32 rounded-md" />
+					</div>
+					<div className={CHOICES_CLASS}>
+						{Array.from({ length: CHOICES_PER_QUESTION }, (_, slot) => (
+							<ShellBar
+								// biome-ignore lint/suspicious/noArrayIndexKey: placeholders have no identity
+								key={slot}
+								className="h-39 rounded-md max-sm:h-30"
+							/>
+						))}
+					</div>
+					<div className={ANSWER_BAR_CLASS}>
+						<ShellBar className="my-1 ml-auto h-8 w-24 rounded-md" />
+					</div>
+				</Card>
+				<Card as="aside" className={`${RAIL_CLASS} self-stretch`}>
+					<ShellBar className="flex-1 rounded-md" />
+				</Card>
+			</div>
+		</div>
 	);
 }
 
-/** The answer's clip and the wrong pick's, to hear the difference. */
-function ComparePicks({
-	question,
-	picked,
+export function LearnGameEmpty({
+	message,
+	notice,
 }: {
-	question: LearnQuestion;
-	picked: string | null;
+	message: string;
+	notice?: string;
 }) {
-	const birds = [question.answerSciName, picked].flatMap(
-		(sciName) =>
-			question.choices.find((choice) => choice.sciName === sciName) ?? [],
-	);
 	return (
-		<div className="flex basis-full flex-wrap items-center gap-2">
-			{birds.map((bird) => (
-				<RecordingButton
-					key={bird.sciName}
-					audioUrl={bird.audioUrl}
-					speciesName={bird.comName}
-					label={bird.comName}
-					size="sm"
-				/>
-			))}
-		</div>
+		<Card
+			as="section"
+			aria-label="Bird call quiz"
+			className="flex flex-col gap-page"
+		>
+			<CardHeader title="Bird quiz" />
+			<GameNotice notice={notice} />
+			<p className="text-muted-foreground text-sm">{message}</p>
+		</Card>
 	);
 }
 
@@ -332,19 +331,19 @@ function BirdRail({
 	return (
 		<Card
 			as="aside"
-			aria-label="Birds so far"
+			aria-label="This round"
 			className={`${RAIL_CLASS} relative self-stretch`}
 		>
 			<div className="absolute inset-0 flex flex-col p-page">
 				<div data-slot="card-header" className={RAIL_HEADER_CLASS}>
-					<Kicker as="h2">Birds so far</Kicker>
+					<Kicker as="h2">This round</Kicker>
 				</div>
 
 				<ol
 					ref={list}
 					// biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, and before any answer nothing in it takes focus
 					tabIndex={0}
-					aria-label="Birds so far"
+					aria-label="This round"
 					className="relative -mx-page min-h-0 flex-1 divide-y overflow-y-auto"
 				>
 					{questions.map((question, position) => {
@@ -371,7 +370,7 @@ function BirdRail({
 									<>
 										<span
 											aria-hidden="true"
-											className={`flex size-10 shrink-0 items-center justify-center rounded-md border border-line border-dashed text-muted-foreground text-sm`}
+											className="flex size-10 shrink-0 items-center justify-center rounded-md border border-line border-dashed text-muted-foreground text-sm"
 										>
 											?
 										</span>
@@ -425,8 +424,10 @@ function AnsweredRailRow({
 				</div>
 			</div>
 
-			<div className="shrink-0 text-muted-foreground text-xs tabular-nums">
-				{isRight ? "Right" : "Missed"}
+			<div
+				className={`shrink-0 text-xs ${isRight ? "text-correct" : "text-clay"}`}
+			>
+				{isRight ? "Correct" : "Incorrect"}
 			</div>
 
 			<RecordingButton
@@ -449,7 +450,7 @@ function RailDot({
 		isRight === undefined
 			? "bg-muted text-muted-foreground"
 			: isRight
-				? "bg-toast-success-fill font-semibold text-moss"
+				? "bg-toast-success-fill font-semibold text-correct"
 				: "bg-toast-error-fill font-semibold text-clay";
 	const label = String(position + 1);
 
@@ -555,7 +556,7 @@ function ChoiceButton({
 			</span>
 			{state === "correct" ? (
 				<span className="absolute top-2 right-2">
-					<Check aria-hidden="true" className="size-4 text-moss" />
+					<Check aria-hidden="true" className="size-4 text-correct" />
 					<span className="sr-only">Correct</span>
 				</span>
 			) : state === "wrong" ? (

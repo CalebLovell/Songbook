@@ -4,22 +4,28 @@ import {
 	useQuery,
 } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Lightbulb } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { Lightbulb, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { z } from "zod";
-import { LearnGame } from "~/components/learn/learn-game.tsx";
+import {
+	LearnGame,
+	LearnGameEmpty,
+	LearnGameSkeleton,
+} from "~/components/learn/learn-game.tsx";
+import { LearnPoolSelector } from "~/components/learn/learn-layout.tsx";
 import { LearnResults } from "~/components/learn/learn-results.tsx";
-import { LearnStartCard } from "~/components/learn/learn-start.tsx";
 import { PageHeaderCard } from "~/components/page-header-card.tsx";
 import type { ClipPlayerHandle } from "~/components/spectrogram-player.tsx";
+import { ConfirmDialog } from "~/components/ui/confirm-dialog.tsx";
 import { PageWrap } from "~/components/ui/page-wrap.tsx";
 import { toast } from "~/components/ui/toaster.tsx";
+import { EMPTY } from "~/lib/empty-messages.ts";
 import { getLearnRound } from "~/lib/learn.ts";
 import { LEARN_POOLS, type LearnPool } from "~/lib/learn-pools.ts";
 import { FRESH_PROGRESS, type GameProgress } from "~/lib/learn-progress.ts";
+import { CHOICES_PER_QUESTION, type LearnRound } from "~/lib/learn-round.ts";
 import {
-	forgetGame,
 	loadResumableGame,
 	type SavedGame,
 	saveGame,
@@ -55,7 +61,16 @@ export const Route = createFileRoute("/learn")({
 	component: Learn,
 });
 
+const SETTLING_NOTICE =
+	"This station is new, so Common, Uncommon and Rare will shift as more birds are heard.";
+
 type PoolGame = { pool: LearnPool; game: SavedGame | null };
+
+function newGame(round: LearnRound): SavedGame | null {
+	return round.questions.length > 0
+		? { round, progress: FRESH_PROGRESS }
+		: null;
+}
 
 function Learn() {
 	const { pool: chosenPool } = Route.useSearch();
@@ -66,33 +81,40 @@ function Learn() {
 		...learnRoundQuery(chosenPool),
 		placeholderData: keepPreviousData,
 	});
-	const shown = useSkeletonMinimum(roundQuery.data) ?? null;
-	const dealt = roundQuery.isPlaceholderData ? undefined : roundQuery.data;
+	const latest = roundQuery.isPlaceholderData ? undefined : roundQuery.data;
+	const dealt = useSkeletonMinimum(latest);
 
+	// Each pool's game is saved as it is played, so its tab picks up where it was left.
 	const [held, setHeld] = useState<PoolGame | null>(null);
-	const [isPlaying, setIsPlaying] = useState(false);
 	const [isDealing, setIsDealing] = useState(false);
+	const [isConfirmingRestart, setIsConfirmingRestart] = useState(false);
 	const [hasJustFinished, setHasJustFinished] = useState(false);
 	if (dealt && held?.pool !== dealt.pool) {
 		setHeld({
 			pool: dealt.pool,
-			game: loadResumableGame(dealt.pool, dealt.round),
+			game: loadResumableGame(dealt.pool, dealt.round) ?? newGame(dealt.round),
 		});
-		setIsPlaying(false);
+		setHasJustFinished(false);
 	}
+	useEffect(() => {
+		if (held?.game) saveGame(held.pool, held.game);
+	}, [held]);
 	const pool = chosenPool ?? roundQuery.data?.pool;
-	const game = held && held.pool === pool ? held.game : null;
+	const shown = dealt && held?.pool === dealt.pool ? held : null;
+	const game = shown?.game ?? null;
 	const isFinished = game?.progress.phase === "finished";
+	const poolCounts = roundQuery.data?.poolCounts ?? null;
+	const notice = roundQuery.data?.isSettling ? SETTLING_NOTICE : undefined;
 
 	const { refetch } = roundQuery;
 	const onProgressChange = useCallback(
 		(progress: GameProgress) => {
 			if (!held?.game) return;
 			const next = { ...held.game, progress };
-			saveGame(held.pool, next);
 			setHeld({ pool: held.pool, game: next });
 			if (progress.phase === "finished") {
 				setHasJustFinished(true);
+				scrollPageToTop();
 				// Dealt ahead, so Play again starts inside its own tap.
 				refetch();
 			}
@@ -100,93 +122,102 @@ function Learn() {
 		[held, refetch],
 	);
 
-	const startRound = async () => {
-		let next = dealt;
+	const startOver = async () => {
+		let next = latest;
 		if (!next || next.round.id === game?.round.id) {
 			setIsDealing(true);
 			next = (await refetch()).data;
 			setIsDealing(false);
 		}
-		if (!next || next.round.id === game?.round.id) {
-			toast.error("A new quiz couldn't start.", {
+		const fresh = next ? newGame(next.round) : null;
+		if (!next || !fresh || fresh.round.id === game?.round.id) {
+			toast.error("A new round couldn't be dealt.", {
 				description: "Please try again.",
 			});
 			return;
 		}
-		const { round } = next;
-		if (round.questions.length === 0) return;
-		const fresh = { round, progress: FRESH_PROGRESS };
-		saveGame(next.pool, fresh);
-		play({ pool: next.pool, game: fresh });
-	};
-
-	// The first clip has to start inside the tap, or iPhones keep it silent.
-	const play = (next: PoolGame | null) => {
+		const restarted = { pool: next.pool, game: fresh };
+		// The first clip has to start inside the tap, or iPhones keep it silent.
 		flushSync(() => {
-			setHeld(next);
+			setHeld(restarted);
 			setHasJustFinished(false);
-			setIsPlaying(true);
 		});
 		scrollPageToTop();
 		player.current?.play();
 	};
 
-	const isAsking = isPlaying && game !== null && !isFinished;
-
 	return (
-		<PageWrap className="space-y-page">
-			{/* On a phone the question needs the room; the title stays for screen readers. */}
-			<div className={isAsking ? "short:sr-only max-md:sr-only" : undefined}>
-				<PageHeaderCard
-					icon={Lightbulb}
-					title={PAGE_HEADERS.learn.title}
-					description={PAGE_HEADERS.learn.description}
-				/>
+		<PageWrap>
+			<PageHeaderCard
+				icon={Lightbulb}
+				title={PAGE_HEADERS.learn.title}
+				description={PAGE_HEADERS.learn.description}
+			/>
+
+			<LearnPoolSelector
+				pool={pool}
+				poolCounts={poolCounts}
+				onPoolChange={(value) => {
+					navigate({
+						search: (previous) => ({ ...previous, pool: value }),
+						replace: true,
+						resetScroll: false,
+					});
+				}}
+				onRestart={
+					game && !isFinished ? () => setIsConfirmingRestart(true) : undefined
+				}
+			/>
+
+			<div className="mt-page w-full">
+				{!shown ? (
+					<LearnGameSkeleton />
+				) : !game ? (
+					<LearnGameEmpty
+						notice={notice}
+						message={emptyMessage(poolCounts?.all ?? 0)}
+					/>
+				) : isFinished ? (
+					<LearnResults
+						key={game.round.id}
+						questions={game.round.questions}
+						results={game.progress.results}
+						onPlayAgain={startOver}
+						isDealing={isDealing}
+						takeFocus={hasJustFinished}
+					/>
+				) : (
+					<LearnGame
+						key={game.round.id}
+						round={game.round}
+						progress={game.progress}
+						onProgressChange={onProgressChange}
+						notice={notice}
+						isPaused={isConfirmingRestart}
+						playerRef={player}
+					/>
+				)}
 			</div>
 
-			{game && isFinished ? (
-				<LearnResults
-					key={game.round.id}
-					questions={game.round.questions}
-					results={game.progress.results}
-					onPlayAgain={startRound}
-					onChooseBirds={() => {
-						if (held) {
-							forgetGame(held.pool);
-							setHeld({ pool: held.pool, game: null });
-						}
-						setIsPlaying(false);
+			{isConfirmingRestart ? (
+				<ConfirmDialog
+					title="Restart the round?"
+					description="This round's answers and score are lost, and a new set of calls is dealt."
+					confirmIcon={RotateCcw}
+					confirmLabel="Restart"
+					destructive
+					onCancel={() => setIsConfirmingRestart(false)}
+					onConfirm={() => {
+						setIsConfirmingRestart(false);
+						startOver();
 					}}
-					isDealing={isDealing}
-					takeFocus={hasJustFinished}
 				/>
-			) : isAsking ? (
-				<LearnGame
-					key={game.round.id}
-					round={game.round}
-					progress={game.progress}
-					onProgressChange={onProgressChange}
-					onLeave={() => setIsPlaying(false)}
-					playerRef={player}
-				/>
-			) : (
-				<LearnStartCard
-					data={shown}
-					pool={pool}
-					onPoolChange={(value) => {
-						navigate({
-							search: (previous) => ({ ...previous, pool: value }),
-							replace: true,
-							resetScroll: false,
-						});
-					}}
-					unfinished={game?.progress ?? null}
-					unfinishedTotal={game?.round.questions.length ?? 0}
-					isDealing={isDealing || !dealt}
-					onStart={startRound}
-					onContinue={() => play(held)}
-				/>
-			)}
+			) : null}
 		</PageWrap>
 	);
+}
+
+function emptyMessage(playable: number): string {
+	if (playable >= CHOICES_PER_QUESTION) return EMPTY.filter.learnPool;
+	return `The quiz opens once this station has recordings of ${CHOICES_PER_QUESTION} species. It has ${playable === 0 ? "none" : playable} so far.`;
 }

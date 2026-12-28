@@ -19,6 +19,8 @@
 	--sand: #c69a58;
 	--bark: #472f1d;
 	--clay: #9c4a34;
+	/* A right answer's words and marks. Moss is so dark that small text in it reads as black. */
+	--correct: oklch(0.48 0.13 142);
   /* Pale green pill background from adaline.ai's "meadow-100" swatch --
      used for hover states instead of the warmer sand tone. */
 	--meadow: #f8faf2;
@@ -107,6 +109,7 @@
   --color-paper-raised: var(--paper-raised);
   --color-ink: var(--ink);
   --color-moss: var(--moss);
+  --color-correct: var(--correct);
   --color-sage: var(--sage);
   --color-sand: var(--sand);
   --color-bark: var(--bark);
@@ -364,6 +367,7 @@
   --sand: #d3a964;
   --bark: #e6cfb0;
   --clay: #e08b74;
+  --correct: oklch(0.78 0.12 142);
   --meadow: #2c2d29;
   --row-well: #1e1e1d;
   --tile: color-mix(in oklab, var(--sage) 30%, var(--paper-raised));

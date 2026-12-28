@@ -39,22 +39,3 @@ export function familiarityPool(
 	if (detections >= commonMin) return "common";
 	return "uncommon";
 }
-
-/** One short line per pool, stating the cutoffs in use now. */
-export function learnPoolDescriptions({
-	rareMax,
-	commonMin,
-}: PoolThresholds): Record<LearnPool, string> {
-	const heard = (range: string) => `Heard ${range} times`;
-	const between =
-		rareMax + 1 === commonMin - 1
-			? `${rareMax + 1}`
-			: `${(rareMax + 1).toLocaleString("en-US")} to ${(commonMin - 1).toLocaleString("en-US")}`;
-	return {
-		common: `${heard(commonMin.toLocaleString("en-US"))} or more`,
-		uncommon:
-			commonMin - 1 > rareMax ? heard(between) : "None at this station yet",
-		rare: rareMax === 1 ? "Heard once" : `${heard(String(rareMax))} or fewer`,
-		all: "Every bird with a recording",
-	};
-}

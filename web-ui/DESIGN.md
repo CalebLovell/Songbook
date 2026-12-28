@@ -58,6 +58,7 @@ for a meaning; don't write a new mix inline when one exists:
 | `--tile` | a species cell's fill in Timeline's grid, a step off the card (sage); loading bars on it use `--line` |
 | `--row-well` | the slack under a paged list's rows on a short page (`RowWell`) |
 | `--toast-{success,warning,error}-fill/-line` | outcome tones: toasts, Station cards, quiz answers, warning wells; title is moss / bark / clay, neutral toasts stay white |
+| `--correct` | the words and marks of a right quiz answer: a clear green, since small moss text reads as black; a wrong one is clay |
 | `--sunrise` / `--sunset` | the sunrise icon (dusty terracotta) and sunset icon (night blue-purple, a literal per theme), never their times or other marks; muted, but 3:1 or better on a card |
 
 Confidence pills are three bands, not a ramp (`lib/confidence.ts`): green at
@@ -638,19 +639,21 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   what lies between. While the station has under `SETTLING_DAYS` days of detections
   the page opens on All and says the groups will shift. A pool too small to deal a
   round is disabled, never offered only to come up empty.
-- **Learn** asks one question at a time, in three views that never share a screen: choose
-  the birds (rows like Filters' groups, one Start), the question, the results. First-time
-  players got lost when these sat together. A quiz asks every bird in the chosen group once,
+- **Learn** opens straight into a quiz, one question at a time. Tabs above it pick the birds
+  (Common, Uncommon, Rare, All; a select on phones), and each tab keeps its own quiz to come
+  back to. Restart sits beside them and asks first. There is no start page and no help popup:
+  the page has to be plain without them. A quiz asks every bird in the chosen group once,
   one try each: no capped rounds and no repeats. The question is written out, play is a
   labelled button (`isPrompt` on `SpectrogramPlayer`), and the clip's date and confidence
-  stay off: beside a quiz, 98% read as a score. Start and Next play the clip by themselves,
-  from inside the tap (`flushSync`, then the player's handle), or iPhones keep it silent. A
-  tap on a bird only picks it; Check answers. The card's foot carries the hint, then the
-  verdict in an outcome tone with both birds' clips to compare, and sticks to the bottom of
-  a short screen. Nothing on a question may point at its answer, and a loader rerun never
-  swaps the quiz being played. Leaving keeps the quiz, to continue. On a phone the page
-  title steps aside while a question is up, so all four birds fit. A pick by number moves
-  focus to Check, Next goes to the clip, the end to the results.
+  stay off: beside a quiz, 98% read as a score. Next plays the clip by itself, from inside
+  the tap (`flushSync`, then the player's handle), or iPhones keep it silent. A tap on a bird
+  only picks it; Check answers. The card's foot carries the hint, then the verdict. It is
+  always plain paper and always the same size, with room for two lines; only the verdict's
+  first words take `--correct` or clay, and the answers carry the rest of the color. It sticks to
+  the bottom of a short screen. The list beside the quiz, This round, marks each bird Correct
+  in green (`--correct`) or Incorrect in clay. Nothing on a question may point at its answer, and a loader
+  rerun never swaps the quiz being played. A pick by number moves focus to Check, Next goes
+  to the clip, the end to the results.
 - **Settings** (`/settings`) is one card with one Save: Show birds as, then Rare
   and the other Highlights thresholds. Nothing in it
   restarts anything. Reset settings sits in the card's footer, asks first, and returns
