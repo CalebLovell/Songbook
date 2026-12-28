@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import zlib from "node:zlib";
 
+import { addAnalytics, allowAnalytics, isCounted } from "./analytics.mjs";
 import { AnswerCache } from "./cache.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -125,20 +126,27 @@ async function send(request, response, answer) {
 	response.end(body);
 }
 
-/** Hands the request to the web UI as it came, compressing pages on the way back. */
+/** Hands the request to the web UI as it came, compressing pages and counting visits on the way back. */
 function passOn(request, response) {
 	const upstream = http.request(
 		{ host: "127.0.0.1", port: appPort, method: request.method, path: request.url, headers: request.headers },
 		(answer) => {
 			const headers = { ...answer.headers };
 			for (const name of HOP_HEADERS.slice(0, 3)) delete headers[name];
+			const steps = [answer];
+			if (request.method === "GET" && !headers["content-encoding"] && isCounted(request, headers)) {
+				const policy = headers["content-security-policy"];
+				if (policy) headers["content-security-policy"] = allowAnalytics(policy);
+				delete headers["content-length"];
+				steps.push(addAnalytics());
+			}
 			const encoding =
 				request.method !== "HEAD" && answer.statusCode === 200 && isCompressible(headers)
 					? encodingFor(request)
 					: null;
 			if (!encoding) {
 				response.writeHead(answer.statusCode, headers);
-				pipeline(answer, response, () => {});
+				pipeline([...steps, response], () => {});
 				return;
 			}
 			delete headers["content-length"];
@@ -146,7 +154,7 @@ function passOn(request, response) {
 			headers.vary = "Accept-Encoding";
 			response.writeHead(answer.statusCode, headers);
 			const pack = encoding === "br" ? zlib.createBrotliCompress(brotliLevel(4)) : zlib.createGzip();
-			pipeline(answer, pack, response, () => {});
+			pipeline([...steps, pack, response], () => {});
 		},
 	);
 	upstream.on("error", (error) => {

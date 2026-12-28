@@ -49,6 +49,13 @@ fills it before it takes visitors.
 if one of those server functions is renamed; update the list, and
 `TOTALS_FUNCTIONS` in `serve.mjs`.
 
+## Counting visits
+
+`serve.mjs` adds [Plausible](https://plausible.io) to the pages it serves on
+songbookbirds.com: visits, and clicks on links to other sites. It sets no
+cookies. It's added here and never in `web-ui/`, because the web UI on a
+station must not report to anyone (`analytics.test.mjs` checks that).
+
 ## Files
 
 | Path | What |
@@ -62,5 +69,6 @@ if one of those server functions is renamed; update the list, and
 | `dev.mjs` | Runs the web UI's dev server in demo mode (`SONGBOOK_DEMO=1`) |
 | `package.mjs` | Builds `.dist/`: the production web UI and the data |
 | `serve.mjs`, `cache.mjs` | Answers for the web UI with caching and compression (`cache.test.mjs` tests it) |
+| `analytics.mjs` | Adds Plausible to the public demo's pages (`analytics.test.mjs` tests it) |
 | `Dockerfile` | The container Railway builds and runs |
 | `.data/`, `.cache/`, `.dist/` | Generated, not committed |

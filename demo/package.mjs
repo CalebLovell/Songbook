@@ -120,7 +120,9 @@ function build() {
 	for (const name of MODEL_FILES) {
 		cpSync(path.join(root, "station", "model", name), path.join(dist, "model", name));
 	}
-	for (const name of ["serve.mjs", "cache.mjs"]) cpSync(path.join(demo, name), path.join(dist, name));
+	for (const name of ["serve.mjs", "analytics.mjs", "cache.mjs"]) {
+		cpSync(path.join(demo, name), path.join(dist, name));
+	}
 	writeRequests();
 	console.log(`Packaged the demo into ${dist}`);
 }
