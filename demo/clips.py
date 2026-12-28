@@ -10,7 +10,9 @@ like a station's own clips. Any clip with a human voice in it
 is dropped: BirdNET's own human class must stay near zero, and YAMNet
 (demo/voice-check) must not hear speech louder than it hears birds. (YAMNet
 alone calls an owl's hoot speech, so it only gets a say when no bird
-outscores the voice.)
+outscores the voice.) So is any clip where BirdNET clearly hears another
+species: Learn plays these as the answer to "Which bird is this?", and a sure
+detection can be a faint dove under a loud catbird.
 
 What was used is pinned in demo/clips.json -- observation, recordist,
 licence and the window -- so a rebuild downloads the same recordings and cuts
@@ -24,6 +26,7 @@ Usage:
     python demo/clips.py                 # fill in species with no clips yet
     python demo/clips.py --species "Barred Owl"
     python demo/clips.py --refresh       # pick every species again
+    python demo/clips.py --audit         # drop pinned clips with another species in them, and refill
     python demo/clips.py --restore       # only recut what's pinned (a fresh checkout)
 """
 
@@ -62,9 +65,10 @@ SENSITIVITY = 1.25  # a station's default
 
 CLIPS_PER_SPECIES = 6
 CLIPS_PER_RECORDING = 2
-RECORDINGS_TRIED = 14
+RECORDINGS_TRIED = 25
 MIN_SCORE = 0.5
 VOICE_LIMIT = 0.05  # stricter than the station's 0.1: these go on a public site
+OTHER_LIMIT = 0.3  # any other species, in any window of the clip
 HUMAN_LIMIT = 0.05  # BirdNET's human class, in any window of the clip
 # YAMNet classes: speech-like human sounds (not humming, singing, groans or
 # whoops, which birds and owls set off), and the bird ones from Bird to Hoot.
@@ -157,6 +161,17 @@ class BirdNet:
             ranking = self.classifier.predict(audio[start:start + size], SENSITIVITY)
             out.append((start / RATE, next(score for name, score in ranking if name == sci)))
         return out
+
+    def loudest_other(self, clip: np.ndarray, sci: str) -> tuple[str, float]:
+        """The species, other than sci, that BirdNET hears most surely in any window."""
+        size, hop = int(WINDOW * RATE), int(HOP * RATE)
+        best = ('', 0.0)
+        for start in range(0, max(len(clip) - size, 0) + 1, hop):
+            ranking = self.classifier.predict(clip[start:start + size], SENSITIVITY)
+            name, score = next(pair for pair in ranking if pair[0] != sci)
+            if score > best[1]:
+                best = (name, float(score))
+        return best
 
 
 class VoiceCheck:
@@ -251,13 +266,17 @@ def clip_path(common: str, entry: dict, start: float) -> Path:
     return CLIPS / slug(common) / f"{entry['sound']}-{round(start * 10)}.mp3"
 
 
-def pick(common: str, sci: str, birdnet: BirdNet, voice: VoiceCheck) -> list[dict]:
-    picked: list[dict] = []
+def pick(common: str, sci: str, birdnet: BirdNet, voice: VoiceCheck, kept: list[dict]) -> list[dict]:
+    """The kept clips, topped up to CLIPS_PER_SPECIES from recordings not among them."""
+    picked = list(kept)
+    used = {entry['sound'] for entry in kept}
     recordists: dict[str, int] = {}
     tried = 0
     for entry in candidates(sci):
         if len(picked) >= CLIPS_PER_SPECIES or tried >= RECORDINGS_TRIED:
             break
+        if entry['sound'] in used:
+            continue
         # Spread the clips across recordists, so one person's mic isn't all of them.
         if recordists.get(entry['login'], 0) >= CLIPS_PER_RECORDING:
             continue
@@ -268,7 +287,7 @@ def pick(common: str, sci: str, birdnet: BirdNet, voice: VoiceCheck) -> list[dic
         audio = decode(source)
         if len(audio) < RATE * WINDOW:
             continue
-        audio = audio[: RATE * 600]  # the first ten minutes is plenty
+        audio = audio[: RATE * 180]  # the first three minutes is plenty
         for start, score in best_windows(birdnet.scores(audio, sci), CLIPS_PER_RECORDING):
             clip = cut(audio, start)
             human = max(score for _, score in birdnet.scores(clip, birdnet.human))
@@ -276,6 +295,10 @@ def pick(common: str, sci: str, birdnet: BirdNet, voice: VoiceCheck) -> list[dic
             if human > HUMAN_LIMIT or (speech > VOICE_LIMIT and speech >= bird):
                 print(f'    voice in {entry["sound"]} at {start:.1f}s '
                       f'(BirdNET {human:.2f}, YAMNet speech {speech:.2f} / bird {bird:.2f}); dropped')
+                continue
+            other, other_score = birdnet.loudest_other(clip, sci)
+            if other_score > OTHER_LIMIT:
+                print(f'    {other} ({other_score:.2f}) in {entry["sound"]} at {start:.1f}s; dropped')
                 continue
             target = clip_path(common, entry, start)
             encode_mp3(clip, target)
@@ -300,6 +323,18 @@ def restore(common: str, entries: list[dict]) -> int:
             continue
         encode_mp3(cut(decode(source), entry['start']), CACHE / entry['clip'])
     return len(missing)
+
+
+def without_others(common: str, sci: str, entries: list[dict], birdnet: BirdNet) -> list[dict]:
+    """The pinned clips in which no other species is clearly heard."""
+    kept = []
+    for entry in entries:
+        other, score = birdnet.loudest_other(decode(CACHE / entry['clip']), sci)
+        if score > OTHER_LIMIT:
+            print(f'    {common}: {other} ({score:.2f}) in {entry["clip"]}; dropped')
+        else:
+            kept.append(entry)
+    return kept
 
 
 def roster(db: Path) -> list[tuple[str, str]]:
@@ -360,6 +395,8 @@ def main():
                         help="The demo's songbook.db, for its species")
     parser.add_argument('--species', action='append', help='Only this species (common name); repeatable')
     parser.add_argument('--refresh', action='store_true', help='Pick clips again even for pinned species')
+    parser.add_argument('--audit', action='store_true',
+                        help='Drop pinned clips with another species in them, then find replacements')
     parser.add_argument('--restore', action='store_true',
                         help='Only recut the pinned clips; needs no database. Fails if any is missing')
     args = parser.parse_args()
@@ -384,14 +421,20 @@ def main():
         if common in pins and not args.refresh:
             if restored := restore(common, pins[common]):
                 print(f'{common}: recut {restored} pinned clips')
-            continue
+            if not args.audit:
+                continue
         if birdnet is None:
             birdnet, voice = BirdNet(), VoiceCheck()
         if sci not in birdnet.labels:
             print(f'{common}: not in the BirdNET labels; left to synthesized calls')
             continue
         print(f'{common} ({sci})')
-        picked = pick(common, sci, birdnet, voice)
+        kept = []
+        if args.audit and not args.refresh:
+            kept = without_others(common, sci, pins.get(common, []), birdnet)
+            if len(kept) == len(pins.get(common, [])):
+                continue
+        picked = pick(common, sci, birdnet, voice, kept)
         print(f'  {len(picked)} clips')
         if picked:
             pins[common] = picked

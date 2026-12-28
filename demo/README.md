@@ -4,6 +4,10 @@ The web UI running on sample detections, two years back and 400 days ahead,
 with clips cut from CC0 and CC BY recordings on iNaturalist. The web UI only
 shows detections up to the current minute.
 
+Each clip has one species clearly heard in it, because Learn plays them as quiz
+questions. `python demo/clips.py --audit` checks them all again and replaces any
+that don't.
+
 ## Run it locally
 
 ```sh
