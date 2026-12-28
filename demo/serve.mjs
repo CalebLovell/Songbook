@@ -177,8 +177,11 @@ function answerFor(request) {
 	const [pathname] = url.split("?", 1);
 	const file = siteFile(pathname);
 	if (file) return Promise.resolve(file);
-	if (/^\/(assets|illustrations|photos)\//.test(pathname))
-		return cache.get(pathname, FILES, () => load(pathname));
+	if (/^\/(assets|illustrations|photos)\//.test(pathname)) {
+		// The build packs these smaller than there's time for here.
+		const encoding = encodingFor(request) ?? "identity";
+		return cache.get(`${encoding} ${pathname}`, FILES, () => load(pathname, { "accept-encoding": encoding }));
+	}
 	if (pathname.startsWith("/api/audio/")) return cache.get(pathname, FILES, () => loadClip(pathname));
 	if (pathname.startsWith("/_serverFn/") && request.headers["x-tsr-serverfn"] === "true") {
 		if (pathname === roundPath) return cache.take(url, ROUNDS_READY, loadFunction(url));

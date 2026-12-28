@@ -19,6 +19,8 @@ if (process.env.RAILWAY_ENVIRONMENT_NAME) {
 		enableOpenTelemetrySetup: false,
 		// Only what catches errors: the rest traces requests, which would slow the pages down.
 		defaultIntegrations: false,
+		// Node's note, on every start, that its SQLite is new.
+		ignoreErrors: [...settings.ignoreErrors, "ExperimentalWarning"],
 		integrations: [
 			eventFiltersIntegration(),
 			dedupeIntegration(),
