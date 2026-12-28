@@ -17,7 +17,7 @@ import { PageWrap } from "~/components/ui/page-wrap.tsx";
 import { toast } from "~/components/ui/toaster.tsx";
 import { getLearnRound } from "~/lib/learn.ts";
 import { LEARN_POOLS, type LearnPool } from "~/lib/learn-pools.ts";
-import { freshProgress, type GameProgress } from "~/lib/learn-progress.ts";
+import { FRESH_PROGRESS, type GameProgress } from "~/lib/learn-progress.ts";
 import {
 	forgetGame,
 	loadResumableGame,
@@ -108,14 +108,14 @@ function Learn() {
 			setIsDealing(false);
 		}
 		if (!next || next.round.id === game?.round.id) {
-			toast.error("A new round couldn't be dealt.", {
+			toast.error("A new quiz couldn't start.", {
 				description: "Please try again.",
 			});
 			return;
 		}
 		const { round } = next;
 		if (round.questions.length === 0) return;
-		const fresh = { round, progress: freshProgress(round.questions.length) };
+		const fresh = { round, progress: FRESH_PROGRESS };
 		saveGame(next.pool, fresh);
 		play({ pool: next.pool, game: fresh });
 	};
@@ -181,6 +181,7 @@ function Learn() {
 						});
 					}}
 					unfinished={game?.progress ?? null}
+					unfinishedTotal={game?.round.questions.length ?? 0}
 					isDealing={isDealing || !dealt}
 					onStart={startRound}
 					onContinue={() => play(held)}

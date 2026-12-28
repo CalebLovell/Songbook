@@ -157,7 +157,7 @@ test.describe("Learn quiz", () => {
 			const { round, progress } = JSON.parse(
 				sessionStorage.getItem(key ?? "") ?? "",
 			);
-			const question = round.questions[progress.queue[0]];
+			const question = round.questions[progress.index];
 			return question.choices.findIndex(
 				(choice: { sciName: string }) =>
 					choice.sciName === question.answerSciName,
@@ -210,50 +210,49 @@ test.describe("Learn quiz", () => {
 		await expect(next(page)).toBeEnabled();
 	});
 
-	test("leaving keeps the round to continue", async ({ page }) => {
+	test("leaving keeps the quiz to continue", async ({ page }) => {
 		await start(page);
 		await choices(page)
 			.nth(await answerIndex(page))
 			.click();
 		await button(page, "Check").click();
-		await button(page, "Leave the round").click();
-		await expect(page.getByText("1 of 10 named so far.")).toBeVisible();
+		await button(page, "Leave the quiz").click();
+		await expect(page.getByText(/^1 of \d+ birds done\.$/)).toBeVisible();
 		await page.reload();
 		await button(page, "Continue").click();
 		await expect(next(page)).toBeVisible();
 	});
 
-	test("a round plays by keyboard, and a missed bird comes back", async ({
-		page,
-	}) => {
+	test("a quiz asks every bird once, by keyboard", async ({ page }) => {
 		await start(page);
-		for (let turn = 0; turn < 12; turn++) {
+		const heading = page.getByRole("heading", { name: /^Bird \d+ of \d+$/ });
+		const total = Number((await heading.textContent())?.split(" ").pop());
+		expect(total).toBeGreaterThan(3);
+		for (let bird = 1; bird <= total; bird++) {
+			await expect(heading).toHaveText(`Bird ${bird} of ${total}`);
 			const right = await answerIndex(page);
-			const pick = turn === 0 ? (right + 1) % 4 : right;
-			await page.keyboard.press(String(pick + 1));
+			await page.keyboard.press(String((bird === 1 ? (right + 1) % 4 : right) + 1));
 			await expect(button(page, "Check")).toBeFocused();
 			await page.keyboard.press("Enter");
 			await expect(page.locator("#live-announcer")).toContainText(
-				turn === 0 ? /Not the .+ That was the/ : /Correct/,
+				bird === 1 ? /Not the .+ That was the/ : /Correct/,
 			);
 			await expect(next(page)).toBeFocused();
-			const label = await next(page).textContent();
+			await expect(next(page)).toHaveText(
+				bird === total ? "See your score" : "Next bird",
+			);
 			await page.keyboard.press("Enter");
-			if (label?.includes("score")) break;
-			await expect(
-				button(page, /^(Play the call|Play again|Pause)$/),
-			).toBeFocused();
-			if (turn === 9) {
+			if (bird < total) {
 				await expect(
-					page.getByRole("heading", { name: "Bird 1 of 10, again" }),
-				).toBeVisible();
+					button(page, /^(Play the call|Play again|Pause)$/),
+				).toBeFocused();
 			}
 		}
 		await expect(
-			page.getByRole("heading", { name: "9 of 10 on the first try" }),
+			page.getByRole("heading", { name: `${total - 1} of ${total} right` }),
 		).toBeVisible();
 		await expect(
-			page.getByRole("region", { name: "Round results" }),
+			page.getByRole("region", { name: "Quiz results" }),
 		).toBeFocused();
 	});
 });

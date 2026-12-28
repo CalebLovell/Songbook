@@ -38,7 +38,7 @@ export const PAGE_HEADERS = {
 	},
 	learn: {
 		title: "Learn the calls",
-		description: "Hear a call, then pick the bird that made it.",
+		description: "A listening quiz built from this station's own recordings.",
 	},
 	speciesFilter: {
 		title: "Filters",

@@ -4,7 +4,7 @@ import type { LearnRound } from "~/lib/learn-round.ts";
 
 export type SavedGame = { round: LearnRound; progress: GameProgress };
 
-const KEY_PREFIX = "learn-game:v3:";
+const KEY_PREFIX = "learn-game:v4:";
 const PHASES: readonly unknown[] = ["picking", "checked", "finished"];
 
 function isSavedGame(value: unknown): value is SavedGame {
@@ -14,12 +14,11 @@ function isSavedGame(value: unknown): value is SavedGame {
 		typeof round?.id === "string" &&
 		Array.isArray(round.questions) &&
 		round.questions.length > 0 &&
-		Array.isArray(progress?.queue) &&
-		progress.queue.every((question) => question in round.questions) &&
-		progress.queue.length > 0 === (progress.phase !== "finished") &&
-		Array.isArray(progress.results) &&
-		progress.results.length === round.questions.length &&
-		PHASES.includes(progress.phase)
+		PHASES.includes(progress?.phase) &&
+		Array.isArray(progress?.results) &&
+		progress.index in round.questions &&
+		progress.results.length ===
+			progress.index + (progress.phase === "picking" ? 0 : 1)
 	);
 }
 

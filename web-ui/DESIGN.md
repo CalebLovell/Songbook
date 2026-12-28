@@ -640,18 +640,17 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   round is disabled, never offered only to come up empty.
 - **Learn** asks one question at a time, in three views that never share a screen: choose
   the birds (rows like Filters' groups, one Start), the question, the results. First-time
-  players got lost when these sat together. A round is ten birds, or the whole pool if it is
-  smaller. The question is written out, play is a labelled button (`isPrompt` on
-  `SpectrogramPlayer`), and the clip's date and confidence stay off: beside a quiz, 98%
-  read as a score. Start and Next play the clip by themselves, from inside the tap
-  (`flushSync`, then the player's handle), or iPhones keep it silent. A tap on a bird only
-  picks it; Check answers. The card's foot carries the hint, then the verdict in an outcome
-  tone with both birds' clips to compare, and sticks to the bottom of a short screen. A
-  missed bird comes back at the end until it is named; only a first try scores. Nothing on a
-  question may point at its answer (the rail says "Coming back", not the name), and a loader
-  rerun never swaps the round being played. Leaving keeps the round, to continue. On a phone
-  the page title steps aside while a question is up, so all four birds fit.
-  A pick by number moves focus to Check, Next goes to the clip, the end to the results.
+  players got lost when these sat together. A quiz asks every bird in the chosen group once,
+  one try each: no capped rounds and no repeats. The question is written out, play is a
+  labelled button (`isPrompt` on `SpectrogramPlayer`), and the clip's date and confidence
+  stay off: beside a quiz, 98% read as a score. Start and Next play the clip by themselves,
+  from inside the tap (`flushSync`, then the player's handle), or iPhones keep it silent. A
+  tap on a bird only picks it; Check answers. The card's foot carries the hint, then the
+  verdict in an outcome tone with both birds' clips to compare, and sticks to the bottom of
+  a short screen. Nothing on a question may point at its answer, and a loader rerun never
+  swaps the quiz being played. Leaving keeps the quiz, to continue. On a phone the page
+  title steps aside while a question is up, so all four birds fit. A pick by number moves
+  focus to Check, Next goes to the clip, the end to the results.
 - **Settings** (`/settings`) is one card with one Save: Show birds as, then Rare
   and the other Highlights thresholds. Nothing in it
   restarts anything. Reset settings sits in the card's footer, asks first, and returns

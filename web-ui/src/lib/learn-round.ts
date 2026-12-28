@@ -1,7 +1,6 @@
 import { audioUrlFor } from "~/lib/audio.ts";
 
 export const CHOICES_PER_QUESTION = 4;
-export const QUESTIONS_PER_ROUND = 10;
 
 type PoolClip = {
 	date: string;
@@ -75,6 +74,7 @@ function toChoice(species: PoolSpecies, clip: PoolClip): LearnChoice {
 	};
 }
 
+/** Asks every bird in the pool once. */
 export function buildRound(
 	species: PoolSpecies[],
 	random: () => number = Math.random,
@@ -84,8 +84,7 @@ export function buildRound(
 		return { id: "empty", questions: [], speciesInPool: playable.length };
 	}
 
-	const asked = shuffle(playable, random).slice(0, QUESTIONS_PER_ROUND);
-	const questions = asked.map((answer, index) => {
+	const questions = shuffle(playable, random).map((answer, index) => {
 		const clip = pick(answer.clips, random);
 		const distractors = shuffle(
 			playable.filter((entry) => entry.sciName !== answer.sciName),
@@ -111,24 +110,5 @@ export function buildRound(
 		id: `${Date.now().toString(36)}-${Math.floor(random() * 1e6).toString(36)}`,
 		questions,
 		speciesInPool: playable.length,
-	};
-}
-
-export type QuestionResult = {
-	attempts: number;
-	isNamed: boolean;
-};
-
-export type RoundScore = {
-	firstTry: number;
-	named: number;
-};
-
-export function scoreRound(results: (QuestionResult | null)[]): RoundScore {
-	return {
-		firstTry: results.filter(
-			(result) => result?.isNamed && result.attempts === 1,
-		).length,
-		named: results.filter((result) => result?.isNamed).length,
 	};
 }

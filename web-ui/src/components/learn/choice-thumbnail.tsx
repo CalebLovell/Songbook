@@ -13,9 +13,3 @@ export function ChoiceThumbnail({ choice }: { choice: LearnChoice }) {
 		</span>
 	);
 }
-
-export function attemptLabel(attempts: number): string {
-	if (attempts === 1) return "First try";
-	if (attempts === 2) return "Second try";
-	return `${attempts} tries`;
-}

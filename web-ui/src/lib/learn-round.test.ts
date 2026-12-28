@@ -5,8 +5,6 @@ import {
 	buildRound,
 	CHOICES_PER_QUESTION,
 	type PoolSpecies,
-	QUESTIONS_PER_ROUND,
-	scoreRound,
 } from "./learn-round.ts";
 
 function speciesNamed(name: string, clipCount = 3): PoolSpecies {
@@ -30,21 +28,15 @@ function poolOf(count: number): PoolSpecies[] {
 	);
 }
 
-const alwaysZero = () => 0;
+test("asks every bird in the pool once, however many there are", () => {
+	for (const count of [CHOICES_PER_QUESTION, 26, 88]) {
+		const round = buildRound(poolOf(count));
+		const answers = round.questions.map((question) => question.answerSciName);
 
-test("asks ten different birds from a larger pool", () => {
-	const round = buildRound(poolOf(23), alwaysZero);
-	const answers = round.questions.map((question) => question.answerSciName);
-
-	assert.equal(round.questions.length, QUESTIONS_PER_ROUND);
-	assert.equal(new Set(answers).size, QUESTIONS_PER_ROUND);
-	assert.equal(round.speciesInPool, 23);
-});
-
-test("a pool smaller than ten still makes a round of its own size", () => {
-	const round = buildRound(poolOf(CHOICES_PER_QUESTION));
-
-	assert.equal(round.questions.length, CHOICES_PER_QUESTION);
+		assert.equal(round.questions.length, count);
+		assert.equal(new Set(answers).size, count);
+		assert.equal(round.speciesInPool, count);
+	}
 });
 
 test("gives every question the right number of distinct choices", () => {
@@ -91,19 +83,4 @@ test("ignores species that have no playable clips", () => {
 	for (const question of round.questions) {
 		assert.ok(question.choices.every((choice) => choice.comName !== "Silent"));
 	}
-});
-
-test("scores one point per bird named on the first try", () => {
-	const score = scoreRound([
-		{ attempts: 1, isNamed: true },
-		{ attempts: 2, isNamed: true },
-		{ attempts: 1, isNamed: false },
-		null,
-	]);
-
-	assert.deepEqual(score, { firstTry: 1, named: 2 });
-});
-
-test("scores an empty round at zero", () => {
-	assert.deepEqual(scoreRound([]), { firstTry: 0, named: 0 });
 });

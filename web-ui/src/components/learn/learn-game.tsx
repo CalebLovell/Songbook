@@ -9,10 +9,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { CardHeader } from "~/components/card-header.tsx";
-import {
-	attemptLabel,
-	ChoiceThumbnail,
-} from "~/components/learn/choice-thumbnail.tsx";
+import { ChoiceThumbnail } from "~/components/learn/choice-thumbnail.tsx";
 import { RecordingButton } from "~/components/recording-button.tsx";
 import { SpeciesImage } from "~/components/species-image.tsx";
 import {
@@ -28,13 +25,12 @@ import {
 	progressAfterAdvance,
 	progressAfterCheck,
 	progressAfterPick,
+	rightCount,
 } from "~/lib/learn-progress.ts";
-import {
-	type LearnChoice,
-	type LearnQuestion,
-	type LearnRound,
-	type QuestionResult,
-	scoreRound,
+import type {
+	LearnChoice,
+	LearnQuestion,
+	LearnRound,
 } from "~/lib/learn-round.ts";
 import { scrollPageToTop } from "~/lib/scroll-page.ts";
 import { fetchAudioBlob } from "~/lib/use-playable-audio.ts";
@@ -83,17 +79,14 @@ export function LearnGame({
 	const actionButton = useRef<HTMLButtonElement>(null);
 	const card = useRef<HTMLElement>(null);
 
-	const { picked, results } = progress;
+	const { picked, results, index } = progress;
 	const isChecked = progress.phase === "checked";
-	const current = progress.queue[0] ?? 0;
-	const question = round.questions[current];
-	const tries = results[current]?.attempts ?? 0;
+	const total = round.questions.length;
+	const question = round.questions[index];
 	const isRight = picked === question?.answerSciName;
-	const isRetry = tries > (isChecked ? 1 : 0);
-	const isLast = isChecked && isRight && progress.queue.length === 1;
-	const score = scoreRound(results);
+	const isLast = isChecked && index + 1 === total;
 
-	const upNext = round.questions[progress.queue[1] ?? -1]?.audioUrl;
+	const upNext = round.questions[index + 1]?.audioUrl;
 	useEffect(() => {
 		if (upNext) fetchAudioBlob(upNext).catch(() => {});
 	}, [upNext]);
@@ -111,7 +104,7 @@ export function LearnGame({
 			if (next === progress) return;
 			const answer = nameOf(question, question.answerSciName);
 			announce(
-				next.results[current]?.isNamed
+				progress.picked === question.answerSciName
 					? `Correct: ${answer}.`
 					: `Not the ${nameOf(question, progress.picked)}. That was the ${answer}.`,
 			);
@@ -121,11 +114,11 @@ export function LearnGame({
 			return;
 		}
 		// The next clip has to start inside this tap, or iPhones keep it silent.
-		flushSync(() => onProgressChange(progressAfterAdvance(progress)));
+		flushSync(() => onProgressChange(progressAfterAdvance(progress, total)));
 		scrollPageToTop();
 		player.current?.play();
 		playButton.current?.focus({ preventScroll: true });
-	}, [question, progress, current, onProgressChange]);
+	}, [question, progress, total, onProgressChange]);
 
 	useEffect(() => {
 		function onKeyDown(event: KeyboardEvent) {
@@ -159,22 +152,20 @@ export function LearnGame({
 					aria-label="Bird call quiz"
 					className={GAME_CARD_CLASS}
 				>
-					<CardHeader
-						title={`Bird ${current + 1} of ${round.questions.length}${isRetry ? ", again" : ""}`}
-					>
+					<CardHeader title={`Bird ${index + 1} of ${total}`}>
 						<Button
 							variant="ghost"
 							size="icon-sm"
 							icon={X}
 							onClick={onLeave}
-							aria-label="Leave the round"
-							title="Leave the round"
+							aria-label="Leave the quiz"
+							title="Leave the quiz"
 							className="-me-1.5 text-muted-foreground"
 						/>
 					</CardHeader>
 
 					<div className="@3xl/quiz:hidden">
-						<ProgressTrack results={results} current={current} />
+						<ProgressTrack results={results} total={total} />
 					</div>
 
 					<h3 className="font-bold text-xl leading-tight">
@@ -184,7 +175,7 @@ export function LearnGame({
 					<fieldset className="min-w-0">
 						<legend className="sr-only">Listening prompt</legend>
 						<SpectrogramPlayer
-							key={`${question.id}-${isChecked ? tries - 1 : tries}`}
+							key={question.id}
 							audioUrl={question.audioUrl}
 							playButtonRef={playButton}
 							handleRef={player}
@@ -195,11 +186,11 @@ export function LearnGame({
 
 					<fieldset className={CHOICES_CLASS}>
 						<legend className="sr-only">Bird choices</legend>
-						{question.choices.map((choice, index) => (
+						{question.choices.map((choice, position) => (
 							<ChoiceButton
 								key={choice.sciName}
 								choice={choice}
-								shortcut={index + 1}
+								shortcut={position + 1}
 								state={choiceState(choice, question, picked, isChecked)}
 								onSelect={() => pick(choice)}
 							/>
@@ -244,11 +235,10 @@ export function LearnGame({
 					</div>
 				</Card>
 
-				<RoundRail
+				<BirdRail
 					questions={round.questions}
 					results={results}
-					current={current}
-					score={score.firstTry}
+					current={index}
 				/>
 			</div>
 		</div>
@@ -318,16 +308,14 @@ function ComparePicks({
 	);
 }
 
-function RoundRail({
+function BirdRail({
 	questions,
 	results,
 	current,
-	score,
 }: {
 	questions: LearnQuestion[];
 	results: GameProgress["results"];
 	current: number;
-	score: number;
 }) {
 	const list = useRef<HTMLOListElement>(null);
 	useEffect(() => {
@@ -344,23 +332,23 @@ function RoundRail({
 	return (
 		<Card
 			as="aside"
-			aria-label="This round"
+			aria-label="Birds so far"
 			className={`${RAIL_CLASS} relative self-stretch`}
 		>
 			<div className="absolute inset-0 flex flex-col p-page">
 				<div data-slot="card-header" className={RAIL_HEADER_CLASS}>
-					<Kicker as="h2">This round</Kicker>
+					<Kicker as="h2">Birds so far</Kicker>
 				</div>
 
 				<ol
 					ref={list}
 					// biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, and before any answer nothing in it takes focus
 					tabIndex={0}
-					aria-label="This round"
+					aria-label="Birds so far"
 					className="relative -mx-page min-h-0 flex-1 divide-y overflow-y-auto"
 				>
 					{questions.map((question, position) => {
-						const result = results[position] ?? null;
+						const result = results[position];
 						const answer = question.choices.find(
 							(choice) => choice.sciName === question.answerSciName,
 						);
@@ -372,14 +360,11 @@ function RoundRail({
 								aria-current={isCurrent ? "step" : undefined}
 								className={`${RAIL_ROW_CLASS} ${isCurrent ? "bg-row-selected" : ""}`}
 							>
-								<RailDot
-									position={position}
-									attempts={result?.attempts ?? null}
-								/>
-								{result?.isNamed && answer ? (
+								<RailDot position={position} isRight={result} />
+								{result !== undefined && answer ? (
 									<AnsweredRailRow
 										answer={answer}
-										attempts={result.attempts}
+										isRight={result}
 										question={question}
 									/>
 								) : isCurrent ? (
@@ -393,9 +378,7 @@ function RoundRail({
 										<span className="text-sm italic">Mystery bird</span>
 									</>
 								) : (
-									<span className="text-muted-foreground text-sm">
-										{result ? "Coming back" : "—"}
-									</span>
+									<span className="text-muted-foreground text-sm">—</span>
 								)}
 							</li>
 						);
@@ -405,7 +388,7 @@ function RoundRail({
 				<div className={RAIL_FOOTER_CLASS}>
 					<span className="text-muted-foreground text-sm">Score</span>
 					<span className="font-semibold text-xl tabular-nums leading-none">
-						{score}
+						{rightCount(results)}
 						<span className="ml-1 font-normal text-muted-foreground text-sm">
 							of {questions.length}
 						</span>
@@ -418,11 +401,11 @@ function RoundRail({
 
 function AnsweredRailRow({
 	answer,
-	attempts,
+	isRight,
 	question,
 }: {
 	answer: LearnChoice;
-	attempts: number;
+	isRight: boolean;
 	question: LearnQuestion;
 }) {
 	return (
@@ -443,7 +426,7 @@ function AnsweredRailRow({
 			</div>
 
 			<div className="shrink-0 text-muted-foreground text-xs tabular-nums">
-				{attemptLabel(attempts)}
+				{isRight ? "Right" : "Missed"}
 			</div>
 
 			<RecordingButton
@@ -457,15 +440,15 @@ function AnsweredRailRow({
 
 function RailDot({
 	position,
-	attempts,
+	isRight,
 }: {
 	position: number;
-	attempts: number | null;
+	isRight: boolean | undefined;
 }) {
 	const color =
-		attempts === null
+		isRight === undefined
 			? "bg-muted text-muted-foreground"
-			: attempts === 1
+			: isRight
 				? "bg-toast-success-fill font-semibold text-moss"
 				: "bg-toast-error-fill font-semibold text-clay";
 	const label = String(position + 1);
@@ -487,31 +470,28 @@ function digitNudge(label: string) {
 	return (top - bottom) / 2 - 3.75;
 }
 
+/** One bar for any number of birds: named ones, then missed ones, of them all. */
 function ProgressTrack({
 	results,
-	current,
+	total,
 }: {
-	results: GameProgress["results"];
-	current: number;
+	results: boolean[];
+	total: number;
 }) {
+	const right = rightCount(results);
+	const share = (count: number) => `${(count / total) * 100}%`;
 	return (
-		<div aria-hidden="true" className="flex gap-1">
-			{results.map((result, position) => (
-				<div
-					// biome-ignore lint/suspicious/noArrayIndexKey: pips are positional
-					key={position}
-					className="h-1.5 flex-1 rounded-full border border-line"
-					style={{ background: pipColor(result, position === current) }}
-				/>
-			))}
+		<div
+			aria-hidden="true"
+			className="flex h-2 overflow-hidden rounded-full border border-line"
+		>
+			<div className="bg-moss" style={{ width: share(right) }} />
+			<div
+				className="bg-sand"
+				style={{ width: share(results.length - right) }}
+			/>
 		</div>
 	);
-}
-
-function pipColor(result: QuestionResult | null, isCurrent: boolean): string {
-	if (result?.isNamed && result.attempts === 1) return "var(--moss)";
-	if (result) return "var(--sand)";
-	return isCurrent ? "var(--track)" : "transparent";
 }
 
 type ChoiceState = "open" | "picked" | "correct" | "wrong" | "muted";

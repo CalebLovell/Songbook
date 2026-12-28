@@ -3,16 +3,13 @@ import { ArrowLeft, Check, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { CardHeader } from "~/components/card-header.tsx";
-import {
-	attemptLabel,
-	ChoiceThumbnail,
-} from "~/components/learn/choice-thumbnail.tsx";
+import { ChoiceThumbnail } from "~/components/learn/choice-thumbnail.tsx";
 import { RecordingButton } from "~/components/recording-button.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import { Card } from "~/components/ui/card.tsx";
 import { formatDateTime } from "~/lib/date-format.ts";
-import type { GameProgress } from "~/lib/learn-progress.ts";
-import { type LearnQuestion, scoreRound } from "~/lib/learn-round.ts";
+import { rightCount } from "~/lib/learn-progress.ts";
+import type { LearnQuestion } from "~/lib/learn-round.ts";
 
 export function LearnResults({
 	questions,
@@ -23,13 +20,13 @@ export function LearnResults({
 	takeFocus,
 }: {
 	questions: LearnQuestion[];
-	results: GameProgress["results"];
+	results: boolean[];
 	onPlayAgain: () => void;
 	onChooseBirds: () => void;
 	isDealing: boolean;
 	takeFocus: boolean;
 }) {
-	const { firstTry } = scoreRound(results);
+	const right = rightCount(results);
 	const card = useRef<HTMLElement>(null);
 	const [shouldTakeFocus] = useState(takeFocus);
 	useEffect(() => {
@@ -41,24 +38,24 @@ export function LearnResults({
 			as="section"
 			ref={card}
 			tabIndex={-1}
-			aria-label="Round results"
+			aria-label="Quiz results"
 			className="@container flex animate-rise-in flex-col gap-page outline-none focus-visible:outline-none"
 		>
-			<CardHeader title="Round complete" />
+			<CardHeader title="Your score" />
 
 			<h3 className="font-bold text-xl leading-tight">
-				{firstTry === questions.length
-					? `All ${firstTry} on the first try`
-					: `${firstTry} of ${questions.length} on the first try`}
+				{right === questions.length
+					? `All ${right} right`
+					: `${right} of ${questions.length} right`}
 			</h3>
 
 			<ol className="-mx-page border-t">
 				{questions.map((question, position) => {
-					const attempts = results[position]?.attempts;
+					const isRight = results[position];
 					const answer = question.choices.find(
 						(choice) => choice.sciName === question.answerSciName,
 					);
-					if (!attempts || !answer) return null;
+					if (!answer) return null;
 
 					return (
 						<li
@@ -75,20 +72,16 @@ export function LearnResults({
 									{answer.comName}
 								</Link>
 								<div className="truncate text-muted-foreground text-xs">
-									{attemptLabel(attempts)} ·{" "}
 									{formatDateTime(question.detectedAt)}
 								</div>
 							</div>
-							{attempts === 1 ? (
+							{isRight ? (
 								<Check
-									aria-label="Right first try"
+									aria-label="Right"
 									className="size-4 shrink-0 text-moss"
 								/>
 							) : (
-								<X
-									aria-label="Missed at first"
-									className="size-4 shrink-0 text-clay"
-								/>
+								<X aria-label="Missed" className="size-4 shrink-0 text-clay" />
 							)}
 							<RecordingButton
 								audioUrl={question.audioUrl}
@@ -101,7 +94,7 @@ export function LearnResults({
 				})}
 			</ol>
 
-			<div className="-mx-page -mt-page -mb-page flex flex-wrap items-center justify-end gap-page border-t px-page py-3">
+			<div className="short:static sticky bottom-0 z-10 -mx-page -mt-page -mb-page flex flex-wrap items-center justify-end gap-page rounded-b-md border-t bg-paper-raised px-page py-3">
 				<Button
 					variant="outline"
 					size="default"

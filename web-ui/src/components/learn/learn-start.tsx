@@ -15,11 +15,7 @@ import {
 	learnPoolDescriptions,
 } from "~/lib/learn-pools.ts";
 import type { GameProgress } from "~/lib/learn-progress.ts";
-import {
-	CHOICES_PER_QUESTION,
-	QUESTIONS_PER_ROUND,
-	scoreRound,
-} from "~/lib/learn-round.ts";
+import { CHOICES_PER_QUESTION } from "~/lib/learn-round.ts";
 
 const ROW_CLASS = "flex min-h-13.75 items-center gap-3 px-page py-1.75";
 const PICTURES_CLASS = "flex shrink-0 items-center gap-1 @max-sm:gap-0";
@@ -41,6 +37,7 @@ export function LearnStartCard({
 	pool,
 	onPoolChange,
 	unfinished,
+	unfinishedTotal,
 	isDealing,
 	onStart,
 	onContinue,
@@ -49,6 +46,7 @@ export function LearnStartCard({
 	pool: LearnPool | undefined;
 	onPoolChange: (pool: LearnPool) => void;
 	unfinished: GameProgress | null;
+	unfinishedTotal: number;
 	isDealing: boolean;
 	onStart: () => void;
 	onContinue: () => void;
@@ -60,18 +58,14 @@ export function LearnStartCard({
 		<Card
 			as="section"
 			aria-busy={data === null}
-			aria-label="New round"
+			aria-label="New quiz"
 			className="@container flex flex-col"
 		>
 			<CardHeader title="Choose your birds">
 				<InfoTip label="Bird quiz" size="default">
 					<p>
-						A round plays up to {QUESTIONS_PER_ROUND} calls recorded by this
+						You hear every bird in the group you choose once, recorded by this
 						station. Listen, pick the bird you hear, then press Check.
-					</p>
-					<p>
-						A bird you miss comes back at the end of the round. Naming it on the
-						first try scores a point.
 					</p>
 					<p>
 						On a keyboard, keys 1 to {CHOICES_PER_QUESTION} pick a bird and
@@ -114,7 +108,7 @@ export function LearnStartCard({
 					<>
 						<p className="min-w-40 flex-1 text-muted-foreground text-sm">
 							{unfinished
-								? `${scoreRound(unfinished.results).named} of ${unfinished.results.length} named so far.`
+								? `${unfinished.results.length} of ${unfinishedTotal} birds done.`
 								: roundLine(data, pool)}
 						</p>
 						<div className="ml-auto flex items-center gap-page">
@@ -169,7 +163,7 @@ function roundLine(data: StartData, pool: LearnPool): string {
 	if (count < CHOICES_PER_QUESTION) {
 		return `Pick a group with at least ${CHOICES_PER_QUESTION} species.`;
 	}
-	const calls = `${Math.min(count, QUESTIONS_PER_ROUND)} calls in a round.`;
+	const calls = `${count} birds, one call each.`;
 	return data.isSettling ? `${calls} ${SETTLING_NOTICE}` : calls;
 }
 
