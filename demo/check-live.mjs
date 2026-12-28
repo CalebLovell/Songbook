@@ -5,7 +5,7 @@ import { SITE } from "./public-page.mjs";
 const ORIGIN = `https://${SITE}`;
 const CHECKS = [
 	{ path: "/today", includes: "Songbook – Today" },
-	{ path: "/birds/Northern%20Cardinal", includes: "Songbook – Northern Cardinal" },
+	{ path: "/birds/northern-cardinal", includes: "Songbook – Northern Cardinal" },
 	{ path: "/nope", status: 404 },
 	{ path: "/og-image.png", type: "image/png" },
 	{ path: "/robots.txt", includes: `${ORIGIN}/sitemap.xml` },
