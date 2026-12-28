@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { sqlite } from "~/db/index.ts";
 import { clipsDir } from "~/lib/audio.server.ts";
-import { bestRecordings } from "~/lib/best-recording.server.ts";
+import { quizRecordings } from "~/lib/best-recording.server.ts";
 import { illustrationUrlFor } from "~/lib/illustrations.ts";
 import {
 	commonMinimum,
@@ -18,7 +18,10 @@ import {
 	type LearnRound,
 	type PoolSpecies,
 } from "~/lib/learn-round.ts";
-import { readHighlightThresholds } from "~/lib/settings-config.server.ts";
+import {
+	readExtractionSeconds,
+	readHighlightThresholds,
+} from "~/lib/settings-config.server.ts";
 import { comNameToSlug } from "~/lib/species-slug.ts";
 
 const MINIMUM_CLIP_CONFIDENCE = 0.65;
@@ -51,23 +54,26 @@ function inPool(
 	);
 }
 
-function playableSpecies(): PoolSpecies[] {
-	return [...bestRecordings(sqlite, clipsDir()).values()]
-		.filter((clip) => (clip.confidence ?? 0) >= MINIMUM_CLIP_CONFIDENCE)
-		.map((clip) => ({
-			comName: clip.comName,
-			sciName: clip.sciName,
-			speciesSlug: comNameToSlug(clip.comName),
-			imageUrl: illustrationUrlFor(clip.sciName),
-			clips: [
-				{
-					date: clip.date,
-					fileName: clip.fileName,
-					detectedAt: `${clip.date} ${clip.time}`,
-					confidence: clip.confidence,
-				},
-			],
-		}));
+function playableSpecies(extractionSeconds: number): PoolSpecies[] {
+	return quizRecordings(
+		sqlite,
+		clipsDir(),
+		extractionSeconds,
+		MINIMUM_CLIP_CONFIDENCE,
+	).map((clip) => ({
+		comName: clip.comName,
+		sciName: clip.sciName,
+		speciesSlug: comNameToSlug(clip.comName),
+		imageUrl: illustrationUrlFor(clip.sciName),
+		clips: [
+			{
+				date: clip.date,
+				fileName: clip.fileName,
+				detectedAt: `${clip.date} ${clip.time}`,
+				confidence: clip.confidence,
+			},
+		],
+	}));
 }
 
 function addSpeciesStats(round: LearnRound): LearnRound {
@@ -151,7 +157,7 @@ export type LearnRoundData = {
 export const getLearnRound = createServerFn({ method: "GET" })
 	.validator(z.enum(LEARN_POOLS).nullable())
 	.handler(async ({ data: chosenPool }): Promise<LearnRoundData> => {
-		const playable = playableSpecies();
+		const playable = playableSpecies(await readExtractionSeconds());
 		const detections = allTimeDetections();
 		const { rareMax } = await readHighlightThresholds();
 		const thresholds: PoolThresholds = {

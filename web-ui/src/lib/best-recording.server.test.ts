@@ -5,7 +5,11 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 
-import { bestRecordings, clipWindows } from "./best-recording.server.ts";
+import {
+	bestRecordings,
+	clipWindows,
+	quizRecordings,
+} from "./best-recording.server.ts";
 
 type Row = [
 	date: string,
@@ -127,5 +131,37 @@ test("finds the other detection windows that fall inside a clip", () => {
 			{ comName: "House Finch", offsetSeconds: -3 },
 			{ comName: "Blue Jay", offsetSeconds: 3 },
 		],
+	);
+});
+
+test("a quiz passes over a surer clip shared with another species", () => {
+	const { database, root } = fixture(
+		[
+			["2026-06-30", "06:00:00", "Mourning Dove", 0.98, "shared.wav"],
+			["2026-06-30", "06:00:03", "Gray Catbird", 0.9, "catbird.wav"],
+			["2026-07-01", "06:00:00", "Mourning Dove", 0.8, "alone.wav"],
+			["2026-07-01", "06:00:03", "Mourning Dove", 0.7, "again.wav"],
+		],
+		["shared.wav", "catbird.wav", "alone.wav", "again.wav"],
+	);
+	const clips = quizRecordings(database, root, 6, 0.65);
+	assert.deepEqual(clips.map((clip) => clip.fileName).sort(), [
+		"alone.wav",
+		"catbird.wav",
+	]);
+});
+
+test("a quiz never trades a sure clip for one below the minimum", () => {
+	const { database, root } = fixture(
+		[
+			["2026-06-30", "06:00:00", "Mourning Dove", 0.98, "shared.wav"],
+			["2026-06-30", "06:00:01", "Gray Catbird", 0.4, "catbird.wav"],
+			["2026-07-01", "06:00:00", "Mourning Dove", 0.5, "unsure.wav"],
+		],
+		["shared.wav", "catbird.wav", "unsure.wav"],
+	);
+	assert.deepEqual(
+		quizRecordings(database, root, 6, 0.65).map((clip) => clip.fileName),
+		["shared.wav"],
 	);
 });

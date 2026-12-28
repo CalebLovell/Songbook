@@ -5,6 +5,8 @@ import { type ClipWindow, clipReachSeconds } from "~/lib/clip-marks.ts";
 import { resolveDetectionClipPath } from "~/lib/detection-file-path.server.ts";
 
 const CANDIDATE_CLIPS_PER_SPECIES = 10;
+// Other birds share many clips, so a quiz looks further down for one alone.
+const QUIZ_CANDIDATES_PER_SPECIES = 30;
 
 export type BestRecording = {
 	comName: string;
@@ -17,6 +19,7 @@ export type BestRecording = {
 
 function candidateClips(
 	database: DatabaseSync,
+	limit: number,
 	comName?: string,
 ): BestRecording[] {
 	if (comName !== undefined) {
@@ -34,7 +37,7 @@ function candidateClips(
 				ORDER BY Confidence DESC, Date DESC, Time DESC
 				LIMIT ?
 			`)
-			.all(comName, CANDIDATE_CLIPS_PER_SPECIES) as BestRecording[];
+			.all(comName, limit) as BestRecording[];
 	}
 	return database
 		.prepare(`
@@ -53,7 +56,7 @@ function candidateClips(
 			WHERE rn <= ?
 			ORDER BY comName, rn
 		`)
-		.all(CANDIDATE_CLIPS_PER_SPECIES) as BestRecording[];
+		.all(limit) as BestRecording[];
 }
 
 function isOnDisk(clipsRoot: string, clip: BestRecording): boolean {
@@ -71,11 +74,41 @@ export function bestRecordings(
 	comName?: string,
 ): Map<string, BestRecording> {
 	const best = new Map<string, BestRecording>();
-	for (const clip of candidateClips(database, comName)) {
+	for (const clip of candidateClips(
+		database,
+		CANDIDATE_CLIPS_PER_SPECIES,
+		comName,
+	)) {
 		if (best.has(clip.comName)) continue;
 		if (isOnDisk(clipsRoot, clip)) best.set(clip.comName, clip);
 	}
 	return best;
+}
+
+/**
+ * Each species' surest clip in which no other species was detected, so a quiz
+ * never plays a faint dove under a loud catbird. A species always heard with
+ * others keeps its surest clip.
+ */
+export function quizRecordings(
+	database: DatabaseSync,
+	clipsRoot: string,
+	extractionSeconds: number,
+	minimumConfidence: number,
+): BestRecording[] {
+	const surest = new Map<string, BestRecording>();
+	const alone = new Map<string, BestRecording>();
+	for (const clip of candidateClips(database, QUIZ_CANDIDATES_PER_SPECIES)) {
+		if (alone.has(clip.comName)) continue;
+		if ((clip.confidence ?? 0) < minimumConfidence) continue;
+		if (!isOnDisk(clipsRoot, clip)) continue;
+		if (!surest.has(clip.comName)) surest.set(clip.comName, clip);
+		const isShared = clipWindows(database, clip, extractionSeconds).some(
+			(window) => window.comName !== clip.comName,
+		);
+		if (!isShared) alone.set(clip.comName, clip);
+	}
+	return [...surest].map(([comName, clip]) => alone.get(comName) ?? clip);
 }
 
 const TIME_ROUNDING_SECONDS = 1;
