@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /**
  * Every page loads in a real browser: no error boundary, no uncaught
@@ -168,6 +168,8 @@ test("on a very wide screen Today's Activity card stays the widest", async ({
 }) => {
 	await page.setViewportSize({ width: 3840, height: 1600 });
 	await page.goto("/today");
+	// The loading cards are swapped out, so measuring one can find it gone.
+	await expect(page.locator("main [aria-busy=true]")).toHaveCount(0);
 	const activity = page
 		.getByRole("main")
 		.locator("section", { has: page.getByRole("heading", { name: "Activity" }) })
@@ -180,9 +182,10 @@ test("on a very wide screen Today's Activity card stays the widest", async ({
 		.first();
 	await expect(activity).toBeVisible();
 	await expect(visits).toBeVisible();
-	const [left, right] = await Promise.all([
-		activity.boundingBox(),
-		visits.boundingBox(),
-	]);
-	expect(left?.width).toBeGreaterThan(right?.width ?? 0);
+	const width = (card: Locator) =>
+		card.boundingBox().then((box) => box?.width ?? 0);
+	await expect(async () => {
+		expect(await width(activity)).toBeGreaterThan(await width(visits));
+		expect(await width(visits)).toBeGreaterThan(0);
+	}).toPass({ timeout: 10_000 });
 });
