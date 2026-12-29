@@ -9,9 +9,12 @@ const ALWAYS = [
 
 export function contentSecurityPolicy({
 	nonce,
+	name,
 	dev,
 }: {
 	nonce: string;
+	/** The station's own name, which a page opened by number asks for. */
+	name: string;
 	dev: boolean;
 }) {
 	if (dev) return ALWAYS.join("; ");
@@ -21,7 +24,7 @@ export function contentSecurityPolicy({
 		"style-src 'self' 'unsafe-inline'",
 		`img-src 'self' data: blob: ${REFERENCE_PHOTO_ORIGIN}`,
 		"media-src 'self' blob:",
-		"connect-src 'self'",
+		`connect-src 'self' http://${name}:*`,
 		...ALWAYS,
 	].join("; ");
 }

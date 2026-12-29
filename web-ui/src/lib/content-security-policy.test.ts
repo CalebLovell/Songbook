@@ -14,7 +14,7 @@ function directives(policy: string) {
 
 test("production inline scripts need the request's nonce", () => {
 	const policy = directives(
-		contentSecurityPolicy({ nonce: "abc", dev: false }),
+		contentSecurityPolicy({ nonce: "abc", name: "songbook.local", dev: false }),
 	);
 	assert.doesNotMatch(policy.get("script-src") ?? "", /unsafe-inline/);
 	assert.match(policy.get("script-src") ?? "", /'nonce-abc'/);
@@ -22,19 +22,19 @@ test("production inline scripts need the request's nonce", () => {
 
 test("production blocks plugins, base rewrites, framing and outside connections", () => {
 	const policy = directives(
-		contentSecurityPolicy({ nonce: "abc", dev: false }),
+		contentSecurityPolicy({ nonce: "abc", name: "songbook.local", dev: false }),
 	);
 	assert.equal(policy.get("default-src"), "'self'");
 	assert.equal(policy.get("object-src"), "'none'");
 	assert.equal(policy.get("base-uri"), "'self'");
 	assert.equal(policy.get("form-action"), "'self'");
 	assert.equal(policy.get("frame-ancestors"), "'none'");
-	assert.equal(policy.get("connect-src"), "'self'");
+	assert.equal(policy.get("connect-src"), "'self' http://songbook.local:*");
 });
 
 test("reference photos and in-memory clips still load", () => {
 	const policy = directives(
-		contentSecurityPolicy({ nonce: "abc", dev: false }),
+		contentSecurityPolicy({ nonce: "abc", name: "songbook.local", dev: false }),
 	);
 	assert.match(
 		policy.get("img-src") ?? "",
@@ -45,13 +45,15 @@ test("reference photos and in-memory clips still load", () => {
 
 test("no outside script is allowed", () => {
 	const policy = directives(
-		contentSecurityPolicy({ nonce: "abc", dev: false }),
+		contentSecurityPolicy({ nonce: "abc", name: "songbook.local", dev: false }),
 	);
 	assert.equal(policy.get("script-src"), "'self' 'nonce-abc'");
 });
 
 test("the dev server keeps its inline scripts and hot reload connection", () => {
-	const policy = directives(contentSecurityPolicy({ nonce: "abc", dev: true }));
+	const policy = directives(
+		contentSecurityPolicy({ nonce: "abc", name: "songbook.local", dev: true }),
+	);
 	assert.equal(policy.has("script-src"), false);
 	assert.equal(policy.has("default-src"), false);
 	assert.equal(policy.has("connect-src"), false);

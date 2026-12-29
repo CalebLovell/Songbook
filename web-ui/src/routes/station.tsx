@@ -3,7 +3,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 
 import { HealthPage } from "~/components/health/health-page.tsx";
-import { stationHealthQuery } from "~/lib/health.ts";
+import { saveReservedAddressFn, stationHealthQuery } from "~/lib/health.ts";
 import { pageHead } from "~/lib/link-preview.ts";
 import {
 	FORM_QUERY,
@@ -77,6 +77,7 @@ function HealthRoute() {
 	const saveStation = useServerFn(saveStationSettingsFn);
 	const saveDetection = useServerFn(saveDetectionSettingsFn);
 	const saveUpdates = useServerFn(saveUpdateSettingsFn);
+	const saveReservedAddress = useServerFn(saveReservedAddressFn);
 	const checkForUpdates = useServerFn(checkForUpdatesFn);
 	const installUpdate = useServerFn(installUpdateFn);
 
@@ -103,6 +104,12 @@ function HealthRoute() {
 				onCheckAudio: () =>
 					queryClient.fetchQuery({ ...healthQuery, staleTime: 0 }),
 				onInstallUpdate: () => installUpdate(),
+				onReserveAddress: async (number) => {
+					await saveReservedAddress({ data: { number } });
+					await queryClient.invalidateQueries({
+						queryKey: stationHealthQuery.queryKey,
+					});
+				},
 				automaticUpdates: station
 					? {
 							automatic: station.automaticUpdates,

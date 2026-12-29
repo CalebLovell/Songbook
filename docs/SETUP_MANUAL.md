@@ -72,7 +72,7 @@ curl -fsSL https://raw.githubusercontent.com/CalebLovell/Songbook/main/install.s
 
 1. Wait about 10 minutes. It installs Songbook and the BirdNET+ V3.0 model into `~/songbook`,
    and keeps your recordings and detections in `~/songbook-data`.
-2. It prints the station's address and restarts the Pi. Note the address.
+2. It prints the station's address and restarts the Pi. Note the name, `http://songbook.local`.
 
 **You should see** `http://songbook.local`, or `http://songbook-2.local` if you already have a
 station.
@@ -83,6 +83,9 @@ station.
 2. In a browser, open the address from step 4. Type the `http://`.
 3. Open **Station**.
 4. Fix anything yellow or red. Each card says how. In particular:
+   - **Address:** if the name works on your device but you opened the number, press
+     **Open songbook.local** and bookmark that page. If the name doesn't work, press
+     **Keep this address** and follow the one step in your router.
    - **Location:** the installer guesses it from your internet connection. Press
      **Check location**, correct it if needed, and save. It decides which birds count.
    - **Name:** press **Change name** and pick one. It shows on the pictures you share, so don't
@@ -90,7 +93,8 @@ station.
 
 **You should see** **Audio input** naming your microphone and "Hearing sound".
 
-On a phone, use your browser's **Add to Home Screen** to open the station like an app.
+On a phone, open the station by its name, then use your browser's **Add to Home Screen** to open
+it like an app. Do this once on every phone and computer you use.
 
 ## 6. Test it
 
@@ -118,8 +122,12 @@ newer.
 - Try the IP address the installer printed.
 - Chrome with `DNS_PROBE_FINISHED_NXDOMAIN`: turn off **Use secure DNS** in
   `chrome://settings/security`, or use the IP address.
-- Android phones often can't open `.local` addresses at all. Use the IP address, and bookmark
-  it. Your router can keep it from changing (look for "DHCP reservation").
+- Older Android phones, and some browsers on Linux, can't open `.local` addresses at all. Use the
+  IP address there, and press **Keep this address** on the **Station** page, so it doesn't change.
+- A bookmark of the IP address stopped working: the router gave the Pi a new one. Open
+  `http://songbook.local` and bookmark that instead. Otherwise, find the new address in your
+  router's device list and press **Keep this address** on the **Station** page. A new router needs
+  that step again.
 - Your device must be on the same Wi-Fi as the Pi, not a guest network.
 
 **The station goes offline, or opens only some of the time.** Its Wi-Fi is too weak where it

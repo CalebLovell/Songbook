@@ -683,7 +683,7 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   A config value outside a card's range shows as that field's default instead of failing
   the page; the file keeps it until the card is saved.
 - **Station** (`/station`; code and checks still say health) shows no birds and no detection counts. The page has no summary of its own: one
-  standard card per check, in a fixed order (Name, Location, Audio input, Power supply,
+  standard card per check, in a fixed order (Name, Address, Location, Audio input, Power supply,
   BirdNET model, Storage, Updates, Backups). Every card is one grid cell (a two-row
   Location was tried and dropped). Location's map is short and runs edge to edge under the
   header, with the coordinates and time zone beside Change location, so the cards in its
@@ -698,6 +698,10 @@ the full figure (a heat-map cell) shortens past three digits: 1k, 1.2k, 300k,
   the station doesn't. A missing `LOCATION_SOURCE` counts as confirmed. A confirmed location
   whose time zone is more than 3.5 hours from its longitude's solar time warns only on the
   Location card. That card draws the station on a map, so a wrong place shows at a glance.
+  Address depends on the device looking at it (`lib/station-address.ts`): opened by name it is
+  plain, opened by number it wears the warning tones and offers the name when the name works on
+  that device, or else a dialog with the one step in the router. Marking the number reserved
+  settles it for every device, until the router gives out another.
   A station still on the default name only warns on its Name card, never puts the station in
   setup, so a station that keeps it still shows real problems in red. A reading
   this computer can't give says "Not known" in muted text. Power supply and Updates only

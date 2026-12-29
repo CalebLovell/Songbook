@@ -9,6 +9,7 @@ import {
 	swipedTo,
 	touched,
 } from "~/lib/display-screens.ts";
+import { stationName } from "~/lib/station-address.server.ts";
 
 /** The ETags a board says it keeps: `If-None-Match` may list several. */
 const kept = (request: Request) =>
@@ -60,6 +61,8 @@ export const Route = createFileRoute("/api/display")({
 				const headers = {
 					ETag: image.etag,
 					"Cache-Control": "no-cache",
+					// What to look for if the router changes the station's number.
+					"X-Station-Name": stationName(),
 					"X-Display-Place": placeName(image.place),
 					// A message names itself either side, so a swipe stays put.
 					"X-Display-Left": placeName(

@@ -1,3 +1,5 @@
+import type { StationAddress } from "./station-address.ts";
+
 export type CheckState = "healthy" | "failing" | "unknown";
 
 export type NameState = CheckState | "default";
@@ -48,6 +50,7 @@ export type StationChecks = {
 		model: string | null;
 	};
 	name: { state: NameState; name: string | null };
+	address: StationAddress;
 	location: {
 		state: LocationState;
 		latitude: number | null;

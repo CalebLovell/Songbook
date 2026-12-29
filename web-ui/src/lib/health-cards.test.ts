@@ -8,6 +8,7 @@ import {
 	healthCards,
 } from "./health-cards.ts";
 import type { StationChecks, StationHealth } from "./health-data.ts";
+import type { AddressVisit } from "./station-address.ts";
 import type { UpdateState } from "./updates-data.ts";
 
 const NOW = Date.parse("2026-11-10T12:00:00Z");
@@ -22,11 +23,18 @@ const UP_TO_DATE: UpdateState = {
 	target: null,
 };
 
+const BY_NAME: AddressVisit = {
+	kind: "name",
+	shown: "songbook.local",
+	number: "192.168.1.20",
+};
+
 function cardsOf(
 	view: StationHealth,
 	updates: UpdateState | null = UP_TO_DATE,
+	visit: AddressVisit = BY_NAME,
 ) {
-	return healthCards(view, updates, NOW);
+	return healthCards(view, updates, visit, NOW);
 }
 
 const HEALTHY_CHECKS: StationChecks = {
@@ -47,6 +55,13 @@ const HEALTHY_CHECKS: StationChecks = {
 		model: "BirdNET 2.4",
 	},
 	name: { state: "healthy", name: "Maple Street Feeders" },
+	address: {
+		name: "songbook.local",
+		networks: [{ number: "192.168.1.20", mac: "b8:27:eb:00:00:01" }],
+		router: "192.168.1.1",
+		reserved: null,
+		runId: "this-run",
+	},
 	location: {
 		state: "healthy",
 		latitude: 41.881,
@@ -92,6 +107,7 @@ test("a healthy station keeps every card green and says so", () => {
 		cards.map((each) => each.title),
 		[
 			"Name",
+			"Address",
 			"Location",
 			"Audio input",
 			"Power supply",
@@ -470,4 +486,31 @@ test("the backup size line gives both sizes and warns only about big downloads",
 		}),
 		"About 3.9 GB with clips, 23.0 MB without. Over the internet the full one can take an hour or more.",
 	);
+});
+
+test("the address card only asks for something when a number could be lost", () => {
+	const network = { number: "192.168.1.20", mac: "b8:27:eb:00:00:01" };
+	const address = (visit: AddressVisit) => {
+		const cards = cardsOf(health({}), UP_TO_DATE, visit);
+		const found = cards.find((each) => each.id === "address");
+		assert.ok(found);
+		return { ...found, mark: healthAttention(cards)?.count ?? 0 };
+	};
+	const plain = address(BY_NAME).mark;
+	assert.equal(
+		address({ kind: "reserved", number: network.number }).mark,
+		plain,
+	);
+	assert.equal(
+		address({ kind: "checking", number: network.number }).mark,
+		plain,
+	);
+	const works = address({ kind: "name-works", number: network.number });
+	assert.equal(works.mark, plain + 1);
+	assert.deepEqual(works.actions, [
+		{ kind: "open-by-name", name: "songbook.local" },
+	]);
+	const stuck = address({ kind: "number-only", network, was: null });
+	assert.equal(stuck.mark, plain + 1);
+	assert.deepEqual(stuck.actions, [{ kind: "reserve-address", network }]);
 });

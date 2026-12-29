@@ -80,8 +80,10 @@ has to wake, reach the station and redraw. Left alone, it goes back to the birds
 ## If something's wrong
 
 - **It says Station offline:** the display is on but can't get a picture. Check that the station
-  opens on your phone. If it does, the address may be wrong: try the station's number, like
-  `http://192.168.1.20`, instead of `songbook.local`.
+  opens on your phone. If the router gave the station a new number, the display looks for it on your
+  network by itself and finds it within a few minutes, or at its next checks on battery. If it
+  doesn't, open setup again and enter the address that works on your phone. Displays with older
+  firmware can't look: put the new firmware on, or enter the new address in setup.
 - **You changed your Wi-Fi or station:** open setup again, as at the end of
   [Connect it](#connect-it).
 - **It says Station offline right after you set it up:** check `http://songbook.local/api/display?width=800&height=480`

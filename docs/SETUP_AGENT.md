@@ -122,7 +122,8 @@ ssh <user>@<station>.local 'systemctl is-active songbook songbook-web; systemctl
 **Success:**
 - Two `active` lines, `enabled`, and no failed units.
 - A latitude and longitude that are not both 0.
-- The Pi's IP address, which you give the person along with the `.local` address.
+- The Pi's IP address. Tell the person to bookmark the `.local` address, which survives the router
+  giving the Pi a new one, and to use the IP address only where the name doesn't open.
 
 Then check that recordings are being analysed:
 

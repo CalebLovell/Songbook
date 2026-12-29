@@ -7,6 +7,7 @@ import {
 	type PowerState,
 	type StationHealth,
 } from "~/lib/health-data.ts";
+import type { AddressVisit, StationNetwork } from "~/lib/station-address.ts";
 import { formatTimeAgo } from "~/lib/time-ago.ts";
 import {
 	availableUpdate,
@@ -20,6 +21,7 @@ export type HealthCardId =
 	| "audio"
 	| "model"
 	| "name"
+	| "address"
 	| "location"
 	| "power"
 	| "updates"
@@ -32,6 +34,8 @@ export type HealthAction =
 	| { kind: "restore-backup"; primary: boolean }
 	| { kind: "edit-name"; primary: boolean }
 	| { kind: "edit-location"; primary: boolean; check?: true }
+	| { kind: "open-by-name"; name: string }
+	| { kind: "reserve-address"; network: StationNetwork }
 	| { kind: "download-backup" }
 	| { kind: "install-update"; version: string }
 	| { kind: "check-updates"; busy: boolean }
@@ -228,6 +232,76 @@ function nameCard(health: StationHealth): HealthCardView {
 		meter: null,
 		actions: [{ kind: "edit-name", primary: failing }],
 	};
+}
+
+function addressCard(
+	health: StationHealth,
+	visit: AddressVisit | null,
+): HealthCardView {
+	const { name } = health.checks.address;
+	const card: HealthCardView = {
+		id: "address",
+		title: "Address",
+		info: [
+			`${name} is the station's name on the home network. It leads to the station wherever the router puts it.`,
+			"The number is given out by the router, which can change it, such as after a restart. A bookmark of an old number stops working.",
+		],
+		tone: "ok",
+		figure: null,
+		details: [],
+		problem: null,
+		meter: null,
+		actions: [],
+	};
+	switch (visit?.kind) {
+		case "name":
+			return {
+				...card,
+				figure: visit.shown,
+				details: [
+					visit.number
+						? `Stays the same when the router changes the station's number, now ${visit.number}.`
+						: "Stays the same when the router changes the station's number.",
+				],
+			};
+		case "reserved":
+			return {
+				...card,
+				figure: visit.number,
+				details: ["Reserved in the router, so it stays the same."],
+			};
+		case "name-works":
+			return {
+				...card,
+				tone: "setup",
+				problem: {
+					title: "This page was opened by its number",
+					detail: `The router can change ${visit.number} at any time. ${name} always leads here, so it's the one to bookmark or add to a home screen.`,
+				},
+				actions: [{ kind: "open-by-name", name }],
+			};
+		case "number-only":
+			return {
+				...card,
+				tone: "setup",
+				problem: {
+					title: visit.was
+						? "The router changed the station's number"
+						: "This address can change",
+					detail: visit.was
+						? `It was ${visit.was} and is now ${visit.network.number}. The router no longer keeps the old one.`
+						: `${name} doesn't work on this device, and the router can change ${visit.network.number} at any time. Reserving it in the router keeps it the same.`,
+				},
+				actions: [{ kind: "reserve-address", network: visit.network }],
+			};
+		default:
+			return {
+				...card,
+				tone: "unknown",
+				figure: visit?.number ?? name,
+				details: [`Checking whether ${name} works on this device.`],
+			};
+	}
 }
 
 function locationProblem(location: StationHealth["checks"]["location"]) {
@@ -542,10 +616,12 @@ function updatesCard(
 export function healthCards(
 	health: StationHealth,
 	updates: UpdateState | null = null,
+	visit: AddressVisit | null = null,
 	nowMs = Date.now(),
 ): HealthCardView[] {
 	return [
 		nameCard(health),
+		addressCard(health, visit),
 		locationCard(health),
 		audioCard(health),
 		powerCard(health),

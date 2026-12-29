@@ -17,6 +17,7 @@ import {
 	isDemoRefusal,
 	noteDemoRefusal,
 } from "~/lib/demo.ts";
+import { stationName } from "~/lib/station-address.server.ts";
 import { behindTrustedProxy } from "~/lib/station-origin.ts";
 import { isLocalVisit } from "~/lib/visit-source.server.ts";
 
@@ -28,7 +29,11 @@ const securityHeaders = createMiddleware({ type: "request" }).server(
 		headers.set("X-Frame-Options", "DENY");
 		headers.set(
 			"Content-Security-Policy",
-			contentSecurityPolicy({ nonce: cspNonce, dev: import.meta.env.DEV }),
+			contentSecurityPolicy({
+				nonce: cspNonce,
+				name: stationName(),
+				dev: import.meta.env.DEV,
+			}),
 		);
 		headers.set("Permissions-Policy", PERMISSIONS_POLICY);
 		headers.set("X-Content-Type-Options", "nosniff");

@@ -37,6 +37,7 @@ import {
 	parseStationConfig,
 	resolveSettingsPath,
 } from "~/lib/settings-config.server.ts";
+import { readStationAddress } from "~/lib/station-address.server.ts";
 import { incomingDir } from "~/lib/station-paths.server.ts";
 import { readAnalyzerState } from "~/lib/station-status.server.ts";
 
@@ -187,9 +188,10 @@ export async function loadStationHealth({
 	nowMs?: number;
 } = {}): Promise<StationHealth> {
 	const config = await readConfig();
-	const [historyDays, timezone] = await Promise.all([
+	const [historyDays, timezone, address] = await Promise.all([
 		detectionHistoryDays(),
 		readTimezone(),
+		readStationAddress(config?.RESERVED_ADDRESS),
 	]);
 	if (isDemo()) uptimeSeconds = DEMO_UPTIME_SECONDS;
 	const {
@@ -247,6 +249,7 @@ export async function loadStationHealth({
 			state: checkName(readings),
 			name: config?.SITE_NAME?.trim() || null,
 		},
+		address,
 		location: {
 			state: locationState,
 			latitude,

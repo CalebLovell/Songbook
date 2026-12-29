@@ -19,6 +19,9 @@ constexpr int OFFLINE_AFTER = 3;
 // And before setup opens, in case the Wi-Fi was renamed: a router takes a few
 // minutes to come back from a power cut, and this is longer.
 constexpr int SETUP_AFTER = 12;
+// The home network is searched for the station when it goes offline, then after
+// twice as many tries each time, up to this many: a battery has to last.
+constexpr int SEARCH_EVERY = 48;
 constexpr uint32_t RETRY_MS = 10000;
 constexpr uint32_t SETUP_FOR_MS = 5 * 60000;
 constexpr uint8_t QUICK_STARTS_FOR_SETUP = 3;
@@ -65,6 +68,8 @@ uint32_t awakeFor = AWAKE_MS;
 uint64_t wokenBy;
 // Buttons pressed while a picture was being fetched or drawn.
 volatile uint32_t missed;
+// The station went missing, and it is time to search for it.
+bool searchDue;
 // Up long enough that this start doesn't count towards opening setup.
 bool settled;
 
@@ -96,9 +101,14 @@ void openSetup(uint32_t giveUpMs) {
   ESP.restart();
 }
 
-void onAnswer() {
+void onAnswer(const Answer &answer) {
   failures = wifiFailures = 0;
   showingOffline = false;
+  if (!answer.stationName.isEmpty() &&
+      answer.stationName != settings.stationName) {
+    settings.stationName = answer.stationName;
+    saveSettings(settings);
+  }
 }
 
 void onFailure(bool wifi) {
@@ -110,6 +120,9 @@ void onFailure(bool wifi) {
     showMessage(board.offline);
     showingOffline = true;
   }
+  for (int due = OFFLINE_AFTER; !wifi && due < SEARCH_EVERY; due *= 2)
+    if (failures == due) searchDue = true;
+  if (!wifi && failures % SEARCH_EVERY == 0) searchDue = true;
 }
 
 Slot *slotFor(const String &place) {
@@ -191,7 +204,7 @@ bool ask(const String &place, const String &touch, bool quietly = false) {
     now->ok = true;
   }
   if (result == Fetched::Unchanged && !now && !strcmp(etag, shownEtag)) {
-    onAnswer();
+    onAnswer(answer);
     if (!quietly) here = answer;
     return true;
   }
@@ -199,7 +212,7 @@ bool ask(const String &place, const String &touch, bool quietly = false) {
     if (!quietly) onFailure(result == Fetched::NoWifi);
     return false;
   }
-  onAnswer();
+  onAnswer(answer);
   if (quietly) return true;
   here = answer;
   if (now != shown) show(*now);
@@ -391,6 +404,15 @@ void loop() {
     lastAsked = millis();
   } else if (board.touch && idle && failures == 0) {
     prefetch();
+  }
+
+  if (searchDue) {
+    searchDue = false;
+    if (searchForStation(settings)) {
+      saveSettings(settings);
+      ask(here.place, "");
+      lastAsked = millis();
+    }
   }
 
   if (!settled && millis() > QUICK_START_MS) {

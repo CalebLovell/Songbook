@@ -5,6 +5,7 @@
 #include <ESPmDNS.h>
 #include <HTTPClient.h>
 #include <WiFi.h>
+#include <lwip/sockets.h>
 #include <miniz.h>  // the inflater in ROM
 
 #include "board.h"
@@ -32,25 +33,144 @@ inline bool joinWifi(const Settings &s, uint32_t waitMs = 20000) {
   return true;
 }
 
+// Where the name or number sits in "http://songbook.local:80".
+struct HostPart {
+  int from, to;
+};
+
+inline HostPart hostPart(const String &url) {
+  HostPart part;
+  part.from = part.to = url.indexOf("://") + 3;
+  while (part.to < (int)url.length() && url[part.to] != ':' &&
+         url[part.to] != '/')
+    part.to++;
+  return part;
+}
+
+inline String withHost(const String &url, const String &host) {
+  const HostPart part = hostPart(url);
+  return url.substring(0, part.from) + host + url.substring(part.to);
+}
+
 // Names ending in .local are looked up on the local network, not over DNS.
-inline String findStation(const String &url) {
-  const int from = url.indexOf("://") + 3;
-  int to = from;
-  while (to < (int)url.length() && url[to] != ':' && url[to] != '/') to++;
-  String host = url.substring(from, to);
-  if (!host.endsWith(".local")) return url;
+// 0.0.0.0 when nothing answers.
+inline IPAddress lookUp(const String &name) {
   static bool listening = MDNS.begin("songbook-display");
-  if (!listening) return url;
-  const IPAddress address =
-      MDNS.queryHost(host.substring(0, host.length() - 6), 3000);
-  if (address == IPAddress()) return url;
-  return url.substring(0, from) + address.toString() + url.substring(to);
+  if (!listening) return IPAddress();
+  return MDNS.queryHost(name.substring(0, name.length() - 6), 3000);
+}
+
+inline String findStation(const String &url) {
+  const HostPart part = hostPart(url);
+  const String host = url.substring(part.from, part.to);
+  if (!host.endsWith(".local")) return url;
+  const IPAddress address = lookUp(host);
+  return address == IPAddress() ? url : withHost(url, address.toString());
+}
+
+// Whether the station called `name` answers at `url`; any station will do when
+// the name was never learned.
+inline bool isStation(const String &url, const String &name) {
+  HTTPClient http;
+  http.setConnectTimeout(1500);
+  http.setTimeout(3000);
+  if (!http.begin(url + "/api/address")) return false;
+  bool found = false;
+  // Anything else on the network may answer too, with a page of any size.
+  if (http.GET() == HTTP_CODE_OK && http.getSize() > 0 &&
+      http.getSize() <= 256) {
+    const String said = http.getString();
+    found = name.isEmpty()
+                ? said.startsWith("{\"name\":") && said.indexOf(".local\"") > 0
+                : said.indexOf("\"name\":\"" + name + "\"") >= 0;
+  }
+  http.end();
+  return found;
+}
+
+// How many addresses are tried at once: lwIP has 16 sockets for everything.
+constexpr int KNOCKS = 8;
+constexpr uint32_t KNOCK_MS = 400;
+// A home network is 254 addresses, or 1,022 behind some mesh routers. A bigger
+// one is searched only around this display's own address.
+constexpr uint32_t MOST_ADDRESSES = 1024;
+
+// Marks which of `count` addresses from `first` accept a connection on `port`.
+inline void knock(uint32_t first, int count, uint16_t port, bool *open) {
+  int socks[KNOCKS];
+  for (int i = 0; i < count; i++) {
+    open[i] = false;
+    socks[i] = lwip_socket(AF_INET, SOCK_STREAM, 0);
+    if (socks[i] < 0) continue;
+    lwip_fcntl(socks[i], F_SETFL, lwip_fcntl(socks[i], F_GETFL, 0) | O_NONBLOCK);
+    sockaddr_in to = {};
+    to.sin_family = AF_INET;
+    to.sin_port = htons(port);
+    to.sin_addr.s_addr = htonl(first + i);
+    lwip_connect(socks[i], (sockaddr *)&to, sizeof(to));
+  }
+  delay(KNOCK_MS);
+  for (int i = 0; i < count; i++) {
+    if (socks[i] < 0) continue;
+    fd_set writable;
+    FD_ZERO(&writable);
+    FD_SET(socks[i], &writable);
+    timeval now = {};
+    int problem = 1;
+    socklen_t size = sizeof(problem);
+    open[i] = lwip_select(socks[i] + 1, nullptr, &writable, nullptr, &now) > 0 &&
+              lwip_getsockopt(socks[i], SOL_SOCKET, SO_ERROR, &problem, &size) == 0 &&
+              problem == 0;
+    lwip_close(socks[i]);
+  }
+}
+
+// Finds a station the router moved: by its name, then by asking every address
+// on the home network, which takes up to a minute. Changes `s` when it does.
+inline bool searchForStation(Settings &s) {
+  if (WiFi.status() != WL_CONNECTED) return false;
+  const HostPart part = hostPart(s.stationUrl);
+  const String host = s.stationUrl.substring(part.from, part.to);
+  String name = s.stationName;
+  if (name.isEmpty() && host.endsWith(".local")) name = host;
+  if (!name.isEmpty()) {
+    const IPAddress address = lookUp(name);
+    const String url = withHost(s.stationUrl, address.toString());
+    if (address != IPAddress() && isStation(url, name)) {
+      s.stationUrl = url;
+      return true;
+    }
+  }
+  const String port = s.stationUrl.substring(part.to);
+  const uint16_t number = port.startsWith(":") ? port.substring(1).toInt() : 80;
+  const uint32_t own = ntohl((uint32_t)WiFi.localIP());
+  uint32_t mask = ntohl((uint32_t)WiFi.subnetMask());
+  if (~mask >= MOST_ADDRESSES) mask = 0xFFFFFF00;
+  const uint32_t last = own | ~mask;
+  Serial.println("Looking for the station on the home network");
+  for (uint32_t first = (own & mask) + 1; first < last; first += KNOCKS) {
+    const int count = min((uint32_t)KNOCKS, last - first);
+    bool open[KNOCKS];
+    knock(first, count, number, open);
+    for (int i = 0; i < count; i++) {
+      if (!open[i]) continue;
+      const String url =
+          withHost(s.stationUrl, IPAddress(htonl(first + i)).toString());
+      if (!isStation(url, name)) continue;
+      Serial.printf("The station is now at %s\n", url.c_str());
+      s.stationUrl = url;
+      return true;
+    }
+  }
+  return false;
 }
 
 // One answer from the station: which place it shows, and where a swipe either
 // way leads, so those can be fetched ahead.
 struct Answer {
   String place, left, right;
+  // Empty from a station older than the header.
+  String stationName;
 };
 
 constexpr size_t INFLATE_STEP = 8192;
@@ -112,8 +232,8 @@ inline Fetched fetchPicture(const Settings &s, uint8_t *picture,
   if (!touch.isEmpty()) url += "&touch=" + touch;
   if (!http.begin(url)) return Fetched::NoStation;
   const char *wanted[] = {"ETag", "X-Display-Place", "X-Display-Left",
-                          "X-Display-Right"};
-  http.collectHeaders(wanted, 4);
+                          "X-Display-Right", "X-Station-Name"};
+  http.collectHeaders(wanted, 5);
   if (!kept.isEmpty()) http.addHeader("If-None-Match", kept);
   const uint32_t started = millis();
   const int status = http.GET();
@@ -134,6 +254,7 @@ inline Fetched fetchPicture(const Settings &s, uint8_t *picture,
       answer->place = http.header("X-Display-Place");
       answer->left = http.header("X-Display-Left");
       answer->right = http.header("X-Display-Right");
+      answer->stationName = http.header("X-Station-Name");
     }
   }
   http.end();

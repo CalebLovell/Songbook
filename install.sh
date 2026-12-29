@@ -455,7 +455,8 @@ finish() {
     echo
     echo "Songbook is installed. After the restart, open:"
     echo "    http://$name.local"
-    [[ -n $ip ]] && echo "    http://$ip"
+    echo "Bookmark that name: it keeps working when your router gives the Pi a new number."
+    [[ -n $ip ]] && echo "If a device can't open it, use http://$ip there; the Station page helps you keep it."
     echo
     if [[ -n $place ]]; then
         echo "Location: $place. If that's wrong, correct it on the Station page."

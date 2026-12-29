@@ -134,8 +134,9 @@ The display is on Wi-Fi but can't reach the station. The log shows answers other
 - Check step 1 from a computer on the same Wi-Fi.
 - If `songbook.local` doesn't work from the display but the station's number does (`http://` and
   the station's IP address), set that address in setup. Some routers don't pass the `.local` name
-  lookups the display relies on. Give the station a fixed address in the router so it doesn't
-  change.
+  lookups the display relies on. If that number changes later, the display searches the network for
+  the station by itself: the log says `Looking for the station on the home network`, then
+  `The station is now at …`.
 - The station address must start with `http://`; `https://` addresses and addresses away from home
   don't work.
 

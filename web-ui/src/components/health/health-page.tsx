@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import {
 	Download,
+	Link2,
 	type LucideIcon,
 	MapPin,
 	PenLine,
@@ -32,8 +33,11 @@ import {
 } from "~/lib/health-cards.ts";
 import { describeAudioProblem, type StationHealth } from "~/lib/health-data.ts";
 import { PAGE_HEADERS } from "~/lib/page-headers.ts";
+import { byName, type StationNetwork } from "~/lib/station-address.ts";
 import type { UpdateState } from "~/lib/updates-data.ts";
+import { useAddressVisit } from "~/lib/use-address-visit.ts";
 import { errorMessage } from "~/lib/utils.ts";
+import { AddressDialog, type AddressReserving } from "./address-dialog.tsx";
 import { BackupButton, BackupSize } from "./backup-dialog.tsx";
 import { DetectionButton, type DetectionEditing } from "./detection-dialog.tsx";
 import { RestoreButton } from "./restore-dialog.tsx";
@@ -55,6 +59,7 @@ export type HealthHandlers = {
 	station: StationEditing | null;
 	detection: DetectionEditing | null;
 	automaticUpdates: AutomaticUpdates | null;
+	onReserveAddress: AddressReserving["save"];
 };
 
 export type AutomaticUpdates = {
@@ -126,6 +131,7 @@ export function HealthPage({
 	updates: UpdateState | null;
 	handlers: HealthHandlers;
 }) {
+	const visit = useAddressVisit(health?.checks.address);
 	return (
 		<PageWrap className="@container space-y-page">
 			<PageHeaderCard
@@ -135,8 +141,17 @@ export function HealthPage({
 			/>
 			<div className={GRID_CLASS} aria-busy={!health}>
 				{health ? (
-					healthCards(health, updates).map((card) => (
-						<HealthCard key={card.id} card={card} handlers={handlers} />
+					healthCards(health, updates, visit).map((card) => (
+						<HealthCard
+							key={card.id}
+							card={card}
+							handlers={handlers}
+							reserving={{
+								name: health.checks.address.name,
+								router: health.checks.address.router,
+								save: handlers.onReserveAddress,
+							}}
+						/>
 					))
 				) : (
 					<HealthCardsSkeleton />
@@ -149,9 +164,11 @@ export function HealthPage({
 function HealthCard({
 	card,
 	handlers,
+	reserving,
 }: {
 	card: HealthCardView;
 	handlers: HealthHandlers;
+	reserving: AddressReserving;
 }) {
 	const titleId = `health-${card.id}`;
 	const hasReading = card.figure || card.problem || card.details.length > 0;
@@ -229,6 +246,7 @@ function HealthCard({
 							key={action.kind}
 							action={action}
 							handlers={handlers}
+							reserving={reserving}
 						/>
 					))}
 					{card.place ? (
@@ -338,9 +356,11 @@ function Meter({
 function HealthActionButton({
 	action,
 	handlers,
+	reserving,
 }: {
 	action: HealthAction;
 	handlers: HealthHandlers;
+	reserving: AddressReserving;
 }) {
 	if (action.kind === "tune-detection")
 		return <DetectionButton editing={handlers.detection} />;
@@ -361,6 +381,18 @@ function HealthActionButton({
 				check={action.kind === "edit-location" && action.check === true}
 				editing={handlers.station}
 			/>
+		);
+	if (action.kind === "open-by-name")
+		return (
+			<Button asChild size="default" icon={Link2}>
+				<a href={byName(action.name, window.location.href)}>
+					Open {action.name}
+				</a>
+			</Button>
+		);
+	if (action.kind === "reserve-address")
+		return (
+			<ReserveAddressButton network={action.network} reserving={reserving} />
 		);
 	if (action.kind === "download-backup") return <BackupButton />;
 	if (action.kind === "check-updates")
@@ -415,6 +447,35 @@ function StationEditButton({
 				) : (
 					<LocationDialog editing={editing} onClose={() => setOpen(false)} />
 				)
+			) : null}
+		</>
+	);
+}
+
+function ReserveAddressButton({
+	network,
+	reserving,
+}: {
+	network: StationNetwork;
+	reserving: AddressReserving;
+}) {
+	const [open, setOpen] = useState(false);
+	return (
+		<>
+			<Button
+				type="button"
+				size="default"
+				icon={Link2}
+				onClick={() => setOpen(true)}
+			>
+				Keep this address
+			</Button>
+			{open ? (
+				<AddressDialog
+					network={network}
+					reserving={reserving}
+					onClose={() => setOpen(false)}
+				/>
 			) : null}
 		</>
 	);
@@ -633,6 +694,7 @@ const SKELETON_CARDS: {
 	buttons: SkeletonButton[];
 }[] = [
 	{ title: "Name", buttons: [{ label: "Change name", icon: PenLine }] },
+	{ title: "Address", buttons: [] },
 	{
 		title: "Location",
 		map: true,
